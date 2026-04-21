@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[oc]
+*.pyd
+*.pyo
+build/
+dist/
+wheels/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing / tooling
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+# .ipynb files are gitignored; commit only the Jupytext-paired .py files.
+*.ipynb
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+# Ignore .vscode contents by default, then explicitly allow specific files.
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Ignore all images/videos anywhere
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.webp
+*.svg
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+
+# Do not ignore assets/, even if they contain media files
+!/assets/
+!/assets/**
+
+# Throwaway working space
+throwaway/

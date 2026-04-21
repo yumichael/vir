@@ -1,0 +1,69 @@
+# ---
+# jupyter:
+#   jupytext:
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.1
+#   kernelspec:
+#     display_name: tori
+#     language: python
+#     name: python3
+# ---
+
+# %%
+# %load_ext autoreload
+# %autoreload 3
+
+# %%
+from tori import *
+
+# %%
+output_root = Path('~/gdrive/archive/art/tori output/')
+
+# %%
+folder_name = '2026-04-18 new repo migration'
+
+# %%
+# 4096x4096 with 32 bits => 7m 39.3s
+# 3m 58.8s
+# 2m 48.8s
+# ---
+# original    3m 5.3s | 3m 30.0s | 3m 35.9s || 2m 58.7s | 2m 49.3s | 2m 48.8s
+# quickselect 3m 15.?s | 2m 51.9s | 3m 17.8s || 3m 0.0s | 3m 16.7s | 3m 13.8s | 2m 36.9s | 2m 38.6s | 2m 35.3s | 2m 34.1s
+canvas_side = 512
+canvas_shape = (canvas_side, canvas_side)
+play = classic_growth(
+    canvas_shape=canvas_shape,
+    algorithm='minimum_neighbor_ordered_colors',
+    color_order='_hcl',
+    # hue_offset=2 / 3,
+    colorspace='rgb',
+    connectivity='eight',
+    frontier_choice_power=np.inf,
+    # start='b_*t',
+    # starts=[(0, 0)],
+    starts=[floordivscalar_2d(canvas_shape, 2)],
+    # starts_count=1,
+    color_jitter=1e-9,
+    seed=0,
+)
+
+
+# %%
+def get_filename(play):
+    return f'{get_param_string_new(**play['params_aliased'])}{get_human_readable_time_delta(play['time'])}.png'
+
+
+# %%
+get_filename(play)
+
+# %%
+iio.imwrite(output_root / folder_name / get_filename(play), play['image'])
+
+# %%
+view(play['image'])
+
+# %%
+# save = play

@@ -1,0 +1,25 @@
+# Pre-commit hooks. After `uv sync --extra dev`, run: uv run pre-commit install
+#
+# Notebooks (.ipynb) are gitignored; only Jupytext-paired .py files are committed.
+# Commit-time behaviour:
+#   - Python files outside archives/: must already be ruff-formatted and pass
+#     ruff lint.  No auto-fix — use editor save-on-format instead.
+
+repos:
+  - repo: local
+    hooks:
+      # Reject commit if any Python file is not ruff-formatted (excludes archives/).
+      # - id: ruff-format-check
+      #   name: ruff format check
+      #   entry: uv run ruff format --check
+      #   language: system
+      #   types: [python]
+      #   exclude: ^archives/
+
+      # Reject commit if any Python file has lint errors (excludes archives/).
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check
+        language: system
+        types: [python]
+        exclude: ^archives/

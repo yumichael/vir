@@ -1,0 +1,1355 @@
+import math
+import numbers
+from functools import cache, lru_cache
+from itertools import product
+from numbers import Number
+
+import numba as nb
+import numpy as np
+from numba import njit
+from numba.experimental import jitclass
+from numba.extending import intrinsic
+from tori.core.structures.priority_queue import get_array_heap_1d_items_jitclass
+from tori.core.structures.sorted_sequence import get_array_treap_1d_items_jitclass
+from tori.core.structures.disjoint_set_union import get_disjoint_set_union_special_jitclass
+from tori.core.base import identity, set_seed, stringify_1d_array, closure, null
+from tori.core.structures.graph import *
+from tori.core.structures.grid import *
+from tori.systems.grid_trees.helper import *
+from tori.core.vector import *
+
+tau = np.pi * 2
+
+ArrayHeap1 = get_array_heap_1d_items_jitclass(nb.float64)
+ArrayTreap1 = get_array_treap_1d_items_jitclass(nb.float64)
+DisjointSetUnionSpecial = get_disjoint_set_union_special_jitclass()
+
+
+@intrinsic
+def bitcast_float64_to_int64(typingctx, x):
+    sig = nb.int64(x)
+
+    def codegen(context, builder, signature, args):
+        [x_val] = args
+        return builder.bitcast(x_val, context.get_value_type(nb.int64))
+
+    return sig, codegen
+
+
+@intrinsic
+def bitcast_int64_to_float64(typingctx, x):
+    sig = nb.float64(x)
+
+    def codegen(context, builder, signature, args):
+        [x_val] = args
+        return builder.bitcast(x_val, context.get_value_type(nb.float64))
+
+    return sig, codegen
+
+
+# # This is wrong, do not use, for debugging only
+# bitcast_float64_to_int64 = lambda x: int(x)
+# bitcast_int64_to_float64 = lambda x: float(x)
+
+tree_making_priority_parameters_spec = (
+    ('extra_data', Grid2D.class_type.instance_type),
+    ('start_nodes', nb.int64[:]),
+    ('node_tags', nb.float64[:, :]),
+    ('each_node_start_node', nb.int64[:]),
+    ('each_node_previous_node', nb.int64[:]),
+    ('previous_nodes_data', nb.float64[:]),
+    ('components', DisjointSetUnionSpecial.class_type.instance_type),
+    ('previous_node', nb.int64),
+    ('next_node', nb.int64),
+    ('next_node_data', nb.float64),
+    ('node_iteration', nb.int64),
+    ('edge_iteration', nb.int64),
+    ('previous_priority', nb.int64),
+)
+
+
+@jitclass(tree_making_priority_parameters_spec)
+class TreeMakingPriorityParameters:
+    def __init__(
+        self,
+        extra_data,
+        start_nodes,
+        node_tags,
+        each_node_start_node,
+        each_node_previous_node,
+        previous_nodes_data,
+        components,
+        previous_node,
+        next_node,
+        next_node_data,
+        node_iteration,
+        edge_iteration,
+        previous_priority,
+    ):
+        self.extra_data = extra_data
+        self.start_nodes = start_nodes
+        self.node_tags = node_tags
+        self.each_node_start_node = each_node_start_node
+        self.each_node_previous_node = each_node_previous_node
+        self.previous_nodes_data = previous_nodes_data
+        self.components = components
+        self.previous_node = previous_node
+        self.next_node = next_node
+        self.next_node_data = next_node_data
+        self.node_iteration = node_iteration
+        self.edge_iteration = edge_iteration
+        self.previous_priority = previous_priority
+
+    def __str__(self):  # Not maintained
+        return (
+            f"TreeMakingPriorityParameters("
+            f"extra_data={self.extra_data})"
+            f"start_nodes={stringify_1d_array(self.start_nodes)}, "
+            f"node_tags={self.node_tags}, "
+            f"each_node_start_node={stringify_1d_array(self.each_node_start_node)}, "
+            f"each_node_previous_node={stringify_1d_array(self.each_node_previous_node)}, "
+            f"previous_nodes_data={stringify_1d_array(self.previous_nodes_data)}, "
+            f"components={self.components}, "
+            f"previous_node={self.previous_node}, "
+            f"next_node={self.next_node}, "
+            f"next_node_data={self.next_node_data}, "
+            f"node_iteration={self.node_iteration}, "
+            f"edge_iteration={self.edge_iteration}, "
+            f"previous_priority={self.previous_priority}, "
+        )
+
+
+@njit
+def make_undirected_tree_generalized_special(
+    *,
+    graph,
+    start_nodes,
+    node_tags,
+    out_graph,
+    node_data_function,
+    priority_function,
+    select_priority,
+    extra_data,
+    update_graph,
+    all_start,
+):
+    '''
+    Assume out_graph has no connections for the corresponding connected part of graph that start is in
+    '''
+
+    n = graph.nodes_count
+    each_node_start_node = np.full(n, -1, dtype=np.int64)
+    each_node_previous_node = np.full(n, -1, dtype=np.int64)
+    previous_nodes_data = np.full(n, np.nan, dtype=np.float64)
+    search_order = np.full(n, -1, dtype=np.int64)
+    has_been_explored = np.zeros(n, dtype=np.bool_)
+    components = DisjointSetUnionSpecial(n)
+    use_heap = isinstance(select_priority, int) and select_priority == 0
+    if use_heap:
+        frontier_heap = ArrayHeap1(len(start_nodes) + graph.neighbor_counts.sum(), 4)
+        frontier_treap = None
+    else:
+        frontier_treap = ArrayTreap1(len(start_nodes) + graph.neighbor_counts.sum(), 4)
+        frontier_heap = None
+    node_iteration = 0
+    edge_iteration = -1
+    connections_count = 0
+
+    # Numba isn't accepting keyword arguments below for some reason, so here it is in comments for reference.
+    # priority_parameters = TreeMakingPriorityParameters(
+    #     extra_data=extra_data,
+    #     start_nodes=start_nodes,
+    #     node_tags=node_tags,
+    #     each_node_start_node=each_node_start_node,
+    #     each_node_previous_node=each_node_previous_node,
+    #     previous_nodes_data=previous_nodes_data,
+    #     components=components,
+    #     previous_node=-1,
+    #     next_node=-1,
+    #     next_node_data=np.nan,
+    #     node_iteration=node_iteration,
+    #     edge_iteration=edge_iteration,
+    #     previous_priority=0,
+    # )
+    priority_parameters = TreeMakingPriorityParameters(
+        extra_data,
+        start_nodes,
+        node_tags,
+        each_node_start_node,
+        each_node_previous_node,
+        previous_nodes_data,
+        components,
+        -1,
+        -1,
+        np.nan,
+        node_iteration,
+        edge_iteration,
+        0,
+    )
+    negative_one_float = bitcast_int64_to_float64(-1)
+    for start_node in start_nodes:
+        each_node_start_node[start_node] = start_node
+        priority_parameters.next_node = start_node
+        next_node_data = node_data_function(priority_parameters)
+        previous_nodes_data[start_node] = next_node_data
+        priority_parameters.next_node_data = next_node_data
+        priority0, priority1 = priority_function(priority_parameters)
+        start_node_float = bitcast_int64_to_float64(start_node)
+        if use_heap:
+            frontier_heap.heappush((priority0, priority1, start_node_float, negative_one_float))
+        else:
+            frontier_treap.insert((priority0, priority1, start_node_float, negative_one_float))
+    while use_heap and frontier_heap or not use_heap and frontier_treap:
+        if use_heap:
+            popped_priority0, popped_priority1, current_node_float, previous_node_float = frontier_heap.heappop()
+        else:
+            if isinstance(select_priority, float):
+                next_index = int(select_priority * (len(frontier_treap) - 1))
+            elif isinstance(select_priority, int):
+                if select_priority >= len(frontier_treap):
+                    next_index = len(frontier_treap) - 1
+                elif select_priority < -len(frontier_treap):
+                    next_index = -len(frontier_treap)
+                else:
+                    next_index = select_priority
+            else:
+                assert False
+            popped_priority0, popped_priority1, current_node_float, previous_node_float = frontier_treap.pop(next_index)
+        current_node = bitcast_float64_to_int64(current_node_float)
+        previous_node = bitcast_float64_to_int64(previous_node_float)
+        if (
+            not update_graph
+            and has_been_explored[current_node]
+            or update_graph
+            and (
+                previous_node == -1
+                and has_been_explored[current_node]
+                or previous_node != -1
+                and not components.union_by_first(previous_node, current_node)
+            )
+        ):
+            continue
+        expand = True
+        if has_been_explored[current_node]:
+            expand = False
+        else:
+            has_been_explored[current_node] = True
+            search_order[node_iteration] = current_node
+            node_iteration += 1
+        if not update_graph and node_iteration == n:
+            break
+        if update_graph and previous_node != -1:
+            out_graph.add_bidirectional_connection(previous_node, current_node)
+            # print(previous_node, 'connect', current_node, has_been_explored, components.parent)
+            connections_count += 1
+            if connections_count == n - 1:
+                break
+        if not expand:
+            continue
+        if previous_node != -1:
+            each_node_start_node[current_node] = each_node_start_node[previous_node]
+        each_node_previous_node[current_node] = previous_node
+        priority_parameters.previous_node = current_node
+        priority_parameters.node_iteration = node_iteration
+        priority_parameters.previous_priority = popped_priority0
+        if update_graph or not all_start:
+            for next_node in graph.get_neighbors(current_node):
+                # print(current_node, '->', next_node, has_been_explored, components.parent)
+                if (
+                    not has_been_explored[next_node]
+                    or update_graph
+                    and not components.connected(current_node, next_node)
+                ):
+                    edge_iteration += 1
+                    priority_parameters.next_node = next_node
+                    priority_parameters.edge_iteration = edge_iteration
+                    if np.isnan(previous_nodes_data[next_node]):
+                        next_node_data = node_data_function(priority_parameters)
+                        previous_nodes_data[next_node] = next_node_data
+                    else:
+                        next_node_data = previous_nodes_data[next_node]
+                    priority_parameters.next_node_data = next_node_data
+                    priority0, priority1 = priority_function(priority_parameters)
+                    next_node_float = bitcast_int64_to_float64(next_node)
+                    if use_heap:
+                        frontier_heap.heappush((priority0, priority1, next_node_float, current_node_float))
+                    else:
+                        frontier_treap.insert((priority0, priority1, next_node_float, current_node_float))
+    return search_order, each_node_previous_node, each_node_start_node, previous_nodes_data
+
+
+@njit
+def make_undirected_tree_generalized_general(
+    *,
+    graph,
+    start_nodes,
+    node_tags,
+    out_graph,
+    node_data_function,
+    priority_function,
+    select_priority,
+    extra_data,
+    update_graph,
+    all_start,
+):
+    '''
+    Assume out_graph has no connections for the corresponding connected part of graph that start is in
+    '''
+
+    n = graph.nodes_count
+    each_node_start_node = np.full(n, -1, dtype=np.int64)
+    each_node_previous_node = np.full(n, -1, dtype=np.int64)
+    previous_nodes_data = np.full(n, np.nan, dtype=np.float64)
+    search_order = np.full(n, -1, dtype=np.int64)
+    has_been_explored = np.zeros(n, dtype=np.bool_)
+    components = DisjointSetUnionSpecial(n)
+    use_heap = isinstance(select_priority, int) and select_priority == 0
+    if use_heap:
+        frontier_heap = ArrayHeap1(len(start_nodes) + graph.neighbor_counts.sum(), 5)
+        frontier_treap = None
+    else:
+        frontier_treap = ArrayTreap1(len(start_nodes) + graph.neighbor_counts.sum(), 5)
+        frontier_heap = None
+    node_iteration = 0
+    edge_iteration = -1
+    connections_count = 0
+
+    # Numba isn't accepting keyword arguments below for some reason, so here it is in comments for reference.
+    # priority_parameters = TreeMakingPriorityParameters(
+    #     extra_data=extra_data,
+    #     start_nodes=start_nodes,
+    #     node_tags=node_tags,
+    #     each_node_start_node=each_node_start_node,
+    #     each_node_previous_node=each_node_previous_node,
+    #     previous_nodes_data=previous_nodes_data,
+    #     components=components,
+    #     previous_node=-1,
+    #     next_node=-1,
+    #     next_node_data=np.nan,
+    #     node_iteration=node_iteration,
+    #     edge_iteration=edge_iteration,
+    #     previous_priority=0,
+    # )
+    priority_parameters = TreeMakingPriorityParameters(
+        extra_data,
+        start_nodes,
+        node_tags,
+        each_node_start_node,
+        each_node_previous_node,
+        previous_nodes_data,
+        components,
+        -1,
+        -1,
+        np.nan,
+        node_iteration,
+        edge_iteration,
+        0,
+    )
+    negative_one_float = bitcast_int64_to_float64(-1)
+    for start_node in start_nodes:
+        each_node_start_node[start_node] = start_node
+        priority_parameters.next_node = start_node
+        next_node_data = node_data_function(priority_parameters)
+        priority_parameters.next_node_data = next_node_data
+        priority0, priority1 = priority_function(priority_parameters)
+        start_node_float = bitcast_int64_to_float64(start_node)
+        if use_heap:
+            frontier_heap.heappush((priority0, priority1, start_node_float, negative_one_float, next_node_data))
+        else:
+            frontier_treap.insert((priority0, priority1, start_node_float, negative_one_float, next_node_data))
+    while use_heap and frontier_heap or not use_heap and frontier_treap:
+        if use_heap:
+            popped_priority0, popped_priority1, current_node_float, previous_node_float, current_node_data = (
+                frontier_heap.heappop()
+            )
+        else:
+            if isinstance(select_priority, float):
+                next_index = int(select_priority * (len(frontier_treap) - 1))
+            elif isinstance(select_priority, int):
+                if select_priority >= len(frontier_treap):
+                    next_index = len(frontier_treap) - 1
+                elif select_priority < -len(frontier_treap):
+                    next_index = -len(frontier_treap)
+                else:
+                    next_index = select_priority
+            else:
+                assert False
+            popped_priority0, popped_priority1, current_node_float, previous_node_float, current_node_data = (
+                frontier_treap.pop(next_index)
+            )
+        current_node = bitcast_float64_to_int64(current_node_float)
+        previous_node = bitcast_float64_to_int64(previous_node_float)
+        if (
+            not update_graph
+            and has_been_explored[current_node]
+            or update_graph
+            and (
+                previous_node == -1
+                and has_been_explored[current_node]
+                or previous_node != -1
+                and not components.union_by_first(previous_node, current_node)
+            )
+        ):
+            continue
+        expand = True
+        if has_been_explored[current_node]:
+            expand = False
+        else:
+            has_been_explored[current_node] = True
+            search_order[node_iteration] = current_node
+            node_iteration += 1
+        if not update_graph and node_iteration == n:
+            break
+        if update_graph and previous_node != -1:
+            out_graph.add_bidirectional_connection(previous_node, current_node)
+            # print(previous_node, 'connect', current_node, has_been_explored, components.parent)
+            connections_count += 1
+            if connections_count == n - 1:
+                break
+        if not expand:
+            continue
+        if previous_node != -1:
+            each_node_start_node[current_node] = each_node_start_node[previous_node]
+        each_node_previous_node[current_node] = previous_node
+        previous_nodes_data[current_node] = current_node_data
+        priority_parameters.previous_node = current_node
+        priority_parameters.node_iteration = node_iteration
+        priority_parameters.previous_priority = popped_priority0
+        if update_graph or not all_start:
+            for next_node in graph.get_neighbors(current_node):
+                # print(current_node, '->', next_node, has_been_explored, components.parent)
+                if (
+                    not has_been_explored[next_node]
+                    or update_graph
+                    and not components.connected(current_node, next_node)
+                ):
+                    edge_iteration += 1
+                    priority_parameters.next_node = next_node
+                    priority_parameters.edge_iteration = edge_iteration
+                    next_node_data = node_data_function(priority_parameters)
+                    priority_parameters.next_node_data = next_node_data
+                    priority0, priority1 = priority_function(priority_parameters)
+                    next_node_float = bitcast_int64_to_float64(next_node)
+                    if use_heap:
+                        frontier_heap.heappush(
+                            (priority0, priority1, next_node_float, current_node_float, next_node_data)
+                        )
+                    else:
+                        frontier_treap.insert(
+                            (priority0, priority1, next_node_float, current_node_float, next_node_data)
+                        )
+    return search_order, each_node_previous_node, each_node_start_node, previous_nodes_data
+
+
+@njit(inline='always')
+def get_euclidean_norm2(vector):
+    return vector[0] ** 2 + vector[1] ** 2
+
+
+@njit(inline='always')
+def get_euclidean_norm2_mod_tau(vector):
+    return ((vector[0] % tau) ** 2 + (vector[1] % tau) ** 2) % tau
+
+
+@njit(inline='always')
+def get_euclidean_norm2_distance(point0, point1):
+    return get_euclidean_norm2(sub_2d(point1, point0))
+
+
+@njit(inline='always')
+def get_p_norm(vector, p):
+    if p == np.inf:
+        return float(max(abs_2d(vector)))
+    return sum(powscalar_2d(float_2d(abs_2d(vector)), p)) ** (1 / p)
+
+
+@cache
+def make_get_p_norm(p):
+    @njit(inline='always')
+    def get_norm(vector):
+        return get_p_norm(vector, p)
+
+    return get_norm
+
+
+@njit(inline='always')
+def get_p_norm_distance(point0, point1, p):
+    return get_p_norm(sub_2d(point1, point0), p)
+
+
+@cache
+def make_get_p_norm_distance(p):
+    @njit(inline='always')
+    def get_norm_distance(point0, point1):
+        return get_p_norm_distance(point0, point1, p)
+
+    return get_norm_distance
+
+
+@njit(inline='always')
+def get_knight_norm(vector):
+    x, y = vector
+    x, y = abs(x), abs(y)
+    if x + y == 1:
+        return 3
+    elif x == y == 2:
+        return 4
+    else:
+        m = max((x + 1) // 2, (y + 1) // 2, (x + y + 1) // 3)
+        return m + (m + x + y) % 2
+
+
+@njit(inline='always')
+def get_knight_norm_distance(point0, point1):
+    return get_knight_norm(sub_2d(point1, point0))
+
+
+reference_direction_vectors = ((-1, 0), (0, 1), (1, 0), (0, -1))
+
+
+@njit(inline='always')
+def get_clockwise_direction_vector(direction_vector):
+    d = direction_vector
+    if d[0] == -1 and d[1] == 0:
+        return reference_direction_vectors[1]
+    if d[0] == 0 and d[1] == 1:
+        return reference_direction_vectors[2]
+    if d[0] == 1 and d[1] == 0:
+        return reference_direction_vectors[3]
+    if d[0] == 0 and d[1] == -1:
+        return reference_direction_vectors[0]
+    else:
+        assert False
+
+
+@njit(inline='always')
+def random_priority_function(a):
+    return np.random.randint(-(2**60), 2**60)
+
+
+@njit(inline='always')
+def classic_priority_function(a):
+    return 2**62 - a.edge_iteration
+
+
+# Outdated, probably doesn't work.
+@njit(inline='always')
+def windowpane_priority_function(a):
+    offset = 2**20
+    if a.previous_nodes[1] == -1:
+        return -np.random.randint(offset)
+
+    grid = a.extra_data
+    previous1 = grid.unflatten_index(a.previous_nodes[1])
+    current = grid.unflatten_index(a.previous_nodes[0])
+    next_ = grid.unflatten_index(a.next_node)
+    direction0 = current - previous1
+    direction1 = next_ - current
+    is_same_direction = eq_2d(direction1, direction0)
+    is_clockwise_direction = eq_2d(direction1, get_clockwise_direction_vector(direction0))
+
+    return (
+        2**62
+        - (is_same_direction * offset * 3 + is_clockwise_direction * offset * 2 + np.random.randint(offset)) * offset
+    )
+
+
+@njit(inline='always')
+def angle_function(point0, point1):
+    x, y = point1 - point0
+    return np.arctan2(y, x) % tau
+
+
+spiral_functions = dict(
+    log=njit(inline='always')(lambda r: np.log(r)),
+    log1p=njit(inline='always')(lambda r: np.log1p(r)),
+    linear=njit(inline='always')(lambda r: r),
+    sqrt=njit(inline='always')(lambda r: np.sqrt(r)),
+    square=njit(inline='always')(lambda r: r**2),
+    cube=njit(inline='always')(lambda r: r**3),
+    fourth=njit(inline='always')(lambda r: r**4),
+    exp=njit(inline='always')(lambda r: np.exp(r)),
+    invlog=njit(inline='always')(lambda r: 1 / np.log(r)),
+    invlog1p=njit(inline='always')(lambda r: 1 / np.log1p(r)),
+    invlinear=njit(inline='always')(lambda r: 1 / r),
+    invsqrt=njit(inline='always')(lambda r: 1 / np.sqrt(r)),
+    invsquare=njit(inline='always')(lambda r: 1 / (r**2)),
+    invcube=njit(inline='always')(lambda r: 1 / (r**3)),
+    invfourth=njit(inline='always')(lambda r: 1 / (r**4)),
+    invexp=njit(inline='always')(lambda r: 1 / np.exp(r)),
+)
+
+
+spiral_functions_on_r2 = dict(
+    log=njit(inline='always')(lambda r2: np.log(r2) * 0.5),
+    log1p=njit(inline='always')(lambda r2: np.log1p(np.sqrt(r2))),
+    linear=njit(inline='always')(lambda r2: np.sqrt(r2)),
+    sqrt=njit(inline='always')(lambda r2: np.sqrt(np.sqrt(r2))),
+    square=njit(inline='always')(lambda r2: r2),
+    cube=njit(inline='always')(lambda r2: r2**1.5),
+    fourth=njit(inline='always')(lambda r2: r2**2),
+    exp=njit(inline='always')(lambda r: np.exp(np.sqrt(r))),
+    invlog=njit(inline='always')(lambda r2: 1 / (np.log(r2) * 0.5)),
+    invlog1p=njit(inline='always')(lambda r2: 1 / np.log1p(np.sqrt(r2))),
+    invlinear=njit(inline='always')(lambda r2: 1 / np.sqrt(r2)),
+    invsqrt=njit(inline='always')(lambda r2: 1 / np.sqrt(np.sqrt(r2))),
+    invsquare=njit(inline='always')(lambda r2: 1 / r2),
+    invcube=njit(inline='always')(lambda r2: 1 / (r2**1.5)),
+    invfourth=njit(inline='always')(lambda r2: 1 / (r2**2)),
+    invexp=njit(inline='always')(lambda r2: 1 / np.exp(np.sqrt(r2))),
+)
+
+assert set(spiral_functions.keys()) == set(spiral_functions_on_r2.keys())
+
+circular_bands_functions = dict(
+    identity=identity,
+    mod_tau=njit(inline='always')(lambda r: r % tau),
+    sin=np.sin,
+    cos=np.cos,
+)
+
+
+@njit(inline='always')
+def bit_count(x):
+    # Brian Kernighan’s trick
+    count = 0
+    while x:
+        x &= x - 1  # clears the lowest set bit
+        count += 1
+    return count
+
+
+max_two_adic_order = 60
+
+
+@njit(inline='always')
+def two_adic_order(n):
+    """v2(n): highest power of 2 dividing n"""
+    if n == 0:
+        return max_two_adic_order
+    count = 0
+    while n & 1 == 0:  # lowest bit is 0
+        n >>= 1
+        count += 1
+    return count
+
+
+@njit(inline='always')
+def two_adic_power(n):
+    """2^{v2(n)}: largest power of 2 dividing n"""
+    if n == 0:
+        return 1 << max_two_adic_order
+    return 1 << int(two_adic_order(n))
+
+
+@njit(inline='always')
+def two_adic_norm(n):
+    """|n|_2: 2-adic norm"""
+    if n == 0:
+        return 0.0
+    return 1.0 / two_adic_power(n)
+
+
+altered_transform_functions = dict(
+    identity=identity,
+    bit_count=njit(inline='always')(lambda x: bit_count(int(x))),
+    two_adic_order=njit(inline='always')(lambda x: two_adic_order(int(x))),
+    two_adic_power=njit(inline='always')(lambda x: two_adic_power(int(x))),
+    two_adic_norm=njit(inline='always')(lambda x: two_adic_norm(int(x))),
+)
+
+altered_combiner_functions = dict(
+    sum=njit(inline='always')(lambda a, b: a + b),
+    xor=njit(inline='always')(lambda a, b: int(a) ^ int(b)),
+    dist=njit(inline='always')(lambda a, b: abs(a - b)),
+    prod=njit(inline='always')(lambda a, b: a * b),
+    max=njit(inline='always')(lambda a, b: max(a, b)),
+    min=njit(inline='always')(lambda a, b: min(a, b)),
+)
+altered_combiner_functions['or'] = njit(inline='always')(lambda a, b: int(a) | int(b))
+altered_combiner_functions['and'] = njit(inline='always')(lambda a, b: int(a) & int(b))
+
+quantize_functions = dict(
+    half_ceil=njit(inline='always')(lambda x: float(floor(x + 0.5))),
+    floor=njit(inline='always')(lambda x: float(floor(x))),
+)
+quantize_functions[None] = identity
+
+
+@closure
+def _set_function_names():
+    for functions_collection in (
+        spiral_functions,
+        spiral_functions_on_r2,
+        circular_bands_functions,
+        altered_transform_functions,
+        altered_combiner_functions,
+        quantize_functions,
+    ):
+        for name, function in functions_collection.items():
+            if name is None:
+                continue
+            if function.__name__ in 'sin cos'.split():
+                continue
+            function.__name__ = name
+
+
+@lru_cache(maxsize=128)
+def get_zoom_functions(
+    *,
+    p=None,
+    force_grow=0.0,
+    growth_metric_p=None,
+    cloudy=None,
+    cloudy0=None,
+    cloudy1=None,
+    cloudy2=None,
+    cloudy3=None,
+    previous_count=None,
+    original_start=True,
+    initial_behavior=None,
+    invert_distance_diffs=False,
+    spiral_factor=None,
+    spiral_function=None,
+    spiral_preadd=None,
+    spiral_radius_metric=None,
+    scaling_factor=None,
+    scaling_function=None,
+    scaling_preadd=None,
+    search_by='similarity',
+    circular_bands=None,
+    altered_p=None,
+    altered_pretransform=None,
+    pretransform=None,  # Same as above, but just reduce param name length
+    altered_combiner=None,
+    combiner=None,  # Same as above, but just reduce param name length
+    altered_posttransform=None,
+    posttransform=None,  # Same as above, but just reduce param name length
+    downsample=None,
+    grid_zoom=1,
+    quantize=None,
+):
+    # NOTE: radial_spiral is an old name for spiral_factor
+    assert original_start is True, "False original_start has lost its original meaning"
+    assert growth_metric_p is None, "I don't know if this is supported anymore"
+    assert downsample is None, "Not supported anymore; use grid_zoom with quantize instead"
+
+    assert isinstance(force_grow, float)
+    assert sum(item is not None for item in (cloudy, cloudy0, cloudy1, cloudy2, cloudy3)) <= 1
+    assert cloudy is None or isinstance(cloudy, float) and cloudy >= 0.0
+    assert cloudy0 is None or isinstance(cloudy0, float) and cloudy0 >= 0.0
+    assert cloudy1 is None or isinstance(cloudy1, float) and cloudy1 >= 0.0
+    assert cloudy2 is None or isinstance(cloudy2, float) and cloudy2 >= 0.0
+    assert cloudy3 is None or isinstance(cloudy3, float) and cloudy3 >= 0.0
+    assert previous_count is None or isinstance(previous_count, int) or previous_count == np.inf
+    assert isinstance(original_start, bool)
+    assert isinstance(invert_distance_diffs, bool)
+    assert spiral_factor is None or isinstance(spiral_factor, float)
+    assert spiral_function is None or spiral_function in spiral_functions.keys()
+    assert spiral_preadd is None or isinstance(spiral_preadd, float)
+    assert scaling_factor is None or isinstance(scaling_factor, float)
+    assert scaling_function is None or scaling_function in spiral_functions.keys()
+    assert scaling_preadd is None or isinstance(scaling_preadd, float)
+    assert search_by in ('similarity', 'value')
+    # assert isinstance(downsample, int)
+
+    if previous_count is None:
+        previous_count = 1 if search_by == 'similarity' else 0
+
+    if force_grow == 0.0:
+        assert growth_metric_p is None
+
+    if previous_count <= 1 and search_by == 'similarity':
+        assert initial_behavior is None
+    if previous_count == 0 and search_by == 'value':
+        assert initial_behavior is None
+    if initial_behavior is None:
+        initial_behavior = 'average'
+    match initial_behavior:
+        case 'average':
+            average_initial = True
+        case 'zero':
+            average_initial = False
+        case _:
+            assert False
+
+    if p is None:
+        assert altered_p is not None
+        p = 'altered'
+    if p != 'radial':
+        assert spiral_factor is None
+        assert spiral_function is None
+        assert spiral_preadd is None
+        assert spiral_radius_metric is None
+    if spiral_factor == 0.0:
+        assert spiral_function is None
+        assert spiral_radius_metric is None
+    if p != 'circular':
+        assert scaling_factor is None
+        assert scaling_function is None
+        assert scaling_preadd is None
+        assert circular_bands is None
+    if circular_bands is not None:
+        assert search_by == 'value'
+        assert False, (
+            'Not supported because it does not look good,'
+            'also its semantics conflicts with when previous_count is nontrivial and previous values are added up,'
+            'but need to mod some value likely tau which conflicts with range of sin or cos'
+        )
+    circular_bands = circular_bands if circular_bands is not None else 'mod_tau'
+    if spiral_preadd is None:
+        spiral_preadd = 0.0
+
+    if p != 'altered':
+        assert altered_p is None
+        assert altered_pretransform is None
+        assert pretransform is None
+        assert altered_combiner is None
+        assert combiner is None
+        assert altered_posttransform is None
+        assert posttransform is None
+
+    use_circular_distance = False
+    use_wall_algorithm = False
+    match p:
+        case float():
+            distance_function = make_get_p_norm_distance(p)
+        case 'radial' | 'circular':
+            use_circular_distance = True
+            assert (
+                search_by == 'value' and not average_initial or search_by == 'similarity'
+            ), 'Cannot average values if values represent circular values'
+
+            if p == 'circular':
+                if scaling_factor is None:
+                    scaling_factor = 1.0
+                if scaling_function is None:
+                    scaling_function = 'log'
+                if scaling_preadd is None:
+                    scaling_preadd = 0.0
+                # The code with "spiral" words was already written, so we reuse that code for the similar "scaling" logic.
+                spiral_factor = scaling_factor
+                spiral_function = scaling_function
+                spiral_preadd = scaling_preadd
+            if spiral_factor is None:
+                spiral_factor = 0.0
+            if spiral_function is None:
+                spiral_function = 'log'
+            if spiral_radius_metric is None:
+                spiral_radius_metric = 2.0
+
+            # Nontrivial spiral_preadd is incompatible with the simplified computation of spiral_radius_metric==2.0, so have to special case it back to default.
+            if (spiral_radius_metric == 2.0 or spiral_radius_metric == '2.0mod') and spiral_preadd == 0.0:
+                spiral_callable = spiral_functions_on_r2[spiral_function]
+            else:
+                spiral_callable = spiral_functions[spiral_function]
+
+            match spiral_radius_metric:
+                case 2.0:
+                    if spiral_preadd == 0.0:
+                        spiral_radius_function = get_euclidean_norm2
+                    else:
+                        spiral_radius_function = make_get_p_norm(2.0)
+                case Number():
+                    spiral_radius_function = make_get_p_norm(spiral_radius_metric)
+                case 'knight':
+                    spiral_radius_function = get_knight_norm
+                case '2.0mod':
+                    spiral_radius_function = get_euclidean_norm2_mod_tau
+                    assert spiral_function in ['square', 'fourth']
+                case _:
+                    assert False
+
+            @njit(inline='always')
+            def spiral_angle_function(point0, point1):
+                x, y = sub_2d(point1, point0)
+                r = spiral_radius_function((x, y))
+                if r == 0.0:
+                    return np.nan  # DONE remember to change to np.nan when I go tree_maker_new_float
+                # NOTE: the final outside `% tau` is needed to get the spirals right # TODO why? # NOTE I removed it, add back in the %tau if results show it is needed
+                # return (np.arctan2(y, x) + spiral_factor * spiral_callable(r + spiral_preadd)) % tau
+                return np.arctan2(y, x) + spiral_factor * spiral_callable(abs(r + spiral_preadd))
+
+            circular_bands_callable = circular_bands_functions[circular_bands]
+
+            @njit(inline='always')
+            def circular_function(point0, point1):
+                x, y = sub_2d(point1, point0)
+                r = spiral_radius_function((x, y))
+                # NOTE Got rid of support for circular_bands_callable, which gets rid of the final outside %tau, see above note on `% tau`
+                # return circular_bands_callable(spiral_factor * spiral_callable(r + spiral_preadd))
+                return spiral_factor * spiral_callable(abs(r + spiral_preadd))
+
+            match p:
+                case 'radial':
+                    distance_function = spiral_angle_function
+                case 'circular':
+                    distance_function = circular_function
+                case _:
+                    assert False
+        case 'knight':
+            distance_function = get_knight_norm_distance
+        case 'wall':
+            assert False, 'Not supported, code outdated and not intended to function'
+            # The original 'radial', but it seems buggy, yet it looks cool so kept it as 'wall'
+            use_wall_algorithm = True
+            distance_function = angle_function
+        case 'spike':
+            assert False, 'Not supported, code outdated and broken'
+            spokes_count = 8
+
+            @njit(inline='always')
+            def distance_function(point0, point1):
+                x, y = sub_2d(point1, point0)
+                angle = np.arctan2(x, y)
+                angle_scale = np.random.random() * tau + angle * (spokes_count / 4 - 1)
+                return (
+                    np.abs(x * np.cos(angle_scale) - y * np.sin(angle_scale)) ** p
+                    + np.abs(x * np.sin(angle_scale) + y * np.cos(angle_scale)) ** p
+                )
+
+        case 'altered':
+            if altered_p is None:
+                altered_p = 1.0
+            assert isinstance(altered_p, float) and np.isfinite(altered_p)
+            assert altered_pretransform is None or pretransform is None
+            if altered_pretransform is None:
+                altered_pretransform = pretransform or 'identity'
+            assert altered_combiner is None or combiner is None
+            if altered_combiner is None:
+                altered_combiner = combiner
+            assert altered_combiner is not None
+            assert altered_posttransform is None or posttransform is None
+            if altered_posttransform is None:
+                altered_posttransform = posttransform or 'identity'
+
+            pretransform = altered_transform_functions[altered_pretransform]
+            combiner = altered_combiner_functions[altered_combiner]
+            posttransform = altered_transform_functions[altered_posttransform]
+
+            if altered_p == 1.0:
+
+                @njit(inline='always')
+                def value_function(point0, point1):
+                    x, y = sub_2d(point1, point0)
+                    x1, y1 = pretransform(abs(x)), pretransform(abs(y))
+                    z = combiner(x1, y1)
+                    z1 = posttransform(z)
+                    return float(z1)
+
+            else:
+
+                @njit(inline='always')
+                def value_function(point0, point1):
+                    x, y = sub_2d(point1, point0)
+                    x1, y1 = pretransform(abs(x) ** altered_p), pretransform(abs(y) ** altered_p)
+                    z = combiner(x1, y1)
+                    z1 = posttransform(z)
+                    return z1 ** (1 / altered_p)
+
+            distance_function = value_function
+        case _:
+            assert False
+
+    quantize_function = quantize_functions[quantize]
+
+    if all(item is None for item in (cloudy, cloudy0, cloudy1, cloudy2, cloudy3)):
+        cloudy_function = identity
+    elif cloudy is not None:
+
+        @njit(inline='always')
+        def cloudy_function(priority):
+            cloudy_range = abs(priority * cloudy)
+            return priority + np.random.uniform(-cloudy_range, cloudy_range)
+
+    elif cloudy0 is not None:
+
+        @njit(inline='always')
+        def cloudy_function(priority):
+            return priority + np.random.uniform(-cloudy0, cloudy0)
+
+    elif cloudy1 is not None:
+
+        @njit(inline='always')
+        def cloudy_function(priority):
+            return np.random.normal(priority, cloudy1)
+
+    elif cloudy2 is not None:
+
+        @njit(inline='always')
+        def cloudy_function(priority):
+            cloudy_range = abs(priority * cloudy2)
+            return np.random.normal(priority, cloudy_range)
+
+    elif cloudy3 is not None:
+
+        @njit(inline='always')
+        def cloudy_function(priority):
+            if priority == 0.0:
+                return 0.0
+            sign = np.sign(priority)
+            log_abs_priority = np.log(abs(priority))
+            return sign * np.random.lognormal(log_abs_priority, cloudy3)
+
+    @njit
+    def zoom_node_data_function(a):
+        grid = a.extra_data
+        each_node_origin = a.node_tags
+        start_node_reference = a.previous_node if a.previous_node != -1 else a.next_node
+        start_node = (
+            a.each_node_start_node[start_node_reference]
+            if original_start
+            else a.components.find(a.each_node_start_node[start_node_reference])
+        )
+        next_node = a.next_node
+        if use_circular_distance and start_node == next_node:
+            return np.nan
+        origin_array = each_node_origin[start_node]
+        origin = (origin_array[0], origin_array[1])
+        next_ = grid.unflatten_index(next_node)
+        next_ = divscalar_2d(next_, grid_zoom)
+        next_ = quantize_function(next_[0]), quantize_function(next_[1])
+        # origin should come pre zoomed
+        return distance_function(origin, next_)
+
+    @njit
+    def zoom_priority_function(a):
+        # print(a)
+
+        priority = 0.0
+        start_next_distance = a.next_node_data
+
+        previous_node = a.previous_node
+        i = 0
+        while i < previous_count:
+            if previous_node == -1:
+                break
+            start_previous_distance = a.previous_nodes_data[previous_node]
+            if np.isnan(start_previous_distance):
+                break
+            if use_circular_distance:
+                diff = (start_next_distance - start_previous_distance) % tau
+                priority += min(diff, tau - diff)
+            else:
+                priority += np.abs(start_next_distance - start_previous_distance)
+            i += 1
+            previous_node = a.each_node_previous_node[previous_node]
+        if i:
+            priority /= i if average_initial else previous_count
+        if invert_distance_diffs:
+            priority = -priority
+
+        priority = cloudy_function(priority)
+
+        if force_grow:
+            # grow_metric_p no longer supported # TODO support it again
+            if growth_metric_p is not None:
+                grid = a.extra_data
+                each_node_origin = a.node_tags
+                next_ = grid.unflatten_index(a.next_node)
+                # start = grid.unflatten_index(a.each_node_start_node[a.previous_node]) if a.previous_node != -1 else next_ # logic before using `origin`
+                start_node = a.each_node_start_node[a.previous_node] if a.previous_node != -1 else a.next_node
+                origin_array = each_node_origin[start_node]
+                origin = (origin_array[0], origin_array[1])
+                growth_measure = get_p_norm_distance(origin, next_, growth_metric_p)
+            else:
+                growth_measure = np.nan_to_num(start_next_distance, nan=0.0)
+            growth = force_grow * growth_measure
+            priority += growth
+
+        return priority, np.random.random_sample()
+
+    @njit
+    def zoom_priority_function_search_by_value(a):
+        # print(a)
+
+        start_next_distance = a.next_node_data
+        priority = start_next_distance
+
+        previous_node = a.previous_node
+        i = 0
+        while i < previous_count:
+            if previous_node == -1:
+                break
+            start_previous_distance = a.previous_nodes_data[previous_node]
+            if np.isnan(start_previous_distance):
+                break
+            priority += start_previous_distance
+            i += 1
+            previous_node = a.each_node_previous_node[previous_node]
+        if i and not use_circular_distance:
+            priority /= i + 1 if average_initial else previous_count + 1
+        if use_circular_distance:
+            priority %= tau
+        if invert_distance_diffs:
+            priority = -priority
+
+        priority = cloudy_function(priority)
+
+        if force_grow:
+            growth_measure = np.nan_to_num(start_next_distance, nan=0.0)
+            growth = force_grow * growth_measure
+            priority += growth
+
+        return priority, np.random.random_sample()
+
+    match search_by:
+        case 'similarity':
+            return zoom_node_data_function, zoom_priority_function
+        case 'value':
+            return zoom_node_data_function, zoom_priority_function_search_by_value
+        case _:
+            assert False
+
+
+def test_run():  # Not really tested anymore
+    size = 2
+    m, n = size, size
+    # set_seed(0)
+
+    empty = create_connected_2d_grid((m, n), 'four')
+    empty.graph.randomize_neighbors_orders()
+    tree = create_not_connected_2d_grid((m, n), 'four')
+
+    start_points = np.asarray(
+        (
+            # (0, 0),
+            # (m // 2, n // 2),
+            # (m // 2, n // 4),
+            # (m // 2, 3 * n // 4),
+        )
+    )
+    start_nodes = np.asarray([tree.flatten_index(start_points[i]) for i in range(len(start_points))])
+
+    start_nodes = np.random.randint(np.prod(tree.shape), size=5)
+
+    node_data_function, priority_function = get_zoom_functions(
+        p='radial',
+        force_grow=1.0,
+        growth_metric_p=2.0,
+        cloudy=1.0,
+        previous_count=2,
+        original_start=True,
+        initial_behavior='average',
+    )
+
+    search_order, *_ = make_undirected_tree_generalized_general(
+        graph=empty.graph,
+        start_nodes=start_nodes,
+        out_graph=tree.graph,
+        node_data_function=node_data_function,
+        priority_function=priority_function,
+        previous_count=2,
+        select_priority=0.5,
+        extra_data=tree,
+    )
+    print('hello')
+    print(stringify_grid(tree))
+    cycle = create_hamiltonian_cycle_grid_from_tree_grid(tree)
+    print('hello')
+    print(stringify_grid(cycle))
+    walk = get_hamiltonian_cycle_walk(cycle.graph)
+    print(walk)
+    print(search_order)
+
+
+# Don't need this, only had this when I didn't njit this logic and it was slow
+@cache
+def create_fixed_but_random_empty_graph(shape, connectivity):
+    set_seed(0)
+    empty = create_connected_2d_grid(shape, connectivity)
+    empty.graph.randomize_neighbors_orders()
+    return empty
+
+
+def clip(x, min_value, max_value):
+    return max(min_value, min(max_value, x))
+
+
+def get_clipper(min_value, max_value):
+    def clipper(x):
+        return clip(x, min_value, max_value)
+
+    return clipper
+
+
+@njit
+def construct_start_nodes(tree, starts):
+    return np.asarray([tree.flatten_index(coordinates) for coordinates in starts])
+
+
+@njit
+def construct_each_node_origin(tree, starts, start_nodes, matching_origins):
+    each_node_origin = np.empty((tree.shape[0] * tree.shape[1], 2), dtype=np.float64)
+    for i in range(len(starts)):
+        each_node_origin[start_nodes[i]] = matching_origins[i]
+    return each_node_origin
+
+
+def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
+    *,
+    tree_shape,
+    seed,
+    generate_cycle,
+    generate_tree=True,
+    connectivity=None,
+    starts_count=None,
+    starts=None,
+    origins=None,
+    select_priority=0,
+    **kwargs,
+):
+    info('enter tree_maker_new_high_float')
+    original_connectivity = connectivity
+    if connectivity is None:
+        connectivity = 'four'
+    assert isinstance(tree_shape, tuple) and len(tree_shape) == 2
+    assert isinstance(seed, int)
+    assert isinstance(generate_cycle, bool)
+    assert isinstance(generate_tree, bool)
+    if generate_cycle:
+        assert generate_tree
+    assert isinstance(connectivity, str)
+    assert starts_count is None or (isinstance(starts_count, int) and starts_count >= 1)
+    assert (
+        starts is None
+        or starts in 'nearest all border'.split()
+        or isinstance(starts, list)
+        and all(isinstance(coordinates, tuple) for coordinates in starts)
+        and all(len(coordinates) == 2 for coordinates in starts)
+        and all(isinstance(x, int) and isinstance(y, int) for x, y in starts)
+    )
+    assert (
+        origins is None
+        or origins in 'match bounds'.split()
+        or isinstance(origins, list)
+        and all(isinstance(coordinates, tuple) for coordinates in origins)
+        and all(len(coordinates) == 2 for coordinates in origins)
+    )
+    assert isinstance(select_priority, (int, float))
+
+    if starts is None and origins is None and starts_count is None:
+        starts_count = 1
+    if starts_count == 1:
+        assert 'original_start' not in kwargs
+
+    assert not (
+        isinstance(select_priority, float) and select_priority in (0.0, 1.0)
+    ), 'Use 0 and -1 for front and back select_priority'
+
+    if connectivity != 'four':
+        assert not generate_cycle
+
+    m, n = tree_shape
+    empty = create_connected_2d_grid(tree_shape, connectivity)
+    tree = create_not_connected_2d_grid(tree_shape, connectivity)
+    set_seed(seed + 1)
+    empty.graph.randomize_neighbors_orders()
+
+    all_start = False
+    if starts_count is not None:
+        set_seed(seed)
+        start_nodes = np.random.randint(np.prod(tree.shape), size=starts_count)
+        each_node_origin = np.empty((np.prod(tree.shape), 2), dtype=np.float64)
+        for i in range(len(start_nodes)):
+            each_node_origin[start_nodes[i]] = tree.unflatten_index(start_nodes[i])
+        use_special_algorithm = starts_count == 1
+    else:
+        assert origins is not None
+        if isinstance(starts, str) and starts != 'nearest':
+            match starts:
+                case 'all':
+                    assert isinstance(origins, list) and len(origins) == 1
+                    all_start = True
+                    starts = np.indices((m, n)).reshape(2, -1).T
+                case 'border':  # Used to be 'boundary'
+                    assert isinstance(origins, list) and len(origins) == 1 or origins == 'match'
+                    starts = get_rectangle_perimeter_coordinates(m, n)
+                case _:
+                    assert False
+            if origins == 'match':
+                matching_origins = starts
+            else:
+                assert len(origins) == 1
+                matching_origins = np.broadcast_to(origins, (len(starts), 2))
+        elif starts is None or starts == 'nearest':
+            if origins == 'bounds':
+                origins = [(0, 0), (0, n), (m, n), (m, 0)]
+            starts_and_origins = []
+            for origin in origins:
+                assert isinstance(origin, tuple) and len(origin) == 2
+                grid_coordinates_grid = []
+                for coordinate, bound in zip(origin, (m - 1, n - 1)):
+                    grid_coordinate_set = set()
+                    if isinstance(coordinate, float):
+                        assert coordinate % 1.0 != 0.0, "Use int instead of float for perfectly integer coordinates"
+                    grid_coordinate_set.add(clip(math.floor(coordinate), 0, bound))
+                    grid_coordinate_set.add(clip(math.ceil(coordinate), 0, bound))
+                    grid_coordinates_grid.append(tuple(grid_coordinate_set))
+                start_grid_coordinates = list(product(*grid_coordinates_grid))
+                starts_and_origins.extend(zip(start_grid_coordinates, [origin] * len(start_grid_coordinates)))
+            starts, matching_origins = zip(*starts_and_origins)
+        elif origins == 'match':
+            matching_origins = starts  # NOTE not a copy
+        else:
+            assert isinstance(origins, list) and len(origins) == 1
+            matching_origins = origins * len(starts)
+        start_nodes = construct_start_nodes(tree, starts)
+        each_node_origin = construct_each_node_origin(tree, starts, start_nodes, matching_origins)
+        use_special_algorithm = len(origins) == 1
+    if all_start:
+        assert kwargs['search_by'] == 'value'
+        assert original_connectivity is None
+    info(f'{start_nodes = }')
+
+    grid_zoom = kwargs.get('grid_zoom', 1)
+    info(f'{grid_zoom = }')
+    each_node_origin /= grid_zoom
+
+    zoom_node_data_function, original_zoom_priority_function = get_zoom_functions(**kwargs)
+    if isinstance(select_priority, numbers.Integral) and select_priority == -1:
+
+        # TODO Try to make it so we don't always have to recompile this function
+        @njit(inline='always')
+        def inverted_zoom_priority_function(a):
+            p0, p1 = original_zoom_priority_function(a)
+            return -p0, -p1
+
+        zoom_priority_function = inverted_zoom_priority_function
+        select_priority = 0
+    else:
+        zoom_priority_function = original_zoom_priority_function
+
+    # Special is used for when the node_data_function does not depend on the previous node.
+    # General is used when the node_data_function depends on the previous node.
+    set_seed(seed + 2)
+    if use_special_algorithm:
+        info('special')
+        the_function = make_undirected_tree_generalized_special
+    else:
+        info('general')
+        the_function = make_undirected_tree_generalized_general
+    info(f'{generate_tree = }')
+    search, each_node_previous_node, each_node_start_node, previous_nodes_data = the_function(
+        graph=empty.graph,
+        start_nodes=start_nodes,
+        node_tags=each_node_origin,
+        out_graph=tree.graph,
+        node_data_function=zoom_node_data_function,
+        priority_function=zoom_priority_function,
+        select_priority=select_priority,
+        extra_data=tree,
+        update_graph=generate_tree,
+        all_start=all_start,
+    )
+    info('done tree')
+    if generate_cycle:
+        info('generate cycle')
+        cycle = create_hamiltonian_cycle_grid_from_tree_grid(tree)
+        info('done generate cycle')
+    else:
+        cycle = None
+    return search, tree, cycle, each_node_previous_node, each_node_start_node, previous_nodes_data
+
+
+info = null

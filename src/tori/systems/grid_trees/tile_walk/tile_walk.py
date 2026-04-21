@@ -1,0 +1,182 @@
+import numba as nb
+import numpy as np
+from numba import njit
+from numba.typed import List
+from tori.core.structures.queue import get_array_queue_with_min_0d_items_jitclass
+from tori.core.base import is_power_of_two, null_njit, prod_njit
+
+QueueWithMin0 = get_array_queue_with_min_0d_items_jitclass(nb.int64)
+
+
+def njitify_list(a):
+    if isinstance(a, list):
+        return List(njitify_list(b) for b in a)
+    else:
+        return a
+
+
+@njit
+def make_mosaic_walk_helper(grid_walk, tile_shapes, is_circular):
+    assert list(tile_shapes[-1]) == [(1, 1)]
+    grid_size = len(grid_walk)
+    tile_map = np.zeros((grid_size, 2, 2), dtype=np.int64)
+    tile_check = np.zeros(grid_size, dtype=np.bool_)
+    for tile_shape_set in tile_shapes:
+        tile_size = prod_njit(tile_shape_set[0])
+        for tile_shape in tile_shape_set:
+            assert isinstance(tile_shape, tuple)
+            assert len(tile_shape) == 2
+            assert prod_njit(tile_shape) == tile_size
+
+        window_0_min = QueueWithMin0(tile_size)
+        window_0_max = QueueWithMin0(tile_size)
+        window_1_min = QueueWithMin0(tile_size)
+        window_1_max = QueueWithMin0(tile_size)
+
+        def clear():
+            window_0_min.clear()
+            window_0_max.clear()
+            window_1_min.clear()
+            window_1_max.clear()
+
+        def enqueue(i):
+            debug('enqueue', i, tile_check[i])
+            if tile_check[i]:
+                clear()
+                return
+            cell = grid_walk[i]
+            window_0_min.enqueue(cell[0])
+            window_0_max.enqueue(-cell[0])
+            window_1_min.enqueue(cell[1])
+            window_1_max.enqueue(-cell[1])
+
+        def dequeue():
+            window_0_min.dequeue()
+            window_0_max.dequeue()
+            window_1_min.dequeue()
+            window_1_max.dequeue()
+
+        def get():
+            return (
+                window_0_min.get_min(),
+                -window_0_max.get_min(),
+                window_1_min.get_min(),
+                -window_1_max.get_min(),
+            )
+
+        def len_():
+            return len(window_0_min)
+
+        if is_circular:
+            for i in range(-tile_size, 0):
+                enqueue(i)
+        for i in range(grid_size):
+            debug(i, len_())
+            if len_() == tile_size:
+                dequeue()
+            enqueue(i)
+            if len_() == tile_size:
+                debug('hello', i)
+                _0_min, _0_max, _1_min, _1_max = get()
+                window_shape = _0_max - _0_min + 1, _1_max - _1_min + 1
+                debug('window_shape', window_shape)
+                debug('window', _0_min, _0_max, _1_min, _1_max)
+                for tile_shape in tile_shape_set:
+                    if window_shape == tile_shape:
+                        for j in range(i, i - tile_size, -1):
+                            tile_map[j, 0] = _0_min, _1_min
+                            tile_map[j, 1] = _0_max + 1, _1_max + 1
+                            tile_check[j] = True
+                        clear()
+                        break
+            debug(i, tile_check)
+    # TODO make it more efficient when the tile_shape is just (1, 1)
+
+    return tile_map
+
+
+def make_mosaic_walk(grid_walk, tile_shapes, is_circular):
+    return make_mosaic_walk_helper(grid_walk, njitify_list(tile_shapes), is_circular)
+
+
+@njit
+def remove_consecutive_duplicates(arr):
+    """
+    Removes consecutive duplicate (2, 2) sub-arrays from a (n, 2, 2) array,
+    performing the filtering operation in-place (destructive) on the input array.
+
+    The function overwrites the initial elements of the input array with the
+    unique sequence and returns a view (slice) of the original array containing
+    only the result.
+
+    Parameters:
+    arr (numpy.ndarray): The input array of shape (n, 2, 2). This array will be modified.
+
+    Returns:
+    numpy.ndarray: A view (slice) of the original array with consecutive duplicates removed.
+    """
+    n = arr.shape[0]
+
+    # Handle trivial cases (0 or 1 elements)
+    if n <= 1:
+        return arr
+
+    # The first element (arr[0]) is always the start of the unique sequence.
+    # write_idx tracks the index where the next unique element will be stored.
+    write_idx = 1
+
+    # Step 1: Remove non-cyclic consecutive duplicates in-place.
+    # Iterate from the second element (read_idx = 1) of the input array.
+    for read_idx in range(1, n):
+        # Compare arr[read_idx] (current element to check) with arr[write_idx - 1]
+        # (the last confirmed unique element stored in the front of the array).
+        is_equal = np.all(arr[read_idx] == arr[write_idx - 1])
+
+        if not is_equal:
+            # Found a new unique consecutive element. Copy it forward.
+            # This overwrites any duplicate elements that were previously stored at arr[write_idx].
+            arr[write_idx] = arr[read_idx]
+            write_idx += 1
+
+    # At this point, arr[:write_idx] holds the non-cyclic unique elements.
+
+    # Step 2: Handle the cyclic duplicate check.
+    m = write_idx
+    if m > 1:
+        # Check if the first stored element (arr[0]) and the last stored element
+        # (arr[m - 1]) are the same.
+        is_cyclic_duplicate = np.all(arr[0] == arr[m - 1])
+
+        if is_cyclic_duplicate:
+            # If true, the last stored element is a redundant duplicate in the cycle.
+            final_size = m - 1
+        else:
+            final_size = m
+    else:
+        # m <= 1 (all original elements were identical)
+        final_size = m
+
+    # Step 3: Return a slice (view) of the original array containing the result.
+    return arr[:final_size]
+
+
+def make_all_rectangles(max_side_length):
+    rectangles = {}
+    for height in range(1, max_side_length + 1):
+        for width in range(1, max_side_length + 1):
+            rectangles.setdefault(height * width, []).append((height, width))
+    return [rectangles for size, rectangles in sorted(rectangles.items(), reverse=True)]
+
+
+def make_all_squares_then_rectangles(max_side_length):
+    rectangles = {}
+    for height in range(1, max_side_length + 1):
+        for width in range(1, max_side_length + 1):
+            if height == 1 == width:
+                continue
+            is_square = height == width
+            rectangles.setdefault((is_square, height * width), []).append((height, width))
+    return [rectangles for key, rectangles in sorted(rectangles.items(), reverse=True)] + [[(1, 1)]]
+
+
+debug = null_njit
