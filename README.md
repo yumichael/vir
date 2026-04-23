@@ -26,15 +26,23 @@ When this repo is open as a VS Code workspace, VS Code handles this automaticall
 
 ## Notebooks
 
-Install the recommended VS Code extensions (prompted on first open, or via the Extensions panel).
+`.ipynb` files are gitignored. The `.py` percent-format file is the source of truth and the only thing committed. Jupytext pairs them — edits to either file sync to the other automatically.
 
-`.ipynb` files are gitignored. The `.py` percent-format file is the source of truth and the only thing committed.
+**VS Code:** Install the recommended extensions (prompted on first open, or via the Extensions panel). The Jupytext extension renders `.py` files as live notebooks with full image/output display, and the Ruff extension formats each cell on save.
+
+**JupyterLab:**
+
+```sh
+uv run jupyter lab
+```
+
+Open any `.py` file in `studio/` — Jupytext's server extension (installed with dev dependencies) renders it as a notebook and syncs changes back to `.py` on save. Format-on-save is not automatic; run `uv run ruff format <file>.py` before committing.
 
 **Daily workflow:**
 
-1. Open the `.py` file in VS Code — the Jupytext extension renders it as a live notebook with full image/output display.
-2. Work normally: run cells, view images, iterate. Ruff formats each cell on save.
-3. When done, commit the `.py`. The `.ipynb` (with outputs) stays local and git never sees it.
+1. Open a `.py` notebook file in VS Code or JupyterLab.
+2. Run cells, view outputs, iterate.
+3. Commit the `.py`. The `.ipynb` stays local and git never sees it.
 
 **Creating a new notebook:** create a `.py` file with a percent-format header:
 

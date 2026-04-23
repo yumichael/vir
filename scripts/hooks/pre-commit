@@ -16,6 +16,9 @@ fi
 
 failed=0
 for f in "${files[@]}"; do
+  if ! git show ":$f" | uv run ruff format --check --stdin-filename "$f" -; then
+    failed=1
+  fi
   if ! git show ":$f" | uv run ruff check --stdin-filename "$f" -; then
     failed=1
   fi
