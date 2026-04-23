@@ -4,6 +4,7 @@
     "ms-python.python",
     "ms-toolsai.jupyter",
     "congyiwu.vscode-jupytext",
+    "caenrigen.jupytext-sync",
     "tamasfe.even-better-toml"
   ]
 }
