@@ -10,7 +10,17 @@ Requires [uv](https://docs.astral.sh/uv/).
 sh setup-dev.sh
 ```
 
-This installs dependencies and pre-commit hooks:
+This installs dependencies and git pre-commit hooks (run once after cloning — not needed on subsequent terminal sessions). `uv` is the only global requirement; everything else, including `pre-commit` and `ruff`, runs through it.
+
+The hooks use `uv run` internally, so they work correctly regardless of whether the venv is activated when you commit.
+
+The `.venv` environment must be active in any terminal session working with this repo (running scripts, tests, or CLI tools) for things to work correctly:
+
+```sh
+source .venv/bin/activate
+```
+
+When this repo is open as a VS Code workspace, VS Code handles this automatically — it activates `.venv` in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`) and uses `.venv/bin/python` as the interpreter (configured in `.vscode/settings.json`).
 
 - **ruff format --check** / **ruff check** — rejects commits with unformatted or unlinted Python files outside `archives/`.
 

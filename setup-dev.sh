@@ -14,6 +14,14 @@ echo "Setting up dev environment..."
 uv sync --extra dev
 
 echo "Installing pre-commit hooks..."
-uv run pre-commit install
+# Write the hook directly using `uv run` rather than `pre-commit install`.
+# This avoids the need for pre-commit to be on PATH or the venv to be activated
+# when git invokes the hook.
+mkdir -p .git/hooks
+cat > .git/hooks/pre-commit << 'EOF'
+#!/usr/bin/env sh
+uv run python -m pre_commit run --hook-stage pre-commit
+EOF
+chmod +x .git/hooks/pre-commit
 
 echo "Done. Git hooks installed."
