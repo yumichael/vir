@@ -4,6 +4,10 @@
 
 set -e
 
+# Unset VIRTUAL_ENV so uv doesn't warn about a stale activated environment
+# from a different project leaking in via the shell.
+unset VIRTUAL_ENV
+
 command -v uv >/dev/null 2>&1 || {
   echo "Error: uv is required but not installed."
   echo "Install from: https://docs.astral.sh/uv/"
@@ -20,6 +24,7 @@ echo "Installing pre-commit hooks..."
 mkdir -p .git/hooks
 cat > .git/hooks/pre-commit << 'EOF'
 #!/usr/bin/env sh
+unset VIRTUAL_ENV
 uv run python -m pre_commit run --hook-stage pre-commit
 EOF
 chmod +x .git/hooks/pre-commit
