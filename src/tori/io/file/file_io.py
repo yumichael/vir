@@ -1,8 +1,7 @@
 def get_float_alias(value):
-    for num, den in (
-        [(1, 3), (2, 3), (1, 6), (5, 6), (1, 9), (2, 9), (4, 9), (5, 9), (7, 9), (8, 9)]
-        + [(num, 7) for num in range(1, 7)]
-    ):
+    for num, den in [(1, 3), (2, 3), (1, 6), (5, 6), (1, 9), (2, 9), (4, 9), (5, 9), (7, 9), (8, 9)] + [
+        (num, 7) for num in range(1, 7)
+    ]:
         if value == num / den:
             return f'{num}@{den}'
     return repr(value)

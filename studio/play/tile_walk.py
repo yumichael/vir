@@ -23,9 +23,7 @@ sys.path.append("../src")
 from imports import *
 
 # %%
-output_root = Path(
-    '~/gdrive/archive/art/rainbow_smoke output/tile_walk'
-)
+output_root = Path('~/gdrive/archive/art/rainbow_smoke output/tile_walk')
 
 # %%
 grid_walk = np.asarray(

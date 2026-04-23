@@ -60,12 +60,14 @@ def get_graph_jitclass(count_type):
             return self.nodes_count
 
         def __str__(self):
-            return f'<{', '.join(
-                [
-                    f'{node}: {stringify_1d_array(self.neighbors_array[node][:self.neighbor_counts[node]])}'
-                    for node in range(self.nodes_count)
-                ]
-            )}>'
+            return f'<{
+                ', '.join(
+                    [
+                        f'{node}: {stringify_1d_array(self.neighbors_array[node][: self.neighbor_counts[node]])}'
+                        for node in range(self.nodes_count)
+                    ]
+                )
+            }>'
 
     return Graph
 

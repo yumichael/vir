@@ -463,7 +463,7 @@ if __name__ == "__main__":
     record = np.zeros(len(w_correctness), dtype=np.int64)
     t0 = time.time()
     correctness_func(rng, 100, w_correctness, 50, record)  # Warmup
-    print(f"Compilation finished in {time.time()-t0:.4f}s")
+    print(f"Compilation finished in {time.time() - t0:.4f}s")
 
     n_ops = 10_000
     record = np.zeros(len(w_correctness), dtype=np.int64)
@@ -498,4 +498,4 @@ if __name__ == "__main__":
         benchmark_func(rng, n_ops, w_benchmark, 4096 * 4, record)
         print("Operation counts:", record)
         assert sum(record) == n_ops
-        print(f"Benchmark finished in {time.time()-t0:.4f}s")
+        print(f"Benchmark finished in {time.time() - t0:.4f}s")

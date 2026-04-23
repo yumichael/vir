@@ -12,9 +12,9 @@ class AliasedValue(tuple):
 def AliasedValues(*args):
     def iter_():
         for value in args:
-            assert not isinstance(
-                value, AliasedValue
-            ), 'A value tuple inside AliasedValues already implicitly denotes an AliasedValue, no need to express that it is an AliasedValue explicitly'
+            assert not isinstance(value, AliasedValue), (
+                'A value tuple inside AliasedValues already implicitly denotes an AliasedValue, no need to express that it is an AliasedValue explicitly'
+            )
             yield AliasedValue(*value)
 
     return tuple(iter_())
@@ -107,15 +107,15 @@ class ParameterHelper:
         }
 
     def get_canonical_name(self, parameter_alias):
-        assert (
-            parameter_alias in self.alias_to_parameter_names
-        ), 'Given parameter_alias does not match any alias for a parameter name'
+        assert parameter_alias in self.alias_to_parameter_names, (
+            'Given parameter_alias does not match any alias for a parameter name'
+        )
         return self.alias_to_parameter_names[parameter_alias]
 
     def get_alias_name(self, parameter_alias):
-        assert (
-            parameter_alias in self.alias_to_parameter_names
-        ), 'Given parameter_alias does not match any alias for a parameter name'
+        assert parameter_alias in self.alias_to_parameter_names, (
+            'Given parameter_alias does not match any alias for a parameter name'
+        )
         name = self.alias_to_parameter_names[parameter_alias]
         data = self.specs[name]
         return data['aliases'][0] if data['aliases'] else name

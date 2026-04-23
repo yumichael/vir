@@ -41,8 +41,14 @@ UNFILLED = -1
 
 @njit
 def choose_frontier_node(
-    rng, canvas, paint, neighbor_counts, boundary_node,
-    frontier_nodes_buffer, frontier_neighbor_counts_buffer, frontier_choice_power,
+    rng,
+    canvas,
+    paint,
+    neighbor_counts,
+    boundary_node,
+    frontier_nodes_buffer,
+    frontier_neighbor_counts_buffer,
+    frontier_choice_power,
 ):
     graph = canvas.graph
     frontier_nodes_count = 0
@@ -65,6 +71,7 @@ def classic_growth_internal_factory(*, count_type, color_channel_type, algorithm
 
     match algorithm_name:
         case 'minimum_neighbor_ordered_colors':
+
             @njit
             def grow_minimum_neighbor_ordered_colors(*, rng, canvas, paint, starts, colors):
                 graph = canvas.graph
@@ -98,8 +105,11 @@ def classic_growth_internal_factory(*, count_type, color_channel_type, algorithm
                     color = colors[color_index]
                     _, closest_color_node = boundary.nearest(color)
                     node = choose_frontier_node(
-                        rng=rng, canvas=canvas, paint=paint,
-                        neighbor_counts=neighbor_counts, boundary_node=closest_color_node,
+                        rng=rng,
+                        canvas=canvas,
+                        paint=paint,
+                        neighbor_counts=neighbor_counts,
+                        boundary_node=closest_color_node,
                         frontier_nodes_buffer=frontier_nodes_buffer,
                         frontier_neighbor_counts_buffer=frontier_neighbor_counts_buffer,
                         frontier_choice_power=frontier_choice_power,

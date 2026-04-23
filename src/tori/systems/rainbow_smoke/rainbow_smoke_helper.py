@@ -31,21 +31,29 @@ class ColorTranslations:
 def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuffle, rng_gray_hues, hue_offset):
     if color_order.startswith('sf_') or color_order.startswith('sf~_'):
         has_shuffle_secondary_key = color_order.startswith('sf~_')
-        color_order = color_order[color_order.index('_') + 1:]
+        color_order = color_order[color_order.index('_') + 1 :]
         assert len(color_order) == 4 and color_order[2] == ';'
         start_color, end_color, _, orientation_str = color_order
         start_end = []
         max_coordinate = 255
         for corner_color in start_color, end_color:
             match corner_color:
-                case 'r': corner = (max_coordinate, 0, 0)
-                case 'g': corner = (0, max_coordinate, 0)
-                case 'b': corner = (0, 0, max_coordinate)
-                case 'c': corner = (0, max_coordinate, max_coordinate)
-                case 'm': corner = (max_coordinate, 0, max_coordinate)
-                case 'y': corner = (max_coordinate, max_coordinate, 0)
-                case 'k': corner = (0, 0, 0)
-                case 'w': corner = (max_coordinate, max_coordinate, max_coordinate)
+                case 'r':
+                    corner = (max_coordinate, 0, 0)
+                case 'g':
+                    corner = (0, max_coordinate, 0)
+                case 'b':
+                    corner = (0, 0, max_coordinate)
+                case 'c':
+                    corner = (0, max_coordinate, max_coordinate)
+                case 'm':
+                    corner = (max_coordinate, 0, max_coordinate)
+                case 'y':
+                    corner = (max_coordinate, max_coordinate, 0)
+                case 'k':
+                    corner = (0, 0, 0)
+                case 'w':
+                    corner = (max_coordinate, max_coordinate, max_coordinate)
             start_end.append(corner)
         assert orientation_str in ('0', '1')
         canonical_hilbert_walk = get_hilbert_walk(bits=8, dims=3)
@@ -61,7 +69,7 @@ def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuff
             color_keys.append(rng_color_shuffle.permutation(np.arange(len(colors.rgb))))
         color_reorder = np.lexsort(color_keys[::-1])
     elif color_order.startswith('ok_'):
-        color_order = color_order[color_order.index('_') + 1:]
+        color_order = color_order[color_order.index('_') + 1 :]
         assert Counter(color_order) <= Counter('labLABlchLCH~')
         assert color_order not in ['h', 'H']
         if not colors.oklab:
@@ -75,6 +83,7 @@ def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuff
             colors.oklch[..., 2] -= hue_offset
             colors.oklch[..., 2] %= 1.0
         shuffled_order = rng_color_shuffle.permutation(np.arange(len(colors.rgb)))
+
         def get_sort_key(ss):
             if ss in 'labLAB':
                 k = colors.oklab[..., 'lab'.index(ss.lower())]
@@ -85,9 +94,10 @@ def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuff
             else:
                 assert False
             return k * -1 if ss.isupper() else k
+
         color_reorder = np.lexsort([get_sort_key(ss) for ss in color_order[::-1]])
     elif color_order.startswith('_'):
-        color_order = color_order[color_order.index('_') + 1:]
+        color_order = color_order[color_order.index('_') + 1 :]
         assert Counter(color_order) <= Counter('rgbRGBhsvHSVctlCTL~')
         if len(color_order) < 3:
             assert color_order[-1] == '~'
@@ -100,6 +110,7 @@ def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuff
         if any(ss in 'ctlCTL' for ss in color_order):
             colors.ctl = colors.ctl or rgb_to_csl(colors.rgb)
         shuffled_order = rng_color_shuffle.permutation(np.arange(len(colors.rgb)))
+
         def get_sort_key(ss):
             if ss in 'rgbRGB':
                 k = colors.rgb[..., 'rgb'.index(ss.lower())]
@@ -112,6 +123,7 @@ def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuff
             else:
                 assert False
             return k * -1 if ss.isupper() else k
+
         color_reorder = np.lexsort([get_sort_key(ss) for ss in color_order[::-1]])
     else:
         assert False, 'Please append _ to color order if using RGB/HSV values'
@@ -135,7 +147,7 @@ def remove_duplicates(array):
 def get_canvas_placements(start, *, canvas, rng):
     border_prefixes = ('b_',)
     if any(start.startswith(p) for p in border_prefixes):
-        start = start[start.index('_') + 1:]
+        start = start[start.index('_') + 1 :]
         shuffle_flag = False
         if '~' in start:
             assert start.rindex('~') == 0

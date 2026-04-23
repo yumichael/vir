@@ -816,9 +816,9 @@ def get_zoom_functions(
             distance_function = make_get_p_norm_distance(p)
         case 'radial' | 'circular':
             use_circular_distance = True
-            assert (
-                search_by == 'value' and not average_initial or search_by == 'similarity'
-            ), 'Cannot average values if values represent circular values'
+            assert search_by == 'value' and not average_initial or search_by == 'similarity', (
+                'Cannot average values if values represent circular values'
+            )
 
             if p == 'circular':
                 if scaling_factor is None:
@@ -1233,9 +1233,9 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
     if starts_count == 1:
         assert 'original_start' not in kwargs
 
-    assert not (
-        isinstance(select_priority, float) and select_priority in (0.0, 1.0)
-    ), 'Use 0 and -1 for front and back select_priority'
+    assert not (isinstance(select_priority, float) and select_priority in (0.0, 1.0)), (
+        'Use 0 and -1 for front and back select_priority'
+    )
 
     if connectivity != 'four':
         assert not generate_cycle
@@ -1308,7 +1308,6 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
 
     zoom_node_data_function, original_zoom_priority_function = get_zoom_functions(**kwargs)
     if isinstance(select_priority, numbers.Integral) and select_priority == -1:
-
         # TODO Try to make it so we don't always have to recompile this function
         @njit(inline='always')
         def inverted_zoom_priority_function(a):

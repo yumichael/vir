@@ -46,10 +46,7 @@ def get_colorspace_cycle_color_walks(seed, rgb_colors, wraps):
     set_seed(seed)
     keys = np.random.random(len(rgb_colors))
     rgb_colors = rgb_colors[np.lexsort([keys])]
-    is_gray = (
-        (rgb_colors[..., 0] == rgb_colors[..., 1]) &
-        (rgb_colors[..., 1] == rgb_colors[..., 2])
-    )
+    is_gray = (rgb_colors[..., 0] == rgb_colors[..., 1]) & (rgb_colors[..., 1] == rgb_colors[..., 2])
     output = {}
     xyz = colour.sRGB_to_XYZ(rgb_colors)
     oklab = colour.XYZ_to_Oklab(xyz)
@@ -58,9 +55,7 @@ def get_colorspace_cycle_color_walks(seed, rgb_colors, wraps):
     for wrap in wraps:
         wrap_indices = np.random.randint(wrap, size=len(rgb_colors))
         oklch_wrapped = np.concatenate((oklch, wrap_indices[..., None]), axis=-1)
-        output[f'okh{wrap if wrap > 1 else ""}'] = sort_colors_generalized(
-            rgb_colors, oklch_wrapped, [3, 2]
-        )
+        output[f'okh{wrap if wrap > 1 else ""}'] = sort_colors_generalized(rgb_colors, oklch_wrapped, [3, 2])
     for key, walk in output.items():
         shift = np.random.randint(len(rgb_colors))
         output[key] = np.roll(walk, shift=shift, axis=0)
@@ -77,6 +72,7 @@ def create_full_colorspace_cycle_color_walks(wraps):
 
 def upscale_image(image_path, scale_factor, output_path):
     from PIL import Image
+
     with Image.open(image_path) as img:
         w, h = img.size
         upscaled = img.resize((w * scale_factor, h * scale_factor), Image.NEAREST)

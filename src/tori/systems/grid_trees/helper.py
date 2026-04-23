@@ -46,8 +46,10 @@ def diamond_transform(img):
     rows_h, cols_h = np.indices((H, W - 1))
     rows_v, cols_v = np.indices((H - 1, W))
     offset = H - 1
-    u_h = rows_h + cols_h;  v_h = cols_h - rows_h + offset
-    u_v = rows_v + cols_v;  v_v = cols_v - rows_v + offset - 1
+    u_h = rows_h + cols_h
+    v_h = cols_h - rows_h + offset
+    u_v = rows_v + cols_v
+    v_v = cols_v - rows_v + offset - 1
     out_size = H + W - 2
     if out_size <= 0:
         return np.zeros((0, 0), dtype=img.dtype)
@@ -60,12 +62,18 @@ def diamond_transform(img):
 
 
 def get_rectangle_perimeter_coordinates(m, n):
-    top    = np.stack([np.zeros(n, dtype=int), np.arange(n)], axis=1)
-    right  = np.stack([np.arange(1, m), np.full(m - 1, n - 1, dtype=int)], axis=1)
-    bottom = (np.stack([np.full(n - 1, m - 1, dtype=int), np.arange(n - 2, -1, -1)], axis=1)
-              if m > 1 else np.empty((0, 2), dtype=int))
-    left   = (np.stack([np.arange(m - 2, 0, -1), np.zeros(m - 2, dtype=int)], axis=1)
-              if n > 1 else np.empty((0, 2), dtype=int))
+    top = np.stack([np.zeros(n, dtype=int), np.arange(n)], axis=1)
+    right = np.stack([np.arange(1, m), np.full(m - 1, n - 1, dtype=int)], axis=1)
+    bottom = (
+        np.stack([np.full(n - 1, m - 1, dtype=int), np.arange(n - 2, -1, -1)], axis=1)
+        if m > 1
+        else np.empty((0, 2), dtype=int)
+    )
+    left = (
+        np.stack([np.arange(m - 2, 0, -1), np.zeros(m - 2, dtype=int)], axis=1)
+        if n > 1
+        else np.empty((0, 2), dtype=int)
+    )
     return np.concatenate([top, right, bottom, left], axis=0)
 
 
@@ -83,23 +91,35 @@ def generate_spiral_coordinates(rect_bounds, start_corner, clockwise, out):
         while idx < total_points and min_r <= max_r and min_c <= max_c:
             if phase == 0:
                 for c in range(min_c, max_c + 1):
-                    if idx >= total_points: break
-                    result[idx, 0] = min_r; result[idx, 1] = c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = min_r
+                    result[idx, 1] = c
+                    idx += 1
                 min_r += 1
             elif phase == 1:
                 for r in range(min_r, max_r + 1):
-                    if idx >= total_points: break
-                    result[idx, 0] = r; result[idx, 1] = max_c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = max_c
+                    idx += 1
                 max_c -= 1
             elif phase == 2:
                 for c in range(max_c, min_c - 1, -1):
-                    if idx >= total_points: break
-                    result[idx, 0] = max_r; result[idx, 1] = c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = max_r
+                    result[idx, 1] = c
+                    idx += 1
                 max_r -= 1
             elif phase == 3:
                 for r in range(max_r, min_r - 1, -1):
-                    if idx >= total_points: break
-                    result[idx, 0] = r; result[idx, 1] = min_c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = min_c
+                    idx += 1
                 min_c += 1
             phase = (phase + 1) % 4
     else:
@@ -107,23 +127,35 @@ def generate_spiral_coordinates(rect_bounds, start_corner, clockwise, out):
         while idx < total_points and min_r <= max_r and min_c <= max_c:
             if phase == 0:
                 for r in range(min_r, max_r + 1):
-                    if idx >= total_points: break
-                    result[idx, 0] = r; result[idx, 1] = min_c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = min_c
+                    idx += 1
                 min_c += 1
             elif phase == 1:
                 for c in range(min_c, max_c + 1):
-                    if idx >= total_points: break
-                    result[idx, 0] = max_r; result[idx, 1] = c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = max_r
+                    result[idx, 1] = c
+                    idx += 1
                 max_r -= 1
             elif phase == 2:
                 for r in range(max_r, min_r - 1, -1):
-                    if idx >= total_points: break
-                    result[idx, 0] = r; result[idx, 1] = max_c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = max_c
+                    idx += 1
                 max_c -= 1
             elif phase == 3:
                 for c in range(max_c, min_c - 1, -1):
-                    if idx >= total_points: break
-                    result[idx, 0] = min_r; result[idx, 1] = c; idx += 1
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = min_r
+                    result[idx, 1] = c
+                    idx += 1
                 min_r += 1
             phase = (phase + 1) % 4
     return result

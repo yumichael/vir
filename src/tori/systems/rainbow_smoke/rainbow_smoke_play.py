@@ -53,16 +53,27 @@ classic_growth_specs = ParameterHelper(
         connectivity=dict(
             alias='g',
             values=AliasedValues(
-                ('four', 'f'), ('eight', 'e'), ('knight', 'k'), ('cross2', 'c'),
-                ('target', 't'), ('knight_3_2', 'k32'), ('knight_4_1', 'k41'),
-                ('knight_4_3', 'k43'), ('knight_5_2', 'k52'), ('knight_5_4', 'k54'),
-            ) + tuple(neighborhoods.keys()),
+                ('four', 'f'),
+                ('eight', 'e'),
+                ('knight', 'k'),
+                ('cross2', 'c'),
+                ('target', 't'),
+                ('knight_3_2', 'k32'),
+                ('knight_4_1', 'k41'),
+                ('knight_4_3', 'k43'),
+                ('knight_5_2', 'k52'),
+                ('knight_5_4', 'k54'),
+            )
+            + tuple(neighborhoods.keys()),
             default='four',
         ),
         color_set=dict(alias='c', values=('allrgb',), default='allrgb'),
         frontier_choice_power=dict(
-            alias='fcp', type=float, allow=lambda fcp: True,
-            values=AliasedValues((0.0, 0)), default=inf,
+            alias='fcp',
+            type=float,
+            allow=lambda fcp: True,
+            values=AliasedValues((0.0, 0)),
+            default=inf,
         ),
         color_order=dict(alias=('o', 'co'), type=str, default='*'),
         colorspace=dict(
@@ -70,22 +81,30 @@ classic_growth_specs = ParameterHelper(
             values=AliasedValues(('rgb', 0), ('oklab', 1)),
         ),
         hue_offset=dict(
-            alias='h', type=int | float,
+            alias='h',
+            type=int | float,
             allow=lambda h: 0.0 <= h < 1.0 if isinstance(h, float) else h in range(360),
             default=0.0,
         ),
         start=dict(alias='s', type=str, allow=lambda start: True, values=('',), default=''),
         starts=dict(
-            alias='ss', type=list | None,
+            alias='ss',
+            type=list | None,
             allow=lambda ss: ss is None or len(ss) >= 1 and all(is_int_2tuple(s) for s in ss),
             default=None,
         ),
         starts_count=dict(
-            alias='sn', type=int | None, allow=lambda sn: sn is None or sn >= 1, default=None,
+            alias='sn',
+            type=int | None,
+            allow=lambda sn: sn is None or sn >= 1,
+            default=None,
         ),
         color_jitter=dict(
-            alias='cj', type=float, allow=lambda cj: cj >= 0.0,
-            values=AliasedValues((0.0, 0)), default=0.0,
+            alias='cj',
+            type=float,
+            allow=lambda cj: cj >= 0.0,
+            values=AliasedValues((0.0, 0)),
+            default=0.0,
         ),
         int_type=dict(alias='int', values=(np.int64, np.int32), default=np.int64),
         float_type=dict(alias='float', values=(np.float64, np.float32), default=np.float64),
@@ -95,10 +114,24 @@ classic_growth_specs = ParameterHelper(
 
 @classic_growth_specs
 def classic_growth(
-    parameters, /,
-    *, seed, canvas_shape, algorithm, connectivity, color_set,
-    frontier_choice_power, color_order, colorspace, hue_offset,
-    start, starts, starts_count, color_jitter, int_type, float_type,
+    parameters,
+    /,
+    *,
+    seed,
+    canvas_shape,
+    algorithm,
+    connectivity,
+    color_set,
+    frontier_choice_power,
+    color_order,
+    colorspace,
+    hue_offset,
+    start,
+    starts,
+    starts_count,
+    color_jitter,
+    int_type,
+    float_type,
 ):
     t0 = time.time()
     debug('parameters', time.time() - t0)
@@ -158,7 +191,8 @@ def classic_growth(
 
     debug('color_order', time.time() - t0)
     color_reorder = get_color_reorder(
-        color_order, colors=colors,
+        color_order,
+        colors=colors,
         rng_color_shuffle=rng_color_shuffle,
         rng_gray_hues=rng_gray_hues,
         hue_offset=hue_offset,
@@ -182,15 +216,20 @@ def classic_growth(
 
     debug('classic_growth_internal_factory', time.time() - t0)
     classic_growth_internal = classic_growth_internal_factory(
-        count_type=int_type, color_channel_type=float_type,
-        algorithm_name=algorithm, frontier_choice_power=frontier_choice_power,
+        count_type=int_type,
+        color_channel_type=float_type,
+        algorithm_name=algorithm,
+        frontier_choice_power=frontier_choice_power,
     )
 
     debug('classic_growth_internal', time.time() - t0)
     t1 = time.time()
     classic_growth_internal(
-        rng=rng_growth, canvas=canvas, paint=paint,
-        starts=start_nodes, colors=ordered_colors.use,
+        rng=rng_growth,
+        canvas=canvas,
+        paint=paint,
+        starts=start_nodes,
+        colors=ordered_colors.use,
     )
     dt_internal = time.time() - t1
 
