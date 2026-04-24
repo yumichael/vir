@@ -2,8 +2,10 @@ import numba as nb
 import numpy as np
 from numba import njit
 from numba.typed import List
+
+from tori.core.base.math import is_power_of_two, prod_njit
+from tori.core.base.meta import null_njit
 from tori.core.structures.queue import get_array_queue_with_min_0d_items_jitclass
-from tori.core.base import is_power_of_two, null_njit, prod_njit
 
 QueueWithMin0 = get_array_queue_with_min_0d_items_jitclass(nb.int64)
 
@@ -177,6 +179,90 @@ def make_all_squares_then_rectangles(max_side_length):
             is_square = height == width
             rectangles.setdefault((is_square, height * width), []).append((height, width))
     return [rectangles for key, rectangles in sorted(rectangles.items(), reverse=True)] + [[(1, 1)]]
+
+
+@njit
+def generate_spiral_coordinates(rect_bounds, start_corner, clockwise, out):
+    ((r0, c0), (rb, cb)) = rect_bounds
+    min_r, max_r, min_c, max_c = r0, rb - 1, c0, cb - 1
+    rows, cols = rb - r0, cb - c0
+    total_points = rows * cols
+    result = out
+    idx = 0
+    phase = 0
+    if clockwise:
+        phase = start_corner
+        while idx < total_points and min_r <= max_r and min_c <= max_c:
+            if phase == 0:
+                for c in range(min_c, max_c + 1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = min_r
+                    result[idx, 1] = c
+                    idx += 1
+                min_r += 1
+            elif phase == 1:
+                for r in range(min_r, max_r + 1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = max_c
+                    idx += 1
+                max_c -= 1
+            elif phase == 2:
+                for c in range(max_c, min_c - 1, -1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = max_r
+                    result[idx, 1] = c
+                    idx += 1
+                max_r -= 1
+            elif phase == 3:
+                for r in range(max_r, min_r - 1, -1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = min_c
+                    idx += 1
+                min_c += 1
+            phase = (phase + 1) % 4
+    else:
+        phase = [0, 3, 2, 1][start_corner]
+        while idx < total_points and min_r <= max_r and min_c <= max_c:
+            if phase == 0:
+                for r in range(min_r, max_r + 1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = min_c
+                    idx += 1
+                min_c += 1
+            elif phase == 1:
+                for c in range(min_c, max_c + 1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = max_r
+                    result[idx, 1] = c
+                    idx += 1
+                max_r -= 1
+            elif phase == 2:
+                for r in range(max_r, min_r - 1, -1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = r
+                    result[idx, 1] = max_c
+                    idx += 1
+                max_c -= 1
+            elif phase == 3:
+                for c in range(max_c, min_c - 1, -1):
+                    if idx >= total_points:
+                        break
+                    result[idx, 0] = min_r
+                    result[idx, 1] = c
+                    idx += 1
+                min_r += 1
+            phase = (phase + 1) % 4
+    return result
 
 
 debug = null_njit

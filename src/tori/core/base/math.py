@@ -1,15 +1,7 @@
-import random
-
 import numpy as np
 from numba import njit
 
 tau = np.pi * 2
-
-cardinal_directions = np.asarray(((1, 0), (0, 1), (-1, 0), (0, -1)))
-ordinal_directions = np.asarray(((1, 1), (1, -1), (-1, 1), (-1, -1)))
-all_directions = np.concatenate((cardinal_directions, ordinal_directions))
-
-null_njit = njit(lambda *args: None)
 
 
 @njit(inline='always')
@@ -52,27 +44,5 @@ def get_primes_up_to(prime_at_most):
     return [i for i in range(prime_at_most + 1) if prime_flags[i]]
 
 
-def get_human_readable_time_delta(seconds):
-    minutes, seconds = divmod(seconds, 60)
-    return f'{int(minutes)}m{seconds:.1f}s'
-
-
 def sawtooth(array):
     return 1.0 - np.abs(1.0 - 2.0 * array)
-
-
-@njit(inline='always')
-def stringify_1d_array(array):
-    return '[' + ', '.join([str(entry) for entry in array]) + ']'
-
-
-@njit
-def _set_seed_njit(seed):
-    random.seed(seed)
-    np.random.seed(seed)
-
-
-def set_seed(seed):
-    _set_seed_njit(seed)
-    np.random.seed(seed)
-    random.seed(seed)

@@ -5,24 +5,7 @@ import numpy as np
 from numba import njit
 from numba.experimental import jitclass
 
-
-@njit(inline='always')
-def array_is_less(a, b):
-    """
-    Compare two arrays element-by-element for a strict lexicographical order.
-    Return True if 'a' is lexicographically less than 'b', False otherwise.
-    """
-    for i in range(len(a)):
-        if a[i] < b[i]:
-            return True
-        elif a[i] > b[i]:
-            return False
-    return False  # They are equal in all positions.
-
-
-@njit(inline='always')
-def stringify_1d_array(array):
-    return '[' + ', '.join([str(entry) for entry in array]) + ']'
+from tori.core.base.misc import array_is_less, stringify_1d_array
 
 
 @cache

@@ -17,10 +17,10 @@
 # %autoreload 3
 
 # %%
-from tori import *
+from tori.studio import *
 
 # %%
-output_root = Path('~/gdrive/archive/art/tori output/')
+output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
 
 # %%
 folder_name = '2026-04-18 new repo migration'
@@ -34,7 +34,7 @@ folder_name = '2026-04-18 new repo migration'
 # quickselect 3m 15.?s | 2m 51.9s | 3m 17.8s || 3m 0.0s | 3m 16.7s | 3m 13.8s | 2m 36.9s | 2m 38.6s | 2m 35.3s | 2m 34.1s
 canvas_side = 512
 canvas_shape = (canvas_side, canvas_side)
-play = classic_growth(
+play = rainbow_smoke(
     canvas_shape=canvas_shape,
     algorithm='minimum_neighbor_ordered_colors',
     color_order='_hcl',

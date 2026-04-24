@@ -1,7 +1,7 @@
 import numpy as np
 from numba import njit, prange
 
-from tori.core.base.math import set_seed
+from tori.core.base.misc import set_seed
 
 
 @njit(parallel=True)

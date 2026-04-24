@@ -37,10 +37,13 @@ Big breaking changes TODOs:
 # %autoreload 3
 
 # %%
-from tori import *
+from tori.studio import *
 
 # %%
-output_root = Path('~/gdrive/archive/art/tori output/')
+import colour
+
+# %%
+output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
 
 # %%
 view_toy_grid_trees_result()

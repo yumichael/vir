@@ -6,9 +6,17 @@ from hilbert import decode
 from numba import njit, prange
 from numba.experimental import jitclass
 
-from tori.core.base import stringify_1d_array, prod_njit
+from tori.core.base.math import prod_njit
+from tori.core.base.misc import stringify_1d_array
 from tori.core.structures.graph import get_graph_jitclass
-from tori.core.vector import add_2d, eq_2d, floordivscalar_2d, mulscalar_2d, sub_2d, subscalar_2d
+from tori.core.vector.vector_2d import (
+    add_2d,
+    eq_2d,
+    floordivscalar_2d,
+    mulscalar_2d,
+    sub_2d,
+    subscalar_2d,
+)
 
 
 @cache

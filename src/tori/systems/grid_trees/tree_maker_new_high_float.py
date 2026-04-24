@@ -9,16 +9,26 @@ import numpy as np
 from numba import njit
 from numba.experimental import jitclass
 from numba.extending import intrinsic
+
+from tori.core.base.math import identity, tau
+from tori.core.base.meta import closure, null
+from tori.core.base.misc import set_seed, stringify_1d_array
+from tori.core.structures.disjoint_set_union import get_disjoint_set_union_special_jitclass
+from tori.core.structures.graph import get_hamiltonian_cycle_walk
+from tori.core.structures.grid import (
+    Grid2D,
+    create_connected_2d_grid,
+    create_hamiltonian_cycle_grid_from_tree_grid,
+    create_not_connected_2d_grid,
+    stringify_grid,
+)
 from tori.core.structures.priority_queue import get_array_heap_1d_items_jitclass
 from tori.core.structures.sorted_sequence import get_array_treap_1d_items_jitclass
-from tori.core.structures.disjoint_set_union import get_disjoint_set_union_special_jitclass
-from tori.core.base import identity, set_seed, stringify_1d_array, closure, null
-from tori.core.structures.graph import *
-from tori.core.structures.grid import *
-from tori.systems.grid_trees.helper import *
-from tori.core.vector import *
+from tori.core.vector.vector_2d import abs_2d, divscalar_2d, eq_2d, float_2d, powscalar_2d, sub_2d
+from tori.systems.grid_trees.helper import get_rectangle_perimeter_coordinates
 
-tau = np.pi * 2
+floor = math.floor
+
 
 ArrayHeap1 = get_array_heap_1d_items_jitclass(nb.float64)
 ArrayTreap1 = get_array_treap_1d_items_jitclass(nb.float64)

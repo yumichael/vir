@@ -5,7 +5,7 @@ import numpy as np
 from numba import njit, prange
 from numba.experimental import jitclass
 
-from tori.core.structures import get_nearest_neighbor_index_jitclass
+from tori.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
 
 
 @njit
@@ -64,7 +64,7 @@ def choose_frontier_node(
 
 
 @lru_cache(256)
-def classic_growth_internal_factory(*, count_type, color_channel_type, algorithm_name, frontier_choice_power):
+def rainbow_smoke_internal_factory(*, count_type, color_channel_type, algorithm_name, frontier_choice_power):
     NearestNeighborIndex = get_nearest_neighbor_index_jitclass(
         count_type=count_type, coordinate_type=color_channel_type, label_type=count_type
     )

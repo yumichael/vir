@@ -5,7 +5,9 @@ import numpy as np
 from hilbert import decode
 from numba import njit, prange
 from numba.experimental import jitclass
-from tori.core.base import is_power_of_two, set_seed
+
+from tori.core.base.math import is_power_of_two
+from tori.core.base.misc import set_seed
 from tori.core.structures.grid import Grid2D
 
 

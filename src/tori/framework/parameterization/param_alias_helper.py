@@ -20,11 +20,11 @@ def AliasedValues(*args):
     return tuple(iter_())
 
 
-class NoDefault:
+class _NoDefault:
     pass
 
 
-class ParameterHelper:
+class ParamAliasHelper:
     def __init__(self, specs):
         '''
         Look at example usage in this file.
@@ -57,9 +57,9 @@ class ParameterHelper:
 
             allow = data.get('allow', None)
 
-            default = data.get('default', NoDefault)
+            default = data.get('default', _NoDefault)
             # Default actually has to strictly be a canonical allowed value; it is helpful to avoid mistakes
-            if default is not NoDefault:
+            if default is not _NoDefault:
                 flag = False
                 if not values and not allow:
                     flag = isinstance(default, type_)
@@ -88,7 +88,7 @@ class ParameterHelper:
             canonical = self.convert_to_canonical(**parameters)
             for name, data in self.specs.items():
                 if name not in canonical:
-                    assert data['default'] is not NoDefault, f"'{name}' parameter is required"
+                    assert data['default'] is not _NoDefault, f"'{name}' parameter is required"
                     canonical[name] = data['default']
             return function(parameters, **canonical)
 
@@ -167,7 +167,7 @@ if __name__ == '__main__':
             default='canonical_long_value',  # The default value is used exactly as is if parameter is not provided
         ),
     )
-    parameter_helper = ParameterHelper(specs)
+    parameter_helper = ParamAliasHelper(specs)
 
     @parameter_helper
     def function(parameters, /, *, my_param, another_param, final_param_canonical_name):

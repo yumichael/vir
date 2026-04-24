@@ -7,7 +7,7 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: base
+#     display_name: tori
 #     language: python
 #     name: python3
 # ---
@@ -17,13 +17,22 @@
 # %autoreload 3
 
 # %%
-import sys
-
-sys.path.append("../src")
-from imports import *
+from tori.studio import *
 
 # %%
-output_root = Path('~/gdrive/archive/art/rainbow_smoke output/tile_walk')
+from tori.core.base.math import sawtooth
+from tori.core.color.color_utilities import create_full_colorspace_cycle_color_walks
+from tori.systems.grid_trees.tile_walk.tile_walk import (
+    generate_spiral_coordinates,
+    make_all_squares_then_rectangles,
+    make_mosaic_walk,
+    remove_consecutive_duplicates,
+    make_all_rectangles,
+)
+
+
+# %%
+output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
 
 # %%
 grid_walk = np.asarray(
@@ -36,7 +45,7 @@ grid_walk = np.asarray(
         [1, 0],
     ]
 )
-tile_shapes = njitify_list([[(2, 2)], [(1, 1)]])
+tile_shapes = [[(2, 2)], [(1, 1)]]
 make_mosaic_walk(grid_walk, tile_shapes, is_circular=True)
 
 # %%
@@ -206,10 +215,10 @@ wraps = set(
 colorspace_cycle_walks = create_full_colorspace_cycle_color_walks(wraps)
 
 # %%
-wrap = 128  # 3**9  # 1024 * 16
+wrap = 1  # 3**9  # 1024 * 16
 colorspace_walk_name = f'okh{wrap if wrap > 1 else ''}'
 colorspace_cycle_walk = colorspace_cycle_walks[colorspace_walk_name]
-colorspace_cycle_image = copy_colors_using_unflattened_walk(colorspace_cycle_walk, detailed_mosaic_shape, walk)
+colorspace_cycle_image = copy_colors_using_unflattened_walk(colorspace_cycle_walk, mosaic_detailed_shape, walk)
 iio.imwrite(
     play_folder / f'{param_string}{colorspace_walk_name}.png',
     format_image(colorspace_cycle_image),
@@ -242,3 +251,5 @@ iio.imwrite(
     format_image_with_cmap(colormap_cycle_image, cmap=cmap),
 )
 view(colormap_cycle_image, cmap=cmap)
+
+# %%

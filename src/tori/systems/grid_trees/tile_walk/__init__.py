@@ -1,1 +1,1 @@
-from tori.systems.grid_trees.tile_walk.tile_walk import *
+from tori.systems.grid_trees.tile_walk.tile_walk import generate_spiral_coordinates, make_mosaic_walk

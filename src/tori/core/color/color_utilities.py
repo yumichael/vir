@@ -1,11 +1,11 @@
 from functools import cache
 
+import colour
 import matplotlib.pyplot as plt
 import numpy as np
 
-import colour
-
-from tori.core.base.math import sawtooth, set_seed
+from tori.core.base.math import sawtooth
+from tori.core.base.misc import set_seed
 
 
 def format_image(image):
@@ -68,12 +68,3 @@ def create_full_colorspace_cycle_color_walks(wraps):
     rgb_flat = np.stack((R, G, B), axis=-1).reshape(-1, 3)
     rgb_norm = rgb_flat.astype(np.float64) / 255.0
     return get_colorspace_cycle_color_walks(seed=0, rgb_colors=rgb_norm, wraps=wraps)
-
-
-def upscale_image(image_path, scale_factor, output_path):
-    from PIL import Image
-
-    with Image.open(image_path) as img:
-        w, h = img.size
-        upscaled = img.resize((w * scale_factor, h * scale_factor), Image.NEAREST)
-        upscaled.save(output_path)

@@ -1,9 +1,8 @@
 from math import prod
 
-import imageio.v3 as iio
 import numpy as np
 
-from tori.core.algorithms import (
+from tori.core.algorithms.array import (
     copy_colors_using_walk,
     generate_grayscale_from_cycle_walk,
     set_walk,
@@ -14,13 +13,11 @@ from tori.core.algorithms.spacefill import (
     get_hilbert_walk,
     transform_hilbert_curve,
 )
-from tori.core.base import is_power_of_two
-from tori.core.structures import get_hamiltonian_cycle_walk
-from tori.core.structures.graph import *
-from tori.core.structures.grid import *
-from tori.core.vector import *
-from tori.io.file import get_param_string
-from tori.systems.grid_trees.helper import *
+from tori.core.base.math import is_power_of_two
+from tori.core.color.color_utilities import format_image, format_image_with_cmap
+from tori.core.structures.graph.graph_helper import get_hamiltonian_cycle_walk
+from tori.core.vector.vector_2d import mulscalar_2d
+from tori.framework.parameterization.param_utilities import get_param_string
 from tori.systems.grid_trees.tree_maker_new_high_float import (
     create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority,
 )
@@ -88,7 +85,6 @@ def generate_tree_grid_artifacts(
 
     if generate_cycle:
         cycle_walk = get_hamiltonian_cycle_walk(cycle.graph)
-        from tori.core.vector import mulscalar_2d
 
         cycle_shape = mulscalar_2d(tree_shape, 2)
         cycle_grayscale = generate_grayscale_from_cycle_walk(seed, cycle_shape, cycle_walk)
@@ -112,6 +108,8 @@ def generate_tree_grid_artifacts(
 
 
 def view_toy_grid_trees_result():
+    import matplotlib.pyplot as plt
+
     # Just checking the classic to make sure there's no regression
     test_params = dict(
         seed=0,
@@ -184,6 +182,8 @@ def write_grid_tree_images(
     filler=False,
     **params,
 ):
+    import imageio.v3 as iio
+
     if not folder.exists():
         folder.mkdir(parents=True)
     param_string = get_param_string(seed=seed, **params)

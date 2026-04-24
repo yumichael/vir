@@ -4,10 +4,14 @@ from hilbert import decode
 from numba import njit, prange
 from numba.experimental import jitclass
 
-from tori.core.base import is_power_of_two
+from tori.core.base.math import is_power_of_two
 from tori.core.structures.graph import Graph
 from tori.core.structures.grid.grid import Grid2D, Grid3D
-from tori.core.vector import add_2d, eq_2d, floordivscalar_2d, mulscalar_2d, sub_2d, subscalar_2d
+from tori.core.vector.vector_2d import add_2d, eq_2d, floordivscalar_2d, mulscalar_2d, sub_2d, subscalar_2d
+
+# cardinal_directions = np.asarray(((1, 0), (0, 1), (-1, 0), (0, -1)))
+# ordinal_directions = np.asarray(((1, 1), (1, -1), (-1, 1), (-1, -1)))
+# all_directions = np.concatenate((cardinal_directions, ordinal_directions))
 
 cardinal_neighbors = ((1, 0), (0, 1), (-1, 0), (0, -1))
 ordinal_neighbors = ((1, 1), (1, -1), (-1, 1), (-1, -1))

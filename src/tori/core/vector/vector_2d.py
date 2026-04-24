@@ -1,7 +1,5 @@
 from math import ceil, floor
 
-import numba as nb
-import numpy as np
 from numba import njit
 
 

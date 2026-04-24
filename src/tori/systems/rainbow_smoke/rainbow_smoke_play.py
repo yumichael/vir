@@ -6,14 +6,19 @@ import matplotlib as mpl
 import numpy as np
 from numba import njit
 
-from tori.core.base import invert_permutation, set_seed
-from tori.core.algorithms import flatten_indices
+from tori.core.algorithms.array import flatten_indices
 from tori.core.algorithms.spacefill import get_hilbert_walk, transform_hilbert_curve
-from tori.core.color import flatten_rgb, get_all_rgb_colors
+from tori.core.base.math import invert_permutation
+from tori.core.base.misc import set_seed
+from tori.core.color.color_utilities import flatten_rgb, get_all_rgb_colors
 from tori.core.structures.grid import create_connected_2d_grid, neighborhoods
-from tori.framework.parameterization import AliasedValue, AliasedValues, ParameterHelper
-from tori.io.file import clean_param_string
-from tori.systems.rainbow_smoke.rainbow_smoke import classic_growth_internal_factory
+from tori.framework.parameterization.param_alias_helper import (
+    AliasedValue,
+    AliasedValues,
+    ParamAliasHelper,
+)
+from tori.framework.parameterization.param_utilities import clean_param_string
+from tori.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
 from tori.systems.rainbow_smoke.rainbow_smoke_helper import (
     ColorTranslations,
     get_canvas_placements,
@@ -37,7 +42,7 @@ def make_image_from_paint(canvas_shape, paint, colors):
 is_int_2tuple = lambda z: isinstance(z, tuple) and len(z) == 2 and isinstance(z[0], int) and isinstance(z[1], int)
 
 
-classic_growth_specs = ParameterHelper(
+rainbow_smoke_specs = ParamAliasHelper(
     dict(
         seed=dict(alias='x', type=int, allow=lambda seed: seed >= 0),
         canvas_shape=dict(alias='z', type=tuple, allow=is_int_2tuple),
@@ -112,8 +117,8 @@ classic_growth_specs = ParameterHelper(
 )
 
 
-@classic_growth_specs
-def classic_growth(
+@rainbow_smoke_specs
+def rainbow_smoke(
     parameters,
     /,
     *,
@@ -214,17 +219,17 @@ def classic_growth(
 
     ordered_colors.use += rng_color_jitter.random(ordered_colors.use.shape) * color_jitter
 
-    debug('classic_growth_internal_factory', time.time() - t0)
-    classic_growth_internal = classic_growth_internal_factory(
+    debug('rainbow_smoke_internal_factory', time.time() - t0)
+    rainbow_smoke_internal = rainbow_smoke_internal_factory(
         count_type=int_type,
         color_channel_type=float_type,
         algorithm_name=algorithm,
         frontier_choice_power=frontier_choice_power,
     )
 
-    debug('classic_growth_internal', time.time() - t0)
+    debug('rainbow_smoke_internal', time.time() - t0)
     t1 = time.time()
-    classic_growth_internal(
+    rainbow_smoke_internal(
         rng=rng_growth,
         canvas=canvas,
         paint=paint,
@@ -239,7 +244,7 @@ def classic_growth(
     debug('return', time.time() - t0)
     return dict(
         params=parameters,
-        params_aliased=classic_growth_specs.convert_to_alias(**parameters),
+        params_aliased=rainbow_smoke_specs.convert_to_alias(**parameters),
         paint=paint,
         image=image,
         time_internal=dt_internal,
