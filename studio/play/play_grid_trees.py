@@ -13,6 +13,10 @@
 # ---
 
 # %%
+# import os
+# os.environ['NUMBA_DISABLE_JIT'] = '1'
+
+# %%
 '''
 Big breaking changes TODOs:
 -   Revamp random management system.

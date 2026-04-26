@@ -13,6 +13,10 @@
 # ---
 
 # %%
+# import os
+# os.environ['NUMBA_DISABLE_JIT'] = '1'
+
+# %%
 # %load_ext autoreload
 # %autoreload 3
 
