@@ -38,6 +38,11 @@ htmlcov/
 !.vscode/launch.json
 !.vscode/extensions.json
 
+# Claude Code
+# Personal per-user permissions — never share. Shared config (settings.json,
+# commands/, agents/, skills/) stays tracked.
+.claude/settings.local.json
+
 # Ignore all images/videos anywhere
 *.png
 *.jpg
