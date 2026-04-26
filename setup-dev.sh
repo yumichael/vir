@@ -15,7 +15,7 @@ command -v uv >/dev/null 2>&1 || {
 }
 
 echo "Setting up dev environment..."
-uv sync --extra dev
+uv sync
 
 echo "Configuring git hooks path..."
 # Point git at the versioned hooks directory so updates to the hook propagate
