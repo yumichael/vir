@@ -11,7 +11,7 @@ from numba.experimental import jitclass
 from numba.extending import intrinsic
 
 from tori.core.base.math import identity, tau
-from tori.core.base.meta import closure, null
+from tori.core.base.meta import closure, null, safe_jitclass_instance_type
 from tori.core.base.misc import set_seed, stringify_1d_array
 from tori.core.structures.disjoint_set_union import (
     get_disjoint_set_union_special_jitclass,
@@ -71,13 +71,13 @@ def bitcast_int64_to_float64(typingctx, x):
 # bitcast_int64_to_float64 = lambda x: float(x)
 
 tree_making_priority_parameters_spec = (
-    ('extra_data', Grid2D.class_type.instance_type),
+    ('extra_data', safe_jitclass_instance_type(Grid2D)),
     ('start_nodes', nb.int64[:]),
     ('node_tags', nb.float64[:, :]),
     ('each_node_start_node', nb.int64[:]),
     ('each_node_previous_node', nb.int64[:]),
     ('previous_nodes_data', nb.float64[:]),
-    ('components', DisjointSetUnionSpecial.class_type.instance_type),
+    ('components', safe_jitclass_instance_type(DisjointSetUnionSpecial)),
     ('previous_node', nb.int64),
     ('next_node', nb.int64),
     ('next_node_data', nb.float64),

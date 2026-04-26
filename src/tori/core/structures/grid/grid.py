@@ -5,6 +5,7 @@ import numpy as np
 from numba.experimental import jitclass
 
 from tori.core.base.math import prod_njit
+from tori.core.base.meta import safe_jitclass_instance_type
 from tori.core.base.misc import stringify_1d_array
 from tori.core.structures.graph import get_graph_jitclass
 
@@ -16,7 +17,7 @@ def get_grid_jitclass_internals(count_type):
     Graph = get_graph_jitclass(count_type)
     grid_spec = (
         ('shape', count_type_numba[:]),
-        ('graph', Graph.class_type.instance_type),
+        ('graph', safe_jitclass_instance_type(Graph)),
     )
 
     class Grid:
@@ -91,7 +92,7 @@ def get_grid_2d_jitclass(count_type):
     Graph = get_graph_jitclass(count_type)
     grid_2d_spec = (
         ('shape', nb.types.UniTuple(count_type_numba, 2)),
-        ('graph', Graph.class_type.instance_type),
+        ('graph', safe_jitclass_instance_type(Graph)),
     )
     _grid_spec, Grid = get_grid_jitclass_internals(count_type)
 
@@ -118,7 +119,7 @@ def get_grid_3d_jitclass(count_type):
     Graph = get_graph_jitclass(count_type)
     grid_3d_spec = (
         ('shape', nb.types.UniTuple(count_type_numba, 3)),
-        ('graph', Graph.class_type.instance_type),
+        ('graph', safe_jitclass_instance_type(Graph)),
     )
     _grid_spec, Grid = get_grid_jitclass_internals(count_type)
 

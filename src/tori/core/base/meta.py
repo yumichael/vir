@@ -1,6 +1,5 @@
+import numba as nb
 from numba import njit
-
-# ── Simple sentinels and primitives ─────────────────────────────────────────
 
 
 def null(*args, **kwargs):
@@ -42,3 +41,11 @@ class Stop(BaseException):
     """Raise to interrupt interactive notebook work."""
 
     pass
+
+
+def safe_jitclass_instance_type(cls):
+    """Safely get the Numba instance type, bypassing when JIT is disabled."""
+    if nb.config.DISABLE_JIT:
+        # When JIT is disabled, the spec is ignored anyway, so just return None.
+        return None
+    return cls.class_type.instance_type
