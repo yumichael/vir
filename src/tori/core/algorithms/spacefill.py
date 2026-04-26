@@ -1,9 +1,9 @@
 from functools import cache
 
 import numpy as np
-from hilbert import decode
 from numba import njit, prange
 
+from tori.core.algorithms._vendor.hilbert import decode
 from tori.core.base.math import is_power_of_two
 from tori.core.base.misc import set_seed
 from tori.core.structures.grid import Grid2D

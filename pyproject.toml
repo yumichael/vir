@@ -13,7 +13,6 @@ dependencies = [
     "pillow>=11.0",
     "imageio>=2.37",
     "matplotlib>=3.10",
-    "numpy-hilbert-curve>=1.0",
     "colour-science>=0.4.6",
     "cmasher>=1.9",
 ]
@@ -37,7 +36,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-exclude = ["archives"]
+exclude = ["archives", "_vendor"]
+force-exclude = true
 
 [tool.ruff.format]
 quote-style = "preserve"

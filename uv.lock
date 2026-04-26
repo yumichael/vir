@@ -1413,12 +1413,6 @@ wheels = [
 ]
 
 [[package]]
-name = "numpy-hilbert-curve"
-version = "1.0.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/cd/bc/49c9f728e12687720fa7785b0767c8c71e3fe7f275faa29dbbfc1d49cabb/numpy-hilbert-curve-1.0.1.tar.gz", hash = "sha256:0745dbd4c16b258c180342d6df57dfa99110b9d98c86a84d920f29af5cc0707b", size = 5528, upload-time = "2020-11-07T02:10:54.393Z" }
-
-[[package]]
 name = "packaging"
 version = "26.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2037,7 +2031,6 @@ dependencies = [
     { name = "matplotlib" },
     { name = "numba" },
     { name = "numpy" },
-    { name = "numpy-hilbert-curve" },
     { name = "pillow" },
 ]
 
@@ -2061,7 +2054,6 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.10" },
     { name = "numba", specifier = ">=0.61,<0.62" },
     { name = "numpy", specifier = ">=2.0" },
-    { name = "numpy-hilbert-curve", specifier = ">=1.0" },
     { name = "pillow", specifier = ">=11.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.11" },
