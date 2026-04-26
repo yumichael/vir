@@ -14,12 +14,14 @@ def get_array_treap_1d_items_jitclass_slow(data_type):
     using only 'array_is_less' to define BST ordering (and equality detection).
     """
 
+    data_type_numba = nb.from_dtype(data_type)
+
     spec = [
         ('capacity', nb.int64),
         ('item_size', nb.int64),
         ('size', nb.int64),
         ('root', nb.int64),
-        ('data', data_type[:, :]),
+        ('data', data_type_numba[:, :]),
         ('priorities', nb.int64[:]),
         ('left', nb.int64[:]),
         ('right', nb.int64[:]),
@@ -497,13 +499,15 @@ def get_array_treap_1d_items_jitclass_fast(data_type):
     SUBTREE_SIZE = 4
     NODE_FIELDS = 5  # Total number of fields
 
+    data_type_numba = nb.from_dtype(data_type)
+
     # NOTE I tested with int32 bookkeeping data, it's not faster
     spec = [
         ('capacity', nb.int64),
         ('item_size', nb.int64),
         ('size', nb.int64),
         ('root', nb.int64),
-        ('data', data_type[:, :]),
+        ('data', data_type_numba[:, :]),
         # Unified array for all node metadata
         ('nodes', nb.int64[:, :]),
         ('free_list', nb.int64[:]),

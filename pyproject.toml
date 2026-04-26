@@ -17,8 +17,9 @@ dependencies = [
     "cmasher>=1.9",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
+    "poethepoet>=0.44.0",
     "pytest>=8.0",
     "jupyter>=1.1",
     "ipykernel>=6.29",
@@ -32,11 +33,20 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "large: large data variant of a test (skip with '-m \"not large\"')",
+]
+addopts = "-m 'not large'"
+
+[tool.poe.tasks]
+test = { cmd = "pytest", env = { NUMBA_DISABLE_JIT = "1" } }
+test-jit = "pytest"
+test-large = "pytest -m large"
 
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-exclude = ["archives", "_vendor"]
+exclude = ["archives", "_vendor", "throwaway", "scratch"]
 force-exclude = true
 
 [tool.ruff.format]
@@ -60,7 +70,9 @@ select = [
 # D (docstrings) intentionally omitted — too noisy for a creative repo
 ignore = [
     "E501",   # Line too long — too lazy to enforce, doesn't really matter.
+    "E741",   # Checks use of l, O, I as variable names — not a problem for me personally.
     "B011",   # Flags `assert False` (suggests `raise AssertionError()` instead). TODO fix.
+    "SIM102", # Checks for nested if statements that can be collapsed; code could be more readable with nesting.
     "SIM108", # Flags if/else assignment to same variable; style preference, not a bug.
     "SIM110", # Suggests `any()`/`all()` over for-loops; Numba doesn't support generator expressions.
     "SIM118", # Flags `for x in my_dict.keys()`; using `.keys()` is more explicit.

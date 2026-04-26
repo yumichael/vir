@@ -14,13 +14,15 @@ def get_array_heap_1d_items_jitclass_direct(data_type):
     Puts the user data directly in the array heap, requiring sift up/down to shuffle user data directly all the time.
     '''
 
+    data_type_numba = nb.from_dtype(data_type)
+
     spec = (
         ('capacity', nb.int64),
         ('item_size', nb.int64),
         ('size', nb.int64),
-        ('heap', data_type[:, :]),
-        ('output', data_type[:]),  # reusable output array
-        ('buffer', data_type[:]),  # reusable buffer for swaps
+        ('heap', data_type_numba[:, :]),
+        ('output', data_type_numba[:]),  # reusable output array
+        ('buffer', data_type_numba[:]),  # reusable buffer for swaps
     )
 
     @jitclass(spec)
@@ -131,12 +133,14 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
     Creates a Heap class that stores indices in the heap structure,
     referencing a separate data array.
     """
+    data_type_numba = nb.from_dtype(data_type)
+
     spec = [
         ('capacity', nb.int64),
         ('item_size', nb.int64),
         ('size', nb.int64),
         ('heap', nb.int64[:]),  # Stores indices (the tree)
-        ('data', data_type[:, :]),  # Stores actual data
+        ('data', data_type_numba[:, :]),  # Stores actual data
         ('free_list', nb.int64[:]),  # Stack of available data slots
         ('free_list_top', nb.int64),  # Top pointer for free list
     ]

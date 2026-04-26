@@ -1,15 +1,18 @@
-# Instructions for running standalone
-# python -m pytil.tests.data_structures.test_array_treap
+"""Tests for the array-backed treap jitclass.
+
+PYTEST_DONT_REWRITE
+"""
+# See test_array_heap.py for the rationale on PYTEST_DONT_REWRITE.
 
 from functools import cache
 
 import numba as nb
 import numpy as np
+import pytest
 from numba.typed import List
 
-# Import your treap jitclass factory.
 from tori.core.structures.sorted_sequence import (
-    get_array_treap_1d_items_jitclass_fast as get_array_treap_1d_items_jitclass,
+    get_array_treap_1d_items_jitclass as get_array_treap_1d_items_jitclass,
 )
 
 
@@ -58,18 +61,17 @@ def create_treap_tests(data_type):
 
     # Choose the proper item generator, oracle element type, random value
     # generator, and initial total value—all done outside the njit functions.
-    if data_type == nb.int64:
+    if data_type == np.int64:
         item_generator = make_item_int64
-        list_dtype = nb.int64
         rand_val = random_val_int
         initial_total = 0
-    elif data_type == nb.float64:
+    elif data_type == np.float64:
         item_generator = make_item_float64
-        list_dtype = nb.float64
         rand_val = random_val_float
         initial_total = 0.0
     else:
-        raise TypeError("Unsupported data_type; use nb.int64 or nb.float64")
+        raise TypeError("Unsupported data_type; use np.int64 or np.float64")
+    list_dtype = nb.from_dtype(np.dtype(data_type))
 
     @nb.njit
     def correctness_test(n_ops: int) -> bool:
@@ -201,6 +203,38 @@ def create_treap_tests(data_type):
 
 
 # ---------------------------------------------------------------------
+# Pytest entry points
+# ---------------------------------------------------------------------
+DATA_TYPES = [
+    pytest.param(np.int64, id='int64'),
+    pytest.param(np.float64, id='float64'),
+]
+
+
+@pytest.mark.parametrize('data_type', DATA_TYPES)
+def test_correctness(data_type):
+    correctness, _ = create_treap_tests(data_type)
+    np.random.seed(42)
+    assert correctness(500)
+
+
+@pytest.mark.large
+@pytest.mark.parametrize('data_type', DATA_TYPES)
+def test_correctness_large(data_type):
+    correctness, _ = create_treap_tests(data_type)
+    np.random.seed(42)
+    assert correctness(50_000)
+
+
+@pytest.mark.large
+@pytest.mark.parametrize('data_type', DATA_TYPES)
+def run_benchmark(data_type):  # Not really a test
+    _, benchmark = create_treap_tests(data_type)
+    np.random.seed(42)
+    benchmark(200_000)
+
+
+# ---------------------------------------------------------------------
 # USAGE EXAMPLE
 # ---------------------------------------------------------------------
 if __name__ == "__main__":
@@ -212,7 +246,7 @@ if __name__ == "__main__":
     np.random.seed(42)
 
     # Generate tests for int64.
-    treap_correctness_int64, treap_benchmark_int64 = create_treap_tests(nb.int64)
+    treap_correctness_int64, treap_benchmark_int64 = create_treap_tests(np.int64)
     ok_int = treap_correctness_int64(correctness_n_ops)
     print("Treap correctness (int64):", ok_int)
 
@@ -222,7 +256,7 @@ if __name__ == "__main__":
     print(f"Treap benchmark (int64): total={total_int}, time={t1 - t0:.4f}s")
 
     # Generate tests for float64.
-    treap_correctness_float64, treap_benchmark_float64 = create_treap_tests(nb.float64)
+    treap_correctness_float64, treap_benchmark_float64 = create_treap_tests(np.float64)
     ok_float = treap_correctness_float64(correctness_n_ops)
     print("Treap correctness (float64):", ok_float)
 

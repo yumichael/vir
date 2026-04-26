@@ -39,8 +39,8 @@ from tori.systems.grid_trees.helper import get_rectangle_perimeter_coordinates
 floor = math.floor
 
 
-ArrayHeap1 = get_array_heap_1d_items_jitclass(nb.float64)
-ArrayTreap1 = get_array_treap_1d_items_jitclass(nb.float64)
+ArrayHeap1 = get_array_heap_1d_items_jitclass(np.float64)
+ArrayTreap1 = get_array_treap_1d_items_jitclass(np.float64)
 DisjointSetUnionSpecial = get_disjoint_set_union_special_jitclass()
 
 

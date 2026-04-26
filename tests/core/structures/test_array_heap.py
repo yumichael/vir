@@ -1,13 +1,18 @@
-# Instructions for running standalone
-# python -m pytil.tests.data_structures.test_array_heap
+"""Tests for the array-backed binary heap jitclass.
+
+PYTEST_DONT_REWRITE
+"""
+# pytest's assertion rewriter mangles `assert` statements in ways numba's
+# nopython mode can't compile. The PYTEST_DONT_REWRITE directive above keeps
+# this module's source intact so the njit closures below compile cleanly.
 
 from functools import cache
 
 import numba as nb
 import numpy as np
+import pytest
 from numba.typed import List
 
-# Suppose your jitclass factory is in array_heap.py
 from tori.core.structures.priority_queue import (
     get_array_heap_1d_items_jitclass_indirect as get_array_heap_1d_items_jitclass,
 )
@@ -47,14 +52,13 @@ def create_heap_tests(data_type):
     HeapClass = get_array_heap_1d_items_jitclass(data_type)
 
     # 2) Decide which item-maker to use and what typed-list element type to use for the oracle
-    if data_type == nb.int64:
+    if data_type == np.int64:
         make_item = make_item_int64
-        list_dtype = nb.int64
-    elif data_type == nb.float64:
+    elif data_type == np.float64:
         make_item = make_item_float64
-        list_dtype = nb.float64
     else:
-        raise TypeError("Unsupported data_type; use nb.int64 or nb.float64")
+        raise TypeError("Unsupported data_type; use np.int64 or np.float64")
+    list_dtype = nb.from_dtype(np.dtype(data_type))
 
     @nb.njit
     def correctness_test(n_ops: int) -> bool:
@@ -104,9 +108,7 @@ def create_heap_tests(data_type):
                         return False
 
         # Final length check
-        if ds.size != len(oracle):
-            return False
-        return True
+        return ds.size == len(oracle)
 
     @nb.njit
     def benchmark_test(n_ops: int):
@@ -143,6 +145,38 @@ def create_heap_tests(data_type):
 
 
 # ---------------------------------------------------------------------
+# Pytest entry points
+# ---------------------------------------------------------------------
+DATA_TYPES = [
+    pytest.param(np.int64, id='int64'),
+    pytest.param(np.float64, id='float64'),
+]
+
+
+@pytest.mark.parametrize('data_type', DATA_TYPES)
+def test_correctness(data_type):
+    correctness, _ = create_heap_tests(data_type)
+    np.random.seed(42)
+    assert correctness(500)
+
+
+@pytest.mark.large
+@pytest.mark.parametrize('data_type', DATA_TYPES)
+def test_correctness_large(data_type):
+    correctness, _ = create_heap_tests(data_type)
+    np.random.seed(42)
+    assert correctness(100_000)
+
+
+@pytest.mark.large
+@pytest.mark.parametrize('data_type', DATA_TYPES)
+def run_benchmark(data_type):  # Not really a test
+    _, benchmark = create_heap_tests(data_type)
+    np.random.seed(42)
+    benchmark(1_000_000)
+
+
+# ---------------------------------------------------------------------
 # USAGE EXAMPLE
 # ---------------------------------------------------------------------
 if __name__ == "__main__":
@@ -155,7 +189,7 @@ if __name__ == "__main__":
     np.random.seed(42)
 
     # 1) Get int64 test functions
-    correctness_int64, benchmark_int64 = create_heap_tests(nb.int64)
+    correctness_int64, benchmark_int64 = create_heap_tests(np.int64)
 
     # 2) Run correctness for int64
     ok_int = correctness_int64(correctness_n_ops)
@@ -168,7 +202,7 @@ if __name__ == "__main__":
     print(f"Heap benchmark int64 sum={sum_int}, time={t1 - t0:.4f}s")
 
     # 4) Similarly for float64
-    correctness_float64, benchmark_float64 = create_heap_tests(nb.float64)
+    correctness_float64, benchmark_float64 = create_heap_tests(np.float64)
 
     ok_float = correctness_float64(correctness_n_ops)
     print("Heap correctness float64:", ok_float)

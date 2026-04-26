@@ -1,5 +1,12 @@
-# Instructions for running standalone
-# python -m pytil.tests.data_structures.test_nearest_neighbor_index
+"""Tests for the labeled nearest-neighbor index jitclass.
+
+PYTEST_DONT_REWRITE
+"""
+# This module contains `assert` statements inside @njit / @jitclass bodies
+# (e.g. LabelSampler.sample_active, pick_operation). Pytest's assertion
+# rewriter would replace those with calls to its own helper module, which
+# numba's nopython backend can't compile. PYTEST_DONT_REWRITE leaves the
+# source untouched so compilation still actually exercises the asserts.
 
 import math
 import sys
@@ -8,12 +15,13 @@ from functools import cache
 
 import numba as nb
 import numpy as np
+import pytest
 from numba import njit
 from numba.experimental import jitclass
 from numpy.typing import NDArray
 
+from tori.core.base.misc import set_seed
 from tori.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
-from tori.core.base import set_seed
 
 # ==============================================================================
 # 1. Random Sampling Data Structure for Labels
@@ -195,7 +203,6 @@ def get_nn_index_tests(count_type, coord_type, label_type, atol):
     def oracle_closest_points(ref_point, oracle_points, label_sampler, labels_buffer):
         """Find all points at minimum distance, using the same tolerance as the data structure."""
         min_dist = np.inf
-        max_buffer_len = len(labels_buffer)
 
         num_active = label_sampler.get_active_count()
         for i in range(num_active):
@@ -331,7 +338,7 @@ def get_nn_index_tests(count_type, coord_type, label_type, atol):
                 try:
                     nn_index.remove(label)
                     return False, f"DEL_MISSING should have raised exception at op {op_num} for label {label}"
-                except:
+                except Exception:
                     pass
 
             else:
@@ -374,12 +381,12 @@ def get_nn_index_tests(count_type, coord_type, label_type, atol):
 
             elif op == OP_QUERY_NEAREST:
                 ref_point = make_random_point(rng)
-                res_point, res_label = nn_index.nearest(ref_point)
+                _res_point, _res_label = nn_index.nearest(ref_point)
 
             elif op == OP_QUERY_ALL:
                 assert False, 'Not supported anymore'
                 ref_point = make_random_point(rng)
-                count = nn_index.nearest_ties_labels_assign(ref_point, labels_buffer)
+                _count = nn_index.nearest_ties_labels_assign(ref_point, labels_buffer)
 
             elif op == OP_DEL_EXIST:
                 label = label_sampler.sample_active(rng)
@@ -392,7 +399,7 @@ def get_nn_index_tests(count_type, coord_type, label_type, atol):
 
                 try:
                     nn_index.remove(label)
-                except:
+                except Exception:
                     pass
                 else:
                     assert False, 'DEL_MISSING should have raised exception'
@@ -448,6 +455,57 @@ def check_tie_breaking_ordering(count_type, coord_type, label_type, atol):
     return True, "Tie-breaking test passed"
 
 
+# ---------------------------------------------------------------------
+# Pytest entry points
+# ---------------------------------------------------------------------
+NN_TYPES = (np.int64, np.float64, np.int64)  # count_type, coord_type, label_type
+NN_ATOL = 0.0
+# [InsertNew, UpdateExist, QueryNearest, QueryAll, DelExist, DelMissing]
+W_CORRECTNESS = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
+W_BENCHMARK = np.array([0.25, 0.25, 0.25, 0.0, 0.25, 0.0], dtype=np.float64)
+
+
+def _make_rng():
+    set_seed(0)
+    return np.random.default_rng(0)
+
+
+def test_tie_breaking_ordering():
+    ok, message = check_tie_breaking_ordering(*NN_TYPES, NN_ATOL)
+    assert ok, message
+
+
+def test_correctness():
+    correctness_func, _ = get_nn_index_tests(*NN_TYPES, NN_ATOL)
+    rng = _make_rng()
+    record = np.zeros(len(W_CORRECTNESS), dtype=np.int64)
+    n_ops = 500
+    ok, message = correctness_func(rng, n_ops, W_CORRECTNESS, 50, record)
+    assert ok, message
+    assert record.sum() == n_ops
+
+
+@pytest.mark.large
+def test_correctness_large():
+    correctness_func, _ = get_nn_index_tests(*NN_TYPES, NN_ATOL)
+    rng = _make_rng()
+    record = np.zeros(len(W_CORRECTNESS), dtype=np.int64)
+    n_ops = 10_000
+    ok, message = correctness_func(rng, n_ops, W_CORRECTNESS, 500, record)
+    assert ok, message
+    assert record.sum() == n_ops
+
+
+@pytest.mark.large
+def run_benchmark():  # Not really a test
+    _, benchmark_func = get_nn_index_tests(*NN_TYPES, NN_ATOL)
+    rng = _make_rng()
+    record = np.zeros(len(W_BENCHMARK), dtype=np.int64)
+    n_ops = 2**22
+    benchmark_func(rng, n_ops, W_BENCHMARK, 4096 * 4, record)
+    assert record.sum() == n_ops
+
+
 if __name__ == "__main__":
     count_type, coord_type, label_type = np.int64, np.float64, np.int64
     atol = 0.0
@@ -458,7 +516,7 @@ if __name__ == "__main__":
     correctness_func, benchmark_func = get_nn_index_tests(count_type, coord_type, label_type, atol)
 
     # Weights: [InsertNew, UpdateExist, QueryNearest, QueryAll, DelExist, DelMissing]
-    print(f"Running Correctness Test...")
+    print("Running Correctness Test...")
     w_correctness = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
     record = np.zeros(len(w_correctness), dtype=np.int64)
     t0 = time.time()
@@ -478,7 +536,7 @@ if __name__ == "__main__":
 
     # Test tie-breaking specifically
     print("\nRunning Tie-Breaking Test...")
-    ok, message = test_tie_breaking_ordering(count_type, coord_type, label_type, atol)
+    ok, message = check_tie_breaking_ordering(count_type, coord_type, label_type, atol)
     if ok:
         print(f"✅ Tie-Breaking Test PASSED: {message}")
     else:
@@ -487,7 +545,7 @@ if __name__ == "__main__":
 
     do_benchmark_test = sys.argv[-1] == '--benchmark'
     if do_benchmark_test:
-        print(f"\nRunning Benchmark Test...")
+        print("\nRunning Benchmark Test...")
         w_benchmark = np.array([0.25, 0.25, 0.25, 0.0, 0.25, 0.0], dtype=np.float64)
         record = np.zeros(len(w_correctness), dtype=np.int64)
         benchmark_func(rng, 100, w_benchmark, 50, record)  # Warmup
