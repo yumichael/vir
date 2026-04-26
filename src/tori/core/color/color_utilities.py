@@ -4,7 +4,6 @@ import colour
 import matplotlib.pyplot as plt
 import numpy as np
 
-from tori.core.base.math import sawtooth
 from tori.core.base.misc import set_seed
 
 

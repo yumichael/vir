@@ -2,7 +2,6 @@ from functools import cache
 
 import numba as nb
 import numpy as np
-from numba import njit
 from numba.experimental import jitclass
 
 

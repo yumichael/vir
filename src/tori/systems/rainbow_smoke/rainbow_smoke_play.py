@@ -1,19 +1,14 @@
 import time
-from collections import Counter
 
 import colour
-import matplotlib as mpl
 import numpy as np
 from numba import njit
 
 from tori.core.algorithms.array import flatten_indices
-from tori.core.algorithms.spacefill import get_hilbert_walk, transform_hilbert_curve
-from tori.core.base.math import invert_permutation
 from tori.core.base.misc import set_seed
-from tori.core.color.color_utilities import flatten_rgb, get_all_rgb_colors
+from tori.core.color.color_utilities import get_all_rgb_colors
 from tori.core.structures.grid import create_connected_2d_grid, neighborhoods
 from tori.framework.parameterization.param_alias_helper import (
-    AliasedValue,
     AliasedValues,
     ParamAliasHelper,
 )
@@ -39,7 +34,8 @@ def make_image_from_paint(canvas_shape, paint, colors):
     return image
 
 
-is_int_2tuple = lambda z: isinstance(z, tuple) and len(z) == 2 and isinstance(z[0], int) and isinstance(z[1], int)
+def is_int_2tuple(z):
+    return isinstance(z, tuple) and len(z) == 2 and isinstance(z[0], int) and isinstance(z[1], int)
 
 
 rainbow_smoke_specs = ParamAliasHelper(
@@ -95,7 +91,7 @@ rainbow_smoke_specs = ParamAliasHelper(
         starts=dict(
             alias='ss',
             type=list | None,
-            allow=lambda ss: ss is None or len(ss) >= 1 and all(is_int_2tuple(s) for s in ss),
+            allow=lambda ss: ss is None or (len(ss) >= 1 and all(is_int_2tuple(s) for s in ss)),
             default=None,
         ),
         starts_count=dict(
@@ -252,4 +248,5 @@ def rainbow_smoke(
     )
 
 
-debug = lambda *a, **k: print(*a, **k, flush=True)
+def debug(*a, **k):
+    print(*a, **k, flush=True)

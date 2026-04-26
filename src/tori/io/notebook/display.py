@@ -20,5 +20,5 @@ def show_random_colormap(A, seed=None):
     h, w = A.shape
     img = np.zeros((h, w, 3), dtype=float)
     for v, color in lut.items():
-        img[A == v] = color
+        img[v == A] = color
     view(img)

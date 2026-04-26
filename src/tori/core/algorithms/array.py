@@ -9,8 +9,8 @@ def walk_along(input, output, walk, step=0):
     assert input.shape == output.shape
     length = np.prod(np.asarray(input.shape[:2]))
     assert len(walk) == length
-    input1 = input.reshape((length,) + input.shape[2:])
-    output1 = output.reshape((length,) + output.shape[2:])
+    input1 = input.reshape((length, *input.shape[2:]))
+    output1 = output.reshape((length, *output.shape[2:]))
     for i in prange(length):
         output1[walk[i]] = input1[walk[(i - step) % length]]
 
@@ -19,7 +19,7 @@ def walk_along(input, output, walk, step=0):
 def set_walk(array, walk):
     length = np.prod(np.asarray(array.shape[:2]))
     assert len(walk) == length
-    array1 = array.reshape((length,) + array.shape[2:])
+    array1 = array.reshape((length, *array.shape[2:]))
     for i in prange(length):
         array1[walk[i]] = i
 
@@ -30,8 +30,8 @@ def copy_colors_using_walk(colors_walk, canvas_shape, walk):
     p = m * n
     assert len(colors_walk) == p
     assert len(walk) == p
-    output = np.empty((m, n) + colors_walk.shape[1:], dtype=colors_walk.dtype)
-    image1 = output.reshape((p,) + colors_walk.shape[1:])
+    output = np.empty((m, n, *colors_walk.shape[1:]), dtype=colors_walk.dtype)
+    image1 = output.reshape((p, *colors_walk.shape[1:]))
     for i in prange(p):
         image1[walk[i]] = colors_walk[i]
     return output
@@ -41,7 +41,7 @@ def copy_colors_using_walk(colors_walk, canvas_shape, walk):
 def copy_colors_using_unflattened_walk(colors_walk, canvas_shape, walk):
     m, n = canvas_shape
     p = m * n
-    output = np.empty((m, n) + colors_walk.shape[1:], dtype=colors_walk.dtype)
+    output = np.empty((m, n, *colors_walk.shape[1:]), dtype=colors_walk.dtype)
     for i in prange(p):
         output[walk[i][0], walk[i][1]] = colors_walk[i]
     return output
@@ -51,8 +51,8 @@ def copy_colors_using_unflattened_walk(colors_walk, canvas_shape, walk):
 def copy_colors_using_walk_length_mismatch(colors_walk, canvas_shape, walk):
     m, n = canvas_shape
     p = m * n
-    output = np.empty((m, n) + colors_walk.shape[1:], dtype=colors_walk.dtype)
-    image1 = output.reshape((p,) + colors_walk.shape[1:])
+    output = np.empty((m, n, *colors_walk.shape[1:]), dtype=colors_walk.dtype)
+    image1 = output.reshape((p, *colors_walk.shape[1:]))
     for i in prange(p):
         image1[walk[int(i / p * len(walk))]] = colors_walk[int(i / p * len(colors_walk))]
     return output
@@ -62,7 +62,7 @@ def copy_colors_using_walk_length_mismatch(colors_walk, canvas_shape, walk):
 def copy_colors_using_unflattened_walk_length_mismatch(colors_walk, canvas_shape, walk):
     m, n = canvas_shape
     p = m * n
-    output = np.empty((m, n) + colors_walk.shape[1:], dtype=colors_walk.dtype)
+    output = np.empty((m, n, *colors_walk.shape[1:]), dtype=colors_walk.dtype)
     for i in prange(p):
         coords = walk[int(i / p * len(walk))]
         output[coords[0], coords[1]] = colors_walk[int(i / p * len(colors_walk))]

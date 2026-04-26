@@ -118,6 +118,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
             self.dim = dimension_count
             self.max_label_size = max_label_size
             self.atol = DEFAULT_ABSOLUTE_TOLERANCE
+            self.rtol = 0.0
 
             self._max_query_depth = max_size
 
@@ -380,7 +381,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     dist_sq += diff * diff
 
                 if self.tree_data[curr, IDX_VALID] == 1:
-                    is_close = np.isclose(dist_sq, min_dist_sq, rtol=rtol, atol=atol)
+                    is_close = np.isclose(dist_sq, min_dist_sq, rtol=self.rtol, atol=self.atol)
                     if dist_sq < min_dist_sq and not is_close:
                         min_dist_sq = dist_sq
                         buffer_count = 0
@@ -399,7 +400,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
 
                 if far_child != -1 and (
-                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=rtol, atol=atol)
+                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=self.rtol, atol=self.atol)
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
@@ -445,7 +446,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     dist_sq += diff * diff
 
                 if self.tree_data[curr, IDX_VALID] == 1 and (
-                    dist_sq < min_dist_sq and not np.isclose(dist_sq, min_dist_sq, rtol=rtol, atol=atol)
+                    dist_sq < min_dist_sq and not np.isclose(dist_sq, min_dist_sq, rtol=self.rtol, atol=self.atol)
                 ):
                     min_dist_sq = dist_sq
 
@@ -461,7 +462,8 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
 
                 # Strict pruning in phase 1
                 if far_child != -1 and (
-                    diff * diff < min_dist_sq and not np.isclose(diff * diff, min_dist_sq, rtol=rtol, atol=atol)
+                    diff * diff < min_dist_sq
+                    and not np.isclose(diff * diff, min_dist_sq, rtol=self.rtol, atol=self.atol)
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
@@ -488,7 +490,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     diff = self.points[curr, d] - reference_point[d]
                     dist_sq += diff * diff
 
-                if self.tree_data[curr, IDX_VALID] == 1 and np.isclose(dist_sq, min_dist_sq, rtol=rtol, atol=atol):
+                if self.tree_data[curr, IDX_VALID] == 1 and np.isclose(
+                    dist_sq, min_dist_sq, rtol=self.rtol, atol=self.atol
+                ):
                     if buffer_count < max_buffer_len:
                         labels_buffer[buffer_count] = self.tree_labels[curr]
                         buffer_count += 1
@@ -507,7 +511,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
 
                 # Tie-safe pruning in phase 2
                 if far_child != -1 and (
-                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=rtol, atol=atol)
+                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=self.rtol, atol=self.atol)
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1

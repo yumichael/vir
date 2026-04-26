@@ -2,21 +2,11 @@ from functools import cache
 
 import numba as nb
 import numpy as np
-from hilbert import decode
-from numba import njit, prange
 from numba.experimental import jitclass
 
 from tori.core.base.math import prod_njit
 from tori.core.base.misc import stringify_1d_array
 from tori.core.structures.graph import get_graph_jitclass
-from tori.core.vector.vector_2d import (
-    add_2d,
-    eq_2d,
-    floordivscalar_2d,
-    mulscalar_2d,
-    sub_2d,
-    subscalar_2d,
-)
 
 
 @cache
@@ -103,7 +93,7 @@ def get_grid_2d_jitclass(count_type):
         ('shape', nb.types.UniTuple(count_type_numba, 2)),
         ('graph', Graph.class_type.instance_type),
     )
-    grid_spec, Grid = get_grid_jitclass_internals(count_type)
+    _grid_spec, Grid = get_grid_jitclass_internals(count_type)
 
     @jitclass(grid_2d_spec)
     class Grid2D(Grid):
@@ -126,12 +116,13 @@ def get_grid_2d_jitclass(count_type):
 def get_grid_3d_jitclass(count_type):
     count_type_numba = nb.from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
-    grid_2d_spec = (
+    grid_3d_spec = (
         ('shape', nb.types.UniTuple(count_type_numba, 3)),
         ('graph', Graph.class_type.instance_type),
     )
-    grid_spec, Grid = get_grid_jitclass_internals(count_type)
+    _grid_spec, Grid = get_grid_jitclass_internals(count_type)
 
+    @jitclass(grid_3d_spec)
     class Grid3D(Grid):
         def flatten_index(self, multi_index):
             """Convert a 3D index (depth, row, col) to a 1D index in row-major order."""

@@ -12,7 +12,7 @@ def get_param_string(**param_values):
     for key, value in param_values.items():
         if value is None:
             continue
-        if key in 'seed downsample grid_zoom'.split():
+        if key in ['seed', 'downsample', 'grid_zoom']:
             builder.append(f'{key}={value:04}')
         elif isinstance(value, list) and len(value) > 1:
             builder.append(f'{key}=[<{len(value)} values>]')

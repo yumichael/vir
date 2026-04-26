@@ -1,4 +1,3 @@
-import time
 from collections import Counter
 from dataclasses import dataclass
 
@@ -10,16 +9,8 @@ from numba import njit
 from tori.core.algorithms.array import flatten_indices
 from tori.core.algorithms.spacefill import get_hilbert_walk, transform_hilbert_curve
 from tori.core.base.math import invert_permutation
-from tori.core.base.misc import set_seed
-from tori.core.color.color_utilities import flatten_rgb, get_all_rgb_colors
+from tori.core.color.color_utilities import flatten_rgb
 from tori.core.color.colorspace import rgb_to_csl
-from tori.core.structures.grid import create_connected_2d_grid, neighborhoods
-from tori.framework.parameterization.param_alias_helper import (
-    AliasedValue,
-    AliasedValues,
-    ParamAliasHelper,
-)
-from tori.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
 
 
 @dataclass

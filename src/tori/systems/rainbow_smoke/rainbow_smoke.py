@@ -1,9 +1,7 @@
 from functools import lru_cache
 
-import numba as nb
 import numpy as np
-from numba import njit, prange
-from numba.experimental import jitclass
+from numba import njit
 
 from tori.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
 

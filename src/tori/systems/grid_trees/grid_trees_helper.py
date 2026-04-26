@@ -10,8 +10,6 @@ from tori.core.algorithms.array import (
 from tori.core.algorithms.spacefill import (
     generate_corner_colors_walk,
     generate_moore_colors_walk,
-    get_hilbert_walk,
-    transform_hilbert_curve,
 )
 from tori.core.base.math import is_power_of_two
 from tori.core.color.color_utilities import format_image, format_image_with_cmap
@@ -196,7 +194,7 @@ def write_grid_tree_images(
         )
         for name in output_names.keys()
     }
-    for name, file in output_files.items():
+    for _name, file in output_files.items():
         if file.exists():
             print(f'File {file} already exists, skipping.')
     if all(file.exists() for file in output_files.values()):
@@ -218,7 +216,7 @@ def write_grid_tree_images(
             if not file.exists():
                 iio.imwrite(file, formatted_image)
     else:
-        for name, file in output_files.items():
+        for _name, file in output_files.items():
             if not file.exists():
                 iio.imwrite(file, np.full((256, 256, 3), ((0, 255, 0) if params else (255, 0, 0)), dtype=np.uint8))
 

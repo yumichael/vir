@@ -1,13 +1,15 @@
-import collections
-from functools import reduce, wraps
-from itertools import chain
-
 from numba import njit
 
 # ── Simple sentinels and primitives ─────────────────────────────────────────
 
-null = lambda *args, **kwargs: None
-null_njit = njit(lambda *args: None)
+
+def null(*args, **kwargs):
+    return None
+
+
+@njit
+def null_njit(*args):
+    return None
 
 
 def closure(f):
@@ -28,7 +30,7 @@ def inside(cls, name=None):
 
 
 class Singleton(type):
-    _instances = {}
+    _instances = {}  # noqa: RUF012
 
     def __call__(cls, *args, **kwargs):
         if cls not in cls._instances:

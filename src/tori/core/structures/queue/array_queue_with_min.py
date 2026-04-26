@@ -1,6 +1,5 @@
 from functools import cache
 
-import numba as nb
 import numpy as np
 from numba import int64
 from numba.experimental import jitclass

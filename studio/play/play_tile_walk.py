@@ -86,7 +86,7 @@ tile_map_tuples = [((tile[0, 0], tile[0, 1]), (tile[1, 0], tile[1, 1])) for tile
 picture = -np.ones((size * 2, size * 2), dtype=np.int64)
 color = -1
 seen = {}
-for i, (grid, tile) in enumerate(zip(grid_walk, tile_map_tuples)):
+for grid, tile in zip(grid_walk, tile_map_tuples, strict=True):
     if tile not in seen:
         color += 1
         seen[tile] = color
@@ -209,9 +209,13 @@ iio.imwrite(
 5**8
 
 # %%
-wraps = set(
-    [1]  # list(range(1, 16)) + [2**i for i in range(1, 19 + 1)] + [3**i for i in range(1, 12 + 1)]
-)  # + [5**i for i in range(1, 8 + 1)]
+wraps = (
+    {1}
+    # set(range(1, 16))
+    # | {2**i for i in range(1, 19 + 1)}
+    # | {3**i for i in range(1, 12 + 1)}
+    # | {5**i for i in range(1, 8 + 1)}
+)
 colorspace_cycle_walks = create_full_colorspace_cycle_color_walks(wraps)
 
 # %%

@@ -3,7 +3,7 @@ import numpy as np
 from numba import njit
 from numba.typed import List
 
-from tori.core.base.math import is_power_of_two, prod_njit
+from tori.core.base.math import prod_njit
 from tori.core.base.meta import null_njit
 from tori.core.structures.queue import get_array_queue_with_min_0d_items_jitclass
 
@@ -36,10 +36,10 @@ def make_mosaic_walk_helper(grid_walk, tile_shapes, is_circular):
         window_1_max = QueueWithMin0(tile_size)
 
         def clear():
-            window_0_min.clear()
-            window_0_max.clear()
-            window_1_min.clear()
-            window_1_max.clear()
+            window_0_min.clear()  # noqa: B023
+            window_0_max.clear()  # noqa: B023
+            window_1_min.clear()  # noqa: B023
+            window_1_max.clear()  # noqa: B023
 
         def enqueue(i):
             debug('enqueue', i, tile_check[i])
@@ -47,27 +47,27 @@ def make_mosaic_walk_helper(grid_walk, tile_shapes, is_circular):
                 clear()
                 return
             cell = grid_walk[i]
-            window_0_min.enqueue(cell[0])
-            window_0_max.enqueue(-cell[0])
-            window_1_min.enqueue(cell[1])
-            window_1_max.enqueue(-cell[1])
+            window_0_min.enqueue(cell[0])  # noqa: B023
+            window_0_max.enqueue(-cell[0])  # noqa: B023
+            window_1_min.enqueue(cell[1])  # noqa: B023
+            window_1_max.enqueue(-cell[1])  # noqa: B023
 
         def dequeue():
-            window_0_min.dequeue()
-            window_0_max.dequeue()
-            window_1_min.dequeue()
-            window_1_max.dequeue()
+            window_0_min.dequeue()  # noqa: B023
+            window_0_max.dequeue()  # noqa: B023
+            window_1_min.dequeue()  # noqa: B023
+            window_1_max.dequeue()  # noqa: B023
 
         def get():
             return (
-                window_0_min.get_min(),
-                -window_0_max.get_min(),
-                window_1_min.get_min(),
-                -window_1_max.get_min(),
+                window_0_min.get_min(),  # noqa: B023
+                -window_0_max.get_min(),  # noqa: B023
+                window_1_min.get_min(),  # noqa: B023
+                -window_1_max.get_min(),  # noqa: B023
             )
 
         def len_():
-            return len(window_0_min)
+            return len(window_0_min)  # noqa: B023
 
         if is_circular:
             for i in range(-tile_size, 0):

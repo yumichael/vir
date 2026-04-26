@@ -1,10 +1,8 @@
 from functools import cache
 
-import numba as nb
 import numpy as np
 from hilbert import decode
 from numba import njit, prange
-from numba.experimental import jitclass
 
 from tori.core.base.math import is_power_of_two
 from tori.core.base.misc import set_seed
@@ -81,7 +79,7 @@ def create_2d_moore_curve_grid(n):
     The construction is as follows:
 
     1. Let m = n // 2 and generate the Hilbert curve ordering (of m*m cells)
-       for an m x m grid. (Recall that this Hilbert curve starts at (0,0) and ends at (m–1,0).)
+       for an m x m grid. (Recall that this Hilbert curve starts at (0,0) and ends at (m-1,0).)
 
     2. Partition the n x n grid into quadrants:
          A | B
@@ -307,7 +305,7 @@ def check_3d_moore_walk_correctness(bits=2):
     hilbert_walk = decode(np.arange((2 ** (bits - 1)) ** dims), dims, bits - 1)
     moore_walk = get_3d_moore_walk(dims, bits, hilbert_walk)
     n = len(moore_walk)
-    assert len(set(tuple(item) for item in moore_walk)) == n
+    assert len({tuple(item) for item in moore_walk}) == n
     for i in range(len(moore_walk)):
         a = moore_walk[i]
         b = moore_walk[(i + 1) % n]
@@ -321,7 +319,7 @@ def check_3d_moore_walk_free_correctness(bits=2):
         flips = np.array([bool((field >> i) & 1) for i in range(8)], dtype=np.bool_)
         moore_walk = get_3d_moore_walk_free(dims, bits, hilbert_walk, flips)
         n = len(moore_walk)
-        assert len(set(tuple(item) for item in moore_walk)) == n
+        assert len({tuple(item) for item in moore_walk}) == n
         for i in range(len(moore_walk)):
             a = moore_walk[i]
             b = moore_walk[(i + 1) % n]
@@ -335,7 +333,7 @@ def check_3d_corner_walk_free_correctness(bits=2):
         flips = np.array([bool((field >> i) & 1) for i in range(8)], dtype=np.bool_)
         corner_walk = get_3d_corner_walk_free(dims, bits, hilbert_walk, flips)
         n = len(corner_walk)
-        assert len(set(tuple(item) for item in corner_walk)) == n, f"Failed for flips {flips.astype(np.int64)}"
+        assert len({tuple(item) for item in corner_walk}) == n, f"Failed for flips {flips.astype(np.int64)}"
         assert (corner_walk[0] == np.full(dims, 0)).all(), f"Failed for flips {flips.astype(np.int64)}"
         assert (corner_walk[-1] == np.full(dims, 2**bits - 1)).all(), f"Failed for flips {flips.astype(np.int64)}"
         for i in range(len(corner_walk) - 1):
@@ -398,7 +396,7 @@ def make_2d_color_gradient(canvas_shape, start_color0, end_color0, start_color1,
     color_width = len(start_color0)
     assert color_width == len(end_color0) == len(start_color1) == len(end_color1) == 3
     color_dtype = type(start_color0[0])
-    assert color_dtype == type(end_color0[0]) == type(start_color1[0]) == type(end_color1[0])
+    assert color_dtype == type(end_color0[0]) == type(start_color1[0]) == type(end_color1[0])  # noqa: E721
     gradient = np.zeros((m, n, color_width), dtype=color_dtype)
     for i in range(color_width):
         gradient[:, :, i] = (

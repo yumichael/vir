@@ -13,7 +13,9 @@ from numba.extending import intrinsic
 from tori.core.base.math import identity, tau
 from tori.core.base.meta import closure, null
 from tori.core.base.misc import set_seed, stringify_1d_array
-from tori.core.structures.disjoint_set_union import get_disjoint_set_union_special_jitclass
+from tori.core.structures.disjoint_set_union import (
+    get_disjoint_set_union_special_jitclass,
+)
 from tori.core.structures.graph import get_hamiltonian_cycle_walk
 from tori.core.structures.grid import (
     Grid2D,
@@ -24,7 +26,14 @@ from tori.core.structures.grid import (
 )
 from tori.core.structures.priority_queue import get_array_heap_1d_items_jitclass
 from tori.core.structures.sorted_sequence import get_array_treap_1d_items_jitclass
-from tori.core.vector.vector_2d import abs_2d, divscalar_2d, eq_2d, float_2d, powscalar_2d, sub_2d
+from tori.core.vector.vector_2d import (
+    abs_2d,
+    divscalar_2d,
+    eq_2d,
+    float_2d,
+    powscalar_2d,
+    sub_2d,
+)
 from tori.systems.grid_trees.helper import get_rectangle_perimeter_coordinates
 
 floor = math.floor
@@ -209,9 +218,9 @@ def make_undirected_tree_generalized_special(
             frontier_heap.heappush((priority0, priority1, start_node_float, negative_one_float))
         else:
             frontier_treap.insert((priority0, priority1, start_node_float, negative_one_float))
-    while use_heap and frontier_heap or not use_heap and frontier_treap:
+    while (use_heap and frontier_heap) or (not use_heap and frontier_treap):
         if use_heap:
-            popped_priority0, popped_priority1, current_node_float, previous_node_float = frontier_heap.heappop()
+            popped_priority0, _popped_priority1, current_node_float, previous_node_float = frontier_heap.heappop()
         else:
             if isinstance(select_priority, float):
                 next_index = int(select_priority * (len(frontier_treap) - 1))
@@ -224,18 +233,16 @@ def make_undirected_tree_generalized_special(
                     next_index = select_priority
             else:
                 assert False
-            popped_priority0, popped_priority1, current_node_float, previous_node_float = frontier_treap.pop(next_index)
+            popped_priority0, _popped_priority1, current_node_float, previous_node_float = frontier_treap.pop(
+                next_index
+            )
         current_node = bitcast_float64_to_int64(current_node_float)
         previous_node = bitcast_float64_to_int64(previous_node_float)
-        if (
-            not update_graph
-            and has_been_explored[current_node]
-            or update_graph
+        if (not update_graph and has_been_explored[current_node]) or (
+            update_graph
             and (
-                previous_node == -1
-                and has_been_explored[current_node]
-                or previous_node != -1
-                and not components.union_by_first(previous_node, current_node)
+                (previous_node == -1 and has_been_explored[current_node])
+                or (previous_node != -1 and not components.union_by_first(previous_node, current_node))
             )
         ):
             continue
@@ -265,10 +272,8 @@ def make_undirected_tree_generalized_special(
         if update_graph or not all_start:
             for next_node in graph.get_neighbors(current_node):
                 # print(current_node, '->', next_node, has_been_explored, components.parent)
-                if (
-                    not has_been_explored[next_node]
-                    or update_graph
-                    and not components.connected(current_node, next_node)
+                if not has_been_explored[next_node] or (
+                    update_graph and not components.connected(current_node, next_node)
                 ):
                     edge_iteration += 1
                     priority_parameters.next_node = next_node
@@ -367,9 +372,9 @@ def make_undirected_tree_generalized_general(
             frontier_heap.heappush((priority0, priority1, start_node_float, negative_one_float, next_node_data))
         else:
             frontier_treap.insert((priority0, priority1, start_node_float, negative_one_float, next_node_data))
-    while use_heap and frontier_heap or not use_heap and frontier_treap:
+    while (use_heap and frontier_heap) or (not use_heap and frontier_treap):
         if use_heap:
-            popped_priority0, popped_priority1, current_node_float, previous_node_float, current_node_data = (
+            popped_priority0, _popped_priority1, current_node_float, previous_node_float, current_node_data = (
                 frontier_heap.heappop()
             )
         else:
@@ -384,20 +389,16 @@ def make_undirected_tree_generalized_general(
                     next_index = select_priority
             else:
                 assert False
-            popped_priority0, popped_priority1, current_node_float, previous_node_float, current_node_data = (
+            popped_priority0, _popped_priority1, current_node_float, previous_node_float, current_node_data = (
                 frontier_treap.pop(next_index)
             )
         current_node = bitcast_float64_to_int64(current_node_float)
         previous_node = bitcast_float64_to_int64(previous_node_float)
-        if (
-            not update_graph
-            and has_been_explored[current_node]
-            or update_graph
+        if (not update_graph and has_been_explored[current_node]) or (
+            update_graph
             and (
-                previous_node == -1
-                and has_been_explored[current_node]
-                or previous_node != -1
-                and not components.union_by_first(previous_node, current_node)
+                (previous_node == -1 and has_been_explored[current_node])
+                or (previous_node != -1 and not components.union_by_first(previous_node, current_node))
             )
         ):
             continue
@@ -428,10 +429,8 @@ def make_undirected_tree_generalized_general(
         if update_graph or not all_start:
             for next_node in graph.get_neighbors(current_node):
                 # print(current_node, '->', next_node, has_been_explored, components.parent)
-                if (
-                    not has_been_explored[next_node]
-                    or update_graph
-                    and not components.connected(current_node, next_node)
+                if not has_been_explored[next_node] or (
+                    update_graph and not components.connected(current_node, next_node)
                 ):
                     edge_iteration += 1
                     priority_parameters.next_node = next_node
@@ -621,7 +620,7 @@ circular_bands_functions = dict(
 
 @njit(inline='always')
 def bit_count(x):
-    # Brian Kernighan’s trick
+    # Brian Kernighan's trick
     count = 0
     while x:
         x &= x - 1  # clears the lowest set bit
@@ -699,7 +698,7 @@ def _set_function_names():
         for name, function in functions_collection.items():
             if name is None:
                 continue
-            if function.__name__ in 'sin cos'.split():
+            if function.__name__ in ['sin', 'cos']:
                 continue
             function.__name__ = name
 
@@ -746,19 +745,19 @@ def get_zoom_functions(
 
     assert isinstance(force_grow, float)
     assert sum(item is not None for item in (cloudy, cloudy0, cloudy1, cloudy2, cloudy3)) <= 1
-    assert cloudy is None or isinstance(cloudy, float) and cloudy >= 0.0
-    assert cloudy0 is None or isinstance(cloudy0, float) and cloudy0 >= 0.0
-    assert cloudy1 is None or isinstance(cloudy1, float) and cloudy1 >= 0.0
-    assert cloudy2 is None or isinstance(cloudy2, float) and cloudy2 >= 0.0
-    assert cloudy3 is None or isinstance(cloudy3, float) and cloudy3 >= 0.0
+    assert cloudy is None or (isinstance(cloudy, float) and cloudy >= 0.0)
+    assert cloudy0 is None or (isinstance(cloudy0, float) and cloudy0 >= 0.0)
+    assert cloudy1 is None or (isinstance(cloudy1, float) and cloudy1 >= 0.0)
+    assert cloudy2 is None or (isinstance(cloudy2, float) and cloudy2 >= 0.0)
+    assert cloudy3 is None or (isinstance(cloudy3, float) and cloudy3 >= 0.0)
     assert previous_count is None or isinstance(previous_count, int) or previous_count == np.inf
     assert isinstance(original_start, bool)
     assert isinstance(invert_distance_diffs, bool)
     assert spiral_factor is None or isinstance(spiral_factor, float)
-    assert spiral_function is None or spiral_function in spiral_functions.keys()
+    assert spiral_function is None or spiral_function in spiral_functions
     assert spiral_preadd is None or isinstance(spiral_preadd, float)
     assert scaling_factor is None or isinstance(scaling_factor, float)
-    assert scaling_function is None or scaling_function in spiral_functions.keys()
+    assert scaling_function is None or scaling_function in spiral_functions
     assert scaling_preadd is None or isinstance(scaling_preadd, float)
     assert search_by in ('similarity', 'value')
     # assert isinstance(downsample, int)
@@ -826,7 +825,7 @@ def get_zoom_functions(
             distance_function = make_get_p_norm_distance(p)
         case 'radial' | 'circular':
             use_circular_distance = True
-            assert search_by == 'value' and not average_initial or search_by == 'similarity', (
+            assert (search_by == 'value' and not average_initial) or search_by == 'similarity', (
                 'Cannot average values if values represent circular values'
             )
 
@@ -880,7 +879,7 @@ def get_zoom_functions(
                 # return (np.arctan2(y, x) + spiral_factor * spiral_callable(r + spiral_preadd)) % tau
                 return np.arctan2(y, x) + spiral_factor * spiral_callable(abs(r + spiral_preadd))
 
-            circular_bands_callable = circular_bands_functions[circular_bands]
+            # circular_bands_callable = circular_bands_functions[circular_bands]
 
             @njit(inline='always')
             def circular_function(point0, point1):
@@ -902,7 +901,7 @@ def get_zoom_functions(
         case 'wall':
             assert False, 'Not supported, code outdated and not intended to function'
             # The original 'radial', but it seems buggy, yet it looks cool so kept it as 'wall'
-            use_wall_algorithm = True
+            use_wall_algorithm = True  # noqa: F841
             distance_function = angle_function
         case 'spike':
             assert False, 'Not supported, code outdated and broken'
@@ -1223,18 +1222,22 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
     assert starts_count is None or (isinstance(starts_count, int) and starts_count >= 1)
     assert (
         starts is None
-        or starts in 'nearest all border'.split()
-        or isinstance(starts, list)
-        and all(isinstance(coordinates, tuple) for coordinates in starts)
-        and all(len(coordinates) == 2 for coordinates in starts)
-        and all(isinstance(x, int) and isinstance(y, int) for x, y in starts)
+        or starts in ['nearest', 'all', 'border']
+        or (
+            isinstance(starts, list)
+            and all(isinstance(coordinates, tuple) for coordinates in starts)
+            and all(len(coordinates) == 2 for coordinates in starts)
+            and all(isinstance(x, int) and isinstance(y, int) for x, y in starts)
+        )
     )
     assert (
         origins is None
-        or origins in 'match bounds'.split()
-        or isinstance(origins, list)
-        and all(isinstance(coordinates, tuple) for coordinates in origins)
-        and all(len(coordinates) == 2 for coordinates in origins)
+        or origins in ['match', 'bounds']
+        or (
+            isinstance(origins, list)
+            and all(isinstance(coordinates, tuple) for coordinates in origins)
+            and all(len(coordinates) == 2 for coordinates in origins)
+        )
     )
     assert isinstance(select_priority, (int, float))
 
@@ -1273,7 +1276,7 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
                     all_start = True
                     starts = np.indices((m, n)).reshape(2, -1).T
                 case 'border':  # Used to be 'boundary'
-                    assert isinstance(origins, list) and len(origins) == 1 or origins == 'match'
+                    assert (isinstance(origins, list) and len(origins) == 1) or origins == 'match'
                     starts = get_rectangle_perimeter_coordinates(m, n)
                 case _:
                     assert False
@@ -1289,7 +1292,7 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
             for origin in origins:
                 assert isinstance(origin, tuple) and len(origin) == 2
                 grid_coordinates_grid = []
-                for coordinate, bound in zip(origin, (m - 1, n - 1)):
+                for coordinate, bound in zip(origin, (m - 1, n - 1), strict=True):
                     grid_coordinate_set = set()
                     if isinstance(coordinate, float):
                         assert coordinate % 1.0 != 0.0, "Use int instead of float for perfectly integer coordinates"
@@ -1297,8 +1300,10 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
                     grid_coordinate_set.add(clip(math.ceil(coordinate), 0, bound))
                     grid_coordinates_grid.append(tuple(grid_coordinate_set))
                 start_grid_coordinates = list(product(*grid_coordinates_grid))
-                starts_and_origins.extend(zip(start_grid_coordinates, [origin] * len(start_grid_coordinates)))
-            starts, matching_origins = zip(*starts_and_origins)
+                starts_and_origins.extend(
+                    zip(start_grid_coordinates, [origin] * len(start_grid_coordinates), strict=True)
+                )
+            starts, matching_origins = zip(*starts_and_origins, strict=True)
         elif origins == 'match':
             matching_origins = starts  # NOTE not a copy
         else:

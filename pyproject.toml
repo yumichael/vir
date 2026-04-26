@@ -46,18 +46,25 @@ skip-magic-trailing-comma = false
 
 [tool.ruff.lint]
 select = [
-    # "E",    # pycodestyle errors
-    # "W",    # pycodestyle warnings
-    # "F",    # pyflakes (undefined names, unused imports, etc.)
-    # "I",    # isort (import order)
-    # "UP",   # pyupgrade (modernise syntax for py312)
-    # "B",    # flake8-bugbear (likely bugs / design issues)
-    # "C4",   # flake8-comprehensions (unnecessary list/dict/set constructs)
-    # "SIM",  # flake8-simplify (simplifiable code patterns)
-    # "RUF",  # ruff-specific rules (miscellaneous best practices)
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes (undefined names, unused imports, etc.)
+    "I",    # isort (import order)
+    "UP",   # pyupgrade (modernise syntax for py312)
+    "B",    # flake8-bugbear (likely bugs / design issues)
+    "C4",   # flake8-comprehensions (unnecessary list/dict/set constructs)
+    "SIM",  # flake8-simplify (simplifiable code patterns)
+    "RUF",  # ruff-specific rules (miscellaneous best practices)
 ]
 # N (naming) intentionally omitted — generative art uses math-style names (x, y, n, …)
 # D (docstrings) intentionally omitted — too noisy for a creative repo
+ignore = [
+    "E501",   # Line too long — too lazy to enforce, doesn't really matter.
+    "B011",   # Flags `assert False` (suggests `raise AssertionError()` instead). TODO fix.
+    "SIM108", # Flags if/else assignment to same variable; style preference, not a bug.
+    "SIM110", # Suggests `any()`/`all()` over for-loops; Numba doesn't support generator expressions.
+    "SIM118", # Flags `for x in my_dict.keys()`; using `.keys()` is more explicit.
+]
 
 [tool.jupytext]
 # Pair every notebook with a py:percent script that is what gets committed.
@@ -66,3 +73,19 @@ formats = "ipynb,py:percent"
 
 [tool.ruff.lint.per-file-ignores]
 "archives/**" = ["ALL"]
+
+# Allow unused imports in __init__.py files, which are often used for re-exports.
+"__init__.py" = ["F401"]
+
+# Intentional re-export module — all imports are public API.
+"src/tori/studio.py" = ["F401"]
+
+# Notebook-paired files use `from tori.studio import *` by design.
+# If you add notebook dirs outside studio/, add them here too.
+#   F401/F403/F405/F821: star imports — names resolved at runtime, not statically.
+#   B018: bare expression at end of cell is how Jupyter displays values — do not remove.
+#   I001: import block spans multiple cells, looks unsorted to ruff but is intentional.
+"studio/**/*" = ["F401", "F403", "F405", "F821", "B018", "I001"]
+
+[tool.ruff.lint.flake8-comprehensions]
+allow-dict-calls-with-keyword-arguments = true

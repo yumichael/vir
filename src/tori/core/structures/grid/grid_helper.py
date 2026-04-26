@@ -1,13 +1,14 @@
-import numba as nb
-import numpy as np
-from hilbert import decode
 from numba import njit, prange
-from numba.experimental import jitclass
 
-from tori.core.base.math import is_power_of_two
-from tori.core.structures.graph import Graph
-from tori.core.structures.grid.grid import Grid2D, Grid3D
-from tori.core.vector.vector_2d import add_2d, eq_2d, floordivscalar_2d, mulscalar_2d, sub_2d, subscalar_2d
+from tori.core.structures.grid.grid import Grid2D
+from tori.core.vector.vector_2d import (
+    add_2d,
+    eq_2d,
+    floordivscalar_2d,
+    mulscalar_2d,
+    sub_2d,
+    subscalar_2d,
+)
 
 # cardinal_directions = np.asarray(((1, 0), (0, 1), (-1, 0), (0, -1)))
 # ordinal_directions = np.asarray(((1, 1), (1, -1), (-1, 1), (-1, -1)))
@@ -54,7 +55,7 @@ neighborhoods = dict(
     knight_5_2=knight_5_2_neighbors,
     knight_5_4=knight_5_4_neighbors,
 )
-assert len(set(tuple(set(neighborhood)) for neighborhood in neighborhoods.values())) == len(neighborhoods)
+assert len({tuple(set(neighborhood)) for neighborhood in neighborhoods.values()}) == len(neighborhoods)
 
 
 @njit
