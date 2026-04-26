@@ -56,5 +56,11 @@ htmlcov/
 !/assets/
 !/assets/**
 
-# Throwaway working space
-throwaway/
+# Local secrets / env
+.env
+
+# Throwaway working space (matches at any depth)
+**/throwaway/
+
+# Scratch space for piping debug output
+scratch/
