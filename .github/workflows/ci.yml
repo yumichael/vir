@@ -17,3 +17,20 @@ jobs:
       - run: uv sync
       - run: uv run ruff format --check
       - run: uv run ruff check
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync
+
+      # 1. Fast logic tests (JIT disabled via the poe task)
+      - name: Run fast dev tests
+        run: uv run poe test -v
+
+      # 2. Compilation check (JIT enabled)
+      - name: Run JIT compilation tests
+        run: uv run poe test-jit -v
