@@ -1,5 +1,6 @@
 import math
 import numbers
+import struct
 from functools import cache, lru_cache
 from itertools import product
 from numbers import Number
@@ -8,7 +9,7 @@ import numba as nb
 import numpy as np
 from numba import njit
 from numba.experimental import jitclass
-from numba.extending import intrinsic
+from numba.extending import intrinsic, overload
 
 from tori.core.base.math import identity, tau
 from tori.core.base.meta import closure, null, safe_jitclass_instance_type
@@ -44,8 +45,13 @@ ArrayTreap1 = get_array_treap_1d_items_jitclass(np.float64)
 DisjointSetUnionSpecial = get_disjoint_set_union_special_jitclass()
 
 
+def bitcast_float64_to_int64(val: float) -> int:
+    """Pure Python fallback: Packs a 64-bit float and unpacks as a signed 64-bit int."""
+    return struct.unpack('q', struct.pack('d', val))[0]
+
+
 @intrinsic
-def bitcast_float64_to_int64(typingctx, x):
+def bitcast_float64_to_int64_numba(typingctx, x):
     sig = nb.int64(x)
 
     def codegen(context, builder, signature, args):
@@ -55,8 +61,21 @@ def bitcast_float64_to_int64(typingctx, x):
     return sig, codegen
 
 
+@overload(bitcast_float64_to_int64)
+def bitcast_float64_to_int64_overload(x):
+    def impl(x):
+        return bitcast_float64_to_int64_numba(x)
+
+    return impl
+
+
+def bitcast_int64_to_float64(val: int) -> float:
+    """Pure Python fallback: Packs a signed 64-bit int and unpacks as a 64-bit float."""
+    return struct.unpack('d', struct.pack('q', val))[0]
+
+
 @intrinsic
-def bitcast_int64_to_float64(typingctx, x):
+def bitcast_int64_to_float64_numba(typingctx, x):
     sig = nb.float64(x)
 
     def codegen(context, builder, signature, args):
@@ -66,9 +85,13 @@ def bitcast_int64_to_float64(typingctx, x):
     return sig, codegen
 
 
-# # This is wrong, do not use, for debugging only
-# bitcast_float64_to_int64 = lambda x: int(x)
-# bitcast_int64_to_float64 = lambda x: float(x)
+@overload(bitcast_int64_to_float64)
+def bitcast_int64_to_float64_overload(x):
+    def impl(x):
+        return bitcast_int64_to_float64_numba(x)
+
+    return impl
+
 
 tree_making_priority_parameters_spec = (
     ('extra_data', safe_jitclass_instance_type(Grid2D)),

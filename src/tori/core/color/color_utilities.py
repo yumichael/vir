@@ -1,7 +1,5 @@
 from functools import cache
 
-import colour
-import matplotlib.pyplot as plt
 import numpy as np
 
 from tori.core.base.misc import set_seed
@@ -16,6 +14,8 @@ def format_image_255(image):
 
 
 def format_image_with_cmap(image, cmap):
+    import matplotlib.pyplot as plt
+
     if cmap == 'gray' and 1.0 not in image:
         return format_image(image)
     return format_image_255(plt.get_cmap(cmap)(image)[..., :3])
@@ -40,6 +40,8 @@ def sort_colors_generalized(rgb_array, attributes_array, sort_indices):
 
 def get_colorspace_cycle_color_walks(seed, rgb_colors, wraps):
     """rgb_colors should be (N,3) or (N,4) float in [0,1]."""
+    import colour
+
     assert len(rgb_colors.shape) == 2
     assert rgb_colors.shape[1] in (3, 4)
     set_seed(seed)
