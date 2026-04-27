@@ -57,9 +57,19 @@ htmlcov/
 *.avi
 *.webm
 
-# Do not ignore assets/, even if they contain media files
-!/assets/
-!/assets/**
+# Do not ignore media files inside assets/ (other junk like .DS_Store stays ignored)
+!/assets/**/*.png
+!/assets/**/*.jpg
+!/assets/**/*.jpeg
+!/assets/**/*.gif
+!/assets/**/*.bmp
+!/assets/**/*.webp
+!/assets/**/*.svg
+!/assets/**/*.mp4
+!/assets/**/*.mov
+!/assets/**/*.mkv
+!/assets/**/*.avi
+!/assets/**/*.webm
 
 # Local secrets / env
 .env
