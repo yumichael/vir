@@ -73,9 +73,7 @@ src/tori/        # core library
   io/            # notebook display and file I/O helpers
   ops/           # curation scripts
 studio/          # working interface (play notebooks, systematic runs)
-experiments/     # exploratory gen-art ideas
 tests/           # unit tests
-notes/           # benchmarks and scratch work
 archives/        # legacy / reference code
 assets/          # saved media, possibly external sources
 ```
