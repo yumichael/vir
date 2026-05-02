@@ -8,7 +8,7 @@ status: draft
 
 ## Overview
 
-Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named colorspaces), but the language is colorspace-agnostic at the syntactic and semantic core: any **vector space** registered with the runtime — together with one or more **coord systems**, a base, and a function registry — is usable. The arrays of vectors inputs or outputs are tagged with information on what vector space its coordinates are based on.
+Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is color-space-agnostic at the syntactic and semantic core: any **vector space** registered with the runtime — together with one or more **coord systems**, a base, and a function registry — is usable. The arrays of vectors inputs or outputs are tagged with information on what vector space its coordinates are based on.
 
 A program written in Iris compiles to one of three Python function shapes:
 
@@ -18,9 +18,9 @@ A program written in Iris compiles to one of three Python function shapes:
 
 There is another API `determine_function(dsl_string)` that returns an enum giving information on which of the three main APIs the string is compatible with.
 
-One of the goals of Iris is to be able to encode generated arrays as filenames in a human-readable way. This is possible with an appropriate Unicode mapping of Iris source. (TODO maybe add mapping to spec)
+One of the goals of Iris is to be able to encode generated arrays as filenames in a human-readable way. This is possible with an appropriate Unicode mapping of Iris source; Iris source itself consists of only standard ASCII characters. The filename Unicode mapping is not part of the spec but is probably exposed as part of the actual implementation.
 
-The rest of this document is the language specification proper. Sections §1–§9 are normative: §1–§2 cover lexical structure, §3–§5 cover program structure / vector spaces / functions, §6–§7 cover the two main sublanguages (reordering and generation/transformation), §8 covers the unified value/operation syntax, and §9 covers compilation. §10 specifies the RNG. §11 lists the disambiguation rules that resolve grammar choices. Appendices contain an informal grammar sketch, the v0.1 standard registries, and worked examples.
+The rest of this document is the language specification proper. Sections §1–§9 are normative: §1–§2 cover lexical structure, §3–§5 cover program structure / vector spaces / functions, §6–§7 cover the two main sublanguages (reordering and generation/transformation), §8 covers the unified value/operation syntax, and §9 covers compilation. §10 specifies the RNG. §11 lists the disambiguation rules that resolve grammar choices. Appendices contain an informal grammar sketch, the v0 standard registries, and worked examples.
 
 ---
 
@@ -34,6 +34,8 @@ Code in `monospace` is usually literal Iris source, but the same monospace forma
 - Mathematical notation: e.g. `[0, 9]`, `(0, 1)`, `mod 10`.
 
 You can tell which is which from context: anything that could not parse as Iris source (English words, Python operators, mathematical relations) is descriptive prose dressed up in monospace for legibility.
+
+Frequently, technical terms with a specific meaning in Iris are **bolded** on its first introduction in a section. It's possible terms are defined after their first usage, in which case the definition is more likely to be bolded.
 
 Section references use §X.Y.
 
@@ -53,7 +55,7 @@ Iris uses an intentionally minimal identifier alphabet. Except vector space name
 
 - A lowercase letter (`a`–`z`) names a coordinate (within a coord system) or a sort key.
 - A capital letter (`A`–`Z`) names a built-in function. Each capital is fixed-arity (0-ary or 1-ary) per the registry.
-- A dot-prefixed lowercase letter (`.x`, `.y`, …) names a helper variable, scoped to its enclosing coord block or prelude definition.
+- A dot-prefixed lowercase letter (`.x`, `.y`, …) names a helper value, scoped to its enclosing coord block or prelude definition.
 - A dot-prefixed capital letter (`.X`, `.Y`, …) names a user-defined prelude function.
 
 Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes (`.F1`), and mixed-case (`.Fa`) are not legal. User-defined `.X` and built-in `X` coexist — the dot prefix distinguishes them.
@@ -94,22 +96,22 @@ A complete Iris program has the shape:
 
 The `[]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
 
-The version (§3.3) is optional — if not provided it should be expected that the program will be compiled by the latest version. The prelude (§3.2) is optional. The vector-space wrap (§3.1) is required when any operation reads a coord value — which is true of all programs that name coord letters; for permutation-only programs whose operations never read coord values (e.g. just `~`, `@`, or `^3`), the wrap is optional. There is at most one prelude block at the start of a program before the optional version block.
+The version (§3.3) is optional — if not provided it should be expected that the program will be compiled by the latest version. The prelude (§3.2) is optional. There is at most one prelude block at the start of a program before the optional version block.
 
-### 3.1 Vector-space wrap (TODO move this into its own section)
+### 3.1 Vector-space wrap (TODO move this to section 4)
 
-A wrap names a vector space and supplies its body as an expression evaluated in that space:
+A wrap names a **vector space** and supplies its body as an expression evaluated in that space:
 
-- `s<expr>` — the standard RGB colorspace (§B.1).
-- `ok<expr>` — the OK colorspace, OKLAB (§B.2).
-- `simple<expr>` — the Simple test space (§B.3) (not exposed in production usage).
+- `s<expr>` — the standard RGB color space (§B.1).
+- `ok<expr>` — the OK color space, OKLAB (§B.2).
+- `ten<expr>` — the Ten space for testing (§C.1) (not exposed in production usage).
 - `name<expr>` — any registered space.
 
 Wraps may nest: `s<… ok<…> …>` is well-formed. Conversion between spaces happens at boundary crossings; the emitter never inserts redundant round-trips, and it tracks the active coord system to avoid recomputing values that have not been invalidated.
 
-### 3.2 Prelude
+### 3.2 Prelude (TODO move this into its own section)
 
-A prelude block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition is one of:
+A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition is one of:
 
 - `.F = expr` — 0-ary function. (If `expr` resolves to an operation rather than a value, `.F` is an operation; see §5.2.)
 - `.F.x = expr` — 1-ary function with input bound to `.x`.
@@ -127,21 +129,21 @@ Standard version strings follow semantic versioning, i.e. `:major.minor.patch:` 
 
 ## 4. Vector spaces and coordinates
 
-A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or more **coord systems**, each a named representation. One coord system per space is the **base**: linear operations (`+`, scalar multiply) and vector-native functions (`N`, `M`) are defined natively in the base.
+A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or more **coord systems**, each a named representation. One coord system per space is the **base**: linear operations (`+`, scalar multiply) and vector-native functions (`N`, `M`) are defined natively in the base. Other coord systems are called **alternate**.
 
-Each coord system registers a fixed-arity tuple of single-letter coord names — typically three (RGB, HSV, OKLAB, abc, …), but the arity is whatever the vector space declares; a 4-component or 2-component space is just as legal. Coord letters from different tuples cannot mix in one coord assignment block.
+Each coord system registers a tuple of single-letter coord names — typically length three (RGB, HSV, OKLAB, abc, …), but the tuple size is possibly variable, even within the same vector space. Coord letters from different tuples cannot mix in one coord assignment block.
 
-A coord letter not assigned in a block takes the colorspace-declared default (typically `0`; some letters, like `h`, have no default and must be assigned).
+A coord letter not assigned in a block takes the color-space-declared default (typically `0`; some letters, like `h`, have no default and must be assigned).
 
-`c` (chroma) in the default colorspace illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
+`c` (chroma) in the default color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
 
 ### 4.1 Vector values are floats; indices and lengths are ints
 
 Two distinct numeric kinds coexist in Iris, and they don't get coerced into each other:
 
-- Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter, §9.5). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Simple coords as they appear inside vector arrays, the result of every coord-level expression — is float.
+- Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter, §9.6). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Simple coords as they appear inside vector arrays, the result of every coord-level expression — is float.
 
-- Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter, §9.5). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`. Integers stay integer end-to-end; they are _not_ routed through float at any point.
+- Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter, §9.6). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`. Integers stay integer end-to-end; they are _not_ routed through float at any point.
 
 ---
 
@@ -151,15 +153,22 @@ Two distinct numeric kinds coexist in Iris, and they don't get coerced into each
 
 A function is one capital letter, optionally with negation `'F`, optionally with options:
 
-```
-F                       # bare
-'F                      # output negated
-F:o0,o1,o2:             # options
-F:o0,,o2:               # blank slot uses default
-F:id:                   # the RNG stream identity option is always first
-```
+| Usage example            | Explanation                                                |
+| ------------------------ | ---------------------------------------------------------- |
+| `F`                      | used with or without argument                              |
+| `'F`                     | output negated                                             |
+| `F:o0,o1,o2:`            | options                                                    |
+| `F:o0,,o2:`              | blank slot uses default                                    |
+| `F:op00,op01;op10,op11:` | multi-row options                                          |
+| `F:ids0..,id1,;op0,op1:` | variadic options — usually reserved for the rng stream ids |
 
-Options are a flat comma-separated list of literal numbers; no expressions allowed here (TODO we will want to be able to pass in certain symbolic scalar values here eventually). Blank slots use the registry-declared default. Application is by juxtaposition: `FX` means "F applied to X" — there are no parentheses around function arguments.
+**Options** are a matrix of `;`-separated rows of `,`-separated tuple of scalar values (TODO explain pass in certain symbolic scalar values here eventually). Blank slots use the registry-declared default (or be disallowed by the function definition). Application is by juxtaposition: `FX` means "`F` applied to `X`" — there are no parentheses around function arguments.
+
+Variadic options are resolved at compile time and simply expand into the comma separated list; they are used in new function definitions only. Here is an example of how they're used (come back to this after reading the whole spec and understanding the syntaxes).
+
+```
+.<.F:ids..:.x = B:ids..,0;.2: + B:ids..,1;.3:> s<{h = .F:0:}>
+```
 
 ### 5.2 Arity, promotion, and number literals
 
@@ -191,13 +200,14 @@ As array values are pipelined by postfix constructs, its valuation tracks state 
 
 ### 6.1 Sort keys
 
-`!k` sorts ascending by key `k`. `'` flips to descending: `!'k` sorts descending. `!` distributes onto each following lowercase-letter-or-`'`-prefixed-lowercase-letter, then stops: `!ab'c` ≡ `!a!b!'c`.
+`!k` sorts ascending by key `k`. `'` flips to descending: `!'k` sorts descending. `!` distributes onto each following lowercase-letter (each can be prefixed with `.` and/or `'`), then stops: `!.ab'c` ≡ `!.a!b!'c`.
 
 A key is one of:
 
 - A lowercase coord letter or `'`-coord letter: `!a`, `!'b`.
 - A helper var or `'`-helper: `!.x`, `!'.y`.
-- `!{expr}` — a coord-level expression as the sort key. The `{expr}` brace must be lexically prefixed by `!` (this is what flags it as a sort-key expression rather than a value-grouping brace).
+- `!{expr}` — a coord-level value expression (interpreted as a transform operation) as the sort key. The value expression is evaluated as if it were acting as a transform (§7.6) on the immediate vector array value being sorted. The `{expr}` brace must be lexically prefixed by `!` (this is what flags it as a sort-key expression rather than a transform brace).
+- `![expr]` — a coord-level operation expression as the sort key. Same as `!{expr}` syntax except `[expr]` is defined using operation expression syntax.
 - `!1` / `!'1` — sort the present (current) values of the subarray, ascending / descending. This is the only sort form allowed at coord level (see §7.7).
 
 All key-based sorts are stable: ties preserve pre-existing order.
@@ -222,7 +232,7 @@ Three bracket forms wrap an inner reorder/operation expression, each with differ
 - `(inner)` — runs `inner` per segment; result is the concatenation of per-segment outputs, with segmentation being the concatenation of per-segment post-segmentations.
 - `[(inner)]` — treats segments themselves as objects; runs `inner` on the segment list (e.g. `[(@)]` reverses the order of segments). Since this is acting on segments, only "dumb" resequencing `inner` expressions are allowed.
 
-### 6.4 Blocking and stride
+### 6.4 **Blocking** and **striding**
 
 These ops redefine segmentation, ignoring prior structure:
 
@@ -233,17 +243,17 @@ These ops redefine segmentation, ignoring prior structure:
 
 In all of them, the input array length must be divisible by `n`.
 
-**Intergroup variants** combine blocking with a per-block-list operation: `#~n` ≡ `#n[(~)]` (block then shuffle blocks); `#@n` ≡ `#n[(@)]` (block then reverse blocks); same for `$`.
+**Intergroup** variants combine blocking with a per-block-list operation: `#~n` ≡ `#n[(~)]` (block then shuffle blocks); `#@n` ≡ `#n[(@)]` (block then reverse blocks); same for `$`.
 
 Example trace: `simple<#3@>` on `[a, b, c, d, e, f]`: `#3` segments into `{a,b,c}, {d,e,f}`, then bare `@` reverses each segment (per-segment) → `[c, b, a, f, e, d]`. Compare `simple<#@3>`: `#@3` is `#3[(@)]`, which segments into `{a,b,c}, {d,e,f}` then reverses the _segment list_ → `[d, e, f, a, b, c]`.
 
-### 6.5 Rotation
+### 6.5 **Rotation**
 
 `^n` rotates left by integer `n`. `^m/n` and `^.f` rotate by ratio (must resolve to an integer index — see §6.6 for the same exact-integer rule on fractional indices). Negating the number using `'` reverses direction: `^'3` rotates right by 3.
 
 Rotation resets segmentation to one whole segment. (Per-segment rotation is achieved with `(^…)`.)
 
-### 6.6 Piecewise
+### 6.6 **Piecewise**
 
 `[op_0;n_1;op_1;n_2;…;n_k;op_k]` (operation form) — or `{v_0;n_1;v_1;n_2;…;n_k;v_k}` in value context — has `k+1` slots separated by `k` numeric markers. Each `n_i` is a cumulative prefix endpoint: `op_i` operates on the slice beginning at index `n_i` and ending at index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot's ends at the end of the array.
 
@@ -273,9 +283,9 @@ A **resequence** body produces a new array out of an existing one by selecting i
 
 Body terms (comma-separated):
 
-- **Integer index**: `0`, `3`, `'1` (last). Negative-style indexing via `'`-prefix.
-- **Fractional index**: `1/2`, `.5` — the index is `ratio × length`, which must come out to an integer exactly. (No rounding or truncation: a non-integer is an error.)
-- **Slice**: `start:stop` (Python semantics, stop exclusive). Either endpoint optional. Endpoints may be integer, fractional (with the same exact-integer requirement), or `'`-prefixed.
+- Integer index: `0`, `3`, `'1` (last). Negative-style indexing via `'`-prefix.
+- Fractional index: `1/2`, `.5` — the index is `ratio × length`, which must come out to an integer exactly. (No rounding or truncation: a non-integer is an error.)
+- Slice: `start:stop` (Python semantics, stop exclusive). Either endpoint optional. Endpoints may be integer, fractional (with the same exact-integer requirement), or `'`-prefixed.
 - `*` — random index, with replacement. Each `*` is an independent uniform draw.
 - `+` — random index, drawn without replacement from the complementary pool: the set `[0, length)` minus the indices that are _explicitly_ picked by integer, fractional, or slice terms elsewhere in the body. The random `*` terms do not constrain the pool (they are themselves random and may collide with `+` draws or each other). If there are `k` `+` terms, the collection of all `+` results together is a uniform random sample without replacement of size `k` from the complementary pool.
 
@@ -331,15 +341,16 @@ Iris distinguishes between **value context** (an expression that produces an arr
 
 ### 7.1 Initial value constructs
 
-A **coord assignment block** `{a=expr_a, b=expr_b, …}` declares the coords of an output array. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
+A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of an output array. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
 
 - Letters must come from a single registered coord-name tuple in the active coord system (you cannot mix `rgb` and `hsv` letters in one block).
+- **Helper values** appear as letters prefixed by `.`. Their values are frozen upon finishing their assignment and are scoped to the enclosing block.
 - The author writes assignments in an order that already satisfies the dependency DAG of output coords plus helper vars `.x`, `.y`, …. Implementations evaluate strictly left-to-right; if a left-to-right reading would reference a name not yet defined, that is a compile error.
 - No coord letter or helper var may be redefined within a scope.
 - Self-reference (`{a = … a …}`, referencing `a` inside its own RHS) is a compile error.
 - Unassigned coords take their declared default (e.g. `0` for most coords; `h` has no default and must be assigned if using a coord system with `h`).
 
-Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system. `{.x=R, h=.x, s=R, v=1}` defines `.x` as an iid uniform helper, then references it for `h`. (Helpers are scoped to the enclosing block.)
+Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system. `{.x=R, h=.x, s=R, v=1}` defines `.x` as an iid uniform helper, then references it for `h`.
 
 An **initial value** construct is any expression that defines an array (either of just one coordinate or of vectors) from scratch. This includes 0-ary value expression, a coord assignment block, or a `{}` grouping of initial values (TODO double check this).
 
@@ -347,8 +358,8 @@ An **initial value** construct is any expression that defines an array (either o
 
 Arrays may be described in pieces that are concatenated after. There are two syntaxes for this:
 
-- **Explicit `_` chain**: `{v0;len0}_{v1;len1}_…` — each piece is `{v;len}`; pieces are joined by `_`.
-- **Piecewise shortcut**: `{v0;n1;v1;n2;…;n_k;v_k}` — same cumulative-prefix-endpoint convention as §6.6. Trailing slot is the remainder.
+- Explicit `_` chain: `{v0;len0}_{v1;len1}_…` — each piece is `{v;len}`; pieces are joined by `_`.
+- Piecewise shortcut: `{v0;n1;v1;n2;…;n_k;v_k}` — same cumulative-prefix-endpoint convention as §6.6. Trailing slot is the remainder.
 
 Forms cannot be mixed at the same level.
 
@@ -421,7 +432,7 @@ In general, a transform body (which uses `{…}`) must contain at least one bare
 
 The same DAG / no-self-reference / left-to-right-must-respect-DAG rules from §7.1 apply.
 
-**Trace:** `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For element `100`: bare `a = 1`, so `a_ = 2`, `b_ = 3`, `c_ = 4` → vector `(2, 3, 4)` = display `234`. Element `200` → `(3, 4, 5)` = `345`. Element `300` → `(4, 5, 6)` = `456`. Final `[234, 345, 456]`. (If bare `a` had picked up `a_`, we would have gotten `[245, 356, 467]` instead.)
+Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For element `100`: bare `a = 1`, so `a_ = 2`, `b_ = 3`, `c_ = 4` → vector `(2, 3, 4)` = display `234`. Element `200` → `(3, 4, 5)` = `345`. Element `300` → `(4, 5, 6)` = `456`. Final `[234, 345, 456]`. (If bare `a` had picked up `a_`, we would have gotten `[245, 356, 467]` instead.)
 
 ### 7.5 Transform input accessors `?`, `??`, …
 
@@ -436,12 +447,12 @@ The same DAG / no-self-reference / left-to-right-must-respect-DAG rules from §7
 - **Depth-exceeding references** are a compile error.
 - `{?}` is a valid identity transform.
 
-**Top-level `?`**:
+Top-level `?`:
 
 - 0-ary mode: `?` at the top level is a compile error (no input).
 - 1-ary and permutation-only mode: `?` at the top level refers to the function input.
 
-**Trace** — `simple<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
+Trace — `simple<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
 
 - `{a=1,b=0,c=0}` is variety 2 (coord assignment block) — not a transform, not counted.
 - `{?{a_=a+1}{a_=??a+2}}` is variety 1 (vector-level transform). Its body is the value expression `?{a_=a+1}{a_=??a+2}` — take `?` (the base array), apply coord-override `{a_=a+1}`, then apply coord-override `{a_=??a+2}`.
@@ -456,9 +467,9 @@ A piecewise transform is `input{trans0;n1;trans1;…;n_k;trans_k}` with the same
 
 These count as a postfix operator as a building block of unit operation terms (§8.1).
 
-### 7.7 Colorspace switching inside a transform
+### 7.7 Color space switching inside a transform
 
-When `colorspace<…>` appears inside a transform body, the `?` input is converted to the new colorspace at the switch and converted back on exit. The emitter tracks the active coord system and inserts conversions only at boundary changes — never redundantly.
+When `colorspace<…>` appears inside a transform body, the `?` input is converted to the new color space at the switch and converted back on exit. The emitter tracks the active coord system and inserts conversions only at boundary changes — never redundantly.
 
 Vector-space wraps may nest (§3.1).
 
@@ -514,15 +525,18 @@ Operation-flavor and value-flavor expressions are structurally near-identical be
 The full precedence ladder, high → low:
 
 ```
-function juxtaposition / postfix-ops          (within a unit; §8.1)
-\                                              (term-level chain)
-**                                             (right-associative)
-* / // %
-+ -
-&
-|
-_                                              (concatenation)
-\\                                             (expression-level chain)
+
+function juxtaposition / postfix-ops (within a unit; §8.1)
+\ (term-level chain)
+\*\* (right-associative)
+
+- / // %
+
+* - &
+    |
+    \_ (concatenation)
+    \\ (expression-level chain)
+
 ```
 
 Within the binary value-based operator block: all are left-associative except `**`, which is right-associative; `&` (elementwise minimum) binds tighter than `|` (elementwise maximum); `_` (concatenation) is the lowest of the value-based operators.
@@ -542,11 +556,11 @@ Different contexts (a very broad term) can be nested inside each other. When we 
 
 ## 9. Compilation APIs
 
-Three top-level compile entry points produce numba-compatible Python functions.
+Three top-level compile entry points produce numba-compatible Python functions from Iris source.
 
 ### 9.1 `compile_generator` — 0-ary
 
-Signature: `(length: int, rng_key: int) → vector_array`.
+Signature of returned function: `(length: int, rng_key: int) → vector_array`.
 
 The DSL body is generative — there is no `?` at top level. Length is target-driven: the emitter computes `length_base` as the LCM of divisibility constraints (blocking, stride, fixed-length concat, length-changing resequencing) propagated backward from the intrinsically variable target length. The caller's `length` must be a multiple of `length_base`; the function checks this on entry.
 
@@ -556,34 +570,34 @@ A generator program's body must be wrapped in a top-level vector space. This let
 
 ### 9.2 `compile_transformer` — 1-ary
 
-Signature: `(input_array: vector_array, rng_key: int) → vector_array`.
+Signature of returned function: `(input_array: vector_array, rng_key: int) → vector_array`.
 
-The DSL body is a value expression applied to the implicit input; `?` at top level refers to the input. The body acts semantically as if wrapped in a top-level `{…}` which is then placed to the right of a value term producing the input array.
+The DSL body is a value expression applied to the implicit input; `?` at top level refers to the input. The body almost acts semantically as if wrapped in a top-level `{…}` which is then placed to the right of a value term producing the input array; this analogy is broken only by the vector-space wrapping behavior (see a few paragraphs below).
 
 Length is forward-facing: input length determines the start, and operations propagate length forward. Length-changing ops (concat, fixed-length piecewise, length-changing resequencing) are allowed; their output length is computed from the input. The only divisibility constraints are those imposed by operations that read divided segments of the input (e.g. `#/3` requires input length divisible by 3).
 
 Compiled-function metadata: `f.input_length_base : int` (LCM of input-side divisibility constraints; `1` if there are none).
 
-A transformer program's body does not have to be wrapped in a top-level vector space. If no top-level vector space is given, ... wait. TODO think this through.
+A transformer program's body does not have to be wrapped in a top-level vector space. If no top-level vector space is given, the input vector array's vector space is used for the output. This is the only behavior deviance from seeing the top-level body as being wrapped in a `{…}` block.
 
 ### 9.3 `compile_permuter` — permutation-only
 
-Signature: `(input_array: vector_array, rng_key: int) → int_array`.
+Signature of returned function: `(input_array: vector_array, rng_key: int) → int_array`.
 
 Returns an integer index array `idx` of length `N` (input length) such that the equivalent transformer would produce `arr[idx]` for any input `arr`. The input array itself is required (not just its length) because sort-key reorder ops (`!a`, etc.) read coord values from the input to determine the resulting permutation.
 
-The semantic pass enforces compile-time **permutation purity**:
+The semantic pass enforces compile-time permutation purity:
 
-**Allowed:**
+Allowed:
 
 - All reorder ops in §6 (sort keys, bare ops, blocking, stride, intergroup variants, rotation, piecewise of permutation-valid pieces, chain operators).
 - Resequencing only when provably a permutation of `[0..N−1]` (see below).
 - Vector-space switching `vectorspace<…>` — different vector spaces may share coord-letter names that need disambiguation for sort-key resolution.
 - `~` — always a permutation by definition.
 
-**Forbidden:**
+Forbidden:
 
-- coord-assignment blocks `{a=…}` and coord-override blocks `{a_=…}` (they change vector values, not just order).
+- Coord-assignment blocks `{a=…}` and coord-override blocks `{a_=…}` (they change vector values, not just order).
 - Concatenation `_` (changes length).
 - 1-ary value functions (`D`, `H`, `T:n:`, …) used as value transforms (they are allowed inside `!{…}`).
 - Length-changing resequencing.
@@ -592,7 +606,11 @@ A resequence is "provably a permutation" iff for an input subarray of length `N`
 
 The vector-space wrap is optional for permutation-only programs whose operations never read a coord value (e.g. just `~`, `@`, `^3`).
 
-### 9.4 Length propagation summary
+### 9.4 `determine_function`
+
+Takes in Iris source and returns a enum value from {Generator, Transformer, Permuter}. Generator is mutually incompatible with Transformer and Permuter; `compile_permuter` can only be fed a Permuter, but `compile_transformer` can be fed a Permuter too.
+
+### 9.5 Length propagation summary
 
 | API         | Length determined by | Constraint propagation | Caller-facing metadata |
 | ----------- | -------------------- | ---------------------- | ---------------------- |
@@ -600,7 +618,7 @@ The vector-space wrap is optional for permutation-only programs whose operations
 | Transformer | input array          | forward                | `input_length_base`    |
 | Permuter    | input array          | forward                | `input_length_base`    |
 
-### 9.5 Dtype parameters
+### 9.6 Dtype parameters
 
 Each compiled function has two dtypes set at code-generation time:
 
@@ -613,20 +631,20 @@ These are not runtime arguments; choosing `float32`/`int32` produces a different
 
 ## 10. RNG
 
-### 10.1 Stream identity (TODO rework with X:ids..;op: syntax)
+### 10.1 Stream identity
 
-The primitive RNG is **SplitMix64**, a counter-based generator deterministic in `(rng_key, stream_id, index)`. Each random-using construct in the program has a stable stream identity:
+The primitive RNG is **SplitMix64**, a counter-based generator deterministic in `(rng_key, *stream_ids, index)`. Each random-using construct in the program has a stable stream identity:
 
-- If the construct has a `:id:` option (e.g. `R:id:`, `~:id:`), that id pins the stream.
+- If the construct is given `:ids..:` options (e.g. `R:0:`, `~:2,3:`) at the call site, those ids pin the stream.
 - Otherwise the emitter assigns a stable syntactic hash of the call site, so cosmetic edits don't change the stream.
 
-**Why counter-based:** SplitMix64 is fast, has good statistical properties, and lets us index a stream by integer position rather than stepping a state — which makes parallelism trivial and reproducibility unbreakable.
+Why counter-based? SplitMix64 is fast, has good statistical properties, and lets us index a stream by integer position rather than stepping a state — which makes parallelism trivial and reproducibility unbreakable.
 
 ### 10.2 No cross-N coherence
 
 There is no cross-N coherence. Two calls of the same compiled function with different array lengths produce independent random patterns. There is no attempt to make the i-th draw at N=10 match anything specific at N=100, and no proportional-position rule.
 
-**Why:** Proportional locking would not be observable as "the same shape" because changing N adds elements at intermediate positions whose neighbors will be different draws regardless of whether some specific indices are aligned. So a proportional-position rule wouldn't deliver a useful guarantee, and the simpler "every length is its own world" model is more honest.
+Proportional locking would not be observable as "the same shape" because changing N adds elements at intermediate positions whose neighbors will be different draws regardless of whether some specific indices are aligned. So a proportional-position rule wouldn't deliver a useful guarantee, and the simpler "every length is its own world" model is more honest.
 
 ### 10.3 Random primitives
 
@@ -642,8 +660,6 @@ The grammar is unambiguous after whitespace stripping. The following rules resol
 
 `[X]` and `(X)` always parse as a wrapper around an operation expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` distinguishes them from any operation expression).
 
-**Why:** Op-wraps are vastly more common than singleton resequences. Defaulting to op-wrap and making the (rare) singleton resequence opt in via trailing comma matches the frequency.
-
 ### 11.2 `/` between digit sequences
 
 `/` joins two adjacent digit sequences into a fractional literal at literal-parse precedence. `1/2` is the literal 0.5. `/` with at least one non-digit operand is the binary division operator: `1/I` is integer literal divided by `I`. `(1)/(2)` is binary division (the parentheses make the left operand non-digit).
@@ -652,17 +668,15 @@ The grammar is unambiguous after whitespace stripping. The following rules resol
 
 Whitespace is stripped (§2.1). Two surface forms differing only in whitespace are identical to the parser. Programs that would only be unambiguous with whitespace must be rewritten with explicit grouping.
 
-### 12. Vector space wrapping
-
-TODO
+### 12. Prelude
 
 ---
 
-## Appendix B: Standard registries
+## Appendix B: **Color** domain
 
-### B.1 Default colorspace `<>`
+### B.1 **Standard** color space `s<>`
 
-Standard RGB, range `[0, 1]` per coordinate. Base coord system: linear `rgb` (converted on ingest from uint8 sRGB). View coord systems: `rgb`, `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
+Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: linear `rgb`. Alternate coord systems: `rgb`, `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
 
 **Coord letters and defaults.**
 
@@ -678,21 +692,22 @@ Standard RGB, range `[0, 1]` per coordinate. Base coord system: linear `rgb` (co
 | `l`    | lightness (HSL)  | `htl`                       | 0                       |
 | `c`    | chroma           | (read-only; not assignable) | computed from base      |
 
-The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the default colorspace simultaneously, so `s` and `t` had to be distinct letters. (`t` is therefore an Iris-specific naming choice, not a standard color-science letter.)
+The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the default color space simultaneously, so `s` and `t` had to be distinct letters. (`t` is therefore an Iris-specific naming choice, not a standard color-science letter.)
 
-**Standard-domain functions.** Each entry shows the symbol with its options (defaults in parentheses) and semantics. Functions are componentwise unless explicitly grouped under "vector-native" below; componentwise functions broadcast independently across coords, vector-native functions require the full vector and are vector-level only.
+**Standard functions.** Each entry shows the symbol with its options (defaults in parentheses) and semantics. Functions are componentwise unless explicitly grouped under "vector-native" below; componentwise functions broadcast independently across coords, vector-native functions require the full vector and are vector-level only.
 
-_0-ary functions_ — produce a constant array of the target length:
+_0-ary functions_ — by itself produce an array of the target length:
 
-| Symbol    | Semantics                                                                                 |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `I`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` (i.e. `numpy.linspace(0, 1, N)`).        |
-| `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` (`linspace(0, 1, N, endpoint=False)`). |
-| `O`       | Both-open ramp: `[0, 1]`-spaced as if `N+2` then dropping both endpoints.                 |
-| `R:id:`   | i.i.d. uniform on `[0, 1)`. `:id:` pins the RNG stream (§10).                             |
-| `U:id:`   | i.i.d. uniform on `(−1, 1)` (rejection sampling on `[0, 1)`, then scaled and shifted).    |
-| `Z:id:`   | i.i.d. standard normal.                                                                   |
-| `B:id,p:` | i.i.d. Bernoulli with success probability `p` (default `0.5`).                            |
+| Symbol       | Semantics                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `I`          | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` (i.e. `numpy.linspace(0, 1, N)`).        |
+| `J`          | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` (`linspace(0, 1, N, endpoint=False)`). |
+| `O`          | Both-open ramp: `[0, 1]`-spaced as if `N+2` then dropping both endpoints.                 |
+| `R:ids..:`   | i.i.d. uniform on `[0, 1)`. `:ids..:` pins the RNG stream (§10).                          |
+| `U:ids..:`   | i.i.d. uniform on `(−1, 1)` (rejection sampling on `[0, 1)`, then scaled and shifted).    |
+| `Z:ids..:`   | i.i.d. standard normal.                                                                   |
+| `B:ids..;p:` | i.i.d. Bernoulli with success probability `p` (default `0.5`).                            |
+| `K`          | Constant `1`.                                                                             |
 
 _1-ary functions, waveforms_ — period 1, amplitude 1:
 
@@ -700,14 +715,14 @@ _1-ary functions, waveforms_ — period 1, amplitude 1:
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `S`       | Sine of period 1: `sin(2π x)`.                                                                                                                                                                                                           |
 | `Q:duty:` | Square wave of period 1, amplitude 1. Transitions from `−1` to `+1` at `0`; stays `+1` until dropping to `−1` at `duty`. With `duty = 0.5` (default) the function is odd except at the discontinuities, which take the right-hand value. |
-| `W:rise:` | Sawtooth of period 1, amplitude 1. Value `0` at `0`, rising to `+1` over fraction `rise` of the period, then falling back. With `rise = 0.5` (default) the function is odd. At `rise = 0` or `1`, the discontinuity takes value `0`.     |
+| `W:rise:` | Sawtooth of period 1, amplitude 1. Value `0` at `0`. It is rising over fraction `rise` of the period. `rise = 0.5` is default. Function is always odd. At `rise = 0` or `1`, the discontinuity takes value `0`.                          |
 
 _1-ary functions, noises_ — semantics intentionally underspecified within these contracts:
 
-| Symbol                      | Semantics                                                                           |
-| --------------------------- | ----------------------------------------------------------------------------------- |
-| `X:id,octaves,persistence:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. |
-| `F:alpha:`                  | FFT / spectral noise with spectral exponent `alpha`.                                |
+| Symbol                        | Semantics                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `X:id..;octaves,persistence:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. |
+| `F:id..;alpha:`               | FFT / spectral noise with spectral exponent `alpha`.                                |
 
 _1-ary functions, shaping_:
 
@@ -722,21 +737,20 @@ _1-ary functions, shaping_:
 | `V`    | One-minus: `1 − x`.                               |
 | `H`    | Half: `0.5 x + 0.5` (maps `[−1, 1]` to `[0, 1]`). |
 | `D`    | Double: `2 x − 1` (maps `[0, 1]` to `[−1, 1]`).   |
-| `K`    | Constant `1` (ignores its input).                 |
 
 _1-ary functions, nonlocal_:
 
-| Symbol | Semantics                                   |
-| ------ | ------------------------------------------- |
-| `C`    | Count: returns the array length, broadcast. |
-| `P`    | Sum of the input array elements, broadcast. |
+| Symbol | Semantics                                          |
+| ------ | -------------------------------------------------- |
+| `C`    | Count: returns the array length, broadcast. (TODO) |
+| `P`    | Sum of the input array elements, broadcast. (TODO) |
 
 _1-ary functions, vector-native_ (require the full vector; vector-level only):
 
 | Symbol | Semantics                                                   |
 | ------ | ----------------------------------------------------------- |
 | `N:p:` | Per-element `p`-norm-normalized vector. `p = 2` by default. |
-| `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default.         |
+| `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default. (TODO)  |
 
 **Standard binary value-based operators.** All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in §8.4; semantics:
 
@@ -753,148 +767,73 @@ _1-ary functions, vector-native_ (require the full vector; vector-level only):
 | `\|`   | Elementwise maximum.                |                                       |
 | `_`    | Array concatenation (end-to-end).   | Lowest precedence; see §7.2.          |
 
-### B.2 OK colorspace `ok<>`
+### B.2 **OK** color space `ok<>`
 
-OKLAB. Base coord system: `lab`. View coord systems: `lab`, `lch`. Coordinate conversions (between `lab` and `lch`, and between `lab` and the default sRGB base) are implemented in our own numba-compatible kernels, not by an external library. This keeps every coord-system boundary inside the JIT-compiled hot path.
+OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`. Coordinate conversions (between `lab` and `lch`, and between `lab` and the default sRGB base) are implemented in our own numba-compatible kernels, not by an external library.
 
-### B.3 Simple test space `simple<>`
+The functions and binary operator definitions are shared with standard color space.
+
+## Append C: **Test** domain
+
+### C.1 **Ten** vector space `ten<>`
 
 A deterministic space designed for hand-traceable testing of every Iris feature.
 
 - Coord systems:
-  - `abc` (**base**), three coords each in `[0, 9]`.
-  - `pqr` (**alternative view**) related to `abc` by the cumulative-sum transformation:
-    - **Forward (`abc → pqr`)**:
-      - `p = a`
+  - `abc` (base), three coords each in `[0, 9]`.
+  - `aqr` (alternate) related to `abc` by the cumulative-sum transformation:
+    - **Forward (`abc → aqr`)**:
       - `q = (a + b) mod 10`
       - `r = (a + b + c) mod 10`
-    - **Inverse (`pqr → abc`)** (the differences):
-      - `a = p`
+    - **Inverse (`aqr → abc`)** (the differences):
       - `b = (q − p) mod 10`
       - `c = (r − q) mod 10`
 
-  This pair is a bijection on `[0, 9]^3`. (An earlier proposal — `p = (10 − b − c) mod 10` and analogues — was 2-to-1 over `[0, 9]^3` because the kernel contains the constant shift `(5, 5, 5)`, so it could not serve as an invertible coord system. The cumulative-sum form supersedes it.)
+  This pair is a bijection on `[0, 9]^3`.
 
-- Vectors are stored internally as 3-tuples of floats. In all examples, however, the values per coordinate are kept as integers in `[0, 9]`, so each vector is unambiguously displayed as a 3-digit integer `abc ∈ [000, 999]` (or `pqr ∈ [000, 999]` in the alternative view).
-- All arithmetic is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinatewise mod-10.
-- Functions overridden:
+- Vectors are stored internally as 3-tuples of floats. In all examples, however, the values per coordinate are kept as integers in `[0, 9]`, so each vector is unambiguously displayed as a 3-digit integer `abc ∈ [000, 999]` (or `aqr ∈ [000, 999]`).
+- All arithmetic is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10.
+- Function definitions:
 
 | Function | Semantics                                  |
 | -------- | ------------------------------------------ |
 | `A`      | mirror: `x if x ≤ 5 else 10 − x`           |
-| `C`      | `len(array) mod 10` (per coord)            |
+| `C`      | `len(array) mod 10` (per coord) (TODO)     |
 | `D`      | double: `(2x) mod 10`                      |
 | `E`      | `(2**x) mod 10`                            |
 | `H`      | half: `x // 2`                             |
 | `I`      | integer linspace `[0, 1, …, (N−1) mod 10]` |
-| `K`      | constant 1                                 |
+| `K`      | constant 1 (0-ary)                         |
 | `L`      | bit length of `x`                          |
 | `M`      | `(a+b+c) mod 10` (vector-native)           |
 | `P`      | per-coord sum across length, mod 10        |
 | `T:y:`   | translation: `(x+y) mod 10`                |
 | `Y`      | negate: `(10−x) mod 10`                    |
 
-A companion **antisimple** space `antisimple<>` is the per-coord complement of simple: a vector with simple-`abc` value `(a, b, c)` corresponds to antisimple-`abc` value `(9 − a, 9 − b, 9 − c)`, so the 3-digit integer display flips by `999 − abc`.
+### C.2 **Sten** vector space `sten<>`
 
-Antisimple registers the same two coord-system names as simple — `abc` (base) and `pqr` (alternative view) — with the same forward/inverse formulas linking them. Because antisimple is a distinct vector space, its coord letters do not collide with simple's even when both are in scope; conversion happens at vector-space wrap boundaries (§3.1, §7.7). All mod-10 arithmetic and overridden functions in §B.3 apply identically inside antisimple.
+Another vector space, `sten<>`, allows us t exercise vector-space conversion. Sten is defined via the 3-digit integer-display interpretation:
 
-A second companion space, **septisimple** `septisimple<>`, exercises vector-space conversion in a way antisimple cannot. Septisimple is defined via the 3-digit integer-display interpretation:
+- **Forward (`ten → sten`)**:
+  1. Interpret the Ten vector as `ten_int = 100·a + 10·b + c ∈ [0, 999]`.
+  2. Multiply by 7, mod 1000: `sten_int = (7 · ten_int) mod 1000`.
+  3. Decompose `sten_int` into hundreds, tens, and ones digits, which become the Sten vector `(a, b, c)`.
 
-- **Forward (`simple → septisimple`)**:
-  1. Interpret the simple vector as `simple_int = 100·a + 10·b + c ∈ [0, 999]`.
-  2. Multiply mod 1000: `septisimple_int = (7 · simple_int) mod 1000`.
-  3. Decompose `septisimple_int` into hundreds, tens, and ones digits, which become the septisimple `(a, b, c)`.
-
-- **Inverse (`septisimple → simple`)**: the same shape with multiplier `143` (since `7 · 143 = 1001 ≡ 1 mod 1000`):
-  1. `septisimple_int = 100·a + 10·b + c`.
-  2. `simple_int = (143 · septisimple_int) mod 1000`.
-  3. Decompose into digits to get the simple `(a, b, c)`.
+- **Inverse (`sten → ten`)**: the same shape with multiplier `143` (since `7 · 143 = 1001 ≡ 1 mod 1000`):
+  1. `sten_int = 100·a + 10·b + c`.
+  2. `ten_int = (143 · sten_int) mod 1000`.
+  3. Decompose into digits to get the Ten `(a, b, c)`.
 
 This is a bijection on `[0, 9]^3` because `gcd(7, 1000) = 1`.
 
-**Why a second test space:** Antisimple's `(a, b, c) → (9 − a, 9 − b, 9 − c)` is **per-coord** — converting any output coord requires reading only the corresponding input coord. So antisimple does not exercise the runtime's ability to _mix_ coords across digit positions during vector-space conversion. Septisimple, by contrast, has every output digit depending on every input digit (because integer multiplication shuffles digit weight), so it tests the full conversion pathway. The pair (antisimple as the trivial conversion, septisimple as the entangling one) gives both ends of the conversion-testing spectrum.
+Worked example: Ten `(1, 2, 3)` displays `123`; `7 · 123 = 861`; Sten displays `861`. Round trip: `143 · 861 = 123123`; `123123 mod 1000 = 123` ✓.
 
-**Worked example:** simple `(1, 2, 3)` displays `123`; `7 · 123 = 861`; septisimple displays `861`. Round trip: `143 · 861 = 123123`; `123123 mod 1000 = 123` ✓.
-
-Septisimple registers the same two coord-system names as simple (`abc` base, `pqr` view) with the same forward/inverse formulas linking them. As a distinct vector space, its coord letters do not collide with simple's. Mod-10 arithmetic and the overridden function table of §B.3 apply identically inside septisimple.
-
-A **deterministic-sequence RNG** is also available for the Simple space (and likewise for antisimple and septisimple): the user supplies a list of float values, and each call to a generator function (`R`, `U`, `Z`, `B`) draws the next value in order. This permits exact tracing of stochastic operations, complementary to the SplitMix64 RNG used in production.
-
----
-
-## Appendix C: Worked examples
-
-All examples use `simple<>` for traceability.
-
-### C.1 Basic generation
-
-`.<.G = {I;1/2}_{1;1/2}> simple<{a=.G, b=2, c=3}>` at N=6.
-
-`I = [0, 1, 2, 3, 4, 5]`. The prelude defines `.G = {I;1/2}_{1;1/2}` — for half the length, take `I`; for the other half, take the constant `1`. At N=6, that is `[0, 1, 2, 1, 1, 1]`. Then `{a=.G, b=2, c=3}` builds vectors with `a` from `.G`, `b` constant 2, `c` constant 3. Result: `[023, 123, 223, 123, 123, 123]`.
-
-### C.2 Refinement segmentation
-
-`simple<!a!b>` on input `[123, 101, 222, 212]`.
-
-`!a` partitions by `a`: segments `{123, 101}` (a=1), `{222, 212}` (a=2). Already sorted by a, so element order in the array is unchanged. `!b` refines each segment by b within: segment 1 → `[101, 123]`, segment 2 → `[212, 222]`. Final: `[101, 123, 212, 222]`. Segments: four singletons.
-
-Compare `simple<!a[!b]>`: `!a` partitions; `[!b]` resets to whole-subarray and globally sorts by b. Final values `[101, 212, 123, 222]`; one whole segment.
-
-### C.3 Stride
-
-`simple<$@/2>` on `[101, 102, 103, 104, 105, 106]`.
-
-`$/2` strides into 3 blocks of 2: `{101, 104}`, `{102, 105}`, `{103, 106}`. `$@/2` is `$/2[(@)]` — reverses the segment list → `[103, 106, 102, 105, 101, 104]`.
-
-### C.4 Bare-letter snapshot
-
-`simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`.
-
-Bare `a` is the input snapshot at block entry, independent of `a_`'s override. Per element: `100 → (2, 3, 4) = 234`. Final: `[234, 345, 456]`.
-
-If bare `a` had picked up the overridden `a_`, the result would have been `[245, 356, 467]`.
-
-### C.5 Permutation-only
-
-`compile_permuter("simple<!b>")` applied to `[123, 101, 222, 212]`.
-
-`!b` sorts ascending by `b` (stable). Per element:
-
-| input idx | vector | `b` |
-| --------- | ------ | --- |
-| 0         | 123    | 2   |
-| 1         | 101    | 0   |
-| 2         | 222    | 2   |
-| 3         | 212    | 1   |
-
-Stable ascending order: `b=0` first (idx 1), then `b=1` (idx 3), then `b=2` (idx 0 before idx 2 since stable). The function returns the index array `[1, 3, 0, 2]` — `arr[idx] = [101, 212, 123, 222]`.
-
-### C.6 Coord-system switching inside a transform
-
-`simple<{a=1, b=0, c=0}{?{p_=p+1}}>` at N=6.
-
-The base array (in `abc`) is six copies of `(a=1, b=0, c=0)`, displayed as `100`.
-
-Per §B.3, the forward `abc → pqr` map gives:
-
-- `p = a = 1`
-- `q = (a + b) mod 10 = 1`
-- `r = (a + b + c) mod 10 = 1`
-
-So in the `pqr` view each vector is `(1, 1, 1)`, displayed `111`.
-
-The transform `{p_=p+1}` overides `p_ = p + 1 = 2`. The vector becomes `(p=2, q=1, r=1)` in pqr.
-
-Converting back via the inverse `pqr → abc`:
-
-- `a = p = 2`
-- `b = (q − p) mod 10 = (1 − 2) mod 10 = 9`
-- `c = (r − q) mod 10 = (1 − 1) mod 10 = 0`
-
-So abc = `(2, 9, 0)`, displayed `290`. Result: an array of 6 copies of `290`.
-
-Note: `pqr<…>` is **not** its own vector space — `pqr` is a coord-system view inside `simple<>`. Wrap nesting only applies to true vector spaces (`simple<…ok<…>…>` is legal; `simple<…pqr<…>…>` is not). Switching to `pqr` inside a transform is done by reading/writing `p`, `q`, `r` as coord letters; the emitter triggers the conversion automatically. There is no `pqr<…>` syntax.
+Sten registers the same two coord-system names as simple (`abc` base, `aqr` view) with the same forward/inverse formulas linking them. As a distinct vector space, its coord letters do not collide with Ten's. Mod-10 arithmetic and the overridden function table of §B.3 apply identically inside Sten.
 
 ---
 
 _End of Iris Specification, v0_
+
+```
+
+```
