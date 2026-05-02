@@ -29,6 +29,7 @@ The rest of this document is the language specification proper. Sections §1–�
 Code in `monospace` is usually literal Iris source, but the same monospace formatting in this document is also used for:
 
 - English metavariable names standing in for arbitrary subexpressions: e.g. `inner`, `expr`, `length`, `idx`.
+- Semantic hints like `…`.
 - Python-flavored pseudocode and slice notation: e.g. `arr[idx]`, `len(arr)`, `numpy.linspace(0, 1, N)`.
 - Mathematical notation: e.g. `[0, 9]`, `(0, 1)`, `mod 10`.
 
