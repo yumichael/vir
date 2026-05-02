@@ -8,7 +8,7 @@ status: draft
 
 ## Overview
 
-Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is color-space-agnostic at the syntactic and semantic core: any **vector space** registered with the runtime — together with one or more **coord systems**, a base, and a function registry — is usable. The arrays of vectors inputs or outputs are tagged with information on what vector space its coordinates are based on.
+Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain comprises **vector spaces**, each of which has one or more **coord systems** and a **registry** of functions-and-operators **definition bindings**. The arrays of vectors inputs or outputs are tagged with information on what vector space its coordinates are based on.
 
 A program written in Iris compiles to one of three Python function shapes:
 
@@ -20,7 +20,7 @@ There is another API `determine_function(dsl_string)` that returns an enum givin
 
 One of the goals of Iris is to be able to encode generated arrays as filenames in a human-readable way. This is possible with an appropriate Unicode mapping of Iris source; Iris source itself consists of only standard ASCII characters. The filename Unicode mapping is not part of the spec but is probably exposed as part of the actual implementation.
 
-The rest of this document is the language specification proper. Sections §1–§9 are normative: §1–§2 cover lexical structure, §3–§5 cover program structure / vector spaces / functions, §6–§7 cover the two main sublanguages (reordering and generation/transformation), §8 covers the unified value/operation syntax, and §9 covers compilation. §10 specifies the RNG. §11 lists the disambiguation rules that resolve grammar choices. Appendices contain an informal grammar sketch, the v0 standard registries, and worked examples.
+The rest of this document is the language specification proper. Sections §1–§9 are normative: §1–§2 cover lexical structure, §3–§5 cover program structure / vector spaces / functions, §6–§7 cover the two main sublanguages (reordering and generation/transformation), §8 covers the unified value/operation syntax, and §9 covers compilation. §10 specifies the RNG. §11 lists the disambiguation rules that resolve grammar choices. Appendices contain an informal grammar sketch, the v0 standard domain registries, and worked examples.
 
 ---
 
@@ -54,7 +54,7 @@ This rule means a single canonical form exists per program. Two surface forms di
 Iris uses an intentionally minimal identifier alphabet. Except vector space names, every identifier is exactly one letter.
 
 - A lowercase letter (`a`–`z`) names a coordinate (within a coord system) or a sort key.
-- A capital letter (`A`–`Z`) names a built-in function. Each capital is fixed-arity (0-ary or 1-ary) per the registry.
+- A capital letter (`A`–`Z`) names a built-in function. Each capital is fixed-arity (0-ary or 1-ary) per the function registry.
 - A dot-prefixed lowercase letter (`.x`, `.y`, …) names a helper value, scoped to its enclosing coord block or prelude definition.
 - A dot-prefixed capital letter (`.X`, `.Y`, …) names a user-defined prelude function.
 
@@ -91,7 +91,7 @@ Having a single, syntactically-tight negation token avoids the expression-vs-pre
 A complete Iris program has the shape:
 
 ```
-[ :version: ] [ .<prelude> ] value-expression
+[ :environment: ] [ .<prelude> ] value-expression
 ```
 
 The `[]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
@@ -105,7 +105,7 @@ A wrap names a **vector space** and supplies its body as an expression evaluated
 - `s<expr>` — the standard RGB color space (§B.1).
 - `ok<expr>` — the OK color space, OKLAB (§B.2).
 - `ten<expr>` — the Ten space for testing (§C.1) (not exposed in production usage).
-- `name<expr>` — any registered space.
+- `name<expr>` — any registered vector space.
 
 Wraps may nest: `s<… ok<…> …>` is well-formed. Conversion between spaces happens at boundary crossings; the emitter never inserts redundant round-trips, and it tracks the active coord system to avoid recomputing values that have not been invalidated.
 
@@ -123,7 +123,7 @@ TODO the prelude is a massively underspecified feature. Do prelude functions exp
 
 ### 3.3 Version
 
-Standard version strings follow semantic versioning, i.e. `:major.minor.patch:` with each piece being a nonnegative integer. The semantics associated with the version string should follow the usual semantics. But none of this is enforced by the spec. The version could be any string not containing `:`.
+The environment can be any string not containing `:`. It's not specified how an implementation of Iris should handle the environment string, but this feature is at least present to allow Iris source code to specify which environment (includes version) the code should be compiled against. Current uses of Iris skips using this.
 
 ---
 
@@ -174,18 +174,13 @@ Variadic options are resolved at compile time and simply expand into the comma s
 
 Each capital letter has fixed arity (0-ary or 1-ary) per the registry.
 
-Number literals act as both:
+Number literals in vector value calculation contexts act exclusively as 1-ary functions that denote scaling. To express a constant valued array e.g. for use as the exponent in `**`, use the syntax `2K` (`K` is the constant 1s 0-ary function available in the builtin Color (§B) and Test (§C) domains).
 
-- 0-ary in **value contexts** — they denote the constant array of that value.
-- 1-ary in **operation contexts** — they denote scaling.
-
-The value-vs-operation distinction is determined by the surrounding grammar (§7 introduction); it does not depend on whether `?` is in scope, and it is the same rule whether the value context is the from-scratch generation case (`{a=…}`) or a transform body that reads `?`.
-
-There is a promotion rule (operation context only). A 0-ary function that appears in a 1-ary slot inside an operation expression is implicitly promoted to "ignore input, return the 0-ary value." For example, in `SZ` parsed as an operation, `Z` (a 0-ary random source in standard usage) is promoted to "discard input, return `Z`," and then `S` is applied to that. In a value context (`a = HJ`), no promotion occurs; here `H` must be 1-ary and `J` must be 0-ary.
+There is a promotion rule applicable in operation context only. A 0-ary function that appears in a 1-ary slot inside an operation expression is implicitly promoted to "ignore input, return the 0-ary value." For example, in `SZ` parsed as an operation, `Z` (a 0-ary random source in typical usage) is promoted to "discard input, return `Z`," and then `S` is applied to that. In a value context (`a = HJ`), no promotion occurs; here `H` must be 1-ary and `J` must be 0-ary.
 
 ### 5.3 Componentwise vs vector-native
 
-The registry classifies each function as one of:
+Each function registry classifies each function as one of:
 
 - **Componentwise** — applies per-coord. Works at any coord system; broadcasts at vector level.
 - **Vector-native** — requires the full vector (e.g. `N` is a vector norm-normalize, `M` is a magnitude). Vector-level only; cannot appear inside a coord-level expression.
@@ -205,7 +200,7 @@ As array values are pipelined by postfix constructs, its valuation tracks state 
 A key is one of:
 
 - A lowercase coord letter or `'`-coord letter: `!a`, `!'b`.
-- A helper var or `'`-helper: `!.x`, `!'.y`.
+- A helper value or `'`-helper: `!.x`, `!'.y`.
 - `!{expr}` — a coord-level value expression (interpreted as a transform operation) as the sort key. The value expression is evaluated as if it were acting as a transform (§7.6) on the immediate vector array value being sorted. The `{expr}` brace must be lexically prefixed by `!` (this is what flags it as a sort-key expression rather than a transform brace).
 - `![expr]` — a coord-level operation expression as the sort key. Same as `!{expr}` syntax except `[expr]` is defined using operation expression syntax.
 - `!1` / `!'1` — sort the present (current) values of the subarray, ascending / descending. This is the only sort form allowed at coord level (see §7.7).
@@ -327,7 +322,7 @@ The segmentation is a property of the _current state_, not of the next operation
 - `\` joins **units** into **terms** (higher precedence; sequential apply).
 - `\\` joins **unit expressions** into **expressions** (lower precedence; sequential apply across full unit expressions).
 
-Both reset segmentation. See §8.4 for the full precedence ladder relative to binary value-based operators.
+Both reset segmentation. See §8.4 for the full precedence ladder relative to binary value-based operators. See §8 in general to understand the full context behind these operators.
 
 ---
 
@@ -343,10 +338,10 @@ Iris distinguishes between **value context** (an expression that produces an arr
 
 A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of an output array. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
 
-- Letters must come from a single registered coord-name tuple in the active coord system (you cannot mix `rgb` and `hsv` letters in one block).
-- **Helper values** appear as letters prefixed by `.`. Their values are frozen upon finishing their assignment and are scoped to the enclosing block.
-- The author writes assignments in an order that already satisfies the dependency DAG of output coords plus helper vars `.x`, `.y`, …. Implementations evaluate strictly left-to-right; if a left-to-right reading would reference a name not yet defined, that is a compile error.
-- No coord letter or helper var may be redefined within a scope.
+- Letters must come from a single registered coord-name tuple in the active coord system (you cannot mix `rgb` and `hsv` letters in one block). They are lowercase.
+- **Helper values** appear as lowercase letters prefixed by `.`. Their values are frozen upon finishing their assignment and are scoped to the enclosing block.
+- The author writes assignments in an order that already satisfies the dependency DAG of output coords plus helper values `.x`, `.y`, …. Implementations evaluate strictly left-to-right; if a left-to-right reading would reference a name not yet defined, that is a compile error.
+- No coord letter or helper value may be redefined within a scope.
 - Self-reference (`{a = … a …}`, referencing `a` inside its own RHS) is a compile error.
 - Unassigned coords take their declared default (e.g. `0` for most coords; `h` has no default and must be assigned if using a coord system with `h`).
 
@@ -525,18 +520,15 @@ Operation-flavor and value-flavor expressions are structurally near-identical be
 The full precedence ladder, high → low:
 
 ```
-
-function juxtaposition / postfix-ops (within a unit; §8.1)
-\ (term-level chain)
-\*\* (right-associative)
-
-- / // %
-
-* - &
-    |
-    \_ (concatenation)
-    \\ (expression-level chain)
-
+function juxtaposition / postfix-ops          (within a unit; §8.1)
+\                                              (term-level chain)
+**                                             (right-associative)
+* / // %
++ -
+&
+|
+_                                              (concatenation)
+\\                                             (expression-level chain)
 ```
 
 Within the binary value-based operator block: all are left-associative except `**`, which is right-associative; `&` (elementwise minimum) binds tighter than `|` (elementwise maximum); `_` (concatenation) is the lowest of the value-based operators.
@@ -668,7 +660,9 @@ The grammar is unambiguous after whitespace stripping. The following rules resol
 
 Whitespace is stripped (§2.1). Two surface forms differing only in whitespace are identical to the parser. Programs that would only be unambiguous with whitespace must be rewritten with explicit grouping.
 
-### 12. Prelude
+### 12. Prelude (TODO need to insert after section 9)
+
+### 13. Value types (TODO need to insert after section 4)
 
 ---
 
@@ -694,7 +688,7 @@ Standard RGB, range `[0, 1]` per coordinate (however float values are not clampe
 
 The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the default color space simultaneously, so `s` and `t` had to be distinct letters. (`t` is therefore an Iris-specific naming choice, not a standard color-science letter.)
 
-**Standard functions.** Each entry shows the symbol with its options (defaults in parentheses) and semantics. Functions are componentwise unless explicitly grouped under "vector-native" below; componentwise functions broadcast independently across coords, vector-native functions require the full vector and are vector-level only.
+**Functions.** Each entry shows the symbol with its options (defaults in parentheses) and semantics. Functions are componentwise unless explicitly grouped under "vector-native" below; componentwise functions broadcast independently across coords, vector-native functions require the full vector and are vector-level only.
 
 _0-ary functions_ — by itself produce an array of the target length:
 
@@ -752,7 +746,7 @@ _1-ary functions, vector-native_ (require the full vector; vector-level only):
 | `N:p:` | Per-element `p`-norm-normalized vector. `p = 2` by default. |
 | `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default. (TODO)  |
 
-**Standard binary value-based operators.** All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in §8.4; semantics:
+**Binary value-based operators.** All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in §8.4; semantics:
 
 | Symbol | Semantics                           | Notes                                 |
 | ------ | ----------------------------------- | ------------------------------------- |
