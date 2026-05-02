@@ -39,3 +39,9 @@ Tests mirror `src/tori/` structure under `tests/`. No test infrastructure for no
 ## Commit hygiene
 
 Pre-commit hook checks staged `.py` files (outside `archives/`) with `ruff format --check` and `ruff check`. Both are also enforced in CI.
+
+The hook lives in [`scripts/hooks/pre-commit`](scripts/hooks/pre-commit) and is activated by `setup-dev.sh` via `git config core.hooksPath scripts/hooks`. This means the hook is versioned in the repo — updates propagate on `git pull` without anyone re-running setup.
+
+The hook reads each file's staged content via `git show :<path>` piped to ruff's `--stdin-filename` flag. This is intentional: it lets ruff check exactly the bytes being committed without touching the working tree, so unstaged edits are never stashed.
+
+**Why we don't use the pre-commit framework:** the framework stashes unstaged changes before running hooks (so hooks see only staged content), then restores them afterward. For a check-only hook like ours, the stash-restore round-trip adds risk with no benefit — if the process is killed mid-restore, edits are stranded in a patch file. The `git show` approach achieves the same accuracy without any working-tree involvement.
