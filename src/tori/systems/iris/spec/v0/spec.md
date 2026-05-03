@@ -35,7 +35,7 @@ Code in `monospace` is usually literal Iris source, but the same monospace forma
 
 You can tell which is which from context: anything that could not parse as Iris source (English words, Python operators, mathematical relations) is descriptive prose dressed up in monospace for legibility.
 
-Frequently, technical terms with a specific meaning in Iris are **bolded** on its first introduction in a section. It's possible terms are defined after their first usage, in which case the definition is more likely to be bolded.
+Frequently, technical terms with a specific meaning in Iris are **bolded** where they are one of the focus items in a section. This mostly only happen when the term is first used in the section/subsection, but actual usage is haphazard; however when you do see a bolded word you can very likely infer it's an Iris-specific technical term and you would find it helpful to search for variants of bolded terms across this document to gain more information about it. Beware — bolded terms may change form, e.g. get hyphenated when used as adjectives, turned into verbs/nouns, or made plural/singular.
 
 Section references use §X.Y.
 
@@ -64,9 +64,9 @@ Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes 
 
 Numbers come in three forms:
 
-- **Integer**: `0`, `45`, `100`.
-- **Decimal**: `.5` or `0.5` are both legal — the leading `0` is allowed but not required. Trailing `.` is illegal (`5.` is not a valid literal). Disallowing trailing `.` frees up `.` as a universal prefix for other syntaxes (§3.2).
-- **Fraction**: `m/n` where `m` and `n` are integer-literal digit sequences. The `/` between two adjacent digit sequences binds at literal-parse precedence — tighter than any binary operator. Outside a literal context, `/` is the binary division operator (§11.2).
+- Integer: `0`, `45`, `100`.
+- Decimal: `.5` or `0.5` are both legal — the leading `0` is allowed but not required. Trailing `.` is illegal (`5.` is not a valid literal). Disallowing trailing `.` frees up `.` as a universal prefix for other syntaxes (§12).
+- Fraction: `m/n` where `m` and `n` are integer-literal digit sequences. The `/` between two adjacent digit sequences binds at literal-parse precedence — tighter than any binary operator. Outside a literal context, `/` is the binary division operator (§11.2).
 
 The `'` prefix (§2.4) is part of the literal: `'5` is the literal −5, `'1/2` is the literal −0.5.
 
@@ -94,23 +94,11 @@ A complete Iris program has the shape:
 [ :environment: ] [ .<prelude> ] value-expression
 ```
 
-The `[]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
+The `[` and `]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
 
-The version (§3.3) is optional — if not provided it should be expected that the program will be compiled by the latest version. The prelude (§3.2) is optional. There is at most one prelude block at the start of a program before the optional version block.
+The version (§3.1) is optional — if not provided it should be expected that the program will be compiled by the latest version. The prelude (§12) is optional. There is at most one prelude block at the start of a program before the optional version block.
 
-### 3.2 Prelude (TODO move this into its own section)
-
-A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition is one of:
-
-- `.F = expr` — 0-ary function. (If `expr` resolves to an operation rather than a value, `.F` is an operation; see §5.2.)
-- `.F.x = expr` — 1-ary function with input bound to `.x`.
-- `.l .op .r = expr` — custom binary operator. `.op` is a `.`-prefixed token matching some existing built-in operator symbol (`.+`, `.-`, `.*`, …); the new operator inherits that symbol's precedence and associativity. The user writes `.+` in source — there is no `+` override at the symbol level itself.
-
-Bodies may reference earlier prelude definitions. In 1-ary or permutation-only mode, prelude bodies may also reference `?` (the function input), making preludes a place to compute shared helpers across multiple uses of the input.
-
-TODO the prelude is a massively underspecified feature. Do prelude functions expand like macros or like functions, for context sensitive tokens? In any Iris expression, there is an implicit array length, so how does prelude defined functions handle those? And there are possibly more open questions.
-
-### 3.3 Version
+### 3.1 Version
 
 The environment can be any string not containing `:`. It's not specified how an implementation of Iris should handle the environment string, but this feature is at least present to allow Iris source code to specify which environment (includes version) the code should be compiled against. Current uses of Iris skips using this.
 
@@ -219,7 +207,7 @@ A key is one of:
 - A helper value or `'`-helper: `!.x`, `!'.y`.
 - `!{expr}` — a coord-level value expression as the sort key. The value expression is evaluated as if it were acting as a transform (§7.6) on the immediate vector array value being sorted. The `{expr}` brace must be lexically prefixed by `!` (this is what flags it as a sort-key expression rather than a transform operation).
 - `![expr]` — a coord-level operation expression as the sort key. Same as `!{expr}` syntax except `[expr]` is defined using operation expression syntax.
-- `!1` / `!'1` — sort the present (current) values of the subarray, ascending / descending. This is the only sort form allowed at coord level (see §7.7).
+- `!1` / `!'1` — sort the present (current) values of the subarray, ascending / descending. This is the only sort form allowed at coord level (see §7.8).
 
 All key-based sorts are stable: ties preserve pre-existing order.
 
@@ -266,7 +254,7 @@ Rotation resets segmentation to one whole segment. (Per-segment rotation is achi
 
 ### 6.6 **Piecewise**
 
-`[op_0;n_1;op_1;n_2;…;n_k;op_k]` (operation form) — or `{v_0;n_1;v_1;n_2;…;n_k;v_k}` in value context — has `k+1` slots separated by `k` numeric markers. Each `n_i` is a cumulative prefix endpoint: `op_i` operates on the slice beginning at index `n_i` and ending at index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot's ends at the end of the array.
+`[op_0;n_1;op_1;n_2;…;n_k;op_k]` (operation form) — or `{v_0;n_1;v_1;n_2;…;n_k;v_k}` in value form — has `k+1` slots separated by `k` numeric markers. Each `n_i` is a cumulative prefix endpoint: `op_i` operates on the slice beginning at index `n_i` and ending at index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot's ends at the end of the array.
 
 Markers, as numerical values, must be strictly increasing along the chain. After this op, segmentation is exactly the slices defined by the markers.
 
@@ -278,9 +266,10 @@ A marker may be:
 
 A slot may be empty (`[t0;5;]` or `[;5;t1]`) — the empty slot is identity.
 
-Example: `[!a;3;@]` on length-6 input applies `!a` to the first 3 elements and reverses the last 3.
+Examples:
 
-Example (value form): `{1;1/3;2;2/3;3}` ≡ `{1;1/3}_{2;1/3}_{3;1/3}` (three thirds: constant 1, constant 2, constant 3).
+- `[!a;3;@]` on length-6 input applies `!a` to the first 3 elements and reverses the last 3.
+- `{1K;1/3;2K;2/3;3K}` ≡ `{1K;1/3}_{2K;1/3}_{3K;1/3}` (three thirds: constant 1, constant 2, constant 3).
 
 A piecewise group and explicit `_` concatenation may not be mixed at the same level — pick one form.
 
@@ -309,6 +298,8 @@ Body terms (comma-separated):
 Repetition is permitted (`1,1,1`). Items not referenced are dropped. The output length need not match the input length.
 
 In strict reordering contexts (e.g. the permutation-only API, §9.3), only resequences provably equivalent to a permutation of the input items are accepted.
+
+Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1,3;1/2;]` is not allowed but `[[2,1,3];1/2;]` is.
 
 ### 6.8 **Segmentation** state model
 
@@ -348,9 +339,6 @@ Iris distinguishes between **value context** (an expression that produces an arr
 
 This section talks about the value context. Value contexts can be separated further into two kinds of contexts (that can be nested within each other; see §8.6):
 
-- **Initial value context**
-- **Transformation context**
-
 ### 7.0 **Initial value**
 
 An **initial value** is one of the following:
@@ -361,29 +349,35 @@ An **initial value** is one of the following:
 - a coord-assignment block
 - `{value-expr}` — a parenthesized value expression
 
-The level directly under the `{}` for an initial value (includes coord assignment and parenthesized value expression), before any further nesting, is called an **initial value context** (even if it could be nested inside another context).
+The level directly under `{…}` for an initial value (includes coord assignment and parenthesized value expression), before any further nesting, is called an **initial value context** (even if it could be nested inside another context).
 
 ### 7.1 **Coord-assignment**
 
 A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of an output array. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
 
 - Letters must come from a single registered coord-name tuple in the active coord system (you cannot mix `rgb` and `hsv` letters in one block). They are lowercase.
-- **Helper values** appear as lowercase letters prefixed by `.`. Their values are frozen upon finishing their assignment and are scoped to the enclosing block.
 - The author writes assignments in an order that already satisfies the dependency DAG of output coords plus helper values `.x`, `.y`, …. Implementations evaluate strictly left-to-right; if a left-to-right reading would reference a name not yet defined, that is a compile error.
 - No coord letter or helper value may be redefined within a scope.
 - Self-reference (`{a = … a …}`, referencing `a` inside its own RHS) is a compile error.
 - Unassigned coords take their declared default (e.g. `0` for most coords; `h` has no default and must be assigned if using a coord system with `h`).
 
-Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system. `{.x=R, h=.x, s=R, v=1}` defines `.x` as an iid uniform helper, then references it for `h`.
+Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system.
 
-### 7.2 **Piecewise** definition and **concatenation** `_`
+### 7.2 **Piecewise** body and **concatenation** `_`
 
 Arrays may be described in pieces that are concatenated after. There are two syntaxes for this:
 
-- Explicit `_` chain: `{v0;len0}_{v1;len1}_…` — each piece is `{v;len}`; pieces are joined by `_`.
-- Piecewise shortcut: `{v0;n1;v1;n2;…;n_k;v_k}` — same cumulative-prefix-endpoint convention as §6.6. Trailing slot is the remainder.
+- Explicit `_` chain: `{expr0;len0}_{expr1;len1}_…` — each piece is `{expr;len}`; pieces are joined by `_`.
+- **Piecewise** body form: `{expr0;n1;expr1;n2;…;n_k;expr_k}` — same cumulative-prefix-endpoint convention as §6.6. Trailing slot is the remainder.
 
 Forms cannot be mixed at the same level.
+
+The `;`s within piecewise bodies are the topmost syntax markers inside `{…}`; i.e., the following bodies (not all-inclusive, just the possibly surprising ones) all fit in-between the `;`s independently:
+
+- Compound value expressions, which are just value expressions augmented with helper value definitions.
+- Coord-assignment and coord-override bodies.
+
+These two particular constructs above all have the `something=definition` **definition assignment** form; they are only allowed inside `{…}`, not `[…]` or `(…)`
 
 Length-marker rules:
 
@@ -391,13 +385,15 @@ Length-marker rules:
 - `'`-prefixed positive integer: complement count.
 - Ratio in `(0, 1)`: fractional length; must resolve to an integer.
 
-Fixed-length regime: If any segment's marker is an integer, all must be integer or `'`-integer, and they must sum to the target length exactly.
+Fixed length vs ratio length regimes:
 
-Ratio regime: All markers are ratios; the emitter picks the smallest target length compatible with all ratios (LCM of denominators), propagated upward.
+- Fixed-length regime: If any segment's marker is an integer, all must be integer or `'`-integer, and they must sum to the target length exactly.
+- Ratio regime: All markers are ratios; the emitter picks the smallest target length compatible with all ratios (LCM of denominators), propagated upward.
 
-In an initial value context, the length of the piecewise components are derived backward from the target length of the resulting array.
+Initial value vs transform value context:
 
-In transform value context and operation context, `_` is plain concatenation; length is inherited from the input and need not be specified.
+- In an initial value context, the length of the piecewise components are derived backward from the target length of the resulting array.
+- In transform value context and operation context, `_` is plain concatenation; length is inherited from the input and therefore are not included.
 
 `_` is strictly a binary infix; `_` does not appear in piecewise tail position or as a literal.
 
@@ -427,7 +423,7 @@ There are four contextual uses of `[…]`:
 
 `[…]` supports piecewise grouping inside for the operation varieties.
 
-Four uses of `(…)` mirror that of `[…]`, except no piecewise definition is allowed:
+Four uses of `(…)` mirror that of `[…]`, except no piecewise body is allowed:
 
 | Variety                      | Pattern                            | Allows multiple inside content defined piecewise (§6.6) |
 | ---------------------------- | ---------------------------------- | ------------------------------------------------------- |
@@ -436,7 +432,7 @@ Four uses of `(…)` mirror that of `[…]`, except no piecewise definition is a
 | 3. Vector-level resequencing | `input(reseq)` inside vector level | no                                                      |
 | 4. Coord-level resequencing  | `input(reseq)` inside coord level  | no                                                      |
 
-Finally there is `[(…)]`. For it to be recognized as its own distinct operator, there has to be a resequencing inside (§6.7). In particular if the `()` do not match at the outer level, e.g. we had something like `[(…)…(…)]`, the `()` and `[]` would be interpreted as their own operators.
+Finally there is `[(…)]`. For it to be recognized as its own distinct operator, there has to be a resequencing inside (§6.7). In particular if the `(` and `)` do not match at the outer level, e.g. we had something like `[(…)…(…)]`, the `(…)` and `[…]` would be interpreted as their own operators.
 
 The `input` part to all the above can be implicit, i.e. appear as an empty string.
 
@@ -485,19 +481,24 @@ Trace — `simple<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
 
 ### 7.6 **Transforms**
 
-A vector-level or coord-level transform `{…?…}` (including coord-override transform (§7.4)) is a postfix unary operator on its left operand. Composition is by juxtaposition: `input{…?…}{…?…}` applies left-to-right.
+A vector-level or coord-level **transform** `{…?…}` (including coord-override transform (§7.4)) is a postfix unary operator on its left operand. Composition is by juxtaposition: `input{…?…}{…?…}` applies left-to-right.
 
 A piecewise transform is `input{trans0;n1;trans1;…;n_k;trans_k}` with the same cumulative-prefix-endpoint convention as §6.6.
 
 These count as a postfix operator as a building block of unit operation terms (§8.1).
 
-The level directly under the `{}` for a transform, before any further nesting, is called a **transform context** (even if it could be nested inside another context).
+The level directly under `{…}` for a transform, before any further nesting, is called a **transform context** (even if it could be nested inside another context).
 
-### 7.7 Vector-space switching inside a transform
+### 7.7 **Helper values**
 
-When `vectorspace<…>` appears inside a transform body, the `?` input is converted to the new color space at the switch and converted back on exit. The emitter tracks the active coord system and inserts conversions only at boundary changes — never redundantly.
+**Helper values** appear as lowercase letters prefixed by `.`. Their values are frozen upon finishing their assignment and are scoped to the enclosing block. They can be placed in a coord-assignment or coord-override block. They can also be placed to the left of any value expression to form a **compound value expression**.
 
-Vector-space wraps may nest (§3.1).
+Examples:
+
+- For example in this coord-assignment block `{.x=R, h=.x, s=R, v=1}`, `.x` is defined as a helper value sampled randomly, then references it for `h`.
+- Compound value expression: `D{.x=R,2.x}`.
+
+Compound value expressions can be put inside one of the segments of a piecewise body, e.g. `{.x=R,D.x;1/2;K}`. So can coord-assignment or coord-override bodies! `{.x=R,h=H.x;1/2;r=K}` defines an array using coord-assignment separately in two sections.
 
 ### 7.8 No coord-letter sort keys at coord level
 
@@ -514,9 +515,9 @@ Iris programs are built up from **units**, **terms**, and **expressions** using 
 - **Operation unit**: has the form `functions postfix-ops` (either may be empty). `functions` is a juxtaposed sequence of capitals or numeric-literal scalings.
 - **Operation term**: one or more `\`-joined operation units.
 - **Operation unit-expression**: operation terms possibly joined by binary value-based operators.
-- **Operation expression**: one or more `\\`-joined operation unit-expressions. An entire operation expression may be wrapped in `[…]` or `(…)` to form an operation unit again. Multiple operation expressions can be placed inside `[…]` via piecewise definition (§6.6).
+- **Operation expression**: one or more `\\`-joined operation unit-expressions. An entire operation expression may be wrapped in `[…]` or `(…)` to form an operation unit again. Multiple operation expressions can be placed inside `[…]` as a piecewise body (§6.6).
 
-**Evaluation order within a single operation unit (potentially surprising).** Inside `functions … postfix-ops`:
+Evaluation order within a single operation unit (potentially surprising) inside `functions postfix-ops`:
 
 - Function juxtaposition associates **right-to-left**: in `SQF`, the rightmost function applies first, so the unit means "apply `F`, then `Q`, then `S`." This matches the mathematical reading `S(Q(F(x)))`.
 - Postfix operations associate **left-to-right**: in `… !a@~`, the leftmost postfix applies first.
@@ -528,11 +529,11 @@ So within an operation unit, you read functions right-to-left up to the value/op
 The value flavor mirrors the operation flavor's four-level structure (unit / term / unit-expression / expression). Each level corresponds to its operation-flavor counterpart with a small added constraint or a different grouping delimiter.
 
 - **Value unit**: `functions value postfix-ops`.
-  - The new ingredient is the **value seed** in the middle, which is any **initial value** (§7.0)
+  - The new ingredient is the **value seed** in the middle, which is any initial value (§7.0)
   - `functions` (a juxtaposed sequence of 1-ary capitals and/or numeric scalings) and `postfix-ops` are optional; the value seed is the only mandatory ingredient.
 - **Value term**: one or more `\`-joined units. The first unit of the term must be a value unit; later units in the chain must be operation units (since by then there is a value flowing through the chain).
 - **Value unit-expression**: value terms joined by binary value-based operators (§8.4).
-- **Value expression**: one or more `\\`-joined unit-expressions. The first unit-expression in the chain must be a value unit-expression; later slots in the chain must be operation unit-expressions. An entire value expression may be wrapped in `{…}` to form a value unit again. Multiple value expressions can be placed inside `{…}` via piecewise definition (§6.6).
+- **Value expression**: one or more `\\`-joined unit-expressions. The first unit-expression in the chain must be a value unit-expression; later slots in the chain must be operation unit-expressions. An entire value expression may be wrapped in `{…}` to form a value unit again. Multiple value expressions can be placed inside `{…}` as a piecewise body (§6.6).
 
 The same right-to-left function / left-to-right postfix evaluation order from §8.1 applies inside each value unit.
 
@@ -544,18 +545,20 @@ Operation-flavor and value-flavor expressions are structurally near-identical be
 
 ### 8.4 Operator precedence
 
-The full precedence ladder, high → low:
+The full precedence ladder under regular expression contexts (e.g. function-option-specification context is excluded), high → low:
 
 ```
-function juxtaposition / postfix-ops          (within a unit; §8.1)
-\                                              (term-level chain)
-**                                             (right-associative)
+function juxtaposition / postfix-ops       (within a unit; §8.1)
+\                                          (term-level chain)
+**                                         (right-associative)
 * / // %
 + -
 &
 |
-_                                              (concatenation)
-\\                                             (expression-level chain)
+_                                          (concatenation)
+\\                                         (expression-level chain)
+,                                          (within a compound expression)
+;                                          (piecewise separator)
 ```
 
 Within the binary value-based operator block: all are left-associative except `**`, which is right-associative; `&` (elementwise minimum) binds tighter than `|` (elementwise maximum); `_` (concatenation) is the lowest of the value-based operators.
@@ -569,9 +572,39 @@ Grouping (`[…]` or `(…)` for operation context, `{…}` for value context) o
 
 ### 8.5 Grouping operator taxonomy
 
+TODO move tables here.
+
+TODO add taxonomy for , and ;
+
 ### 8.6 Context nesting
 
 Different contexts (a very broad term) can be nested inside each other. When we talk about the context we are talking about the current level of nesting only. TODO provide a simple example.
+
+---
+
+### 12. **Prelude**
+
+A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition is one of:
+
+- `.F = expr` — 0-ary function.
+- `.F.x = expr` — 1-ary function with input bound to the **helper argument** `.x` (`x` can be any lowercase letter).
+- `.l .op .r = expr` — custom binary operator. `.op` is a `.`-prefixed token matching some existing built-in operator symbol (`.+`, `.-`, `.*`, …); the new operator inherits that symbol's precedence and associativity. The user writes `.+` in source — there is no `+` override at the symbol level itself. Similar to `.F.x`, `.l` and `.r` are called helper arguments and can use any two distinct letters.
+
+In all the above, `expr` must be a value expression.
+
+Prelude definition bodies are evaluated as if written at the call site, except:
+
+- The helper arguments as written in the prelude definition binds to argument (for 1-ary)
+  .F calls are expanded recursively (DAG)
+
+Everything else:
+
+?
+segmentation
+length
+coord/vector context
+
+TODO
 
 ---
 
@@ -689,11 +722,9 @@ The grammar is unambiguous after whitespace stripping. The following rules resol
 
 Whitespace is stripped (§2.1). Two surface forms differing only in whitespace are identical to the parser. Programs that would only be unambiguous with whitespace must be rewritten with explicit grouping.
 
-### 12. Prelude (TODO need to insert after section 9)
-
 ### 13. Value types (TODO need to insert after section 4)
 
-### 14. Domain binding
+### 14. Domain binding (TODO insert after section 8)
 
 ---
 
