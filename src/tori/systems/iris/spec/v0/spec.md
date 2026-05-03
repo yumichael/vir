@@ -372,7 +372,7 @@ Arrays may be described in pieces that are concatenated after. There are two syn
 
 Forms cannot be mixed at the same level.
 
-The `;`s within piecewise bodies are the topmost syntax markers inside `{…}`; i.e., the following bodies (not all-inclusive, just the possibly surprising ones) all fit in-between the `;`s independently:
+The `;`s within piecewise bodies are the topmost syntax markers inside `{…}`; i.e., the following forms (not all-inclusive, just the possibly surprising ones) all fit in-between the `;`s independently:
 
 - Compound value expressions, which are just value expressions augmented with helper value definitions.
 - Coord-assignment and coord-override bodies.
@@ -585,27 +585,33 @@ Different contexts (a very broad term) can be nested inside each other. When we 
 
 ### 12. **Prelude**
 
-A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition is one of:
+A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition introduces a name into the prelude scope:
 
-- `.F = expr` — 0-ary function.
+- `.F = expr` — 0-ary function (a named expression with no formal parameter).
 - `.F.x = expr` — 1-ary function with input bound to the **helper argument** `.x` (`x` can be any lowercase letter).
 - `.l .op .r = expr` — custom binary operator. `.op` is a `.`-prefixed token matching some existing built-in operator symbol (`.+`, `.-`, `.*`, …); the new operator inherits that symbol's precedence and associativity. The user writes `.+` in source — there is no `+` override at the symbol level itself. Similar to `.F.x`, `.l` and `.r` are called helper arguments and can use any two distinct letters.
 
 In all the above, `expr` must be a value expression.
 
-Prelude definition bodies are evaluated as if written at the call site, except:
+At the end of the prelude block, the capital letter and binary operator definitions are released into the global scope.
 
-- The helper arguments as written in the prelude definition binds to argument (for 1-ary)
-  .F calls are expanded recursively (DAG)
+Definitions may reference earlier definitions in the same prelude block; resolution is by DAG over the prelude's definitions. Self-reference and reference cycles are compile errors.
 
-Everything else:
+### 12.1 Prelude scoping model
 
-?
-segmentation
-length
-coord/vector context
+Prelude definitions combine two kinds of scope.
 
-TODO
+- Names are lexically scoped. Every identifier mentioned in a prelude body resolves against the global lexical environment combined with the prelude's lexical environment at definition time, not against the lexical environment at the call site. A helper value `.x` declared in a coord-assignment block at the call site is invisible to the prelude body; symmetrically, a helper value local to a prelude body is invisible to the caller. Each prelude function body has its own helper-value namespace. This is conventional lexical scope and matches how identifiers behave in any function-defining language.
+- The ambient context is dynamically scoped. Iris programs carry a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
+  - The active array length.
+  - The active segmentation.
+  - The transform-brace stack used to resolve `?`, `??`, `???`, … (see §7.5).
+  - The active vector space and coord system.
+  - The RNG salt path used to derive stream identities (see §10).
+
+When a prelude function is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every prelude function as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The prelude body reads from that hidden parameter, and any reference to context-dependent constructs (`?`, `I`, `R`, bare `@`, …) resolves against it.
+
+Note that value of the argument(s) passed in to a prelude defined function or operator retains its original shape, so these definitions are generic over shapes; they can produce different shapes depending on the argument shape.
 
 ---
 
