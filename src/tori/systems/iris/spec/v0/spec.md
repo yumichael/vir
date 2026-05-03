@@ -377,7 +377,7 @@ The `;`s within piecewise bodies are the topmost syntax markers inside `{…}`; 
 - Compound value expressions, which are just value expressions augmented with helper value definitions.
 - Coord-assignment and coord-override bodies.
 
-These two particular constructs above all have the `something=definition` **definition assignment** form; they are only allowed inside `{…}`, not `[…]` or `(…)`
+These two particular constructs above all have the `something=definition` form; they are only allowed inside `{…}`, not `[…]` or `(…)`
 
 Length-marker rules:
 
@@ -533,7 +533,8 @@ The value flavor mirrors the operation flavor's four-level structure (unit / ter
   - `functions` (a juxtaposed sequence of 1-ary capitals and/or numeric scalings) and `postfix-ops` are optional; the value seed is the only mandatory ingredient.
 - **Value term**: one or more `\`-joined units. The first unit of the term must be a value unit; later units in the chain must be operation units (since by then there is a value flowing through the chain).
 - **Value unit-expression**: value terms joined by binary value-based operators (§8.4).
-- **Value expression**: one or more `\\`-joined unit-expressions. The first unit-expression in the chain must be a value unit-expression; later slots in the chain must be operation unit-expressions. An entire value expression may be wrapped in `{…}` to form a value unit again. Multiple value expressions can be placed inside `{…}` as a piecewise body (§6.6).
+- **Value expression**: one or more `\\`-joined unit-expressions. The first unit-expression in the chain must be a value unit-expression; later slots in the chain must be operation unit-expressions.
+- **Compound value expression**: a value expression can be optionally prepended with helper value definitions. An entire compound value expression may be wrapped in `{…}` to form a value unit again. Multiple compound value expressions can be placed inside `{…}` as a piecewise body (§6.6).
 
 The same right-to-left function / left-to-right postfix evaluation order from §8.1 applies inside each value unit.
 
