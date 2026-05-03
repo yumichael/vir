@@ -20,7 +20,7 @@ There is another API `determine_function(dsl_string)` that returns an enum givin
 
 One of the goals of Iris is to be able to encode generated arrays as filenames in a human-readable way. This is possible with an appropriate Unicode mapping of Iris source; Iris source itself consists of only standard ASCII characters. The filename Unicode mapping is not part of the spec but is probably exposed as part of the actual implementation.
 
-The rest of this document is the language specification proper. Sections §1–§9 are normative: §1–§2 cover lexical structure, §3–§5 cover program structure / vector spaces / functions, §6–§7 cover the two main sublanguages (reordering and generation/transformation), §8 covers the unified value/operation syntax, and §9 covers compilation. §10 specifies the RNG. §11 lists the disambiguation rules that resolve grammar choices. Appendices contain an informal grammar sketch, the v0 standard domain registries, and worked examples.
+The rest of this document is the language specification proper. Sections §1–§9 are normative: §1–§2 cover lexical structure, §3–§5 cover program structure / vector spaces / functions, §6–§7 cover the two main sublanguages (reordering and generation/transform), §8 covers the unified value/operation syntax, and §9 covers compilation. §10 specifies the RNG. §11 lists the disambiguation rules that resolve grammar choices. Appendices contain an informal grammar sketch, the v0 standard domain registries, and worked examples.
 
 ---
 
@@ -98,17 +98,6 @@ The `[]` are not part of Iris — they mean the contained component is optional.
 
 The version (§3.3) is optional — if not provided it should be expected that the program will be compiled by the latest version. The prelude (§3.2) is optional. There is at most one prelude block at the start of a program before the optional version block.
 
-### 3.1 Vector-space wrap (TODO move this to section 4)
-
-A wrap names a **vector space** and supplies its body as an expression evaluated in that space:
-
-- `s<expr>` — the standard RGB color space (§B.1).
-- `ok<expr>` — the OK color space, OKLAB (§B.2).
-- `ten<expr>` — the Ten space for testing (§C.1) (not exposed in production usage).
-- `name<expr>` — any registered vector space.
-
-Wraps may nest: `s<… ok<…> …>` is well-formed. Conversion between spaces happens at boundary crossings; the emitter never inserts redundant round-trips, and it tracks the active coord system to avoid recomputing values that have not been invalidated.
-
 ### 3.2 Prelude (TODO move this into its own section)
 
 A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition is one of:
@@ -127,7 +116,7 @@ The environment can be any string not containing `:`. It's not specified how an 
 
 ---
 
-## 4. Vector spaces and coordinates
+## 4. **Vector spaces** and **coord systems**
 
 A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or more **coord systems**, each a named representation. One coord system per space is the **base**: linear operations (`+`, scalar multiply) and vector-native functions (`N`, `M`) are defined natively in the base. Other coord systems are called **alternate**.
 
@@ -137,7 +126,34 @@ A coord letter not assigned in a block takes the color-space-declared default (t
 
 `c` (chroma) in the default color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
 
-### 4.1 Vector values are floats; indices and lengths are ints
+### 4.1 Vector-space wrap
+
+Vector spaces are specified by a `name<>` wrap and supplies its body as an expression evaluated in that space:
+
+- `s<expr>` — the standard RGB color space (§B.1).
+- `ok<expr>` — the OK color space, OKLAB (§B.2).
+- `ten<expr>` — the Ten space for testing (§C.1) (not exposed in production usage).
+- `name<expr>` — any registered vector space.
+
+Vector-space wraps may nest: `s<… ok<…> …>` is well-formed.
+
+Within a vector-space wrap, vector values not further nested in another vector-space wrap are computed and represented in the base coord system. On nesting vector-space wraps, if values specific to the nested vector space are needed, the cross-vector-space **mapping** specified under the domain is applied to get the values, possibly change them, and then mapped back to the original vector space on leaving the nested wrap. Working at the vector space level, the cross-vector-space mappings are between the base coord systems of the vector spaces.
+
+### 4.2 Coord systems
+
+The syntax for working coord systems are specified in §7.1 and §7.4.
+
+In short, vectors can be initially defined as coordinate-wise arrays under any coord system in the surrounding vector-space context; or they can be defined using a transform of a previously defined vector, under different coord systems.
+
+### 4.3 Coord system mapping determination
+
+Although suppliers of Iris domains should take care that mapping-inverse-mapping pairs between vector-space-specified coord systems (the "vector-space-specified" part is implicit from here on) faithfully gets back the original data on a round trip, this is practically impossible in floating point computing. Therefore Iris has a need to provide deterministic conditions under which mappings are used.
+
+- **Direct mappings** between any two coord systems are freely defined by the domain. This way it's up to the domain definition to solve the problem of quadratic blowup of pairs of coord systems, e.g. by using paths in a tree to represent all direct mappings.
+- If the Iris code enters a vector space wrap or a different coord system block (even if within the same vector space) and values from the new coord system are used, the direct mapping from the previous coord system to the new one is applied and the direct inverse is applied again on exit.
+- If a value (the only way this is possibly is by using `?` (§7.5)) from a nesting level above is referenced in the current context, its value is directly mapped to the current context's coord system (as opposed to going through the sequence of direct mappings following the nesting sequence) if it needs to be used in the current coord system.
+
+### 4.4 Numerical dtypes
 
 Two distinct numeric kinds coexist in Iris, and they don't get coerced into each other:
 
@@ -201,7 +217,7 @@ A key is one of:
 
 - A lowercase coord letter or `'`-coord letter: `!a`, `!'b`.
 - A helper value or `'`-helper: `!.x`, `!'.y`.
-- `!{expr}` — a coord-level value expression (interpreted as a transform operation) as the sort key. The value expression is evaluated as if it were acting as a transform (§7.6) on the immediate vector array value being sorted. The `{expr}` brace must be lexically prefixed by `!` (this is what flags it as a sort-key expression rather than a transform brace).
+- `!{expr}` — a coord-level value expression as the sort key. The value expression is evaluated as if it were acting as a transform (§7.6) on the immediate vector array value being sorted. The `{expr}` brace must be lexically prefixed by `!` (this is what flags it as a sort-key expression rather than a transform operation).
 - `![expr]` — a coord-level operation expression as the sort key. Same as `!{expr}` syntax except `[expr]` is defined using operation expression syntax.
 - `!1` / `!'1` — sort the present (current) values of the subarray, ascending / descending. This is the only sort form allowed at coord level (see §7.7).
 
@@ -445,7 +461,7 @@ Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For elem
 `?` and its repetitions count enclosing transform braces only, walking outward from the use site, skipping value-grouping braces and coord assignment blocks.
 
 - `?` — input to the immediate enclosing transform.
-- `??`, `???`, … — input one, two, … levels further out.
+- `??`, `???`, … — input one, two, … levels further up the nesting chain.
 - The shape of `?`, whether vector or coord array, depends on the enclosing transform (see §7.3 table).
 - **Coord extraction**: `?a`, `??a`, … extract the `a` coordinate of the corresponding `?` — only valid when that `?` is a vector array.
   - Extracting helper values like `??.x` is allowed.
@@ -553,7 +569,7 @@ Grouping (`[…]` or `(…)` for operation context, `{…}` for value context) o
 
 ### 8.5 Grouping operator taxonomy
 
-### 8.6 Context layering
+### 8.6 Context nesting
 
 Different contexts (a very broad term) can be nested inside each other. When we talk about the context we are talking about the current level of nesting only. TODO provide a simple example.
 
@@ -571,7 +587,7 @@ The DSL body is generative — there is no `?` at top level. Length is target-dr
 
 Compiled-function metadata: `f.length_base : int`.
 
-A generator program's body must be wrapped in a top-level vector space. This lets the compiler know in which vector space coordinate system should the output array be returned in.
+A generator program's body must be wrapped in a top-level vector space. This lets the compiler know in which vector-space coord system should the output array be returned in.
 
 ### 9.2 `compile_transformer` — 1-ary
 
