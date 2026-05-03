@@ -12,9 +12,9 @@ Iris is a small, declarative DSL for generating, transforming, and reordering ar
 
 A program written in Iris compiles to one of three Python function shapes:
 
-- Generator — `compile_generator(dsl_string)` produces `(length: int, rng_key: int) → vector_array`. Use this when you want to synthesize an array from scratch.
-- Transformer — `compile_transformer(dsl_string)` produces `(input_array: vector_array, rng_key: int) → vector_array`. Use this when you have an input array and want to rearrange or modify it.
-- Permuter — `compile_permuter(dsl_string)` produces `(input_array: vector_array, rng_key: int) → int_array`. Use this when you specifically want a permutation of the input expressed as an index array; the compiler statically guarantees the program is permutation-pure.
+- **Generator** — `compile_generator(dsl_string)` produces `(length: int, rng_key: int) → vector_array`. Use this when you want to synthesize an array from scratch.
+- **Transformer** — `compile_transformer(dsl_string)` produces `(input_array: vector_array, rng_key: int) → vector_array`. Use this when you have an input array and want to rearrange or modify it.
+- **Permuter** — `compile_permuter(dsl_string)` produces `(input_array: vector_array, rng_key: int) → int_array`. Use this when you specifically want a permutation of the input expressed as an index array; the compiler statically guarantees the program is permutation-pure.
 
 There is another API `determine_function(dsl_string)` that returns an enum giving information on which of the three main APIs the string is compatible with.
 
@@ -191,7 +191,7 @@ Most user-facing functions are componentwise. Vector-native functions are an exp
 
 ## 6. Operation pipeline
 
-As array values are pipelined by postfix constructs, its valuation tracks state continuously: `(subarray_extent, segmentation)`. The segmentation is what determines whether a "bare" op acts whole-subarray or per-segment.
+As array values are pipelined by postfix constructs, its valuation tracks state continuously: `(subarray_extent, segmentation)`. The **segmentation** is what determines whether a "bare" op acts whole-subarray or per-segment.
 
 ### 6.1 Sort keys
 
@@ -268,7 +268,7 @@ Example (value form): `{1;1/3;2;2/3;3}` ≡ `{1;1/3}_{2;1/3}_{3;1/3}` (three thi
 
 A piecewise group and explicit `_` concatenation may not be mixed at the same level — pick one form.
 
-### 6.7 Resequencing
+### 6.7 **Resequencing**
 
 A **resequence** body produces a new array out of an existing one by selecting items by index. Wrapped in one of three delimiters:
 
@@ -294,7 +294,7 @@ Repetition is permitted (`1,1,1`). Items not referenced are dropped. The output 
 
 In strict reordering contexts (e.g. the permutation-only API, §9.3), only resequences provably equivalent to a permutation of the input items are accepted.
 
-### 6.8 Segmentation state model
+### 6.8 **Segmentation** state model
 
 The full table of how each construct affects segmentation:
 
@@ -326,15 +326,28 @@ Both reset segmentation. See §8.4 for the full precedence ladder relative to bi
 
 ---
 
-## 7. Generation and transformation
+## 7. Initial value and transformation
 
-Iris distinguishes between **value context** (an expression that produces an array) and **operation context** (an expression that produces an operation applied to an implicit input). The same syntactic construct can mean different things in different contexts; the surface grammar uses paired delimiters to signal which:
+Iris distinguishes between **value context** (an expression that produces an array) and **operation context** (an expression that produces an operation applied to an implicit input). More details about them in §8.
 
-- Value-context grouping uses `{…}`.
-- Operation-context grouping uses `[…]`.
-- `(…)` is reserved for per-segment application and resequencing.
+This section talks about the value context. Value contexts can be separated further into two kinds of contexts (that can be nested within each other; see §8.6):
 
-### 7.1 Initial value constructs
+- **Initial value context**
+- **Transformation context**
+
+### 7.0 **Initial value**
+
+An **initial value** is one of the following:
+
+- a 0-ary function
+- a helper value e.g. `.x`
+- a coord e.g. `h` or `??h`
+- a coord-assignment block
+- `{value-expr}` — a parenthesized value expression
+
+The level directly under the `{}` for an initial value (includes coord assignment and parenthesized value expression), before any further nesting, is called an **initial value context** (even if it could be nested inside another context).
+
+### 7.1 **Coord-assignment**
 
 A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of an output array. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
 
@@ -347,9 +360,7 @@ A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of 
 
 Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system. `{.x=R, h=.x, s=R, v=1}` defines `.x` as an iid uniform helper, then references it for `h`.
 
-An **initial value** construct is any expression that defines an array (either of just one coordinate or of vectors) from scratch. This includes 0-ary value expression, a coord assignment block, or a `{}` grouping of initial values (TODO double check this).
-
-### 7.2 Piecewise definition and concatenation `_`
+### 7.2 **Piecewise** definition and **concatenation** `_`
 
 Arrays may be described in pieces that are concatenated after. There are two syntaxes for this:
 
@@ -413,7 +424,7 @@ Finally there is `[(…)]`. For it to be recognized as its own distinct operator
 
 The `input` part to all the above can be implicit, i.e. appear as an empty string.
 
-### 7.4 Coord-override transforms
+### 7.4 **Coord-override** transforms
 
 Inside `{a_=expr_a, b_=expr_b, …}`:
 
@@ -431,7 +442,7 @@ Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For elem
 
 ### 7.5 Transform input accessors `?`, `??`, …
 
-`?` and its repetitions count **enclosing transform braces only**, walking outward from the use site, skipping value-grouping braces and coord assignment blocks.
+`?` and its repetitions count enclosing transform braces only, walking outward from the use site, skipping value-grouping braces and coord assignment blocks.
 
 - `?` — input to the immediate enclosing transform.
 - `??`, `???`, … — input one, two, … levels further out.
@@ -454,17 +465,19 @@ Trace — `simple<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
 - Inside the second coord-override `{a_=??a+2}`: `??` skips past the inner coord-override (level 1) to the vector-level transform (level 2), whose input is the base array. So `??a` is the base array's `a`, which is `1`.
 - Result: `a_ = 1 + 2 = 3` per element → `[300, 300, …, 300]`.
 
-### 7.6 Postfix transforms
+### 7.6 **Transforms**
 
-A vector-level or coord-level transform `{…?…}` is a postfix unary operator on its left operand. Composition is by juxtaposition: `input{…?…}{…?…}` applies left-to-right.
+A vector-level or coord-level transform `{…?…}` (including coord-override transform (§7.4)) is a postfix unary operator on its left operand. Composition is by juxtaposition: `input{…?…}{…?…}` applies left-to-right.
 
 A piecewise transform is `input{trans0;n1;trans1;…;n_k;trans_k}` with the same cumulative-prefix-endpoint convention as §6.6.
 
 These count as a postfix operator as a building block of unit operation terms (§8.1).
 
-### 7.7 Color space switching inside a transform
+The level directly under the `{}` for a transform, before any further nesting, is called a **transform context** (even if it could be nested inside another context).
 
-When `colorspace<…>` appears inside a transform body, the `?` input is converted to the new color space at the switch and converted back on exit. The emitter tracks the active coord system and inserts conversions only at boundary changes — never redundantly.
+### 7.7 Vector-space switching inside a transform
+
+When `vectorspace<…>` appears inside a transform body, the `?` input is converted to the new color space at the switch and converted back on exit. The emitter tracks the active coord system and inserts conversions only at boundary changes — never redundantly.
 
 Vector-space wraps may nest (§3.1).
 
@@ -497,11 +510,7 @@ So within an operation unit, you read functions right-to-left up to the value/op
 The value flavor mirrors the operation flavor's four-level structure (unit / term / unit-expression / expression). Each level corresponds to its operation-flavor counterpart with a small added constraint or a different grouping delimiter.
 
 - **Value unit**: `functions value postfix-ops`.
-  - The new ingredient is the **value seed** in the middle, which is either:
-    - a 0-ary function (capital letter or number literal acting as a constant array),
-    - a helper value e.g. `.x`,
-    - a coord e.g. `h` or `??h`, or
-    - `{value-expr}` — a parenthesized value expression.
+  - The new ingredient is the **value seed** in the middle, which is any **initial value** (§7.0)
   - `functions` (a juxtaposed sequence of 1-ary capitals and/or numeric scalings) and `postfix-ops` are optional; the value seed is the only mandatory ingredient.
 - **Value term**: one or more `\`-joined units. The first unit of the term must be a value unit; later units in the chain must be operation units (since by then there is a value flowing through the chain).
 - **Value unit-expression**: value terms joined by binary value-based operators (§8.4).
@@ -540,7 +549,9 @@ To reiterate in another way: the chain operators `\` and `\\` bracket the binary
 
 Grouping (`[…]` or `(…)` for operation context, `{…}` for value context) overrides this precedence as usual.
 
-### 8.5 Context layering
+### 8.5 Grouping operator taxonomy
+
+### 8.6 Context layering
 
 Different contexts (a very broad term) can be nested inside each other. When we talk about the context we are talking about the current level of nesting only. TODO provide a simple example.
 
@@ -664,6 +675,8 @@ Whitespace is stripped (§2.1). Two surface forms differing only in whitespace a
 
 ### 13. Value types (TODO need to insert after section 4)
 
+### 14. Domain binding
+
 ---
 
 ## Appendix B: **Color** domain
@@ -767,6 +780,8 @@ OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`. Coordina
 
 The functions and binary operator definitions are shared with standard color space.
 
+---
+
 ## Append C: **Test** domain
 
 ### C.1 **Ten** vector space `ten<>`
@@ -806,7 +821,7 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 
 ### C.2 **Sten** vector space `sten<>`
 
-Another vector space, `sten<>`, allows us t exercise vector-space conversion. Sten is defined via the 3-digit integer-display interpretation:
+Another vector space, `sten<>`, allows us to exercise vector-space conversion. Sten is defined via the 3-digit integer-display interpretation:
 
 - **Forward (`ten → sten`)**:
   1. Interpret the Ten vector as `ten_int = 100·a + 10·b + c ∈ [0, 999]`.
