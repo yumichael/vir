@@ -446,11 +446,13 @@ Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For elem
 
 - `?` — input to the immediate enclosing transform.
 - `??`, `???`, … — input one, two, … levels further out.
-- The **shape of `?`**, whether vector or coord array, depends on the enclosing transform (see §7.3 table).
+- The shape of `?`, whether vector or coord array, depends on the enclosing transform (see §7.3 table).
 - **Coord extraction**: `?a`, `??a`, … extract the `a` coordinate of the corresponding `?` — only valid when that `?` is a vector array.
-- **Bare letters at coord level** are the preferred form for input-coord access: `a` ≡ `?a` inside any coord-level block, with the snapshot semantics of §7.4. `?a` (verbose) is permitted.
-- **Length-changing operations** between `?` levels require the user to re-align lengths before combining; the emitter enforces compatibility.
-- **Depth-exceeding references** are a compile error.
+  - Extracting helper values like `??.x` is allowed.
+- Bare letters at coord level are the preferred form for input-coord access: `a` ≡ `?a` inside any coord-level block, with the snapshot semantics of §7.4. `?a` (verbose) is permitted.
+- Negating `?` as `'?` works; so does negating an extracted coordinate like `??'a`, and this is preferred over `'??a`, which is also legal.
+- Length-changing operations between `?` levels require the user to re-align lengths before combining; the emitter enforces compatibility.
+- Depth-exceeding references are a compile error.
 - `{?}` is a valid identity transform.
 
 Top-level `?`:
