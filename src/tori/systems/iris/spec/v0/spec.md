@@ -613,6 +613,30 @@ When a prelude function is invoked, its body sees the ambient context of the cal
 
 Note that value of the argument(s) passed in to a prelude defined function or operator retains its original shape, so these definitions are generic over shapes; they can produce different shapes depending on the argument shape.
 
+### 12.2 Resolving shape inside prelude
+
+TODO
+
+### 12.3 Resolving `?` inside prelude
+
+A reference to `?` (or `??`, `???`, …) inside a prelude body walks the transform-brace stack of the dynamic call site, exactly as if the body had been written directly in place of the call. A prelude function call does not push a frame onto the transform-brace stack — only transform braces do.
+
+### 12.4 Resolving length inside prelude
+
+As an example, a prelude definition body that uses `I` without any nesting produces a linspace of the call-site length.
+
+### 12.5 Resolving segmentation inside prelude
+
+As an example, a prelude definition that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter.
+
+### 12.6 Resolving coord system inside prelude
+
+As an example, a prelude definition that reads coord letter `a` reads it from the call site's active coord system.
+
+### 12.7 Resolving RNG identity inside prelude
+
+TODO
+
 ---
 
 ## 9. Compilation APIs
@@ -697,7 +721,7 @@ These are not runtime arguments; choosing `float32`/`int32` produces a different
 The primitive RNG is **SplitMix64**, a counter-based generator deterministic in `(rng_key, *stream_ids, index)`. Each random-using construct in the program has a stable stream identity:
 
 - If the construct is given `:ids..:` options (e.g. `R:0:`, `~:2,3:`) at the call site, those ids pin the stream.
-- Otherwise the emitter assigns a stable syntactic hash of the call site, so cosmetic edits don't change the stream.
+- Otherwise the emitter assigns a stable syntactic hash of the call site, so cosmetic edits don't change the stream. TODO expand on this.
 
 Why counter-based? SplitMix64 is fast, has good statistical properties, and lets us index a stream by integer position rather than stepping a state — which makes parallelism trivial and reproducibility unbreakable.
 
@@ -709,7 +733,7 @@ Proportional locking would not be observable as "the same shape" because changin
 
 ### 10.3 Random primitives
 
-`R`, `U`, `Z`, `B` (registry-defined random functions) and `~` (random reorder) all draw from the same RNG mechanism. The resequencing terms `*` and `+` are RNG-driven (§6.7).
+`R`, `U`, `Z`, `B` (registry-defined random functions TODO edit this after clarifying domains) and `~` (random reorder) all draw from the same RNG mechanism. The resequencing terms `*` and `+` are RNG-driven (§6.7).
 
 ---
 
