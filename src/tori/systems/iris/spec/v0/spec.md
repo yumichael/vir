@@ -351,7 +351,7 @@ An **initial value** is one of the following:
 
 The level directly under `{…}` for an initial value (includes coord assignment and parenthesized value expression), before any further nesting, is called an **initial value context** (even if it could be nested inside another context).
 
-### 7.1 **Coord-assignment**
+### 7.1 **Coord assignment**
 
 A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of an output array. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
 
@@ -583,7 +583,9 @@ Different contexts (a very broad term) can be nested inside each other. When we 
 
 ---
 
-### 12. **Prelude**
+## 12. **Prelude**
+
+### 12.1 Overview
 
 A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition introduces a name into the prelude scope:
 
@@ -753,9 +755,9 @@ The grammar is unambiguous after whitespace stripping. The following rules resol
 
 Whitespace is stripped (§2.1). Two surface forms differing only in whitespace are identical to the parser. Programs that would only be unambiguous with whitespace must be rewritten with explicit grouping.
 
-### 13. Value types (TODO need to insert after section 4)
+## 13. Value types (TODO need to insert after section 4)
 
-### 14. Domain binding (TODO insert after section 8)
+## 14. Domain binding (TODO insert after section 8)
 
 ---
 
