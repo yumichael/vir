@@ -55,8 +55,8 @@ Iris uses an intentionally minimal identifier alphabet. Except vector space name
 
 - A lowercase letter (`a`–`z`) names a coordinate (within a coord system) or a sort key.
 - A capital letter (`A`–`Z`) names a built-in function. Each capital is fixed-arity (0-ary or 1-ary) per the function registry.
-- A dot-prefixed lowercase letter (`.x`, `.y`, …) names a helper value, scoped to its enclosing coord block or prelude definition.
-- A dot-prefixed capital letter (`.X`, `.Y`, …) names a user-defined prelude function.
+- A dot-prefixed lowercase letter (`.x`, `.y`, …) names a helper value, scoped to its enclosing block.
+- A dot-prefixed capital letter (`.X`, `.Y`, …) names a user-defined helper function, also scoped to its enclosing block.
 
 Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes (`.F1`), and mixed-case (`.Fa`) are not legal. User-defined `.X` and built-in `X` coexist — the dot prefix distinguishes them.
 
@@ -91,12 +91,12 @@ Having a single, syntactically-tight negation token avoids the expression-vs-pre
 A complete Iris program has the shape:
 
 ```
-[ :environment: ] [ .<prelude> ] value-expression
+[ :environment: ] compound-value-expression
 ```
 
 The `[` and `]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
 
-The version (§3.1) is optional — if not provided it should be expected that the program will be compiled by the latest version. The prelude (§12) is optional. There is at most one prelude block at the start of a program before the optional version block.
+The version (§3.1) is optional — if not provided it should be expected that the program will be compiled by the latest version.
 
 ### 3.1 Version
 
@@ -345,6 +345,7 @@ An **initial value** is one of the following:
 
 - a 0-ary function
 - a helper value e.g. `.x`
+- a 0-ary helper function e.g. `.A`
 - a coord e.g. `h` or `??h`
 - a coord-assignment block
 - `{value-expr}` — a parenthesized value expression
@@ -357,9 +358,10 @@ A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of 
 
 - Letters must come from a single registered coord-name tuple in the active coord system (you cannot mix `rgb` and `hsv` letters in one block). They are lowercase.
 - The author writes assignments in an order that already satisfies the dependency DAG of output coords plus helper values `.x`, `.y`, …. Implementations evaluate strictly left-to-right; if a left-to-right reading would reference a name not yet defined, that is a compile error.
-- No coord letter or helper value may be redefined within a scope.
+- No coord letter or helper may be redefined within a scope.
 - Self-reference (`{a = … a …}`, referencing `a` inside its own RHS) is a compile error.
 - Unassigned coords take their declared default (e.g. `0` for most coords; `h` has no default and must be assigned if using a coord system with `h`).
+- Helpers can be defined here too.
 
 Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system.
 
@@ -370,11 +372,13 @@ Arrays may be described in pieces that are concatenated after. There are two syn
 - Explicit `_` chain: `{expr0;len0}_{expr1;len1}_…` — each piece is `{expr;len}`; pieces are joined by `_`.
 - **Piecewise** body form: `{expr0;n1;expr1;n2;…;n_k;expr_k}` — same cumulative-prefix-endpoint convention as §6.6. Trailing slot is the remainder.
 
-Forms cannot be mixed at the same level.
+Each expression above can be any compound value expression or naked coord-assignment or coord-override body.
+
+`_` form and piecewise form cannot be mixed at the same level.
 
 The `;`s within piecewise bodies are the topmost syntax markers inside `{…}`; i.e., the following forms (not all-inclusive, just the possibly surprising ones) all fit in-between the `;`s independently:
 
-- Compound value expressions, which are just value expressions augmented with helper value definitions.
+- Compound value expressions, which are just value expressions augmented with helper definitions.
 - Coord-assignment and coord-override bodies.
 
 These two particular constructs above all have the `something=definition` form; they are only allowed inside `{…}`, not `[…]` or `(…)`
@@ -445,6 +449,7 @@ Inside `{a_=expr_a, b_=expr_b, …}`:
 - Bare letters never refer to overridden `_`-suffixed values; they always refer to the input snapshot. This is what makes the bare-letter form unambiguous.
 - An override may reference earlier overrides in the same block by their `_`-suffixed name: `b_ = a_ + 1` reads the overridden `a`.
 - The final value of a coord is the longest-`_`-suffixed override.
+- Helpers can be defined here too.
 
 In general, a transform body (which uses `{…}`) must contain at least one bare-letter reference, one `?`-bearing reference, or one coord override; an empty / no-op body is a compile error (otherwise the grammar would accept programs that the user almost certainly did not mean).
 
@@ -460,7 +465,7 @@ Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For elem
 - `??`, `???`, … — input one, two, … levels further up the nesting chain.
 - The shape of `?`, whether vector or coord array, depends on the enclosing transform (see §7.3 table).
 - **Coord extraction**: `?a`, `??a`, … extract the `a` coordinate of the corresponding `?` — only valid when that `?` is a vector array.
-  - Extracting helper values like `??.x` is allowed.
+  - <!--Extracting helper values like `??.x` is allowed. The `.x` must be defined within the coord--> TODO I think this should be removed.
 - Bare letters at coord level are the preferred form for input-coord access: `a` ≡ `?a` inside any coord-level block, with the snapshot semantics of §7.4. `?a` (verbose) is permitted.
 - Negating `?` as `'?` works; so does negating an extracted coordinate like `??'a`, and this is preferred over `'??a`, which is also legal.
 - Length-changing operations between `?` levels require the user to re-align lengths before combining; the emitter enforces compatibility.
@@ -489,20 +494,9 @@ These count as a postfix operator as a building block of unit operation terms (�
 
 The level directly under `{…}` for a transform, before any further nesting, is called a **transform context** (even if it could be nested inside another context).
 
-### 7.7 **Helper values**
-
-**Helper values** appear as lowercase letters prefixed by `.`. Their values are frozen upon finishing their assignment and are scoped to the enclosing block. They can be placed in a coord-assignment or coord-override block. They can also be placed to the left of any value expression to form a **compound value expression**.
-
-Examples:
-
-- For example in this coord-assignment block `{.x=R, h=.x, s=R, v=1}`, `.x` is defined as a helper value sampled randomly, then references it for `h`.
-- Compound value expression: `D{.x=R,2.x}`.
-
-Compound value expressions can be put inside one of the segments of a piecewise body, e.g. `{.x=R,D.x;1/2;K}`. So can coord-assignment or coord-override bodies! `{.x=R,h=H.x;1/2;r=K}` defines an array using coord-assignment separately in two sections.
-
 ### 7.8 No coord-letter sort keys at coord level
 
-Inside a coord-level expression (the RHS of `{a=…}` or `{a_=…}`, the body of `!{…}` at coord level, or any coord-level operation expression), only `!1`, `!'1`, the bare per-segment ops (empty / `@` / `~`), and structural reorder ops are allowed as reorderings. Coord-letter sort keys (`!a`, `!{a+b}`, …) are **forbidden** at coord level; they are valid only at vector level.
+Inside a coord-level expression (the RHS of `{a=…}` or `{a_=…}`, the body of `!{…}` at coord level, or any coord-level operation expression), only `!1`, `!'1`, the bare per-segment ops (empty / `@` / `~`), and structural reorder ops are allowed as reorderings. Coord-letter sort keys (`!a`, `!{a+b}`, …) are forbidden at coord level; they are valid only at vector level.
 
 ---
 
@@ -534,7 +528,7 @@ The value flavor mirrors the operation flavor's four-level structure (unit / ter
 - **Value term**: one or more `\`-joined units. The first unit of the term must be a value unit; later units in the chain must be operation units (since by then there is a value flowing through the chain).
 - **Value unit-expression**: value terms joined by binary value-based operators (§8.4).
 - **Value expression**: one or more `\\`-joined unit-expressions. The first unit-expression in the chain must be a value unit-expression; later slots in the chain must be operation unit-expressions.
-- **Compound value expression**: a value expression can be optionally prepended with helper value definitions. An entire compound value expression may be wrapped in `{…}` to form a value unit again. Multiple compound value expressions can be placed inside `{…}` as a piecewise body (§6.6).
+- **Compound value expression**: a value expression can be optionally prepended with helper definitions. An entire compound value expression may be wrapped in `{…}` to form a value unit again. Multiple compound value expressions can be placed inside `{…}` as a piecewise body (§6.6).
 
 The same right-to-left function / left-to-right postfix evaluation order from §8.1 applies inside each value unit.
 
@@ -583,61 +577,62 @@ Different contexts (a very broad term) can be nested inside each other. When we 
 
 ---
 
-## 12. **Prelude**
+## 12. Helpers
 
-### 12.1 Overview
+**Helpers** are like what other programming languages call variables.
 
-A **prelude** block holds a comma-separated list of definitions inside one `.<…>` block. Preludes do not nest — there is at most one prelude per program, before the body. Each definition introduces a name into the prelude scope:
+The most important distinction to be made is between helper values and helper functions:
 
+- A **helper value** has its value evaluated at the definition site and subsequent references reference that locked value.
+- A **helper function** (one of 0-ary function, 1-aray function, or binary operator) has its value evaluated each time at each call site using the call site's ambient context.
+
+We expand on this difference in this section.
+
+### 12.1 Helper syntax
+
+Helpers can be defined in any brace `{…}` block. They act like `let` bindings — they are scoped to the brace block where they are defined, and cannot be redefined. Anything that uses them have to appear after their definition in the same brace block.
+
+They come in four forms:
+
+- `.v = expr` — value definition.
 - `.F = expr` — 0-ary function (a named expression with no formal parameter).
 - `.F.x = expr` — 1-ary function with input bound to the **helper argument** `.x` (`x` can be any lowercase letter).
 - `.l .op .r = expr` — custom binary operator. `.op` is a `.`-prefixed token matching some existing built-in operator symbol (`.+`, `.-`, `.*`, …); the new operator inherits that symbol's precedence and associativity. The user writes `.+` in source — there is no `+` override at the symbol level itself. Similar to `.F.x`, `.l` and `.r` are called helper arguments and can use any two distinct letters.
 
 In all the above, `expr` must be a value expression.
 
-At the end of the prelude block, the capital letter and binary operator definitions are released into the global scope.
+Definitions may reference earlier definitions in the same brace block; resolution is by DAG over the helpers' definitions. Self-reference and reference cycles are compile errors. The top level program body counts as a brace block for helpers to be defined in.
 
-Definitions may reference earlier definitions in the same prelude block; resolution is by DAG over the prelude's definitions. Self-reference and reference cycles are compile errors.
+### 12.2 Helper values
 
-### 12.1 Prelude scoping model
+**Helper values** appear as lowercase letters prefixed by `.`. Their values are frozen upon finishing their assignment and are scoped to the enclosing block.
 
-Prelude definitions combine two kinds of scope.
+Examples:
 
-- Names are lexically scoped. Every identifier mentioned in a prelude body resolves against the global lexical environment combined with the prelude's lexical environment at definition time, not against the lexical environment at the call site. A helper value `.x` declared in a coord-assignment block at the call site is invisible to the prelude body; symmetrically, a helper value local to a prelude body is invisible to the caller. Each prelude function body has its own helper-value namespace. This is conventional lexical scope and matches how identifiers behave in any function-defining language.
-- The ambient context is dynamically scoped. Iris programs carry a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
-  - The active array length.
-  - The active segmentation.
-  - The transform-brace stack used to resolve `?`, `??`, `???`, … (see §7.5).
-  - The active vector space and coord system.
-  - The RNG salt path used to derive stream identities (see §10).
+- For example in this coord-assignment block `{.x=R, h=.x, s=R, v=1}`, `.x` is defined as a helper value sampled randomly, then references it for `h`.
+- Compound value expression: `D{.x=R,2.x}`.
 
-When a prelude function is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every prelude function as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The prelude body reads from that hidden parameter, and any reference to context-dependent constructs (`?`, `I`, `R`, bare `@`, …) resolves against it.
+Compound value expressions can be put inside one of the segments of a piecewise body, e.g. `{.x=R,D.x;1/2;K}`. So can coord-assignment or coord-override bodies! `{.x=R,h=H.x;1/2;r=K}` defines an array using coord-assignment separately in two sections.
 
-Note that value of the argument(s) passed in to a prelude defined function or operator retains its original shape, so these definitions are generic over shapes; they can produce different shapes depending on the argument shape.
+### 12.3 Helper functions
 
-### 12.2 Resolving shape inside prelude
+Helper-function (0-ary, 1-ary, or binary operator) definitions combine two kinds of scope.
 
-TODO
+1. Names are lexically scoped. Every identifier mentioned in a helper-function body resolves against the surrounding lexical environment at definition time, not against the lexical environment at the call site (note that the `?` family of tokens are not identifiers). A helper value `.x` declared in a coord-assignment block at the call site is invisible to the helper-function (unless directly passed in as helper argument). This is conventional lexical scope and matches how identifiers behave in any function-defining language.
 
-### 12.3 Resolving `?` inside prelude
+2. The ambient context is dynamically scoped. Iris programs carry a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
+   - The active array length.
+     - As an example, a helper-function body that uses `I` without any nesting produces a linspace of the call-site length.
+   - The active segmentation.
+     - As an example, a helper-function body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter.
+   - The transform-brace stack used to resolve `?`, `??`, `???`, … (see §7.5). A reference to `?` (or `??`, `???`, …) inside a helper-function body walks the transform-brace stack of the dynamic call site, exactly as if the body had been written directly in place of the call. A helper-function call does not push a frame onto the transform-brace stack — only transform braces do. Transform braces within the helper-function body need to be traversed up first before exiting the definition body into the call site's transform-brace stack.
+   - The active vector space and coord system.
+     - As an example, a helper-function body that reads coord letter `a` reads it from the call site's active coord system.
+   - The RNG salt path used to derive stream identities (see §10).
 
-A reference to `?` (or `??`, `???`, …) inside a prelude body walks the transform-brace stack of the dynamic call site, exactly as if the body had been written directly in place of the call. A prelude function call does not push a frame onto the transform-brace stack — only transform braces do.
+When a helper function is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper function as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-function body reads from that hidden parameter, and any reference to context-dependent constructs (`?`, `I`, `R`, bare `@`, …) resolves against it. Shape compatibility, slot arity, variadic resolution, and mode-polymorphism checks are performed against the expanded form. The resulting analysis is identical regardless of whether the implementation actually inlines the definition body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
 
-### 12.4 Resolving length inside prelude
-
-As an example, a prelude definition body that uses `I` without any nesting produces a linspace of the call-site length.
-
-### 12.5 Resolving segmentation inside prelude
-
-As an example, a prelude definition that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter.
-
-### 12.6 Resolving coord system inside prelude
-
-As an example, a prelude definition that reads coord letter `a` reads it from the call site's active coord system.
-
-### 12.7 Resolving RNG identity inside prelude
-
-TODO
+Note that value of the argument(s) passed in to a helper function retains its original shape, so these definitions are generic over shapes; they can produce different shapes depending on the argument shape.
 
 ---
 
