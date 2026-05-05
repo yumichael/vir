@@ -104,7 +104,7 @@ The environment can be any string not containing `:`. It's not specified how an 
 
 ---
 
-## 4. **Vector spaces** and **coord systems**
+## 4. Vector spaces and coord systems
 
 A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or more **coord systems**, each a named representation. One coord system per space is the **base**: linear operations (`+`, scalar multiply) and vector-native functions (`N`, `M`) are defined natively in the base. Other coord systems are called **alternate**.
 
@@ -153,7 +153,7 @@ Two distinct numeric kinds coexist in Iris, and they don't get coerced into each
 
 ## 5. Functions
 
-### 5.1 Surface
+### 5.1 Syntax
 
 A function is one capital letter, optionally with negation `'F`, optionally with options:
 
@@ -165,6 +165,8 @@ A function is one capital letter, optionally with negation `'F`, optionally with
 | `F:o0,,o2:`              | blank slot uses default                                    |
 | `F:op00,op01;op10,op11:` | multi-row options                                          |
 | `F:ids0..,id1,;op0,op1:` | variadic options — usually reserved for the rng stream ids |
+
+### 5.4 Options
 
 **Options** are a matrix of `;`-separated rows of `,`-separated tuple of scalar values (TODO explain pass in certain symbolic scalar values here eventually). Blank slots use the registry-declared default (or be disallowed by the function definition). Application is by juxtaposition: `FX` means "`F` applied to `X`" — there are no parentheses around function arguments.
 
@@ -231,9 +233,9 @@ Three bracket forms wrap an inner reorder/operation expression, each with differ
 - `(inner)` — runs `inner` per segment; result is the concatenation of per-segment outputs, with segmentation being the concatenation of per-segment post-segmentations.
 - `[(inner)]` — treats segments themselves as objects; runs `inner` on the segment list (e.g. `[(@)]` reverses the order of segments). Since this is acting on segments, only "dumb" resequencing `inner` expressions are allowed.
 
-### 6.4 **Blocking** and **striding**
+### 6.4 Blocking and striding
 
-These ops redefine segmentation, ignoring prior structure:
+**Blocking** and **striding** operations redefine segmentation, ignoring prior structure:
 
 - `#n` — consecutive blocks of size `n`.
 - `#/n` — same as `#` followed by array length divided by `n`.
@@ -246,15 +248,15 @@ In all of them, the input array length must be divisible by `n`.
 
 Example trace: `simple<#3@>` on `[a, b, c, d, e, f]`: `#3` segments into `{a,b,c}, {d,e,f}`, then bare `@` reverses each segment (per-segment) → `[c, b, a, f, e, d]`. Compare `simple<#@3>`: `#@3` is `#3[(@)]`, which segments into `{a,b,c}, {d,e,f}` then reverses the _segment list_ → `[d, e, f, a, b, c]`.
 
-### 6.5 **Rotation**
+### 6.5 Rotation
 
-`^n` rotates left by integer `n`. `^m/n` and `^.f` rotate by ratio (must resolve to an integer index — see §6.6 for the same exact-integer rule on fractional indices). Negating the number using `'` reverses direction: `^'3` rotates right by 3.
+`^n` **rotates** left by integer `n`. `^m/n` and `^.f` rotate by ratio (must resolve to an integer index — see §6.6 for the same exact-integer rule on fractional indices). Negating the number using `'` reverses direction: `^'3` rotates right by 3.
 
 Rotation resets segmentation to one whole segment. (Per-segment rotation is achieved with `(^…)`.)
 
-### 6.6 **Piecewise**
+### 6.6 Piecewise
 
-`[op_0;n_1;op_1;n_2;…;n_k;op_k]` (operation form) — or `{v_0;n_1;v_1;n_2;…;n_k;v_k}` in value form — has `k+1` slots separated by `k` numeric markers. Each `n_i` is a cumulative prefix endpoint: `op_i` operates on the slice beginning at index `n_i` and ending at index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot's ends at the end of the array.
+Iris has a **piecewise** construct. `[op_0;n_1;op_1;n_2;…;n_k;op_k]` (operation form) — or `{v_0;n_1;v_1;n_2;…;n_k;v_k}` in value form — has `k+1` slots separated by `k` numeric markers. Each `n_i` is a cumulative prefix endpoint: `op_i` operates on the slice beginning at index `n_i` and ending at index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot's ends at the end of the array.
 
 Markers, as numerical values, must be strictly increasing along the chain. After this op, segmentation is exactly the slices defined by the markers.
 
@@ -273,7 +275,7 @@ Examples:
 
 A piecewise group and explicit `_` concatenation may not be mixed at the same level — pick one form.
 
-### 6.7 **Resequencing**
+### 6.7 Resequencing
 
 A **resequence** body produces a new array out of an existing one by selecting items by index. Wrapped in one of three delimiters:
 
@@ -301,7 +303,7 @@ In strict reordering contexts (e.g. the permutation-only API, §9.3), only reseq
 
 Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1,3;1/2;]` is not allowed but `[[2,1,3];1/2;]` is.
 
-### 6.8 **Segmentation** state model
+### 6.8 Segmentation state model
 
 The full table of how each construct affects segmentation:
 
@@ -339,7 +341,7 @@ Iris distinguishes between **value context** (an expression that produces an arr
 
 This section talks about the value context. Value contexts can be separated further into two kinds of contexts (that can be nested within each other; see §8.6):
 
-### 7.0 **Initial value**
+### 7.0 Initial value
 
 An **initial value** is one of the following:
 
@@ -352,7 +354,7 @@ An **initial value** is one of the following:
 
 The level directly under `{…}` for an initial value (includes coord assignment and parenthesized value expression), before any further nesting, is called an **initial value context** (even if it could be nested inside another context).
 
-### 7.1 **Coord assignment**
+### 7.1 Coord assignment
 
 A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of an output array. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
 
@@ -365,12 +367,12 @@ A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of 
 
 Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system.
 
-### 7.2 **Piecewise** body and **concatenation** `_`
+### 7.2 Piecewise body and concatenation `_`
 
 Arrays may be described in pieces that are concatenated after. There are two syntaxes for this:
 
-- Explicit `_` chain: `{expr0;len0}_{expr1;len1}_…` — each piece is `{expr;len}`; pieces are joined by `_`.
-- **Piecewise** body form: `{expr0;n1;expr1;n2;…;n_k;expr_k}` — same cumulative-prefix-endpoint convention as §6.6. Trailing slot is the remainder.
+- Explicit `_`-**concatenation** chain: `{expr0;len0}_{expr1;len1}_…` — each piece is `{expr;len}`; pieces are joined by `_`.
+- `;`-**piecewise** body form: `{expr0;n1;expr1;n2;…;n_k;expr_k}` — same cumulative-prefix-endpoint convention as §6.6. Trailing slot is the remainder.
 
 Each expression above can be any compound value expression or naked coord-assignment or coord-override body.
 
@@ -440,9 +442,9 @@ Finally there is `[(…)]`. For it to be recognized as its own distinct operator
 
 The `input` part to all the above can be implicit, i.e. appear as an empty string.
 
-### 7.4 **Coord-override** transforms
+### 7.4 Coord-override transforms
 
-Inside `{a_=expr_a, b_=expr_b, …}`:
+Inside `{a_=expr_a, b_=expr_b, …}`, a **coord-override block**:
 
 - The bare letters `a`, `b`, `c`, … denote input snapshots at block entry — equivalent to `?a`, `?b`, … in this context. Bare form is preferred.
 - The `_`-suffixed letter `a_` denotes the freshly overridden `a` (per the DAG of intra-block dependencies).
@@ -484,7 +486,7 @@ Trace — `simple<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
 - Inside the second coord-override `{a_=??a+2}`: `??` skips past the inner coord-override (level 1) to the vector-level transform (level 2), whose input is the base array. So `??a` is the base array's `a`, which is `1`.
 - Result: `a_ = 1 + 2 = 3` per element → `[300, 300, …, 300]`.
 
-### 7.6 **Transforms**
+### 7.6 Transforms
 
 A vector-level or coord-level **transform** `{…?…}` (including coord-override transform (§7.4)) is a postfix unary operator on its left operand. Composition is by juxtaposition: `input{…?…}{…?…}` applies left-to-right.
 
@@ -756,13 +758,13 @@ Whitespace is stripped (§2.1). Two surface forms differing only in whitespace a
 
 ---
 
-## Appendix B: **Color** domain
+## Appendix B: Color domain
 
-### B.1 **Standard** color space `s<>`
+### B.1 Standard color space `s<>`
 
 Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: linear `rgb`. Alternate coord systems: `rgb`, `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
 
-**Coord letters and defaults.**
+Coord letters and defaults:
 
 | Letter | Meaning          | Coord systems               | Default                 |
 | ------ | ---------------- | --------------------------- | ----------------------- |
@@ -778,9 +780,9 @@ Standard RGB, range `[0, 1]` per coordinate (however float values are not clampe
 
 The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the default color space simultaneously, so `s` and `t` had to be distinct letters. (`t` is therefore an Iris-specific naming choice, not a standard color-science letter.)
 
-**Functions.** Each entry shows the symbol with its options (defaults in parentheses) and semantics. Functions are componentwise unless explicitly grouped under "vector-native" below; componentwise functions broadcast independently across coords, vector-native functions require the full vector and are vector-level only.
+Now for the functions. Each entry shows the symbol with its options (defaults in parentheses) and semantics. Functions are componentwise unless explicitly grouped under "vector-native" below; componentwise functions broadcast independently across coords, vector-native functions require the full vector and are vector-level only.
 
-_0-ary functions_ — by itself produce an array of the target length:
+0-ary functions — by itself produce an array of the target length:
 
 | Symbol       | Semantics                                                                                 |
 | ------------ | ----------------------------------------------------------------------------------------- |
@@ -793,7 +795,7 @@ _0-ary functions_ — by itself produce an array of the target length:
 | `B:ids..;p:` | i.i.d. Bernoulli with success probability `p` (default `0.5`).                            |
 | `K`          | Constant `1`.                                                                             |
 
-_1-ary functions, waveforms_ — period 1, amplitude 1:
+1-ary functions, waveforms — period 1, amplitude 1:
 
 | Symbol    | Semantics                                                                                                                                                                                                                                |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -801,14 +803,14 @@ _1-ary functions, waveforms_ — period 1, amplitude 1:
 | `Q:duty:` | Square wave of period 1, amplitude 1. Transitions from `−1` to `+1` at `0`; stays `+1` until dropping to `−1` at `duty`. With `duty = 0.5` (default) the function is odd except at the discontinuities, which take the right-hand value. |
 | `W:rise:` | Sawtooth of period 1, amplitude 1. Value `0` at `0`. It is rising over fraction `rise` of the period. `rise = 0.5` is default. Function is always odd. At `rise = 0` or `1`, the discontinuity takes value `0`.                          |
 
-_1-ary functions, noises_ — semantics intentionally underspecified within these contracts:
+1-ary functions, noises — semantics intentionally underspecified within these contracts:
 
 | Symbol                        | Semantics                                                                           |
 | ----------------------------- | ----------------------------------------------------------------------------------- |
 | `X:id..;octaves,persistence:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. |
 | `F:id..;alpha:`               | FFT / spectral noise with spectral exponent `alpha`.                                |
 
-_1-ary functions, shaping_:
+1-ary functions, shaping:
 
 | Symbol | Semantics                                         |
 | ------ | ------------------------------------------------- |
@@ -822,21 +824,21 @@ _1-ary functions, shaping_:
 | `H`    | Half: `0.5 x + 0.5` (maps `[−1, 1]` to `[0, 1]`). |
 | `D`    | Double: `2 x − 1` (maps `[0, 1]` to `[−1, 1]`).   |
 
-_1-ary functions, nonlocal_:
+1-ary functions, nonlocal:
 
 | Symbol | Semantics                                          |
 | ------ | -------------------------------------------------- |
 | `C`    | Count: returns the array length, broadcast. (TODO) |
 | `P`    | Sum of the input array elements, broadcast. (TODO) |
 
-_1-ary functions, vector-native_ (require the full vector; vector-level only):
+1-ary functions, vector-native (require the full vector; vector-level only):
 
 | Symbol | Semantics                                                   |
 | ------ | ----------------------------------------------------------- |
 | `N:p:` | Per-element `p`-norm-normalized vector. `p = 2` by default. |
 | `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default. (TODO)  |
 
-**Binary value-based operators.** All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in §8.4; semantics:
+Now binary value-based operators. All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in §8.4; semantics:
 
 | Symbol | Semantics                           | Notes                                 |
 | ------ | ----------------------------------- | ------------------------------------- |
@@ -851,7 +853,7 @@ _1-ary functions, vector-native_ (require the full vector; vector-level only):
 | `\|`   | Elementwise maximum.                |                                       |
 | `_`    | Array concatenation (end-to-end).   | Lowest precedence; see §7.2.          |
 
-### B.2 **OK** color space `ok<>`
+### B.2 OK color space `ok<>`
 
 OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`. Coordinate conversions (between `lab` and `lch`, and between `lab` and the default sRGB base) are implemented in our own numba-compatible kernels, not by an external library.
 
@@ -859,9 +861,9 @@ The functions and binary operator definitions are shared with standard color spa
 
 ---
 
-## Append C: **Test** domain
+## Append C: Test domain
 
-### C.1 **Ten** vector space `ten<>`
+### C.1 Ten vector space `ten<>`
 
 A deterministic space designed for hand-traceable testing of every Iris feature.
 
@@ -896,16 +898,16 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 | `T:y:`   | translation: `(x+y) mod 10`                |
 | `Y`      | negate: `(10−x) mod 10`                    |
 
-### C.2 **Sten** vector space `sten<>`
+### C.2 Sten vector space `sten<>`
 
 Another vector space, `sten<>`, allows us to exercise vector-space conversion. Sten is defined via the 3-digit integer-display interpretation:
 
-- **Forward (`ten → sten`)**:
+- Forward (`ten → sten`):
   1. Interpret the Ten vector as `ten_int = 100·a + 10·b + c ∈ [0, 999]`.
   2. Multiply by 7, mod 1000: `sten_int = (7 · ten_int) mod 1000`.
   3. Decompose `sten_int` into hundreds, tens, and ones digits, which become the Sten vector `(a, b, c)`.
 
-- **Inverse (`sten → ten`)**: the same shape with multiplier `143` (since `7 · 143 = 1001 ≡ 1 mod 1000`):
+- Inverse (`sten → ten`): the same shape with multiplier `143` (since `7 · 143 = 1001 ≡ 1 mod 1000`):
   1. `sten_int = 100·a + 10·b + c`.
   2. `ten_int = (143 · sten_int) mod 1000`.
   3. Decompose into digits to get the Ten `(a, b, c)`.
