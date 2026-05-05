@@ -149,6 +149,21 @@ Two distinct numeric kinds coexist in Iris, and they don't get coerced into each
 
 - Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter, §9.6). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`. Integers stay integer end-to-end; they are _not_ routed through float at any point.
 
+### 4.5 Value shapes
+
+Every Iris operation-expression or value-expression has a **shape**. The shape specifies the value's array length, and whether the array consists of vectors or a scalars.
+
+Shapes come in four possible **kinds**:
+
+1. Array of vectors.
+2. Array of scalars.
+3. One vector.
+4. Scalar.
+
+Although the array length at any nested evaluation level may not be known until runtime, the **shape kind** of each expression after all helper-function expansions is known at compile time.
+
+Values retain their most restrictive possible shape kind when combined or operated on. Values are freely broadcasted in either the vector dimension (scalars broadcast to each coordinate in the base coord system) or the array dimension. Operation expressions derive their shape from the initial value they are attached to.
+
 ---
 
 ## 5. Functions
@@ -752,7 +767,7 @@ The grammar is unambiguous after whitespace stripping. The following rules resol
 
 Whitespace is stripped (§2.1). Two surface forms differing only in whitespace are identical to the parser. Programs that would only be unambiguous with whitespace must be rewritten with explicit grouping.
 
-## 13. Value types (TODO need to insert after section 4)
+---
 
 ## 14. Domain binding (TODO insert after section 8)
 
