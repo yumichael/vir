@@ -147,7 +147,7 @@ Two distinct numeric kinds coexist in Iris, and they don't get coerced into each
 
 - Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter, §9.6). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Simple coords as they appear inside vector arrays, the result of every coord-level expression — is float.
 
-- Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter, §9.6). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`. Integers stay integer end-to-end; they are _not_ routed through float at any point.
+- Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter, §9.6). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`.
 
 ### 4.5 Value shapes
 
