@@ -46,7 +46,7 @@ test-large = "pytest -m large"
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-exclude = ["archives", "_vendor", "throwaway", "scratch"]
+exclude = ["archives", "_vendor"]
 force-exclude = true
 
 [tool.ruff.format]
@@ -68,6 +68,7 @@ select = [
 ]
 # N (naming) intentionally omitted — generative art uses math-style names (x, y, n, …)
 # D (docstrings) intentionally omitted — too noisy for a creative repo
+
 ignore = [
     "E501",   # Line too long — too lazy to enforce, doesn't really matter.
     "E741",   # Checks use of l, O, I as variable names — not a problem for me personally.
