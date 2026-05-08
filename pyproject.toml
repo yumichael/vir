@@ -66,8 +66,8 @@ select = [
     "SIM",  # flake8-simplify (simplifiable code patterns)
     "RUF",  # ruff-specific rules (miscellaneous best practices)
 ]
-# N (naming) intentionally omitted — generative art uses math-style names (x, y, n, …)
-# D (docstrings) intentionally omitted — too noisy for a creative repo
+# N (naming) intentionally omitted — it's just easier what with AI generated code.
+# D (docstrings) intentionally omitted — too noisy for a creative repo.
 
 ignore = [
     "E501",   # Line too long — too lazy to enforce, doesn't really matter.
