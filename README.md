@@ -63,6 +63,18 @@ uv run jupytext --to py:percent the_notebook.ipynb
 # move resulting .py to archives/, commit it
 ```
 
+## Tests
+
+Tests live in `tests/`, mirroring the `src/tori/` structure. Run them via the poe tasks:
+
+```sh
+poe test        # fast — JIT disabled (NUMBA_DISABLE_JIT=1), use this for normal dev
+poe test-jit    # JIT enabled — verifies numba kernels compile; slower
+poe test-large  # adds -m large — runs large-data variants skipped by default
+```
+
+CI runs `poe test` then `poe test-jit` on every push and pull request.
+
 ## Structure
 
 ```

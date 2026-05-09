@@ -30,9 +30,15 @@ source .venv/bin/activate
 
 ## Tests
 
+Run tests via the poe tasks, not bare pytest — they set the right env vars:
+
 ```sh
-uv run pytest
+poe test        # fast (JIT disabled via NUMBA_DISABLE_JIT=1) — use this for normal dev
+poe test-jit    # JIT enabled — verifies numba kernels compile; slower
+poe test-large  # adds -m large — runs large-data variants skipped by default
 ```
+
+CI runs `poe test` then `poe test-jit` in sequence (both with `-v`).
 
 Tests mirror `src/tori/` structure under `tests/`. No test infrastructure for notebooks.
 
