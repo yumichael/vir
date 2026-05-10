@@ -157,8 +157,8 @@ Shapes come in four possible **kinds**:
 
 1. Array of vectors.
 2. Array of scalars.
-3. One vector.
-4. Scalar.
+3. Single vector.
+4. Single scalar.
 
 Although the array length at any nested evaluation level may not be known until runtime, the **shape kind** of each expression after all helper-function expansions is known at compile time.
 
