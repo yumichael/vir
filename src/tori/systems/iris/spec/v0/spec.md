@@ -96,11 +96,11 @@ A complete Iris program has the shape:
 
 The `[` and `]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
 
-The version (§3.1) is optional — if not provided it should be expected that the program will be compiled by the latest version.
+The environment (§3.1) is optional — if not provided it should be expected that the program will be compiled by the latest version of the default environment.
 
-### 3.1 Version
+### 3.1 Environment
 
-The environment can be any string not containing `:`. It's not specified how an implementation of Iris should handle the environment string, but this feature is at least present to allow Iris source code to specify which environment (includes version) the code should be compiled against. Current uses of Iris skips using this.
+The environment can be any string not containing `:`. It's not specified how an implementation of Iris should handle the environment string, but this feature is at least present to allow Iris source code to specify which environment (includes version) the code should be compiled against.
 
 ---
 
