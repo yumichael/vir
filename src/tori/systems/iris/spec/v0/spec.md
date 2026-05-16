@@ -415,6 +415,16 @@ Initial value vs transform value context:
 
 `_` is strictly a binary infix; `_` does not appear in piecewise tail position or as a literal.
 
+### 7.6 Transforms
+
+A vector-level or coord-level **transform** `{…?…}` (including coord-override transform (§7.4)) is a postfix unary operator on its left operand. Composition is by juxtaposition: `input{…?…}{…?…}` applies left-to-right.
+
+A piecewise transform is `input{trans0;n1;trans1;…;n_k;trans_k}` with the same cumulative-prefix-endpoint convention as §6.6.
+
+These count as a postfix operator as a building block of unit operation terms (§8.1).
+
+The level directly under `{…}` for a transform, before any further nesting, is called a **transform context** (even if it could be nested inside another context).
+
 ### 7.4 Coord-override transforms
 
 Inside `{a_=expr_a, b_=expr_b, …}`, a **coord-override block**:
@@ -458,16 +468,6 @@ Trace — `simple<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
 - `{?{a_=a+1}{a_=??a+2}}` is variety 1 (vector-level transform). Its body is the value expression `?{a_=a+1}{a_=??a+2}` — take `?` (the base array), apply coord-override `{a_=a+1}`, then apply coord-override `{a_=??a+2}`.
 - Inside the second coord-override `{a_=??a+2}`: `??` skips past the inner coord-override (level 1) to the vector-level transform (level 2), whose input is the base array. So `??a` is the base array's `a`, which is `1`.
 - Result: `a_ = 1 + 2 = 3` per element → `[300, 300, …, 300]`.
-
-### 7.6 Transforms
-
-A vector-level or coord-level **transform** `{…?…}` (including coord-override transform (§7.4)) is a postfix unary operator on its left operand. Composition is by juxtaposition: `input{…?…}{…?…}` applies left-to-right.
-
-A piecewise transform is `input{trans0;n1;trans1;…;n_k;trans_k}` with the same cumulative-prefix-endpoint convention as §6.6.
-
-These count as a postfix operator as a building block of unit operation terms (§8.1).
-
-The level directly under `{…}` for a transform, before any further nesting, is called a **transform context** (even if it could be nested inside another context).
 
 ### 7.8 No coord-letter sort keys at coord level
 
