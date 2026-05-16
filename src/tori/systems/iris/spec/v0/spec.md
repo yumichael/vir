@@ -415,45 +415,6 @@ Initial value vs transform value context:
 
 `_` is strictly a binary infix; `_` does not appear in piecewise tail position or as a literal.
 
-### 7.3 Grouping operator taxonomy
-
-See §8 for details on what an expression entails.
-
-There are six contextual uses of `{…}`:
-
-| Variety                        | Pattern                                     | Counts as transform level (§7.5)? | Allows multiple inside content defined piecewise (§6.6) |
-| ------------------------------ | ------------------------------------------- | --------------------------------- | ------------------------------------------------------- |
-| 1. Coord-assignment block      | `{a=…, b=…, …}` vector initial value        | no                                | yes                                                     |
-| 2. Coord-override block        | `input{a_=…, b_=…, …}` used in vector level | yes                               | yes                                                     |
-| 3. Vector-level value grouping | `{expr}` for grouping in vector level       | no                                | yes                                                     |
-| 4. Vector-level transform      | `input{…?…}` inside vector level            | yes                               | yes                                                     |
-| 5. Coord-level value grouping  | `{expr}` for grouping in coord level        | no                                | yes                                                     |
-| 6. Coord-level transform       | `input{…?…}` inside coord level             | yes                               | yes                                                     |
-
-There are four contextual uses of `[…]`:
-
-| Variety                      | Pattern                            | Allows multiple inside content defined piecewise (§6.6) |
-| ---------------------------- | ---------------------------------- | ------------------------------------------------------- |
-| 1. Vector-level operation    | `input[expr]` inside vector level  | yes                                                     |
-| 2. Coord-level operation     | `input[expr]` inside coord level   | yes                                                     |
-| 3. Vector-level resequencing | `input[reseq]` inside vector level | no                                                      |
-| 4. Coord-level resequencing  | `input[reseq]` inside coord level  | no                                                      |
-
-`[…]` supports piecewise grouping inside for the operation varieties.
-
-Four uses of `(…)` mirror that of `[…]`, except no piecewise body is allowed:
-
-| Variety                      | Pattern                            | Allows multiple inside content defined piecewise (§6.6) |
-| ---------------------------- | ---------------------------------- | ------------------------------------------------------- |
-| 1. Vector-level operation    | `input(expr)` inside vector level  | no                                                      |
-| 2. Coord-level operation     | `input(expr)` inside coord level   | no                                                      |
-| 3. Vector-level resequencing | `input(reseq)` inside vector level | no                                                      |
-| 4. Coord-level resequencing  | `input(reseq)` inside coord level  | no                                                      |
-
-Finally there is `[(…)]`. For it to be recognized as its own distinct operator, there has to be a resequencing inside (§6.7). In particular if the `(` and `)` do not match at the outer level, e.g. we had something like `[(…)…(…)]`, the `(…)` and `[…]` would be interpreted as their own operators.
-
-The `input` part to all the above can be implicit, i.e. appear as an empty string.
-
 ### 7.4 Coord-override transforms
 
 Inside `{a_=expr_a, b_=expr_b, …}`, a **coord-override block**:
@@ -477,7 +438,7 @@ Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For elem
 
 - `?` — input to the immediate enclosing transform.
 - `??`, `???`, … — input one, two, … levels further up the nesting chain.
-- The shape of `?`, whether vector or coord array, depends on the enclosing transform (see §7.3 table).
+- The shape of `?`, whether vector or coord array, depends on the enclosing transform (see §8.5 table).
 - **Coord extraction**: `?a`, `??a`, … extract the `a` coordinate of the corresponding `?` — only valid when that `?` is a vector array.
   - <!--Extracting helper values like `??.x` is allowed. The `.x` must be defined within the coord--> TODO I think this should be removed.
 - Bare letters at coord level are the preferred form for input-coord access: `a` ≡ `?a` inside any coord-level block, with the snapshot semantics of §7.4. `?a` (verbose) is permitted.
@@ -581,9 +542,42 @@ Grouping (`[…]` or `(…)` for operation context, `{…}` for value context) o
 
 ### 8.5 Grouping operator taxonomy
 
-TODO move tables here.
+See §8 for details on what an expression entails.
 
-TODO add taxonomy for , and ;
+There are six contextual uses of `{…}`:
+
+| Variety                        | Pattern                                     | Counts as transform level (§7.5)? | Allows multiple inside content defined piecewise (§6.6) |
+| ------------------------------ | ------------------------------------------- | --------------------------------- | ------------------------------------------------------- |
+| 1. Coord-assignment block      | `{a=…, b=…, …}` vector initial value        | no                                | yes                                                     |
+| 2. Coord-override block        | `input{a_=…, b_=…, …}` used in vector level | yes                               | yes                                                     |
+| 3. Vector-level value grouping | `{expr}` for grouping in vector level       | no                                | yes                                                     |
+| 4. Vector-level transform      | `input{…?…}` inside vector level            | yes                               | yes                                                     |
+| 5. Coord-level value grouping  | `{expr}` for grouping in coord level        | no                                | yes                                                     |
+| 6. Coord-level transform       | `input{…?…}` inside coord level             | yes                               | yes                                                     |
+
+There are four contextual uses of `[…]`:
+
+| Variety                      | Pattern                            | Allows multiple inside content defined piecewise (§6.6) |
+| ---------------------------- | ---------------------------------- | ------------------------------------------------------- |
+| 1. Vector-level operation    | `input[expr]` inside vector level  | yes                                                     |
+| 2. Coord-level operation     | `input[expr]` inside coord level   | yes                                                     |
+| 3. Vector-level resequencing | `input[reseq]` inside vector level | no                                                      |
+| 4. Coord-level resequencing  | `input[reseq]` inside coord level  | no                                                      |
+
+`[…]` supports piecewise grouping inside for the operation varieties.
+
+Four uses of `(…)` mirror that of `[…]`, except no piecewise body is allowed:
+
+| Variety                      | Pattern                            | Allows multiple inside content defined piecewise (§6.6) |
+| ---------------------------- | ---------------------------------- | ------------------------------------------------------- |
+| 1. Vector-level operation    | `input(expr)` inside vector level  | no                                                      |
+| 2. Coord-level operation     | `input(expr)` inside coord level   | no                                                      |
+| 3. Vector-level resequencing | `input(reseq)` inside vector level | no                                                      |
+| 4. Coord-level resequencing  | `input(reseq)` inside coord level  | no                                                      |
+
+Finally there is `[(…)]`. For it to be recognized as its own distinct operator, there has to be a resequencing inside (§6.7). In particular if the `(` and `)` do not match at the outer level, e.g. we had something like `[(…)…(…)]`, the `(…)` and `[…]` would be interpreted as their own operators.
+
+The `input` part to all the above can be implicit, i.e. appear as an empty string.
 
 ### 8.6 Context nesting
 
