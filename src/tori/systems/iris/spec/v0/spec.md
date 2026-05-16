@@ -172,24 +172,19 @@ Values retain their most restrictive possible shape kind when combined or operat
 
 A function is one capital letter, optionally with negation `'F`, optionally with options:
 
-| Usage example            | Explanation                                                |
-| ------------------------ | ---------------------------------------------------------- |
-| `F`                      | used with or without argument                              |
-| `'F`                     | output negated                                             |
-| `F:o0,o1,o2:`            | options                                                    |
-| `F:o0,,o2:`              | blank slot uses default                                    |
-| `F:op00,op01;op10,op11:` | multi-row options                                          |
-| `F:ids0..,id1,;op0,op1:` | variadic options — usually reserved for the rng stream ids |
+| Usage example | Explanation                              |
+| ------------- | ---------------------------------------- |
+| `F`           | used with or without argument            |
+| `'F`          | output negated                           |
+| `F:o0,o1,o2:` | options                                  |
+| `F:o0,,o2:`   | blank slot uses default                  |
+| `F:o0,o1;id:` | explicit call-site identity; used in RNG |
 
 ### 5.4 Options
 
-**Options** are a matrix of `;`-separated rows of `,`-separated tuple of scalar values (TODO explain pass in certain symbolic scalar values here eventually). Blank slots use the registry-declared default (or be disallowed by the function definition). Application is by juxtaposition: `FX` means "`F` applied to `X`" — there are no parentheses around function arguments.
+**Options** are a list of `,`-separated scalar values. Blank slots use the registry-declared default (or are disallowed by the function definition). Application is by juxtaposition: `FX` means "`F` applied to `X`" — there are no parentheses around function arguments.
 
-Variadic options are resolved at compile time and simply expand into the comma separated list; they are used in new function definitions only. Here is an example of how they're used (come back to this after reading the whole spec and understanding the syntaxes).
-
-```
-.<.F:ids..:.x = B:ids..,0;.2: + B:ids..,1;.3:> s<{h = .F:0:}>
-```
+There is a special option marked by `;` denoting an explicit override for the call-site identity, used to fix RNG generation. Usage of this will be covered in the RNG section.
 
 ### 5.2 Arity, promotion, and number literals
 
@@ -234,7 +229,7 @@ Three operations are **bare** (no `!` prefix) and apply per-segment by default:
 
 - `` (this is the empty string) — identity (preserve current order).
 - `@` — reverse current order.
-- `~` — random permutation (uses the RNG; see §10.1).
+- `~` — random permutation (uses the RNG; see §10.1). Also is able to get passed an explicit ID option for the sake of RNG determinism: e.g. `~:;1:`.
 
 Stable sorts and `~` both respect segment boundaries when applied per-segment.
 
@@ -317,6 +312,8 @@ Repetition is permitted (`1,1,1`). Items not referenced are dropped. The output 
 In strict reordering contexts (e.g. the permutation-only API, §9.3), only resequences provably equivalent to a permutation of the input items are accepted.
 
 Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1,3;1/2;]` is not allowed but `[[2,1,3];1/2;]` is.
+
+Resequencing can get a call-site id override option, like `[0,+,+]:;2:`.
 
 ### 6.8 Segmentation state model
 
@@ -734,8 +731,9 @@ These are not runtime arguments; choosing `float32`/`int32` produces a different
 
 The primitive RNG is **SplitMix64**, a counter-based generator deterministic in `(rng_key, *stream_ids, index)`. Each random-using construct in the program has a stable stream identity:
 
-- If the construct is given `:ids..:` options (e.g. `R:0:`, `~:2,3:`) at the call site, those ids pin the stream.
-- Otherwise the emitter assigns a stable syntactic hash of the call site, so cosmetic edits don't change the stream. TODO expand on this.
+- the call to the random-using construct consists of a callstack of helper function call sites leading up to the final call;
+- each call-site either gets an auto-generated stable syntactic hash for its id, or gets an explicitly provided id as part of the option list: `R:;id:`;
+- together these ids form the `stream_ids` tuple (fixed length after compilation).
 
 Why counter-based? SplitMix64 is fast, has good statistical properties, and lets us index a stream by integer position rather than stepping a state — which makes parallelism trivial and reproducibility unbreakable.
 
@@ -799,16 +797,16 @@ Now for the functions. Each entry shows the symbol with its options (defaults in
 
 0-ary functions — by itself produce an array of the target length:
 
-| Symbol       | Semantics                                                                                 |
-| ------------ | ----------------------------------------------------------------------------------------- |
-| `I`          | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` (i.e. `numpy.linspace(0, 1, N)`).        |
-| `J`          | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` (`linspace(0, 1, N, endpoint=False)`). |
-| `O`          | Both-open ramp: `[0, 1]`-spaced as if `N+2` then dropping both endpoints.                 |
-| `R:ids..:`   | i.i.d. uniform on `[0, 1)`. `:ids..:` pins the RNG stream (§10).                          |
-| `U:ids..:`   | i.i.d. uniform on `(−1, 1)` (rejection sampling on `[0, 1)`, then scaled and shifted).    |
-| `Z:ids..:`   | i.i.d. standard normal.                                                                   |
-| `B:ids..;p:` | i.i.d. Bernoulli with success probability `p` (default `0.5`).                            |
-| `K`          | Constant `1`.                                                                             |
+| Symbol    | Semantics                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `I`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` (i.e. `numpy.linspace(0, 1, N)`).        |
+| `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` (`linspace(0, 1, N, endpoint=False)`). |
+| `O`       | Both-open ramp: `[0, 1]`-spaced as if `N+2` then dropping both endpoints.                 |
+| `R:;id:`  | i.i.d. uniform on `[0, 1)`. `;id` pins the RNG stream (§10).                              |
+| `U:;id:`  | i.i.d. uniform on `(−1, 1)` (rejection sampling on `[0, 1)`, then scaled and shifted).    |
+| `Z:;id:`  | i.i.d. standard normal.                                                                   |
+| `B:p;id:` | i.i.d. Bernoulli with success probability `p` (default `0.5`).                            |
+| `K`       | Constant `1`.                                                                             |
 
 1-ary functions, waveforms — period 1, amplitude 1:
 
@@ -820,10 +818,10 @@ Now for the functions. Each entry shows the symbol with its options (defaults in
 
 1-ary functions, noises — semantics intentionally underspecified within these contracts:
 
-| Symbol                        | Semantics                                                                           |
-| ----------------------------- | ----------------------------------------------------------------------------------- |
-| `X:id..;octaves,persistence:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. |
-| `F:id..;alpha:`               | FFT / spectral noise with spectral exponent `alpha`.                                |
+| Symbol                      | Semantics                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------- |
+| `X:octaves,persistence;id:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. |
+| `F:alpha;id:`               | FFT / spectral noise with spectral exponent `alpha`.                                |
 
 1-ary functions, shaping:
 
