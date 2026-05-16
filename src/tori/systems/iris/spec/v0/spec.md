@@ -315,6 +315,8 @@ Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1
 
 Resequencing can get a call-site id override option, like `[0,+,+]:;2:`.
 
+Disambiguation: `[X]` and `(X)` always parse as a wrapper around an operation expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` distinguishes them from any operation expression).
+
 ### 6.8 Segmentation state model
 
 The full table of how each construct affects segmentation:
@@ -746,24 +748,6 @@ Proportional locking would not be observable as "the same shape" because changin
 ### 10.3 Random primitives
 
 `R`, `U`, `Z`, `B` (registry-defined random functions TODO edit this after clarifying domains) and `~` (random reorder) all draw from the same RNG mechanism. The resequencing terms `*` and `+` are RNG-driven (§6.7).
-
----
-
-## 11. Disambiguation rules
-
-The grammar is unambiguous after whitespace stripping. The following rules resolve cases that would otherwise have two valid parse trees.
-
-### 11.1 Bracketed singleton: op-wrap by default
-
-`[X]` and `(X)` always parse as a wrapper around an operation expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` distinguishes them from any operation expression).
-
-### 11.2 `/` between digit sequences
-
-`/` joins two adjacent digit sequences into a fractional literal at literal-parse precedence. `1/2` is the literal 0.5. `/` with at least one non-digit operand is the binary division operator: `1/I` is integer literal divided by `I`. `(1)/(2)` is binary division (the parentheses make the left operand non-digit).
-
-### 11.3 Whitespace cannot disambiguate
-
-Whitespace is stripped (§2.1). Two surface forms differing only in whitespace are identical to the parser. Programs that would only be unambiguous with whitespace must be rewritten with explicit grouping.
 
 ---
 
