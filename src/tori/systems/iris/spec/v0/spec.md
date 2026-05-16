@@ -650,6 +650,12 @@ Note that value of the argument(s) passed in to a helper function retains its or
 
 ---
 
+## 13. Domain binding
+
+TODO. Write something reasonable here to briefly note what is part of the language core and what is to be bound to the core using a domain. Note that the domain binding API is not specified inside this spec.
+
+--
+
 ## 9. Compilation APIs
 
 Three top-level compile entry points produce numba-compatible Python functions from Iris source.
@@ -764,10 +770,6 @@ The grammar is unambiguous after whitespace stripping. The following rules resol
 ### 11.3 Whitespace cannot disambiguate
 
 Whitespace is stripped (§2.1). Two surface forms differing only in whitespace are identical to the parser. Programs that would only be unambiguous with whitespace must be rewritten with explicit grouping.
-
----
-
-## 14. Domain binding (TODO insert after section 8)
 
 ---
 
