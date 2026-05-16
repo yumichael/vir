@@ -452,7 +452,6 @@ Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For elem
 - `??`, `???`, … — input one, two, … levels further up the nesting chain.
 - The shape of `?`, whether vector or coord array, depends on the enclosing transform (see §8.5 table).
 - **Coord extraction**: `?a`, `??a`, … extract the `a` coordinate of the corresponding `?` — only valid when that `?` is a vector array.
-  - <!--Extracting helper values like `??.x` is allowed. The `.x` must be defined within the coord--> TODO I think this should be removed.
 - Bare letters at coord level are the preferred form for input-coord access: `a` ≡ `?a` inside any coord-level block, with the snapshot semantics of §7.4. `?a` (verbose) is permitted.
 - Negating `?` as `'?` works; so does negating an extracted coordinate like `??'a`, and this is preferred over `'??a`, which is also legal.
 - Length-changing operations between `?` levels require the user to re-align lengths before combining; the emitter enforces compatibility.
@@ -580,10 +579,6 @@ Four uses of `(…)` mirror that of `[…]`, except no piecewise body is allowed
 Finally there is `[(…)]`. For it to be recognized as its own distinct operator, there has to be a resequencing inside (§6.7). In particular if the `(` and `)` do not match at the outer level, e.g. we had something like `[(…)…(…)]`, the `(…)` and `[…]` would be interpreted as their own operators.
 
 The `input` part to all the above can be implicit, i.e. appear as an empty string.
-
-### 8.6 Context nesting
-
-Different contexts (a very broad term) can be nested inside each other. When we talk about the context we are talking about the current level of nesting only. TODO provide a simple example.
 
 ---
 
@@ -747,7 +742,7 @@ Proportional locking would not be observable as "the same shape" because changin
 
 ### 10.3 Random primitives
 
-`R`, `U`, `Z`, `B` (registry-defined random functions TODO edit this after clarifying domains) and `~` (random reorder) all draw from the same RNG mechanism. The resequencing terms `*` and `+` are RNG-driven (§6.7).
+`R`, `U`, `Z`, `B` (Color-domain-defined random functions) and `~` (random reorder) all draw from the same RNG mechanism. The resequencing terms `*` and `+` are RNG-driven (§6.7).
 
 ---
 
@@ -819,17 +814,17 @@ Now for the functions. Each entry shows the symbol with its options (defaults in
 
 1-ary functions, nonlocal:
 
-| Symbol | Semantics                                          |
-| ------ | -------------------------------------------------- |
-| `C`    | Count: returns the array length, broadcast. (TODO) |
-| `P`    | Sum of the input array elements, broadcast. (TODO) |
+| Symbol | Semantics                                   |
+| ------ | ------------------------------------------- |
+| `C`    | Count: returns the array length, broadcast. |
+| `P`    | Sum of the input array elements, broadcast. |
 
 1-ary functions, vector-native (require the full vector; vector-level only):
 
 | Symbol | Semantics                                                   |
 | ------ | ----------------------------------------------------------- |
 | `N:p:` | Per-element `p`-norm-normalized vector. `p = 2` by default. |
-| `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default. (TODO)  |
+| `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default.         |
 
 Now binary value-based operators. All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in §8.4; semantics:
 
@@ -879,7 +874,7 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 | Function | Semantics                                  |
 | -------- | ------------------------------------------ |
 | `A`      | mirror: `x if x ≤ 5 else 10 − x`           |
-| `C`      | `len(array) mod 10` (per coord) (TODO)     |
+| `C`      | `len(array) mod 10` (per coord)            |
 | `D`      | double: `(2x) mod 10`                      |
 | `E`      | `(2**x) mod 10`                            |
 | `H`      | half: `x // 2`                             |
