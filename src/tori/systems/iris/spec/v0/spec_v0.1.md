@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
 version: 0.1
-status: final
+status: stable
 ---
 
 # Iris Language Specification
@@ -364,7 +364,7 @@ An **initial value** is one of the following:
 - a 0-ary helper function e.g. `.A`
 - a coord e.g. `h` or `??h`
 - a coord-assignment block
-- `{value-expr}` — a parenthesized value expression
+- `{value-expr}` — a parenthesized compound value expression
 
 The level directly under `{…}` for an initial value (includes coord assignment and parenthesized value expression), before any further nesting, is called an **initial value context** (even if it could be nested inside another context).
 
