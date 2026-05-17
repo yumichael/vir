@@ -31,6 +31,7 @@ status: draft
   - `!` acts closer to a binary operator since the right argument can represent any value.
     - Syntactically, it is still a postfix expression, so it binds tightly and grouping must be used to gather the right side if needed.
   - Another main differentiator between it and a binary operator is that if the right argument is an expression contained in a postfix grouping operator, that operation expression is meant to be evaluated on the value of the left argument, instead of distributed out to a previous value.
+  - We will no longer allow the `!abc`-distributing-as-`!a!b!c` syntax anymore.
 - Array-subarray-segmentation (**array division**) model overhaul.
   - The intended semantics remain the same, but we change the technical wording.
   - There are three levels of breaking arrays into parts: the whole, subarrays, then segments.
@@ -52,16 +53,16 @@ status: draft
   - In writing a new version of the spec, care must be taken to translate appropriate uses of "array" in the previous spec to "subarray".
 - RNG mechanics:
   - Each array entry should get a different RNG key based on its own index _in the whole array_, so values generated across subarrays are different.
+- Section on RNG should go in appendix as it's entirely domain specified, not part of the core language.
 - Complete the "Domain binding" section in the v0.1 spec.
   - Explain in an early preamble section that examples throughout the spec use the builtin Color domain
-- Allow `[()]` segment-item based value expressions - apply as constant value over each segment within a subarray.
+- Allow `[()]` segment-item based value and operation expressions - apply as using only one value or operation over each segment within a subarray.
 - There is a slight gotcha: piecewise and concatenation cause different behavior depending on if used in value or operation context. Document this somewhere.
 - What do binary ops do to array division? Good question. The v0.1 spec has many of the array division behavior for operations unspecified. Systematically make a table of all places where array division behavior needs to be made clear. Prefill it out with what is already in the v0.1 spec. Since only the grouping operators change the array division at the subarray individuation, we can simplify this table by only listing behavior on segmentation. The spec author will fill out the table by hand later.
 - `{}` defines a single vector value set to the default vector value of the vector space.
 - Number literal revamp:
-  - Number literals (possibly negated) now have dual roles as 0-ary constants and as scaling functions.
-  - If it stands alone as a term, it is a constant referring to the value represented by the number, whether the context is value or operation.
-    - If it is used without being applied to anything to its immediate left, it is not allowed to have postfix operations applied to it directly.
+  - Number literals (possibly negated) now have dual roles as 0-ary constants and as 1-ary scaling functions.
+  - If it is used without being applied to anything to its immediate left, it is a constant referring to the value represented by the number, whether the context is value or operation.
   - If it is applied in a postfix manner to a term to its left, it acts as a 1-ary scaling function.
 - To aid the number literal revamp, we have the following changes to the Color domain function registry:
   - What used to be `K` will now not be assigned to any letter.
