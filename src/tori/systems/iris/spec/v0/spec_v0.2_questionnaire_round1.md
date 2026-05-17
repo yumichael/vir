@@ -1,6 +1,6 @@
 ---
 title: Iris v0.2 Spec — Questionnaire Round 1
-status: awaiting answers
+status: stable
 ---
 
 # Iris v0.2 Spec Questionnaire — Round 1
