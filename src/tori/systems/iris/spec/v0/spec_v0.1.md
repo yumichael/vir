@@ -145,7 +145,7 @@ Although suppliers of Iris domains should take care that mapping-inverse-mapping
 
 Two distinct numeric kinds coexist in Iris, and they don't get coerced into each other:
 
-- Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter, §9.6). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Simple coords as they appear inside vector arrays, the result of every coord-level expression — is float.
+- Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter, §9.6). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Ten coords as they appear inside vector arrays, the result of every coord-level expression — is float.
 
 - Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter, §9.6). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`.
 
@@ -233,7 +233,7 @@ Three operations are **bare** (no `!` prefix) and apply per-segment by default:
 
 Stable sorts and `~` both respect segment boundaries when applied per-segment.
 
-Example trace: `simple<~>` on `[1, 2, 3]` with one segment shuffles all three elements. `simple<#3~>` on `[1, 2, 3, 4, 5, 6]` first defines three segments via `#3` (`{1,2}, {3,4}, {5,6}`), then `~` shuffles within each independently — say, `{2,1}, {4,3}, {6,5}` → `[2, 1, 4, 3, 6, 5]`.
+Example trace: `ten<~>` on `[1, 2, 3]` with one segment shuffles all three elements. `ten<#3~>` on `[1, 2, 3, 4, 5, 6]` first defines three segments via `#3` (`{1,2}, {3,4}, {5,6}`), then `~` shuffles within each independently — say, `{2,1}, {4,3}, {6,5}` → `[2, 1, 4, 3, 6, 5]`.
 
 ### 6.3 Wrappers
 
@@ -256,7 +256,7 @@ In all of them, the input array length must be divisible by `n`.
 
 **Intergroup** variants combine blocking with a per-block-list operation: `#~n` ≡ `#n[(~)]` (block then shuffle blocks); `#@n` ≡ `#n[(@)]` (block then reverse blocks); same for `$`.
 
-Example trace: `simple<#3@>` on `[a, b, c, d, e, f]`: `#3` segments into `{a,b,c}, {d,e,f}`, then bare `@` reverses each segment (per-segment) → `[c, b, a, f, e, d]`. Compare `simple<#@3>`: `#@3` is `#3[(@)]`, which segments into `{a,b,c}, {d,e,f}` then reverses the _segment list_ → `[d, e, f, a, b, c]`.
+Example trace: `ten<#3@>` on `[a, b, c, d, e, f]`: `#3` segments into `{a,b,c}, {d,e,f}`, then bare `@` reverses each segment (per-segment) → `[c, b, a, f, e, d]`. Compare `ten<#@3>`: `#@3` is `#3[(@)]`, which segments into `{a,b,c}, {d,e,f}` then reverses the _segment list_ → `[d, e, f, a, b, c]`.
 
 ### 6.5 Rotation
 
@@ -442,7 +442,7 @@ In general, a transform body (which uses `{…}`) must contain at least one bare
 
 The same DAG / no-self-reference / left-to-right-must-respect-DAG rules from §7.1 apply.
 
-Example trace: `simple<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For element `100`: bare `a = 1`, so `a_ = 2`, `b_ = 3`, `c_ = 4` → vector `(2, 3, 4)` = display `234`. Element `200` → `(3, 4, 5)` = `345`. Element `300` → `(4, 5, 6)` = `456`. Final `[234, 345, 456]`. (If bare `a` had picked up `a_`, we would have gotten `[245, 356, 467]` instead.)
+Example trace: `ten<{a_=a+1, b_=a+2, c_=a+3}>` on `[100, 200, 300]`. For element `100`: bare `a = 1`, so `a_ = 2`, `b_ = 3`, `c_ = 4` → vector `(2, 3, 4)` = display `234`. Element `200` → `(3, 4, 5)` = `345`. Element `300` → `(4, 5, 6)` = `456`. Final `[234, 345, 456]`. (If bare `a` had picked up `a_`, we would have gotten `[245, 356, 467]` instead.)
 
 ### 7.5 Transform input accessors `?`, `??`, …
 
@@ -463,7 +463,7 @@ Top-level `?`:
 - 0-ary mode: `?` at the top level is a compile error (no input).
 - 1-ary and permutation-only mode: `?` at the top level refers to the function input.
 
-Trace — `simple<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
+Trace — `ten<{a=1,b=0,c=0}{?{a_=a+1}{a_=??a+2}}>`:
 
 - `{a=1,b=0,c=0}` is variety 2 (coord assignment block) — not a transform, not counted.
 - `{?{a_=a+1}{a_=??a+2}}` is variety 1 (vector-level transform). Its body is the value expression `?{a_=a+1}{a_=??a+2}` — take `?` (the base array), apply coord-override `{a_=a+1}`, then apply coord-override `{a_=??a+2}`.
@@ -904,7 +904,7 @@ This is a bijection on `[0, 9]^3` because `gcd(7, 1000) = 1`.
 
 Worked example: Ten `(1, 2, 3)` displays `123`; `7 · 123 = 861`; Sten displays `861`. Round trip: `143 · 861 = 123123`; `123123 mod 1000 = 123` ✓.
 
-Sten registers the same two coord-system names as simple (`abc` base, `aqr` view) with the same forward/inverse formulas linking them. As a distinct vector space, its coord letters do not collide with Ten's. Mod-10 arithmetic and the overridden function table of §B.3 apply identically inside Sten.
+Sten registers the same two coord-system names as Ten (`abc` base, `aqr` view) with the same forward/inverse formulas linking them. As a distinct vector space, its coord letters do not collide with Ten's. Mod-10 arithmetic and the overridden function table of §B.3 apply identically inside Sten.
 
 ---
 
