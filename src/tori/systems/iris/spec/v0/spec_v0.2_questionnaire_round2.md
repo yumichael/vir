@@ -24,6 +24,7 @@ For "F with options a,b applied, output negated," I see three candidates:
 The natural postfix-everything reading favors (i): apply F (with its options) to the value, then negate. (ii) treats `'` as a token-internal modifier on the function name (like v0.1).
 
 **Answer:**
+
 ```
 <<<
 
@@ -35,6 +36,7 @@ The natural postfix-everything reading favors (i): apply F (with its options) to
 Is `''` (double-negation, identity) legal? Is `'''` ? Or do we forbid stacking and require exactly one `'` per target?
 
 **Answer:**
+
 ```
 <<<
 
@@ -52,6 +54,7 @@ Now that `'` is postfix, the natural way to write negative five is `5'`. But `'5
 I lean (i) for consistency, but (ii) preserves v0.1 muscle memory. Pick.
 
 **Answer:**
+
 ```
 <<<
 
@@ -65,6 +68,7 @@ In v0.1, `!'a` meant "sort descending by coord a." With postfix `'`, the natural
 Also: when the right argument is a grouped expression, where does `'` go to mean "sort descending"? `!{a+b}'` (negate the result of the inner expression, sort ascending) — does this work the same as "sort descending by a+b"? They're mathematically equivalent but the spelling matters.
 
 **Answer:**
+
 ```
 <<<
 
@@ -76,6 +80,7 @@ Also: when the right argument is a grouped expression, where does `'` go to mean
 `a_' = expr` (override a, negate the result) and `a' = expr` (assign a, negate) — legal? Or does negation only attach to value-producing expressions, not assignment targets?
 
 **Answer:**
+
 ```
 <<<
 
@@ -91,6 +96,7 @@ Also: when the right argument is a grouped expression, where does `'` go to mean
 V0.1 had: in operation context, a 0-ary function gets implicitly promoted to "ignore input, return 0-ary value." You restated this in answer 2.2. In the new postfix world, is the rule unchanged — a 0-ary function used in a postfix slot always promotes? Or does it ever stay 0-ary in a postfix slot (e.g. at the very start of an operation expression, where there's no input yet)?
 
 **Answer:**
+
 ```
 <<<
 
@@ -104,6 +110,7 @@ You said standalone `5` is a single scalar. But the v0.1 rule was that values ta
 Concretely: in `{+5}`, the `5` is single-scalar and broadcasts to each element of the input — that's the natural reading. Is this universal, or are there positions where `5` becomes array-shaped?
 
 **Answer:**
+
 ```
 <<<
 
@@ -115,6 +122,7 @@ Concretely: in `{+5}`, the `5` is single-scalar and broadcasts to each element o
 In v0.1, `I` (now `K` in v0.2) produced `linspace(0, 1, N)` where N is the active array length. With the new array-division model where "array length" is now ambiguous (whole? subarray?), which length does `K` use? I'd guess subarray length (since operations run per-subarray). Confirm.
 
 **Answer:**
+
 ```
 <<<
 
@@ -131,6 +139,7 @@ You said `I` is now the identity function. So `xI` = x, and `{...}[I5]` was your
 The point of `I` seems to be to give scaling something to attach to when there's no preceding value. Confirm this is the intended pattern and that's roughly the only use.
 
 **Answer:**
+
 ```
 <<<
 
@@ -150,6 +159,7 @@ Suppose `x{F}_{G}` — does this mean "apply F to x, apply G to x, concatenate t
 If the former, what is the subarray/segmentation state of the resulting array?
 
 **Answer:**
+
 ```
 <<<
 
@@ -161,6 +171,7 @@ If the former, what is the subarray/segmentation state of the resulting array?
 When `_` joins two value-producing pieces (each producing a vector array), the v0.2 changes say "Concatenation using `_` joins separately defined subarrays." So each piece is its own subarray. Does this also apply in operation context? Or only in value seed context?
 
 **Answer:**
+
 ```
 <<<
 
@@ -176,6 +187,7 @@ When `_` joins two value-producing pieces (each producing a vector array), the v
 For `x!k`, the key `k` must evaluate to a scalar array of the same length as `x`'s subarray (one key per element). Or can it be a single scalar (meaningless — all keys equal — but legal)? Or a vector array (and we do lexicographic sort)?
 
 **Answer:**
+
 ```
 <<<
 
@@ -187,12 +199,14 @@ For `x!k`, the key `k` must evaluate to a scalar array of the same length as `x`
 In v0.1, `!1` meant "sort by the present values of the subarray itself." With the new rule that the right argument of `!` evaluates against the left, `!1` would now parse as "sort by the constant scalar 1" — which is nonsense (all keys equal).
 
 Is `!1` retired? Replaced by what? Options:
+
 - (i) Use `!{}` (empty op expression on left = identity = present values).
 - (ii) Use `!I` (apply identity function = present values, but `I` is shape-preserving 1-ary so on a vector array returns vector array — would `!` lexicographic-sort?).
 - (iii) `!1` is a kept-as-magic surface form for back-compat.
 - (iv) Just write the sort target explicitly, e.g. `!a` for coord a, no shorthand for "current values."
 
 **Answer:**
+
 ```
 <<<
 
@@ -204,6 +218,7 @@ Is `!1` retired? Replaced by what? Options:
 When you say "present values" — the elements are vectors. How do you sort vectors? Lexicographic across coords in the base coord system? Some other rule? Or just disallow it (force you to specify a scalar key)?
 
 **Answer:**
+
 ```
 <<<
 
@@ -221,6 +236,7 @@ In v0.1 it was `.F.x=body` (function name first, then bound parameter). Your ans
 If reversed: how does a 0-ary helper `.F=body` distinguish from a 1-ary with no argument? Both look like `.F=body` if the argument is omitted.
 
 **Answer:**
+
 ```
 <<<
 
@@ -234,6 +250,7 @@ To call helper function `.F` on value `x`, postfix style: `x.F`? Confirm. With t
 Calling a 0-ary helper function: just `.F` standalone (when in initial position) and `x.F` calls it with implicit input x?
 
 **Answer:**
+
 ```
 <<<
 
@@ -245,6 +262,7 @@ Calling a 0-ary helper function: just `.F` standalone (when in initial position)
 `.l .op .r = expr` — the user writes the call as `arg1 .op arg2`. With `.op` being e.g. `.+`. The `.` prefix distinguishes user-defined `.+ ` from built-in `+`. Confirm this is unchanged from v0.1.
 
 **Answer:**
+
 ```
 <<<
 
@@ -262,6 +280,7 @@ V0.1 used `:;id:` for explicit call-site identity (e.g. `R:;1:`, `~:;1:`). With 
 Confirm `:;id:` syntax is preserved. The id is an integer literal? Can it be a `'`-negated integer? Can it be a multi-character string?
 
 **Answer:**
+
 ```
 <<<
 
@@ -273,6 +292,7 @@ Confirm `:;id:` syntax is preserved. The id is an integer literal? Can it be a `
 V0.1 allowed `[0,+,+]:;2:`. With the new world where `[]` does more jobs, does the trailing `:;id:` still work? Where else might an id-override be needed (e.g. coord-override blocks producing random helpers)?
 
 **Answer:**
+
 ```
 <<<
 
@@ -292,6 +312,7 @@ Specifically: a 1-ary function like `H` applied to a 0-ary `K` — `K H` — wou
 Does anything go besides: 0-ary functions, scaling literals, 1-ary functions, binary operators on these, helper values? Specifically: are random primitives `R`, `Z`, etc. allowed (and if so, do they draw num_segments-many values)?
 
 **Answer:**
+
 ```
 <<<
 
@@ -303,6 +324,7 @@ Does anything go besides: 0-ary functions, scaling literals, 1-ary functions, bi
 You said when there's one segment the result is just a constant. So `[(K)]` on a single-segment input of length N — what does it produce? A length-N constant array, where the constant is `K`'s sole value (which would be `linspace(0,1,1)` = `[0]` or `[1]` or undefined?). Pin down the single-segment edge.
 
 **Answer:**
+
 ```
 <<<
 
@@ -316,6 +338,7 @@ You said when there's one segment the result is just a constant. So `[(K)]` on a
 Does the output array's segmentation get preserved (= the input's segmentation), or reset?
 
 **Answer:**
+
 ```
 <<<
 
@@ -327,6 +350,7 @@ Does the output array's segmentation get preserved (= the input's segmentation),
 `[(...)]` looks like a `[]` wrapping a `(...)`, but you said it's its own distinct operator (per v0.1 §8.5 final paragraph). With the new world, can `[(...)]` only appear in specific positions, or anywhere a value/op expression can?
 
 **Answer:**
+
 ```
 <<<
 
@@ -342,6 +366,7 @@ You picked option (d) in round 1: conceptual content only, with a note that the 
 ### H.1 Specifically what to say
 
 I propose covering:
+
 - What a domain is (set of vector spaces + coord systems + mappings + function registry + binary-op registry + default vectors).
 - The notion of "binding" a domain to the core (the core is domain-agnostic; binding instantiates a usable environment).
 - The boundary between core and domain: which language features are core (everything in §1–§7-ish), which features come from a domain (specific letters and their semantics, coord-system mappings, default vectors, random primitives' implementations).
@@ -350,6 +375,7 @@ I propose covering:
 Anything I should add, cut, or de-emphasize?
 
 **Answer:**
+
 ```
 <<<
 
@@ -359,12 +385,14 @@ Anything I should add, cut, or de-emphasize?
 ### H.2 RNG as "core or domain"
 
 You said RNG goes in appendix as "entirely domain specified." Does that mean:
+
 - (a) The whole RNG mechanism (SplitMix64 choice, stream identity scheme, the no-coherence rule) is part of the domain, not the core.
 - (b) The mechanism is in the core, but the specific random primitives (`R`, `U`, `Z`, `B`) are domain-defined.
 
 These differ in what the core spec needs to mandate. (b) is more standard; (a) gives more freedom to domains. Pick.
 
 **Answer:**
+
 ```
 <<<
 
@@ -384,6 +412,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 [ ✓ / ✗ / alt: ___ ]
 
 **Answer:**
+
 ```
 <<<
 
@@ -397,6 +426,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 [ ✓ / ✗ / alt: ___ ]
 
 **Answer:**
+
 ```
 <<<
 
@@ -410,6 +440,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 [ ✓ / ✗ / alt: ___ ]
 
 **Answer:**
+
 ```
 <<<
 
@@ -423,6 +454,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 [ ✓ / ✗ / alt: ___ ]
 
 **Answer:**
+
 ```
 <<<
 
@@ -436,6 +468,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 [ ✓ / ✗ / alt: ___ ]
 
 **Answer:**
+
 ```
 <<<
 
@@ -449,6 +482,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 [ ✓ / ✗ / alt: ___ ]
 
 **Answer:**
+
 ```
 <<<
 
@@ -462,6 +496,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 Pick term: [ "coord accessor" / "coord reference" / other: ___ ]
 
 **Answer:**
+
 ```
 <<<
 
@@ -475,6 +510,7 @@ You confirmed: individuation, segmentation, subarray. Adding these as core techn
 Anything to add to that list? E.g. "operation chain," "value seed," "grouping body" — would you bold any of these on first use, or leave informal?
 
 **Answer:**
+
 ```
 <<<
 
@@ -512,6 +548,7 @@ I plan to list these rows:
 Add or remove?
 
 **Answer:**
+
 ```
 <<<
 
@@ -527,6 +564,7 @@ Add or remove?
 I lean (iii) for easy reference. Pick.
 
 **Answer:**
+
 ```
 <<<
 
@@ -544,6 +582,7 @@ The v0.2 changes doc didn't touch compilation APIs directly, but two indirect qu
 V0.1 §9.1 said: a generator's body must be wrapped in a top-level vector space. With `{}` now being a segmentation-transparent grouping (no more transform), and a value-seed `{a=1,b=2}` being the natural body, do we still require an outer `vec_space<…>` wrap to disambiguate the output coord system?
 
 **Answer:**
+
 ```
 <<<
 
@@ -555,6 +594,7 @@ V0.1 §9.1 said: a generator's body must be wrapped in a top-level vector space.
 V0.1 §9.3 listed forbidden constructs (coord-assignment, coord-override, concat, etc.) for the permuter. With coord-override now also allowed in `[]`/`()`, the forbidden list extends to those too — I'll just say "coord override anywhere" rather than enumerate. Is there anything new that needs to be on the forbidden list (e.g. `[(value_expr)]` since it produces values, not just a permutation)?
 
 **Answer:**
+
 ```
 <<<
 
@@ -572,6 +612,7 @@ Specific points I want you to weigh in on that I didn't ask:
 - (c) Anything I haven't asked about that you want surfaced before I write?
 
 **Answer:**
+
 ```
 <<<
 
