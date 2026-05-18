@@ -27,7 +27,7 @@ The natural postfix-everything reading favors (i): apply F (with its options) to
 
 ```
 <<<
-
+(i)
 >>>
 ```
 
@@ -39,7 +39,7 @@ Is `''` (double-negation, identity) legal? Is `'''` ? Or do we forbid stacking a
 
 ```
 <<<
-
+legal
 >>>
 ```
 
@@ -57,7 +57,7 @@ I lean (i) for consistency, but (ii) preserves v0.1 muscle memory. Pick.
 
 ```
 <<<
-
+(i)
 >>>
 ```
 
@@ -71,7 +71,9 @@ Also: when the right argument is a grouped expression, where does `'` go to mean
 
 ```
 <<<
+Only `!a'` legal.
 
+For the second question, they are the same.
 >>>
 ```
 
@@ -83,7 +85,7 @@ Also: when the right argument is a grouped expression, where does `'` go to mean
 
 ```
 <<<
-
+Not legal. No need to mention in spec, it's obvious.
 >>>
 ```
 
@@ -99,7 +101,7 @@ V0.1 had: in operation context, a 0-ary function gets implicitly promoted to "ig
 
 ```
 <<<
-
+Unchanged. Even at the start of an operation expression it's sill being applied to the input of the operation. Operation implies there exists an input. So this question is a nonquestion.
 >>>
 ```
 
@@ -113,7 +115,7 @@ Concretely: in `{+5}`, the `5` is single-scalar and broadcasts to each element o
 
 ```
 <<<
-
+This is also a nonquestion if you follow the most-specific-shape-kind rule. Values broadcast as late as possible.
 >>>
 ```
 
@@ -125,7 +127,7 @@ In v0.1, `I` (now `K` in v0.2) produced `linspace(0, 1, N)` where N is the activ
 
 ```
 <<<
-
+Subarray. Confirm.
 >>>
 ```
 
@@ -142,7 +144,7 @@ The point of `I` seems to be to give scaling something to attach to when there's
 
 ```
 <<<
-
+Confirm. It is not 0-ary promoted, that completely contradicts its definition. That 0-ary thought was stupid.
 >>>
 ```
 
@@ -162,7 +164,7 @@ If the former, what is the subarray/segmentation state of the resulting array?
 
 ```
 <<<
-
+You can resolve this using the operator precedence subsection in spec v0.1. This is a fairly stupid question.
 >>>
 ```
 
@@ -174,7 +176,7 @@ When `_` joins two value-producing pieces (each producing a vector array), the v
 
 ```
 <<<
-
+both contexts
 >>>
 ```
 
@@ -190,7 +192,9 @@ For `x!k`, the key `k` must evaluate to a scalar array of the same length as `x`
 
 ```
 <<<
+It has to natively be a scalar array of the same length. The key is allowed to have a different array division; the key's array division will be ignored.
 
+Note that vectors do not have their coordinates set in a canonical order, so lexicographically sorting vectors is a nonconcept.
 >>>
 ```
 
@@ -209,7 +213,7 @@ Is `!1` retired? Replaced by what? Options:
 
 ```
 <<<
-
+Use `!I` (and `!I'` for descending). Doesn't work for vector array because vectors coordinates are not ordered so there is no lexicographic sorting.
 >>>
 ```
 
@@ -221,7 +225,7 @@ When you say "present values" — the elements are vectors. How do you sort vect
 
 ```
 <<<
-
+You need to specify a scalar key.
 >>>
 ```
 
@@ -239,7 +243,9 @@ If reversed: how does a 0-ary helper `.F=body` distinguish from a 1-ary with no 
 
 ```
 <<<
+Yes, it's supposed to be like that to be in line with make functions postfix everywhere. Kind of a stupid thing to overlook.
 
+Good question regarding the distinguishment. They are distinguished by their content. It's either 0-ary that can act as 1-ary in operation contexts, or it's a strictly 1-ary function.
 >>>
 ```
 
@@ -253,7 +259,7 @@ Calling a 0-ary helper function: just `.F` standalone (when in initial position)
 
 ```
 <<<
-
+Yes.
 >>>
 ```
 
@@ -265,7 +271,7 @@ Calling a 0-ary helper function: just `.F` standalone (when in initial position)
 
 ```
 <<<
-
+Yes. Did you seriously need me to confirm this? Nowhere did I suggest this could be changed.
 >>>
 ```
 
@@ -283,7 +289,9 @@ Confirm `:;id:` syntax is preserved. The id is an integer literal? Can it be a `
 
 ```
 <<<
+Yes the syntax is preserved (hello, I did NOT ask you to question my design decisions from the documents I gave you where I gave no sign it should change; I am frustrated by this).
 
+The id is an integer literal. Not negated.
 >>>
 ```
 
@@ -295,7 +303,7 @@ V0.1 allowed `[0,+,+]:;2:`. With the new world where `[]` does more jobs, does t
 
 ```
 <<<
-
+It's kept the same. For random helpers they're placed next to the helper function, not next to the entire coord-override block.
 >>>
 ```
 
@@ -315,7 +323,7 @@ Does anything go besides: 0-ary functions, scaling literals, 1-ary functions, bi
 
 ```
 <<<
-
+Yes, all allowed. Confirm.
 >>>
 ```
 
@@ -327,7 +335,7 @@ You said when there's one segment the result is just a constant. So `[(K)]` on a
 
 ```
 <<<
-
+It will follow numpy linspace behavior, which is to just give the starting point.
 >>>
 ```
 
@@ -341,7 +349,9 @@ Does the output array's segmentation get preserved (= the input's segmentation),
 
 ```
 <<<
+Same length as input subarray.
 
+Preserved.
 >>>
 ```
 
@@ -353,7 +363,7 @@ Does the output array's segmentation get preserved (= the input's segmentation),
 
 ```
 <<<
-
+Anywhere.
 >>>
 ```
 
@@ -378,7 +388,7 @@ Anything I should add, cut, or de-emphasize?
 
 ```
 <<<
-
+It's fine.
 >>>
 ```
 
@@ -395,7 +405,7 @@ These differ in what the core spec needs to mandate. (b) is more standard; (a) g
 
 ```
 <<<
-
+Oh, I actually made a mistake stating that. I realized that some core features (e.g. `~`) still use random. So it's (b).
 >>>
 ```
 
@@ -415,7 +425,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 
 ```
 <<<
-
+✓
 >>>
 ```
 
@@ -429,7 +439,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 
 ```
 <<<
-
+✓
 >>>
 ```
 
@@ -443,7 +453,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 
 ```
 <<<
-
+✓
 >>>
 ```
 
@@ -457,7 +467,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 
 ```
 <<<
-
+I think it's better to always be explicit about "single" if it is single. That way, we free up "vector" or "scalar" as descriptors regardless of whether it is array or single.
 >>>
 ```
 
@@ -471,7 +481,8 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 
 ```
 <<<
-
+✓
+Also keep in mind I already had specific bolded defs for "expression" and "compound expression" in the v0.1 spec that I want to keep the meaning of.
 >>>
 ```
 
@@ -485,7 +496,7 @@ Decide each. "✓" if you accept, "✗" if reject (and supply alternative or `PR
 
 ```
 <<<
-
+✓
 >>>
 ```
 
@@ -499,7 +510,7 @@ Pick term: [ "coord accessor" / "coord reference" / other: ___ ]
 
 ```
 <<<
-
+coord accessor
 >>>
 ```
 
@@ -513,7 +524,7 @@ Anything to add to that list? E.g. "operation chain," "value seed," "grouping bo
 
 ```
 <<<
-
+Bold the ones that you can standardize. Like the proposals in the previous questions are good candidates. Use your judgement. And keep the originally bolded terms obviously. Each bolded term should be defined in at least one place (not necessarily first use).
 >>>
 ```
 
@@ -551,7 +562,7 @@ Add or remove?
 
 ```
 <<<
-
+It's fine.
 >>>
 ```
 
@@ -567,7 +578,7 @@ I lean (iii) for easy reference. Pick.
 
 ```
 <<<
-
+(i)
 >>>
 ```
 
@@ -585,7 +596,7 @@ V0.1 §9.1 said: a generator's body must be wrapped in a top-level vector space.
 
 ```
 <<<
-
+Yes.
 >>>
 ```
 
@@ -597,7 +608,7 @@ V0.1 §9.3 listed forbidden constructs (coord-assignment, coord-override, concat
 
 ```
 <<<
-
+`[(value_expr)]` and other value-generating expressions can be used as the keys to sort though. You shouldn't need to ask me on this, as it's derivable from logic what operations should be allowed or not if the program is only allowed to permute.
 >>>
 ```
 
@@ -615,6 +626,21 @@ Specific points I want you to weigh in on that I didn't ask:
 
 ```
 <<<
+(a) Minimize worked examples. Keep similarly sparse.
+
+(b) It's a clean reset. No implementation or users exist yet.
+
+(c) Yes..
+
+When writing the spec, do not overindex on specific examples or questions you came up with in the questionnaires. Focus on the big picture, on structuring the whole thing. But also respect the verbatim content of the v0.1 spec if no changes were made on top of them.
+
+Also sorry, I forgot to mention, I made some changes to the changes file that you should have looked at and absorbed before you made this questionnaire. I think most pertinent here is the number literal rule change I made. You need to take a look.
+
+When writing the spec, only bold technical terms. Never bold for emphasis nor for sectioning purposes. Use _italics_ for emphasis, and do it sparingly.
+
+I want to actually allow arbitrary sort keys even in coordinate contexts. Don't ask me, just leave the restriction imposed before and leave a TODO for me in the v0.3 spec to fill in.
+
+Also, leave a TODO section on where the vector-space wrap syntax can be used for me to fill out.
 
 >>>
 ```
