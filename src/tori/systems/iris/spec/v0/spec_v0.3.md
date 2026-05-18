@@ -10,11 +10,11 @@ status: draft
 
 Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain comprises **vector spaces**, each of which has one or more **coord systems** and a **registry** of function and binary-operator definition bindings. The arrays of vectors that flow as inputs and outputs are tagged with information on what vector space their coordinates are based on.
 
-A piece of Iris **source** compiles to one of three Python function shapes — a **generator**, a **transformer**, or a **permuter**. These are produced by the three compile entry points described in the Compilation APIs section. The resulting compiled Python function is what is meant when this spec says "an Iris **program**."
+A piece of Iris **source** compiles to one of three Python function shapes — a **generator**, a **transformer**, or a **permuter**. These are produced by the three compile entry points described in the _Compilation APIs_ section. The resulting compiled Python function is what is meant when this spec says "an Iris **program**."
 
 One of the goals of Iris is to be able to encode generated arrays as filenames in a human-readable way. This is possible with an appropriate Unicode mapping of Iris source; Iris source itself consists of only standard ASCII characters. The filename Unicode mapping is not part of the spec but is probably exposed as part of the actual implementation.
 
-Throughout this spec, examples use the built-in **Color domain** (the standard sRGB and OKLAB vector spaces described in the Color domain appendix). When an example uses a letter like `R`, `H`, `D`, `K`, `I`, etc., that letter's meaning is the one given in the Color domain registry unless the surrounding context makes it clear that some other domain is in use.
+Throughout this spec, examples use the built-in **Color domain** (the standard sRGB and OKLAB vector spaces described in the _Color domain_ appendix). When an example uses a letter like `R`, `H`, `D`, `K`, `I`, etc., that letter's meaning is the one given in the Color domain registry unless the surrounding context makes it clear that some other domain is in use.
 
 ## Notation conventions
 
@@ -29,9 +29,9 @@ You can tell which is which from context: anything that could not parse as Iris 
 
 **Bolded** words are technical terms in the Iris language definition. Bolding is used solely for this purpose — never for emphasis and never for sectioning. Each bolded term is defined somewhere in the spec (not necessarily on first use). When you see a bolded word it is worthwhile to search the spec for variants of it. Beware that bolded terms may change form, e.g. get hyphenated when used as adjectives, turned into verbs/nouns, or made plural/singular.
 
-_Italics_ are used, sparingly, for prose emphasis.
+_Italics_ are used for two purposes: prose emphasis (sparingly), and marking a section, subsection, or appendix when referenced by name from elsewhere in the spec. The italicized fragment is exactly the heading text (or the meaningful part of it; "Appendix: " prefixes are dropped in favor of the trailing word "appendix"). For example, _Coord assignment and override_, the _Color domain_ appendix, or the _Piecewise_ subsection of _Operations_.
 
-This spec does not use numbered sections, numbered subsections, or numbered listings. Numbered lists appear only when describing a sequence in which the order matters (e.g. step-by-step traces). To find a topic, search for keywords.
+This spec does not use numbered sections, numbered subsections, or numbered listings. Numbered lists appear only when describing a sequence in which the order matters (e.g. step-by-step traces). To find a topic, search for the italicized name or any keyword.
 
 ## Lexical structure
 
@@ -64,7 +64,7 @@ Negation of a number literal is by the postfix `'` marker (see below): `5'` is t
 
 Convention: In any context where only values with absolute value in `(0, 1)` are admissible (piecewise markers, ratio rotations), dropping the leading `0` from a decimal is encouraged for visual neatness — `.5` reads more cleanly than `0.5` when only fractional values can occur. This is style, not enforcement.
 
-The dual role of number literals (as constants and as scaling functions) is covered in the Number literals as constants and scaling section.
+The dual role of number literals (as constants and as scaling functions) is covered in the _Number literals as constants and scaling_ section.
 
 ### Negation marker `'`
 
@@ -109,15 +109,15 @@ A coord letter not assigned in a coord assignment takes the coord-system-declare
 
 `c` (chroma) in the default color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
 
-Each vector space must also declare a **default vector**, used as the value of an empty grouping `{}` (see Grouping operators). The default vector cannot be assumed to be the vector produced by filling in each coord system's per-coord defaults — defaults across coord systems may conflict — so the domain states it directly.
+Each vector space must also declare a **default vector**, used as the value of an empty grouping `{}` (see _Grouping operators_). The default vector cannot be assumed to be the vector produced by filling in each coord system's per-coord defaults — defaults across coord systems may conflict — so the domain states it directly.
 
 ### Vector-space wrap
 
 Vector spaces are specified by a `name<>` **wrap** and supply its body as an expression evaluated in that space:
 
-- `s<expr>` — the standard sRGB color space (see Color domain appendix).
-- `ok<expr>` — the OKLAB color space (see Color domain appendix).
-- `ten<expr>` — the Ten space for testing (see Test domain appendix) (not exposed in production usage).
+- `s<expr>` — the standard sRGB color space (see the _Color domain_ appendix).
+- `ok<expr>` — the OKLAB color space (see the _Color domain_ appendix).
+- `ten<expr>` — the Ten space for testing (see the _Test domain_ appendix) (not exposed in production usage).
 - `name<expr>` — any registered vector space.
 
 Vector-space wraps may nest: `s<… ok<…> …>` is well-formed.
@@ -128,7 +128,7 @@ Within a vector-space wrap, vector values not further nested in another vector-s
 
 ### Coord systems
 
-In short, vectors can be initially defined as coordinate-wise arrays under any coord system in the surrounding vector-space context (see Coord assignment and override); or they can be defined using a coord override of a previously defined vector, under different coord systems.
+In short, vectors can be initially defined as coordinate-wise arrays under any coord system in the surrounding vector-space context (see _Coord assignment and override_); or they can be defined using a coord override of a previously defined vector, under different coord systems.
 
 ### Coord system mapping determination
 
@@ -152,11 +152,11 @@ Iris distinguishes three levels at which an array can be broken into parts: the 
 - A subarray is one slice of the whole. The way the whole is broken into subarrays is the **individuation**. Operations are run independently over each subarray.
 - A segment is one slice of a subarray. The way each subarray is broken into segments is its **segmentation**. Operation behaviors on segments vary by operation.
 
-Value shapes are described at the individuation level — see Value shapes. This means that places taking a single scalar value can take a different scalar value for each subarray.
+Value shapes are described at the individuation level — see _Value shapes_. This means that places taking a single scalar value can take a different scalar value for each subarray.
 
 ### How grouping operators affect array division
 
-There are three postfix grouping operators — `{…}`, `[…]`, `(…)` — and they differ precisely in how they touch array division on entry and exit. Each may contain piecewise markers (see Piecewise) inside its body; the markers further individuate during the body.
+There are three postfix grouping operators — `{…}`, `[…]`, `(…)` — and they differ precisely in how they touch array division on entry and exit. Each may contain piecewise markers (see _Piecewise_) inside its body; the markers further individuate during the body.
 
 - `(…)` **refines individuation**. On entry, each input segment becomes its own subarray; the piecewise markers further individuate those subarrays. On exit, the subarray refinement is undone, but the deepest subarray refinement defined inside is kept as the segmentation of the result.
 - `[…]` **forgets segmentation**. On entry, input segmentation is ignored; the piecewise markers further individuate. On exit, the subarray refinement is undone but the piecewise refinement is converted into segmentation.
@@ -166,7 +166,7 @@ When the grouping has no piecewise content, "piecewise further individuates" is 
 
 When operations don't care about segmentation, it is not always clear which of the three to pick. Fast rule: use `{…}` by default, unless you care about the segmentation behavior.
 
-`_` (concatenation; see the entry under Operations and the Color domain appendix) joins separately defined subarrays. This is true both in value-seed context and in operation context.
+`_` (concatenation; see the entry under _Operations_ and the _Color domain_ appendix) joins separately defined subarrays. This is true both in value-seed context and in operation context.
 
 ### Segmentation effect of operations
 
@@ -181,9 +181,9 @@ Only the three grouping operators change subarray individuation; all other opera
 | `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | redefined to those blocks                                             |
 | `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | redefined to those blocks, then per-segment-list reorder applied      |
 | `^…` (rotation)                                                               | resets to one whole segment                                           |
-| Piecewise inside `{…}`                                                        | (see Grouping operators)                                              |
-| Piecewise inside `[…]`                                                        | (see Grouping operators)                                              |
-| Piecewise inside `(…)`                                                        | (see Grouping operators)                                              |
+| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                              |
+| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                              |
+| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                              |
 | `[reseq]`                                                                     | one whole segment                                                     |
 | `(reseq)`                                                                     | preserves same segments                                               |
 | `[(reseq)]`                                                                   | resequenced segment list                                              |
@@ -197,7 +197,7 @@ Only the three grouping operators change subarray individuation; all other opera
 
 The segmentation is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
-The value-based binary operators have their array-division semantics fixed as part of their definitions in the domain registry rather than the language core; for the built-in Color domain they are tabulated in the Color domain appendix.
+The value-based binary operators have their array-division semantics fixed as part of their definitions in the domain registry rather than the language core; for the built-in Color domain they are tabulated in the _Color domain_ appendix.
 
 ## Value shapes
 
@@ -233,7 +233,7 @@ function:options:'
 where:
 
 - `function` is the function name (a single capital, possibly with `.` prefix for user helpers).
-- `:options:` is an optional list of `,`-separated scalar values. Blank slots use the registry-declared default (or are disallowed by the function definition). One special slot, marked by `;`, is the explicit override for the call-site identity used to fix RNG generation (see RNG).
+- `:options:` is an optional list of `,`-separated scalar values. Blank slots use the registry-declared default (or are disallowed by the function definition). One special slot, marked by `;`, is the explicit override for the call-site identity used to fix RNG generation (see _RNG_).
 - `'` is an optional negation marker, applied after the function has been evaluated.
 
 The function is applied to whatever value sits to its immediate left:
@@ -302,7 +302,7 @@ The bare lowercase letter on the left-hand side of an assignment or override (e.
 
 ## Operations
 
-This section describes the postfix operations that act on a value flowing through an expression. Grouping operators (`{}`, `[]`, `()`) are covered in the next section; they too are postfix operations but warrant separate treatment.
+This section describes the postfix operations that act on a value flowing through an expression. Grouping operators (`{}`, `[]`, `()`) are covered in _Grouping operators_; they too are postfix operations but warrant separate treatment.
 
 As a value flows through postfix operations, its valuation tracks `(subarray, segmentation)` state continuously. The segmentation is what determines whether a "bare" op acts on the whole subarray or per-segment.
 
@@ -319,7 +319,7 @@ A key `k` is one of:
 - `!(expr)` — same, but using `()` segmentation behavior.
 - `!I` / `!I'` — sort by the present values of the subarray, ascending / descending. This relies on `I` being the identity function in the Color domain; in other domains, the corresponding identity function (if any) plays this role.
 
-When the right argument is a grouped expression (`{…}`, `[…]`, `(…)`), the inside is evaluated as an operation expression against the left operand. An empty input reference inside the grouping (see Empty input) resolves to that left operand.
+When the right argument is a grouped expression (`{…}`, `[…]`, `(…)`), the inside is evaluated as an operation expression against the left operand. An empty input reference inside the grouping (see _Empty input_) resolves to that left operand.
 
 The sort-key value itself must be a scalar array of the same length as the operand's subarray (one key per element). The key's own array division is ignored — only its element values matter. Vector arrays cannot be used as keys; vectors have no canonical coord ordering, so lexicographic vector sorts are not a concept in Iris.
 
@@ -333,7 +333,7 @@ Sorting is stable: ties preserve pre-existing order. After sorting by `k`, each 
 
 Three operations are **bare** (no `!` prefix) and apply per-segment by default:
 
-- `` (empty string) — identity (preserve current order). Note this is also the empty-input reference (see Empty input); context disambiguates.
+- `` (empty string) — identity (preserve current order). Note this is also the empty-input reference (see _Empty input_); context disambiguates.
 - `@` — reverse current order.
 - `~` — random permutation (uses the RNG). Accepts an explicit call-site id option: e.g. `~:;1:`.
 
@@ -354,7 +354,7 @@ In all of them, the subarray length must be divisible by `n`.
 
 ### Rotation
 
-`^n` **rotates** left by integer `n`. `^m/n` and `^.f` rotate by ratio (must resolve to an integer index — see Piecewise for the same exact-integer rule on fractional indices). Postfix-negating the number using `'` reverses direction: `^3'` rotates right by 3.
+`^n` **rotates** left by integer `n`. `^m/n` and `^.f` rotate by ratio (must resolve to an integer index — see _Piecewise_ for the same exact-integer rule on fractional indices). Postfix-negating the number using `'` reverses direction: `^3'` rotates right by 3.
 
 Rotation resets segmentation to one whole segment. (Per-segment rotation is achieved with `(^…)`.)
 
@@ -368,7 +368,7 @@ expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
 
 with `k + 1` slots separated by `k` numeric markers. Each `n_i` is a cumulative prefix endpoint: `expr_i` operates on the slice beginning at index `n_i` and ending at index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot's ends at the end of the array.
 
-Markers, as numerical values, must be strictly increasing along the chain. After this op, segmentation is exactly the slices defined by the markers (see Grouping operators for which grouping retains this and which converts it).
+Markers, as numerical values, must be strictly increasing along the chain. After this op, segmentation is exactly the slices defined by the markers (see _Grouping operators_ for which grouping retains this and which converts it).
 
 A marker may be:
 
@@ -376,14 +376,14 @@ A marker may be:
 - A ratio `m/n` ∈ (0, 1) or decimal `.f` ∈ (0, 1). The ratio resolves to the integer index `ratio × length`, which must come out to an integer exactly; otherwise it is an error.
 - A `'`-negated integer (complement: `length − n`), e.g. `3'`.
 
-A slot may be empty — by the empty-input rule (see Empty input) the empty slot is just the input value flowing through unchanged.
+A slot may be empty — by the empty-input rule (see _Empty input_) the empty slot is just the input value flowing through unchanged.
 
 Examples:
 
 - `[!a;3;@]` on length-6 input applies `!a` to the first 3 elements and reverses the last 3.
-- `{1K;1/3;2K;2/3;3K}` is three thirds: constant 1 ramp, constant 2 ramp, constant 3 ramp (each `K` scaled by a different constant). Equivalent to `{1K} _ {2K} _ {3K}` (where each `_`-joined piece's length is determined by the surrounding value-seed length rules — see the Color domain appendix's `_` entry).
+- `{1K;1/3;2K;2/3;3K}` is three thirds: constant 1 ramp, constant 2 ramp, constant 3 ramp (each `K` scaled by a different constant). Equivalent to `{1K} _ {2K} _ {3K}` (where each `_`-joined piece's length is determined by the surrounding value-seed length rules — see the _Color domain_ appendix's `_` entry).
 
-Note that piecewise and concatenation (`_`) interact differently with value vs operation context: in value-seed context, piecewise distributes the target length across slots; in operation context, piecewise distributes the input length across slots and `_` joins differently-shaped subarrays. See the Color domain appendix's `_` entry and the Piecewise section of the Value flavor for the details. _Be aware of this when mixing the two contexts._
+Note that piecewise and concatenation (`_`) interact differently with value vs operation context: in value-seed context, piecewise distributes the target length across slots; in operation context, piecewise distributes the input length across slots and `_` joins differently-shaped subarrays. See the _Color domain_ appendix's `_` entry, the _Piecewise_ subsection of _Operations_, and the _Concatenation of value-seed pieces_ subsection of _Coord assignment and override_ for the details. _Be aware of this when mixing the two contexts._
 
 ### Resequencing
 
@@ -403,7 +403,7 @@ Body terms (comma-separated):
 
 Repetition is permitted (`1,1,1`). Items not referenced are dropped. The output length need not match the subarray's length.
 
-In strict reordering contexts (see `compile_permuter` under Compilation APIs), only resequences provably equivalent to a permutation of the subarray items are accepted.
+In strict reordering contexts (see the _`compile_permuter`_ subsection of _Compilation APIs_), only resequences provably equivalent to a permutation of the subarray items are accepted.
 
 Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1,3;1/2;]` is not allowed but `[[2,1,3];1/2;]` is.
 
@@ -416,11 +416,11 @@ Disambiguation: `[X]` and `(X)` always parse as a wrapper around an operation ex
 - `\` joins **units** into **terms** (higher precedence; sequential apply).
 - `\\` joins **unit expressions** into **expressions** (lower precedence; sequential apply across full unit expressions).
 
-Both reset segmentation. See Operator precedence for the full precedence ladder relative to binary value-based operators.
+Both reset segmentation. See _Operator precedence_ for the full precedence ladder relative to binary value-based operators.
 
 ## Grouping operators
 
-The three grouping operators `{}`, `[]`, `()` differ in array-division behavior (see Array division). This section covers their other roles. There is also a composite form `[(…)]`.
+The three grouping operators `{}`, `[]`, `()` differ in array-division behavior (see _Array division_). This section covers their other roles. There is also a composite form `[(…)]`.
 
 ### `{…}`
 
@@ -589,7 +589,7 @@ The **ambient context** is dynamically scoped. Iris source carries a body of imp
 - The active array division (a helper-function body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
 - The empty-input reference: an empty slot inside a helper-function body resolves against the call site's input at the position the body is inlined.
 - The active vector space and coord system (a helper-function body that reads coord letter `a` reads it from the call site's active coord system).
-- The RNG salt path used to derive stream identities (see RNG).
+- The RNG salt path used to derive stream identities (see _RNG_).
 
 When a helper function is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper function as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-function body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. Shape compatibility, slot arity, variadic resolution, and mode-polymorphism checks are performed against the expanded form. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
 
@@ -738,7 +738,7 @@ Proportional locking would not be observable as "the same shape" because changin
 
 ### Random primitives
 
-The specific random primitives (`R`, `U`, `Z`, `B`) and the random reorder `~`, as well as the resequencing terms `*` and `+`, all draw from this RNG mechanism. The primitives' specific distributions are domain-defined; see the Color domain appendix for the built-in set.
+The specific random primitives (`R`, `U`, `Z`, `B`) and the random reorder `~`, as well as the resequencing terms `*` and `+`, all draw from this RNG mechanism. The primitives' specific distributions are domain-defined; see the _Color domain_ appendix for the built-in set.
 
 ## Domain binding
 
@@ -872,7 +872,7 @@ Now for the functions. Each entry shows the symbol with its options (defaults in
 | `N:p:` | Per-element `p`-norm-normalized vector. `p = 2` by default. |
 | `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default.         |
 
-Now binary value-based operators. All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in the Operator precedence section; semantics:
+Now binary value-based operators. All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in the _Operator precedence_ subsection; semantics:
 
 | Symbol | Semantics                           | Notes                                                                                                                                                                                             |
 | ------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -885,7 +885,7 @@ Now binary value-based operators. All apply elementwise across operand arrays ex
 | `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                             |
 | `&`    | Elementwise minimum.                | Tighter than `\|`.                                                                                                                                                                                |
 | `\|`   | Elementwise maximum.                |                                                                                                                                                                                                   |
-| `_`    | Array concatenation (end-to-end).   | Lowest precedence; joins separately-defined subarrays. _Note: piecewise and `_` behave differently in value vs operation context — see Coord assignment and override and the Piecewise section.\_ |
+| `_`    | Array concatenation (end-to-end).   | Lowest precedence; joins separately-defined subarrays. Note: piecewise and `_` behave differently in value vs operation context — see _Coord assignment and override_ and the _Piecewise_ subsection. |
 
 ### OK color space `ok<>`
 
