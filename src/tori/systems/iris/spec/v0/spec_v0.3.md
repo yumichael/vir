@@ -71,7 +71,7 @@ The dual role of number literals (as constants and as scaling functions) is cove
 `'` is the only negation syntax in Iris. It is a **postfix** marker that applies to whatever value sits to its immediate left:
 
 - After a number literal: `5'` is −5, `1/2'` is −0.5.
-- After a coord accessor: `a'` is the negative of coord `a`.
+- After a coord extractor: `a'` is the negative of coord `a`.
 - After a function (with its options, if any): `F'` and `F:o:'` are `F` with its output negated.
 - After any value expression: `expr'` is `expr` with its result negated. Use grouping if `expr` is more than a single unit.
 
@@ -191,7 +191,7 @@ Only the three grouping operators change subarray individuation; all other opera
 | Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                             |
 | `_` (concatenation)                                                           | TODO                                                                  |
 | Function application (postfix function on a value)                            | TODO                                                                  |
-| Coord accessor (postfix coord letter)                                         | TODO                                                                  |
+| Coord extractor (postfix coord letter)                                        | TODO                                                                  |
 | Coord override (inside `{…}` / `[…]` / `(…)`)                                 | TODO                                                                  |
 | `[(value_or_op_expr)]` segment-item                                           | preserved (= input subarray's segmentation)                           |
 
@@ -220,7 +220,7 @@ Because shapes are described at the individuation level, places taking a single 
 
 ## Functions
 
-A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord accessors (lowercase coord letters) are _not_ functions — they are described separately in Coord accessors.
+A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are _not_ functions — they are described separately in Coord extractors.
 
 ### Surface syntax
 
@@ -251,7 +251,7 @@ Application is by juxtaposition. There are no parentheses around function argume
 
 ### Reading direction
 
-In a postfix juxtaposition like `value F G H`, the leftmost element comes first and each subsequent token is applied to whatever the running result is at that point. So `value F G H` is `H(G(F(value)))` in conventional notation. All juxtaposed components within a unit — functions, postfix coord accessors, scaling literals, the negation marker — read left to right.
+In a postfix juxtaposition like `value F G H`, the leftmost element comes first and each subsequent token is applied to whatever the running result is at that point. So `value F G H` is `H(G(F(value)))` in conventional notation. All juxtaposed components within a unit — functions, postfix coord extractors, scaling literals, the negation marker — read left to right.
 
 ### Arity, promotion, and operation context
 
@@ -287,18 +287,18 @@ Two adjacent number literals cannot juxtapose freely as separate units: `x^34` p
 
 A scaled standalone literal is just a literal: `5 K` parses as "constant 5, scaling-function `K` applied" — but `K` is the linspace ramp and ignores the value it scales (it's a 1-ary function in operation context that doesn't read its input), so the result is just `K`'s linspace ramp.
 
-## Coord accessors
+## Coord extractors
 
-A **coord accessor** is a lowercase coord letter used postfix on a value. It extracts the named coord from each vector in the value's vector array, producing a scalar array of the same shape (in the array dimension).
+A **coord extractor** is a lowercase coord letter used postfix on a value. It extracts the named coord from each vector in the value's vector array, producing a scalar array of the same shape (in the array dimension).
 
 - `v a` — extract coord `a` from each vector in `v`.
 - `v a'` — extract coord `a`, then negate.
 
-A coord accessor is _not_ a function (it is not registered in the function registry). It is kept syntactically distinct so that the spec's notion of "function" stays tightly scoped to registered callables.
+A coord extractor is _not_ a function (it is not registered in the function registry). It is kept syntactically distinct so that the spec's notion of "function" stays tightly scoped to registered callables.
 
 Any coord from any coord system in the currently active vector space can be extracted from a vector. The runtime applies whatever coord-system mapping is needed.
 
-The bare lowercase letter on the left-hand side of an assignment or override (e.g. `{a = expr}` or `{a_ = expr}`) is _not_ a coord accessor — it is the assignment target. The parser distinguishes the two by the presence of `=`.
+The bare lowercase letter on the left-hand side of an assignment or override (e.g. `{a = expr}` or `{a_ = expr}`) is _not_ a coord extractor — it is the assignment target. The parser distinguishes the two by the presence of `=`.
 
 ## Operations
 
@@ -312,7 +312,7 @@ As a value flows through postfix operations, its valuation tracks `(subarray, se
 
 A key `k` is one of:
 
-- A coord accessor: `!a`, `!a'`.
+- A coord extractor: `!a`, `!a'`.
 - A helper value or function reference: `!.x`, `!.x'`, `!.F`, `!.F'`.
 - `!{expr}` — an operation expression whose evaluation against the left operand produces the sort key.
 - `![expr]` — same, but using `[]` segmentation behavior for the evaluation.
@@ -446,7 +446,7 @@ Postfix grouping that **refines individuation** by promoting each input segment 
 
 When the body is a value-or-operation expression: the body is evaluated once with an array length of "number of segments", producing one value per segment. The result is then broadcast across each segment's elements to produce a value array of length equal to the input subarray, with each segment's slice constant. The output array's segmentation is preserved (= the input subarray's segmentation).
 
-Inside the body, only expressions that produce a single value per segment make sense; in particular, coord accessors (which read distinct values across elements within a segment) are not meaningful. Things that work: 0-ary functions (which yield one value per segment, since the active length inside the body is the number of segments), scaling literals, 1-ary functions applied to the above, binary operators on those, helper values, random primitives like `R`, `Z` (each drawing one value per segment).
+Inside the body, only expressions that produce a single value per segment make sense; in particular, coord extractors (which read distinct values across elements within a segment) are not meaningful. Things that work: 0-ary functions (which yield one value per segment, since the active length inside the body is the number of segments), scaling literals, 1-ary functions applied to the above, binary operators on those, helper values, random primitives like `R`, `Z` (each drawing one value per segment).
 
 When there is only one segment, the body sees length 1, and the result is a single constant broadcast across the subarray. Where this single value differs from a more-segments behavior (e.g. linspace endpoints), the standard numpy `linspace` behavior applies: a length-1 linspace gives just the starting point.
 
@@ -501,7 +501,7 @@ Because coord assignments are value seeds, they appear only inside `{…}`. They
 
 A **coord override** block `{a_=expr_a, b_=expr_b, …}` is a postfix operation on its left operand (a vector array). It produces a new vector array with the named coords overridden.
 
-- The bare letters `a`, `b`, `c`, … denote coord accessors on the input — equivalent to writing the input followed by the coord letter.
+- The bare letters `a`, `b`, `c`, … denote coord extractors on the input — equivalent to writing the input followed by the coord letter.
 - The `_`-suffixed letter `a_` denotes the freshly overridden `a` (per the DAG of intra-block dependencies).
 - Bare letters never refer to overridden `_`-suffixed values; they always refer to the input snapshot. This is what makes the bare-letter form unambiguous.
 - An override may reference earlier overrides in the same block by their `_`-suffixed name: `b_ = a_ + 1` reads the overridden `a`.
@@ -601,7 +601,7 @@ Iris source is built up from **units**, **terms**, and **expressions** using two
 
 ### Operation flavor
 
-- **Operation unit**: a juxtaposed sequence of postfix operations applied to an implicit input. Each component (function, coord accessor, scaling literal, negation marker) consumes the running value and produces the next.
+- **Operation unit**: a juxtaposed sequence of postfix operations applied to an implicit input. Each component (function, coord extractor, scaling literal, negation marker) consumes the running value and produces the next.
 - **Operation term**: one or more `\`-joined operation units.
 - **Operation unit-expression**: operation terms possibly joined by binary value-based operators.
 - **Operation expression**: one or more `\\`-joined operation unit-expressions. An entire operation expression may be wrapped in `[…]` or `(…)` (or `{…}` for the segmentation-transparent variant) to form an operation unit again. Multiple operation expressions may be placed inside a grouping as a piecewise body.
@@ -764,7 +764,7 @@ What is core:
 - Grouping operator semantics (`{}`, `[]`, `()`, `[(…)]`).
 - Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, chain operators.
 - Function-call syntax (postfix application, options, negation marker), and the rules of arity promotion and componentwise vs vector-native treatment.
-- Coord accessor syntax.
+- Coord extractor syntax.
 - Helpers (values, functions, binary operators).
 - Value and operation expression flavors, operator precedence.
 - Compilation APIs.
