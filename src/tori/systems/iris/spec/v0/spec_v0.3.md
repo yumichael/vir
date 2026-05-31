@@ -181,9 +181,9 @@ Only the three grouping operators change subarray individuation; all other opera
 | `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | redefined to those blocks                                             |
 | `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | redefined to those blocks, then per-segment-list reorder applied      |
 | `^…` (rotation)                                                               | resets to one whole segment                                           |
-| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                              |
-| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                              |
-| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                              |
+| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                            |
+| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                            |
+| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                            |
 | `[reseq]`                                                                     | one whole segment                                                     |
 | `(reseq)`                                                                     | preserves same segments                                               |
 | `[(reseq)]`                                                                   | resequenced segment list                                              |
@@ -874,17 +874,17 @@ Now for the functions. Each entry shows the symbol with its options (defaults in
 
 Now binary value-based operators. All apply elementwise across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in the _Operator precedence_ subsection; semantics:
 
-| Symbol | Semantics                           | Notes                                                                                                                                                                                             |
-| ------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `**`   | Exponentiation (float power).       | Right-associative.                                                                                                                                                                                |
-| `*`    | Multiplication.                     |                                                                                                                                                                                                   |
-| `/`    | Division (float).                   |                                                                                                                                                                                                   |
-| `//`   | Floor division (still float-typed). |                                                                                                                                                                                                   |
-| `%`    | Remainder (Python semantics).       |                                                                                                                                                                                                   |
-| `+`    | Addition.                           |                                                                                                                                                                                                   |
-| `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                             |
-| `&`    | Elementwise minimum.                | Tighter than `\|`.                                                                                                                                                                                |
-| `\|`   | Elementwise maximum.                |                                                                                                                                                                                                   |
+| Symbol | Semantics                           | Notes                                                                                                                                                                                                 |
+| ------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `**`   | Exponentiation (float power).       | Right-associative.                                                                                                                                                                                    |
+| `*`    | Multiplication.                     |                                                                                                                                                                                                       |
+| `/`    | Division (float).                   |                                                                                                                                                                                                       |
+| `//`   | Floor division (still float-typed). |                                                                                                                                                                                                       |
+| `%`    | Remainder (Python semantics).       |                                                                                                                                                                                                       |
+| `+`    | Addition.                           |                                                                                                                                                                                                       |
+| `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                                 |
+| `&`    | Elementwise minimum.                | Tighter than `\|`.                                                                                                                                                                                    |
+| `\|`   | Elementwise maximum.                |                                                                                                                                                                                                       |
 | `_`    | Array concatenation (end-to-end).   | Lowest precedence; joins separately-defined subarrays. Note: piecewise and `_` behave differently in value vs operation context — see _Coord assignment and override_ and the _Piecewise_ subsection. |
 
 ### OK color space `ok<>`
