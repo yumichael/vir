@@ -220,7 +220,7 @@ Because shapes are described at the individuation level, places taking a single 
 
 ## Functions
 
-A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are _not_ functions — they are described separately in Coord extractors.
+A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are _not_ functions — they are described separately in _Coord extractors_.
 
 ### Surface syntax
 
