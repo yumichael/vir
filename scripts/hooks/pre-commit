@@ -5,16 +5,21 @@
 
 unset VIRTUAL_ENV
 
+failed=0
+
+if ! git diff --cached --check; then
+  failed=1
+fi
+
 files=()
 while IFS= read -r f; do
   files+=("$f")
 done < <(git diff --cached --name-only --diff-filter=ACM | grep -E '\.py$' | grep -v '^archives/')
 
 if [ ${#files[@]} -eq 0 ]; then
-  exit 0
+  exit $failed
 fi
 
-failed=0
 for f in "${files[@]}"; do
   if ! git show ":$f" | uv run ruff format --check --stdin-filename "$f" -; then
     failed=1

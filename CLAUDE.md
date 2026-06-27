@@ -44,7 +44,7 @@ Tests mirror `src/tori/` structure under `tests/`. No test infrastructure for no
 
 ## Commit hygiene
 
-Pre-commit hook checks staged `.py` files (outside `archives/`) with `ruff format --check` and `ruff check`. Both are also enforced in CI.
+Pre-commit hook runs `git diff --cached --check`, then checks staged `.py` files (outside `archives/`) with `ruff format --check` and `ruff check`. Ruff checks are also enforced in CI.
 
 The hook lives in [`scripts/hooks/pre-commit`](scripts/hooks/pre-commit) and is activated by `setup-dev.sh` via `git config core.hooksPath scripts/hooks`. This means the hook is versioned in the repo — updates propagate on `git pull` without anyone re-running setup.
 

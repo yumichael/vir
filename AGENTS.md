@@ -57,4 +57,4 @@ The pre-commit hook is versioned at `scripts/hooks/pre-commit` and activated by 
 git config core.hooksPath scripts/hooks
 ```
 
-The hook checks staged Python content with Ruff using `git show :<path>` and `--stdin-filename`, so it does not stash or modify unstaged working tree edits.
+The hook first runs `git diff --cached --check`, then checks staged Python content with Ruff using `git show :<path>` and `--stdin-filename`, so it does not stash or modify unstaged working tree edits.

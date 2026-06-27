@@ -12,7 +12,7 @@ sh setup-dev.sh
 
 This installs dependencies and points git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/) (run once after cloning — not needed on subsequent terminal sessions). `uv` is the only global requirement; `ruff` runs through it.
 
-The hook uses `uv run` internally, so it works regardless of whether the venv is activated when you commit. It checks the staged content directly (via `git show`) without touching your working tree, so unstaged edits are never stashed.
+The hook uses `uv run` internally, so it works regardless of whether the venv is activated when you commit. It runs `git diff --cached --check`, then checks staged Python content directly (via `git show`) without touching your working tree, so unstaged edits are never stashed.
 
 The `.venv` environment must be active in any terminal session working with this repo (running scripts, tests, or CLI tools) for things to work correctly:
 
@@ -22,6 +22,7 @@ source .venv/bin/activate
 
 When this repo is open as a VS Code workspace, VS Code handles this automatically — it activates `.venv` in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`) and uses `.venv/bin/python` as the interpreter (configured in `.vscode/settings.json`).
 
+- **git diff --cached --check** — rejects whitespace errors in staged changes.
 - **ruff format --check** / **ruff check** — rejects commits with unformatted or unlinted Python files outside `archives/`.
 
 ## Notebooks
