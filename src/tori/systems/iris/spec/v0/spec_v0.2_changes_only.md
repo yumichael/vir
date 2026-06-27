@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
 version: 0.2
-status: draft
+status: stable
 ---
 
 # Iris Language Specification - addendum to v0.1
