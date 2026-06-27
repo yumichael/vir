@@ -1,0 +1,60 @@
+# AGENTS.md
+
+Guidance for Codex and other coding agents working in this repository.
+
+## Project Overview
+
+Tori is a Python 3.12 generative art toolkit. The core library lives in `src/tori/`, exploratory notebook-style scripts live in `studio/play/`, and tests mirror the package structure under `tests/`.
+
+## Environment
+
+- Use `uv` for dependency management.
+- Run `sh setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.
+- Use `source .venv/bin/activate` for interactive terminal sessions.
+- If the virtualenv is not active, prefer `uv run ...` for project commands.
+
+## Common Commands
+
+```sh
+uv sync
+uv run ruff format .
+uv run ruff check .
+uv run poe test
+uv run poe test-jit
+uv run poe test-large
+```
+
+Run tests through the Poe tasks rather than bare `pytest`; they set the intended environment, including `NUMBA_DISABLE_JIT=1` for the fast default test pass.
+
+## Code Style
+
+- Ruff is the source of truth for formatting and linting.
+- Line length is 120 characters.
+- The formatter preserves quote style; do not churn quotes unnecessarily.
+- Short math-style variable names such as `x`, `y`, `n`, and `dx` are intentional.
+- Docstrings are not required unless they clarify non-obvious behavior.
+- `archives/` is legacy/reference code and is excluded from linting and formatting; avoid cleanup there unless explicitly requested.
+- `_vendor/` is excluded from Ruff; avoid editing vendored code unless the task specifically requires it.
+
+## Notebooks
+
+- `.ipynb` files are gitignored.
+- Commit only Jupytext paired `.py` percent-format files.
+- Notebook-style files in `studio/` intentionally use patterns such as `from tori.studio import *`, cell-separated imports, and bare display expressions.
+
+## Tests
+
+- Use focused tests for narrow changes and broaden coverage when touching shared structures, algorithms, or public workflow.
+- Fast default test command: `uv run poe test`.
+- JIT verification: `uv run poe test-jit`.
+- Large-data variants: `uv run poe test-large`.
+
+## Git And Hooks
+
+The pre-commit hook is versioned at `scripts/hooks/pre-commit` and activated by `setup-dev.sh` via:
+
+```sh
+git config core.hooksPath scripts/hooks
+```
+
+The hook checks staged Python content with Ruff using `git show :<path>` and `--stdin-filename`, so it does not stash or modify unstaged working tree edits.
