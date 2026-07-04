@@ -187,29 +187,29 @@ When operations do not care about segmentation or atomization, use `{…}` by de
 
 Ordinary operations leave partitioning alone and act on the current atoms within each partition, using segmentation when relevant. The full table:
 
-| Construct                                                                     | Effect on division                                                                 |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                             |
-| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved |
-| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment              |
-| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment          |
-| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                    |
-| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments |
-| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition       |
-| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                                         |
-| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                                         |
-| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                                         |
-| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry; output atoms expand as segments           |
-| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition    |
-| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved |
-| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition |
-| `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                           |
-| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                          |
-| `_` (concatenation)                                                           | TODO                                                                               |
+| Construct                                                                     | Effect on division                                                                              |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                          |
+| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved              |
+| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                           |
+| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                       |
+| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                 |
+| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments      |
+| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                   |
+| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                                                      |
+| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                                                      |
+| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                                                      |
+| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry; output atoms expand as segments                       |
+| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                |
+| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved            |
+| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition            |
+| `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                                       |
+| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                                       |
+| `_` (concatenation)                                                           | TODO                                                                                            |
 | Function application (postfix function on a value)                            | preserves division; generated or selected values are broadcast within their item or scope units |
-| Coord extractor (postfix coord letter)                                        | TODO                                                                               |
-| Coord override (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                       | TODO                                                                               |
-| `[(value_or_op_expr)]` atomizing grouping                                     | atomizes current segments; body result expands each output atom as one segment      |
+| Coord extractor (postfix coord letter)                                        | TODO                                                                                            |
+| Coord override (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                       | TODO                                                                                            |
+| `[(value_or_op_expr)]` atomizing grouping                                     | atomizes current segments; body result expands each output atom as one segment                  |
 
 Segmentation is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
@@ -876,31 +876,31 @@ Now for the functions. Each entry shows the symbol with its semantic and identit
 
 The division-option families and defaults are:
 
-| Function family                 | Supported division options | Defaults                  |
-| ------------------------------- | -------------------------- | ------------------------- |
-| Linear-ramp 0-ary (`K`, `J`, `O`) | `item`, `scope`            | `item=1,scope=3`          |
-| Random-generator 0-ary (`R`, `U`, `Z`, `B`) | `item`          | `item=1`                  |
-| Local 1-ary                     | `item`                     | `item=0`                  |
-| Non-local 1-ary (`C`, `P`)      | `item`, `scope`            | `item=1,scope=3`          |
+| Function family                             | Supported division options | Defaults         |
+| ------------------------------------------- | -------------------------- | ---------------- |
+| Linear-ramp 0-ary (`K`, `J`, `O`)           | `item`, `scope`            | `item=1,scope=3` |
+| Random-generator 0-ary (`R`, `U`, `Z`, `B`) | `item`                     | `item=1`         |
+| Local 1-ary                                 | `item`                     | `item=0`         |
+| Non-local 1-ary (`C`, `P`)                  | `item`, `scope`            | `item=1,scope=3` |
 
 For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values correspond to segments, `R:;id;item=2:` samples once per segment, `I:;;item=1:` applies identity to each atom representative and broadcasts it within that atom, and `C:;;item=1,scope=2:` counts atoms independently in each segment. Sorting remains fixed and accepts no division options.
 
 0-ary functions:
 
-| Symbol    | Semantics                                                                                 |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `K`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` for the `N` items in each scope (i.e. `numpy.linspace(0, 1, N)`). Each value is broadcast within its item. |
+| Symbol    | Semantics                                                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `K`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` for the `N` items in each scope (i.e. `numpy.linspace(0, 1, N)`). Each value is broadcast within its item.        |
 | `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` for the `N` items in each scope (`linspace(0, 1, N, endpoint=False)`). Each value is broadcast within its item. |
-| `O`       | Both-open ramp for the `N` items in each scope: `[0, 1]`-spaced as if `N+2`, dropping both endpoints, and broadcast within each item. |
-| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per item and broadcast within it. `;id` pins the RNG stream. |
-| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per item and broadcast within it (rejection sampling on `[0, 1)`, then scaled and shifted). |
-| `Z:;id:`  | Independent standard-normal samples, one per item and broadcast within it. |
-| `B:p;id:` | Independent Bernoulli samples with success probability `p` (default `0.5`), one per item and broadcast within it. |
+| `O`       | Both-open ramp for the `N` items in each scope: `[0, 1]`-spaced as if `N+2`, dropping both endpoints, and broadcast within each item.                              |
+| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per item and broadcast within it. `;id` pins the RNG stream.                                                          |
+| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per item and broadcast within it (rejection sampling on `[0, 1)`, then scaled and shifted).                          |
+| `Z:;id:`  | Independent standard-normal samples, one per item and broadcast within it.                                                                                         |
+| `B:p;id:` | Independent Bernoulli samples with success probability `p` (default `0.5`), one per item and broadcast within it.                                                  |
 
 1-ary functions, identity:
 
-| Symbol | Semantics                                                                                                   |
-| ------ | ----------------------------------------------------------------------------------------------------------- |
+| Symbol | Semantics                                                                                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `I`    | Identity: returns its selected input unchanged. Primarily a hook for scaling literals (e.g. `[I5]` multiplies every entry by 5 under the default `item=0`). |
 
 1-ary functions, waveforms — period 1, amplitude 1:
@@ -934,9 +934,9 @@ For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values corres
 
 1-ary functions, non-local:
 
-| Symbol | Semantics                                                                                                 |
-| ------ | --------------------------------------------------------------------------------------------------------- |
-| `C`    | Count: returns the item count independently for each scope and broadcasts it to every entry in that scope. |
+| Symbol | Semantics                                                                                                               |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `C`    | Count: returns the item count independently for each scope and broadcasts it to every entry in that scope.              |
 | `P`    | Sum: sums the item representatives independently for each scope and broadcasts the result to every entry in that scope. |
 
 1-ary functions, vector-native (require the full vector; vector-level only):
@@ -948,17 +948,17 @@ For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values corres
 
 Now binary value-based operators. All apply entry by entry across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in the _Operator precedence_ subsection; semantics:
 
-| Symbol | Semantics                           | Notes                                                                                                                                                                                                 |
-| ------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `**`   | Exponentiation (float power).       | Right-associative.                                                                                                                                                                                    |
-| `*`    | Multiplication.                     |                                                                                                                                                                                                       |
-| `/`    | Division (float).                   |                                                                                                                                                                                                       |
-| `//`   | Floor division (still float-typed). |                                                                                                                                                                                                       |
-| `%`    | Remainder (Python semantics).       |                                                                                                                                                                                                       |
-| `+`    | Addition.                           |                                                                                                                                                                                                       |
-| `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                                 |
-| `&`    | Elementwise minimum.                | Tighter than `\|`.                                                                                                                                                                                    |
-| `\|`   | Elementwise maximum.                |                                                                                                                                                                                                       |
+| Symbol | Semantics                           | Notes                                                                                                                                                                                                  |
+| ------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `**`   | Exponentiation (float power).       | Right-associative.                                                                                                                                                                                     |
+| `*`    | Multiplication.                     |                                                                                                                                                                                                        |
+| `/`    | Division (float).                   |                                                                                                                                                                                                        |
+| `//`   | Floor division (still float-typed). |                                                                                                                                                                                                        |
+| `%`    | Remainder (Python semantics).       |                                                                                                                                                                                                        |
+| `+`    | Addition.                           |                                                                                                                                                                                                        |
+| `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                                  |
+| `&`    | Elementwise minimum.                | Tighter than `\|`.                                                                                                                                                                                     |
+| `\|`   | Elementwise maximum.                |                                                                                                                                                                                                        |
 | `_`    | Array concatenation (end-to-end).   | Lowest precedence; joins separately-defined partitions. Note: piecewise and `_` behave differently in value vs operation context — see _Coord assignment and override_ and the _Piecewise_ subsection. |
 
 ### OK color space `ok<>`
@@ -993,20 +993,20 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 - All arithmetic is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10.
 - Function definitions:
 
-| Function | Semantics                                  |
-| -------- | ------------------------------------------ |
-| `A`      | mirror: `x if x ≤ 5 else 10 − x`           |
-| `C`      | item count within each scope, mod 10 (per coord) |
-| `D`      | double: `(2x) mod 10`                      |
-| `E`      | `(2**x) mod 10`                            |
-| `H`      | half: `x // 2`                             |
-| `K`      | integer linspace `[0, 1, …, (N−1) mod 10]` |
-| `I`      | identity                                   |
-| `L`      | bit length of `x`                          |
-| `M`      | `(a+b+c) mod 10` (vector-native)           |
+| Function | Semantics                                                       |
+| -------- | --------------------------------------------------------------- |
+| `A`      | mirror: `x if x ≤ 5 else 10 − x`                                |
+| `C`      | item count within each scope, mod 10 (per coord)                |
+| `D`      | double: `(2x) mod 10`                                           |
+| `E`      | `(2**x) mod 10`                                                 |
+| `H`      | half: `x // 2`                                                  |
+| `K`      | integer linspace `[0, 1, …, (N−1) mod 10]`                      |
+| `I`      | identity                                                        |
+| `L`      | bit length of `x`                                               |
+| `M`      | `(a+b+c) mod 10` (vector-native)                                |
 | `P`      | per-coord sum of item representatives within each scope, mod 10 |
-| `T:y:`   | translation: `(x+y) mod 10`                |
-| `Y`      | negate: `(10−x) mod 10`                    |
+| `T:y:`   | translation: `(x+y) mod 10`                                     |
+| `Y`      | negate: `(10−x) mod 10`                                         |
 
 ### Sten vector space `sten<>`
 
