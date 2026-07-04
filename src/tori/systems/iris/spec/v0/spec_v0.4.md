@@ -29,7 +29,7 @@ You can tell which is which from context: anything that could not parse as Iris 
 
 **Bolded** words are technical terms in the Iris language definition. Bolding is used solely for this purpose — never for emphasis and never for sectioning. Each bolded term is defined somewhere in the spec (not necessarily on first use). When you see a bolded word it is worthwhile to search the spec for variants of it. Beware that bolded terms may change form, e.g. get hyphenated when used as adjectives, turned into verbs/nouns, or made plural/singular.
 
-_Italics_ are used for two purposes: prose emphasis (sparingly), and marking a section, subsection, or appendix when referenced by name from elsewhere in the spec. The italicized fragment is exactly the heading text (or the meaningful part of it; "Appendix: " prefixes are dropped in favor of the trailing word "appendix"). For example, _Coord assignment and override_, the _Color domain_ appendix, or the _Piecewise_ subsection of _Operations_.
+_Italics_ are used for two purposes: prose emphasis (sparingly), and marking a section, subsection, or appendix when referenced by name from elsewhere in the spec. The italicized fragment is exactly the heading text (or the meaningful part of it; "Appendix: " prefixes are dropped in favor of the trailing word "appendix"). For example, _Coord assignment_, the _Color domain_ appendix, or the _Piecewise_ subsection of _Operations_.
 
 This spec does not use numbered sections, numbered subsections, or numbered listings. Numbered lists appear only when describing a sequence in which the order matters (e.g. step-by-step traces). To find a topic, search for the italicized name or any keyword.
 
@@ -52,6 +52,8 @@ Iris uses an intentionally minimal **identifier** alphabet. Except vector space 
 
 Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes (`.F1`), and mixed-case (`.Fa`) are not legal. User-defined `.X` and built-in `X` coexist — the dot prefix distinguishes them.
 
+Within a coord-assignment block, a lowercase coord letter may be followed by one or more `_` assignment-version markers (`a_`, `a__`, …). These are immutable successive versions of the one-letter coord, not additional identifiers or a general identifier-suffix syntax.
+
 ### Number literals
 
 **Number literals** come in three forms:
@@ -59,6 +61,8 @@ Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes 
 - Integer: `0`, `45`, `100`.
 - Decimal: `.5` or `0.5` are both legal — the leading `0` is allowed but not required. Trailing `.` is illegal (`5.` is not a valid literal). Disallowing trailing `.` frees up `.` as a universal prefix for other syntaxes.
 - Fraction: `m/n` where `m` and `n` are integer-literal digit sequences. The `/` between two adjacent digit sequences binds at literal-parse precedence — tighter than any binary operator. Outside a literal context, `/` is the binary division operator.
+
+Fraction literals use IEEE floating-point division. A zero denominator is therefore permitted: `0/0` is `nan`, while a nonzero numerator over `0` is infinite. These constant results participate in the compile-time `nan` analysis described below.
 
 Negation of a number literal is by the postfix `'` marker (see below): `5'` is the literal −5, `1/2'` is the literal −0.5. The negation is a postfix operator, not part of the literal token.
 
@@ -73,7 +77,7 @@ The dual role of number literals (as constants and as scaling functions) is cove
 - After a number literal: `5'` is −5, `1/2'` is −0.5.
 - After a coord extractor: `a'` is the negative of coord `a`.
 - After a function (with its options, if any): `F'` and `F:o:'` are `F` with its output negated.
-- After any value expression: `expr'` is `expr` with its result negated. Use grouping if `expr` is more than a single unit.
+- After any expression: `expr'` is `expr` with its result negated. Use grouping if `expr` is more than a single unit.
 
 `'` chains. `''` is double negation (equivalent to identity); longer chains are legal but pointless.
 
@@ -88,7 +92,7 @@ The negation marker is glued to the token it follows; nothing about it depends o
 A complete piece of Iris source has the shape:
 
 ```
-[ :environment: ] compound-value-expression
+[ :environment: ] compound-expression
 ```
 
 The `[` and `]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
@@ -105,11 +109,9 @@ A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or m
 
 Each coord system registers a tuple of single-letter coord names — typically length three (RGB, HSV, OKLAB, abc, …), but the tuple size is possibly variable, even within the same vector space. Coord letters from different tuples cannot mix in one coord assignment block.
 
-A coord letter not assigned in a coord assignment takes the coord-system-declared default (typically `0`; some letters, like `h`, have no default and must be assigned).
+A coord not assigned in a coord assignment retains its value from the block's input. There are no per-coord defaults.
 
 `c` (chroma) in the default color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
-
-Each vector space must also declare a **default vector**, used as the value of an empty grouping `{}` (see _Grouping operators_). The default vector cannot be assumed to be the vector produced by filling in each coord system's per-coord defaults — defaults across coord systems may conflict — so the domain states it directly.
 
 ### Vector-space wrap
 
@@ -128,7 +130,7 @@ Within a vector-space wrap, vector values not further nested in another vector-s
 
 ### Coord systems
 
-In short, vectors can be initially defined as coordinate-wise arrays under any coord system in the surrounding vector-space context (see _Coord assignment and override_); or they can be defined using a coord override of a previously defined vector, under different coord systems.
+Vectors can be changed coordinate-wise under any coord system in the surrounding vector-space context (see _Coord assignment_). The block input is mapped into that coord system if necessary, assigned and reassigned coords replace the corresponding input coords, and the resulting vector is mapped back on exit when required.
 
 ### Coord system mapping determination
 
@@ -143,6 +145,22 @@ Two distinct numeric kinds coexist in Iris, and they don't get coerced into each
 
 - Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Ten coords as they appear inside vector arrays, the result of every coord-level expression — is float.
 - Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`.
+
+### NaN values and output policy
+
+`nan` is an ordinary possible coordinate value while an expression is evaluated. It may come from an input, from the implicit input used by generator compilation, from a coord-system mapping (for example, an undefined achromatic hue), or from an indeterminate numerical form such as `0 / 0` or `inf - inf`.
+
+Value-producing functions and operators propagate `nan` rather than raising merely because their computation involves a comparison. For example, `G`, `&`, and `|` produce `nan` at entries where a required operand is `nan`. Sorting is the exception: because `nan` has no ordering or equality relation, attempting to use it as a sort key is always an error (see _Sort keys_).
+
+Generator and transformer compilation have a **NaN-output policy** with values `allow`, `warn`, and `error`; the default is `error`.
+
+- `allow` returns outputs containing `nan` without a diagnostic.
+- `warn` emits a runtime warning when the output contains `nan`, then returns it.
+- `error` raises a runtime error when the output contains `nan`.
+
+The check is applied only to the final vector values after they have been represented in the base coord system of the output vector space. Intermediate `nan` values, including `nan` coords in alternate coord systems, are therefore harmless when the final base coords are not `nan`. Infinite base-coordinate values are not rejected by this policy.
+
+If the compiler can prove that the final base-coordinate output contains `nan`, it applies the policy at compile time as well: `warn` emits a compile-time warning and `error` rejects compilation. This requirement concerns proven results, not merely operations that might produce `nan` for some runtime inputs. Runtime validation remains present for compiled programs under `warn` and `error`.
 
 ## Array division
 
@@ -181,7 +199,7 @@ When a grouping has no piecewise content, it introduces no additional piecewise 
 
 When operations do not care about segmentation or atomization, use `{…}` by default.
 
-`_` (concatenation; see the entry under _Operations_ and the _Color domain_ appendix) joins separately defined partitions. This is true both in value-seed context and in operation context.
+`_` (concatenation; see the entry under _Operations_ and the _Color domain_ appendix) joins separately defined partitions.
 
 ### Division effect of operations
 
@@ -208,8 +226,8 @@ Ordinary operations leave partitioning alone and act on the current atoms within
 | `_` (concatenation)                                                           | TODO                                                                                            |
 | Function application (postfix function on a value)                            | preserves division; generated or selected values are broadcast within their item or scope units |
 | Coord extractor (postfix coord letter)                                        | TODO                                                                                            |
-| Coord override (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                       | TODO                                                                                            |
-| `[(value_or_op_expr)]` atomizing grouping                                     | atomizes current segments; body result expands each output atom as one segment                  |
+| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | TODO                                                                                            |
+| `[(expr)]` atomizing grouping                                                 | atomizes current segments; body result expands each output atom as one segment                  |
 
 Segmentation is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
@@ -296,11 +314,11 @@ Application is by juxtaposition. There are no parentheses around function argume
 
 In a postfix juxtaposition like `value F G H`, the leftmost element comes first and each subsequent token is applied to whatever the running result is at that point. So `value F G H` is `H(G(F(value)))` in conventional notation. All juxtaposed components within a unit — functions, postfix coord extractors, scaling literals, the negation marker — read left to right.
 
-### Arity, promotion, and operation context
+### Arity and input replacement
 
 Each capital letter has fixed arity (0-ary or 1-ary) per the registry.
 
-In operation context, a 0-ary function that appears in a postfix slot is implicitly promoted to "ignore input, return the 0-ary value." Operation context always has an input flowing through it, so even a 0-ary function used in a postfix position still receives that input and discards it. For example, `value Z` applies the 0-ary random source `Z` and the result replaces the input while retaining its division.
+Every expression has an input flowing through it. A 0-ary function ignores the current values and replaces them with its generated value while retaining the division needed to determine its item and scope units. This rule is the same whether the call starts an expression or follows an explicitly written value. For example, `value Z` applies the 0-ary random source `Z`; its result replaces `value` while retaining its division.
 
 Linear-ramp 0-ary functions support both `item` and `scope`. They generate one ramp independently within each scope, using that scope's item count as the ramp length, and broadcast each generated ramp value to every entry of its corresponding item. Their defaults are `item=1,scope=3`: one value per atom and one independent ramp per partition.
 
@@ -311,8 +329,6 @@ All local 1-ary functions support `item`, with default `item=0`. At the default,
 Non-local 1-ary functions support both `item` and `scope`, with defaults `item=1,scope=3`. They treat each item-level unit as one input to an aggregation performed independently within each scope, then broadcast the aggregate result to every entry in that scope. Whether an aggregation reads item representatives depends on the function; for example, a sum does, while a count does not.
 
 The results of ramp, random-generator, and local 1-ary calls are no finer than item-resolved. The result of a non-local 1-ary call is no finer than scope-resolved. A compiler retains a coarser resolution when it can guarantee one.
-
-In value context (e.g. when assigning to a helper or coord), no such promotion occurs; a 0-ary function used there just produces its value.
 
 ### Componentwise vs vector-native
 
@@ -327,7 +343,7 @@ Most user-facing functions are componentwise. Vector-native functions are an exp
 
 Number literals (possibly negated) have dual roles. The role is determined purely by what sits to the literal's immediate left in the expression:
 
-- If a number literal is _not_ applied to anything to its immediate left, it is a **constant**: it stands for the value it represents. This applies in both value and operation context.
+- If a number literal is _not_ applied to anything to its immediate left, it is a **constant**: it stands for the value it represents and replaces the input values.
 - If a number literal is applied in a postfix manner to a term to its left, it acts as a 1-ary **scaling function**: it multiplies that term by itself.
 
 The evaluation context determines the constant's value resolution and broadcasts it through the corresponding division units.
@@ -340,7 +356,7 @@ For example:
 
 Two adjacent number literals cannot juxtapose freely as separate units: `x^34` parses the `34` as a single integer literal (so "rotate `x` by 34"). To express "rotate by 3, then scale by 4," use a `\` between them: `x^3\4`.
 
-A scaled standalone literal is just a literal: `5 K` parses as "constant 5, scaling-function `K` applied" — but `K` is the linspace ramp and ignores the value it scales (it's a 1-ary function in operation context that doesn't read its input), so the result is just `K`'s linspace ramp.
+A scaled standalone literal is just a literal: `5 K` parses as "constant 5, then `K` applied" — but `K` is the 0-ary linspace ramp and ignores the current values, so the result is just `K`'s linspace ramp.
 
 ## Coord extractors
 
@@ -353,7 +369,7 @@ A coord extractor is _not_ a function (it is not registered in the function regi
 
 Any coord from any coord system in the currently active vector space can be extracted from a vector. The runtime applies whatever coord-system mapping is needed.
 
-The bare lowercase letter on the left-hand side of an assignment or override (e.g. `{a = expr}` or `{a_ = expr}`) is _not_ a coord extractor — it is the assignment target. The parser distinguishes the two by the presence of `=`.
+The bare or `_`-suffixed lowercase name on the left-hand side of an assignment (e.g. `{a = expr}` or `{a_ = expr}`) is _not_ a coord extractor — it is the assignment target. The parser distinguishes the two by the presence of `=`.
 
 ## Operations
 
@@ -369,14 +385,16 @@ A key `k` is one of:
 
 - A coord extractor: `!a`, `!a'`.
 - A helper value or function reference: `!.x`, `!.x'`, `!.F`, `!.F'`.
-- `!{expr}` — an operation expression whose evaluation against the left operand produces the sort key.
+- `!{expr}` — an expression whose evaluation against the left operand produces the sort key.
 - `![expr]` — same, but using `[]` segmentation behavior for the evaluation.
 - `!(expr)` — same, but using `()` segmentation behavior.
 - `!I` / `!I'` — sort by the present representative values of the partition's atoms, ascending / descending. This relies on `I` being the identity function in the Color domain; in other domains, the corresponding identity function (if any) plays this role.
 
-When the right argument is a grouped expression (`{…}`, `[…]`, `(…)`), the inside is evaluated as an operation expression against the left operand. An empty input reference inside the grouping (see _Empty input_) resolves to that left operand.
+When the right argument is a grouped expression (`{…}`, `[…]`, `(…)`), the inside is evaluated against the left operand. An empty input reference inside the grouping (see _Empty input_) resolves to that left operand.
 
 The sort-key value itself must be scalar and provide one representative key per atom in the operand partition. If the key value has finer resolution than atom-resolved, the representative-read policy for atoms applies. The key's own array division is otherwise ignored — only its representative atom values matter. Vector values cannot be used as keys; vectors have no canonical coord ordering, so lexicographic vector sorts are not a concept in Iris.
+
+Every representative key used by the sort must be non-`nan`. If any key is `nan`, sorting fails before any atoms are reordered or tie segments are formed. This error is unconditional and is not affected by the NaN-output policy. If the compiler can prove that a sort key will be `nan`, compilation fails; otherwise the emitted program checks the keys at runtime.
 
 Sorting has fixed division behavior: it stably sorts atoms independently within each segment. Ties preserve pre-existing atom order. After sorting by `k`, each pre-existing segment is further subdivided into `k`-tie segments. `!` does not accept `item` or `scope` options.
 
@@ -436,9 +454,9 @@ A slot may be empty — by the empty-input rule (see _Empty input_) the empty sl
 Examples:
 
 - `[!a;3;@]` on an input with six one-entry atoms applies `!a` to the first three atoms and reverses the last three.
-- `{1K;1/3;2K;2/3;3K}` is three thirds: constant 1 ramp, constant 2 ramp, constant 3 ramp (each `K` scaled by a different constant). Equivalent to `{1K} _ {2K} _ {3K}` (where each `_`-joined piece's length is determined by the surrounding value-seed length rules — see the _Color domain_ appendix's `_` entry).
+- `{1K;1/3;2K;2/3;3K}` is three thirds: constant 1 ramp, constant 2 ramp, constant 3 ramp (each `K` scaled by a different constant).
 
-Note that piecewise and concatenation (`_`) interact differently with value vs operation context: in value-seed context, piecewise distributes the target entry count across slots; in operation context, piecewise distributes the input atom count across slots and `_` joins differently-shaped partitions. See the _Color domain_ appendix's `_` entry, the _Piecewise_ subsection of _Operations_, and the _Concatenation of value-seed pieces_ subsection of _Coord assignment and override_ for the details. _Be aware of this when mixing the two contexts._
+Piecewise always distributes the current input atoms across its slots. Concatenation (`_`) instead evaluates its operands against their inputs and joins the resulting arrays. Generator compilation reasons backward from the requested output length through both constructs, whereas transformer compilation propagates the concrete input length forward; the constructs themselves do not have separate value and operation meanings. See _Concatenation_ and _Compilation APIs_.
 
 ### Resequencing
 
@@ -464,7 +482,7 @@ Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1
 
 A resequence can get a call-site id override option: `[0,+,+]:;2:`.
 
-Disambiguation: `[X]` and `(X)` always parse as a wrapper around an operation expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` distinguishes them from any operation expression).
+Disambiguation: `[X]` and `(X)` always parse as a wrapper around an expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` distinguishes them from any expression).
 
 ### Chain operators
 
@@ -479,21 +497,17 @@ The four grouping operators `{}`, `[]`, `()`, and `[(…)]` differ in array-divi
 
 ### `{…}`
 
-Three distinct uses of `{…}`:
+`{…}` is a segmentation-transparent grouping. Its body can be an expression, a coord-assignment block (`{a=expr_a, b=expr_b, …}`), an expression with helper definitions, or a piecewise body. `value{expr}` evaluates the body against `value`; when no value appears immediately to the left, the grouping consumes the implicit input of the enclosing expression.
 
-- As a **value seed**: an initial value at the leftmost position of a value expression. The body can be a coord-assignment block (`{a=expr_a, b=expr_b, …}`), a compound value expression with helpers (`{.x=expr, value-expr}`), or a piecewise of value expressions for value-seed context. Empty `{}` is a special value seed: it produces a constant vector whose value is the active vector space's default vector.
-- As a **postfix segmentation-transparent grouping**: `value{op_expr}` runs `op_expr` on `value`, passing array division through.
-- As a **postfix piecewise**: `value{op_0;n_1;op_1;…;n_k;op_k}` (with at least one piecewise marker `n_i`).
-
-What disambiguates value-seed from postfix `{}`: whether something appears to the immediate left of `{`. If yes, it's postfix; if no, it's a value seed. (Empty `{}` likewise disambiguates: with no left operand, it is the default-vector seed; with a left operand it is segmentation-transparent identity.)
+Empty `{}` is identity. It returns its input values and division unchanged, including when that input is the implicit all-`nan` input supplied during generator compilation.
 
 ### `[…]`
 
-Postfix grouping that **forgets segmentation** on entry. Its body may contain an operation expression, a piecewise of operation expressions, a coord override, helper definitions, or a resequence.
+Grouping that **forgets segmentation** on entry. Its body may contain an expression, a piecewise body, a coord assignment, helper definitions, or a resequence. It consumes the value immediately to its left when one is present and otherwise consumes the implicit input.
 
 ### `(…)`
 
-Postfix grouping that **refines partitioning from segments** by promoting each input segment to its own partition on entry. Its body may contain an operation expression, a piecewise of operation expressions, a coord override, helper definitions, or a resequence.
+Grouping that **refines partitioning from segments** by promoting each input segment to its own partition on entry. Its body may contain an expression, a piecewise body, a coord assignment, helper definitions, or a resequence. It consumes the value immediately to its left when one is present and otherwise consumes the implicit input.
 
 ### `[(…)]` atomizing grouping
 
@@ -501,101 +515,74 @@ Postfix grouping that **refines partitioning from segments** by promoting each i
 
 Inside the body, fixed atom-based operations such as blocking, striding, sorting, rotation, and resequencing use the newly created atoms as their individual items. Functions using their default atom-level item setting, including `K`, `J`, and `R`, likewise produce one result per new atom. Because the entries inside an atom stay attached to that atom, reordering atoms reorders their carried entry spans as units.
 
-The body may contain any operation expression, piecewise body, coord override, helper definitions, or resequence that is otherwise valid in a postfix grouping. Piecewise markers count the atoms created on entry. All operations remain available in nested children. Atomizing groupings may nest arbitrarily with one another and with `{…}`, `[…]`, and `(…)`; each `[(…)]` turns the segments present at its own entry point into the atoms of its body.
+The body may contain any expression, piecewise body, coord assignment, helper definitions, or resequence that is otherwise valid in a grouping. Piecewise markers count the atoms created on entry. All operations remain available in nested children. Atomizing groupings may nest arbitrarily with one another and with `{…}`, `[…]`, and `(…)`; each `[(…)]` turns the segments present at its own entry point into the atoms of its body.
 
 When an expression inside the body generates one value per atom, that value is broadcast to every entry carried by the atom, filling the result array when the atoms are expanded. Local 1-ary function application retains its entry-level default, so it preserves distinct values inside a multi-entry atom unless a coarser `item` option is explicitly requested. When an operation needs one value from a multi-entry atom, it uses the atom's representative value (see _Representative reads_).
 
 When a ramp scope contains only one atom-level item, its item count is 1. The standard `numpy.linspace` behavior applies: a length-1 linear ramp gives just the starting point.
 
-`[(…)]` may appear anywhere a postfix grouping may appear.
+`[(…)]` may consume a value immediately to its left or the implicit input, like the other grouping operators.
 
 ### What can go inside each grouping
 
-| Body form                                     | `{…}`                                             | `[…]`               | `(…)`               | `[(…)]`             |
-| --------------------------------------------- | ------------------------------------------------- | ------------------- | ------------------- | ------------------- |
-| Operation expression                          | ✓                                                 | ✓                   | ✓                   | ✓                   |
-| Piecewise body                                | ✓                                                 | ✓                   | ✓                   | ✓                   |
-| Coord assignment                              | ✓ (value seed only)                               | —                   | —                   | —                   |
-| Coord override                                | ✓                                                 | ✓                   | ✓                   | ✓                   |
-| Helper definitions (prefix-only, before body) | ✓                                                 | ✓                   | ✓                   | ✓                   |
-| Resequencing                                  | (n/a)                                             | ✓                   | ✓                   | ✓                   |
-| Empty body                                    | default vector (value seed) or identity (postfix) | TODO if any meaning | TODO if any meaning | TODO if any meaning |
+| Body form                                     | `{…}` | `[…]` | `(…)` | `[(…)]` |
+| --------------------------------------------- | ----- | ----- | ----- | ------- |
+| Expression                                    | ✓     | ✓     | ✓     | ✓       |
+| Piecewise body                                | ✓     | ✓     | ✓     | ✓       |
+| Coord assignment                              | ✓     | ✓     | ✓     | ✓       |
+| Helper definitions (prefix-only, before body) | ✓     | ✓     | ✓     | ✓       |
+| Resequencing                                  | —     | ✓     | ✓     | ✓       |
+| Empty body                                    | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies |
 
-A single grouping body cannot mix a coord-assignment / coord-override list with an operation expression. To do both, chain groupings: `x{a_=a+1}{F G}`. (A grouping may still start with helper definitions before either kind of body.)
-
-Value expressions cannot appear in a postfix position. They live only inside `{…}` as a value seed. The `[…]`, `(…)`, and `[(…)]` operators are strictly postfix.
+A single grouping body cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{F G}`. A grouping may still start with helper definitions before either kind of body.
 
 ## Empty input
 
-In any position where a value expression is expected and the slot is parsed as empty (between delimiters, before or after an operator, etc.), the empty slot denotes the input value to the enclosing operation. This is the **empty input** rule. It replaces the `?` family from v0.1.
+Every expression is evaluated against an input. In any position where an expression is expected and the slot is parsed as empty (between delimiters, before or after an operator, etc.), the empty slot denotes the input value to the enclosing expression. This is the **empty input** rule. It replaces the `?` family from v0.1.
 
 Examples:
 
 - `something{.x=, H .x}` — inside the `{}`, the helper `.x` is defined as the empty input, i.e. the value flowing into the block. Subsequent uses of `.x` reference that frozen snapshot.
-- `{+ 4}` — inside the `{}`, the operation expression starts with `+`. The left operand of `+` is empty (= input); the right operand is `4`. So `{+4}` adds 4 to the input.
+- `{+ 4}` — inside the `{}`, the expression starts with `+`. The left operand of `+` is empty (= input); the right operand is `4`. So `{+4}` adds 4 to the input.
 - Empty slot inside a piecewise body — just the input flowing through (identity on that slice).
 
-Only the input to the _enclosing_ operation is accessible by empty input. There is no way to reach further outward to an ancestor's input via syntax alone. To use an outer input deeper inside, capture it explicitly with a helper value at the outer scope before entering the inner block.
+At the outermost level, the compilation mode supplies the input. A transformer or permuter uses the caller's vector array. A generator uses a virtual vector array whose every base coord is `nan`; its length and division are determined by generator compilation's backward length analysis.
 
-## Coord assignment and override
+Only the input to the _enclosing_ expression is accessible by empty input. There is no way to reach further outward to an ancestor's input via syntax alone. To use an outer input deeper inside, capture it explicitly with a helper value at the outer scope before entering the inner block.
 
-### Coord assignment
+## Coord assignment
 
-A **coord assignment** block `{a=expr_a, b=expr_b, …}` declares the coords of an output array. It is a value seed: it produces an array of vectors from nothing. Each `expr_i` is a coord-level value expression evaluating to a 1-D coord array. Rules:
+A **coord assignment** block assigns or successively reassigns coords of its vector-array input. Each right-hand side is a coord-level expression evaluating to a 1-D coord array. For one coord, the assignment names are its bare letter followed by successively longer `_` postfixes: `a`, `a_`, `a__`, and so on.
 
 - Letters must come from a single registered coord-name tuple in the active coord system (you cannot mix `rgb` and `hsv` letters in one block). They are lowercase.
-- The author writes assignments in an order that already satisfies the dependency DAG of output coords plus helper values. Implementations evaluate strictly left-to-right; if a left-to-right reading would reference a name not yet defined, that is a compile error.
-- No coord letter or helper may be redefined within a scope.
-- Self-reference (`{a = … a …}`, referencing `a` inside its own RHS) is a compile error.
-- Unassigned coords take their declared default (e.g. `0` for most coords; `h` has no default and must be assigned if using a coord system with `h`).
-- Helpers can be defined here too (before any coord assignment in the comma list).
+- Each exact assignment name may appear at most once. Assignment names for a coord must occur in textual order and without gaps.
+- A coord's sequence may start with its bare name (`a`, then optionally `a_`, `a__`, …) or, when retaining the input as the initial version, with one underscore (`a_`, then optionally `a__`, …). It may not start with `a__` or skip a later version.
+- If bare `a` is assigned anywhere in the block, it denotes that first assigned version. It may not be referenced before or inside its own assignment. Afterward, `a` continues to denote that immutable first version even if `a_` or later versions are assigned.
+- If bare `a` is not assigned in the block, every bare `a` reference denotes the `a` coord of the block's input snapshot. This remains true even after `a_` or a later version is assigned.
+- A suffixed version may be referenced only after its assignment. Self-reference and forward reference are compile errors.
+- Assignments of different coords and helper definitions also evaluate strictly left-to-right. Helpers must appear before any coord assignments and may not be redefined.
+- The longest assigned version of each coord supplies that coord in the block's result. A coord with no assignment retains the corresponding coord from the input snapshot.
 
-Example: `{a=1, b=2, c=3}` produces vectors `(1, 2, 3)` understood as being in the `abc` coord system.
+For example:
 
-Because coord assignments are value seeds, they appear only inside `{…}`. They cannot appear inside `[…]`, `(…)`, or `[(…)]`. These postfix groupings can contain coord overrides, but not coord assignments.
+- `{a=1, a_=a+1, a__=a_*2}` constructs `a` without reading input `a`; the final value is `a__`.
+- `{a_=a+1, a__=a_*2}` starts from input `a`; the final value is again `a__`.
+- `{a__=1}` is invalid because `a_` was skipped.
+- `{a=a+1}` is invalid because bare `a` is referenced inside its own assignment.
+- `{b=a, a=1}` is invalid because bare `a` is referenced before its assignment.
+- `{b=a}` reads input `a`, because bare `a` is not assigned in the block.
 
-### Coord override
+The block operates in the coord system named by its assignment letters. Its input is mapped into that coord system if necessary. The assigned versions and retained input coords form the result in that coord system, which is mapped back on leaving the coord-system context when required.
 
-A **coord override** block `{a_=expr_a, b_=expr_b, …}` is a postfix operation on its left operand (a vector array). It produces a new vector array with the named coords overridden.
+Coord assignments may appear inside any of the four grouping operators. Their value semantics are identical across the groupings; only the grouping's array-division behavior differs. With a generator's all-`nan` input, omitted coords remain `nan` unless coord-system mapping and the assigned coords make the final base coords non-`nan`.
 
-- The bare letters `a`, `b`, `c`, … denote coord extractors on the input — equivalent to writing the input followed by the coord letter.
-- The `_`-suffixed letter `a_` denotes the freshly overridden `a` (per the DAG of intra-block dependencies).
-- Bare letters never refer to overridden `_`-suffixed values; they always refer to the input snapshot. This is what makes the bare-letter form unambiguous.
-- An override may reference earlier overrides in the same block by their `_`-suffixed name: `b_ = a_ + 1` reads the overridden `a`.
-- The final value of a coord is the longest-`_`-suffixed override.
-- Helpers can be defined here too (before any override in the comma list).
+### Concatenation
 
-Coord overrides may appear inside any of the four grouping operators. The override semantics are identical across them; the difference is only the array-division behavior of the grouping.
+`_` is always a binary infix concatenation. Its operands are independently evaluated against the input available at their positions, and their result arrays are joined end-to-end as separately defined partitions. There is no seed-specific form or context-specific length regime.
 
-The same DAG / no-self-reference / left-to-right-must-respect-DAG rules from coord assignment apply.
+Piecewise syntax remains `expr_0;n_1;expr_1;n_2;…;n_k;expr_k` and always uses the cumulative input-atom endpoints defined in _Piecewise_. A piecewise body and `_` cannot be mixed at the same syntactic level without grouping.
 
-### Concatenation of value-seed pieces
-
-Arrays may be described in pieces that are concatenated. There are two syntaxes for this in value-seed context:
-
-- Explicit `_`-**concatenation** chain: `{expr_0;len_0}_{expr_1;len_1}_…` — each piece is `{expr;len}`; pieces are joined by `_`.
-- `;`-**piecewise** body form: `{expr_0;n_1;expr_1;n_2;…;n_k;expr_k}` — same cumulative-prefix-endpoint convention as a piecewise op.
-
-Each expression above can be any compound value expression or naked coord-assignment body.
-
-`_` form and piecewise form cannot be mixed at the same level.
-
-The `;`s within piecewise bodies are the topmost syntax markers inside `{…}`; the following constructs may sit between them: compound value expressions, coord-assignment bodies. These two particular constructs have the `something=definition` form; they are only allowed inside `{…}`, not `[…]` or `(…)`.
-
-Length-marker rules:
-
-- Positive integer: absolute count/index.
-- `'`-negated positive integer: complement count.
-- Ratio in `(0, 1)`: fractional length; must resolve to an integer.
-
-Fixed length vs ratio length regimes:
-
-- Fixed-length regime: If any segment's marker is an integer, all must be integer or `'`-negated integer, and they must sum to the target length exactly.
-- Ratio regime: All markers are ratios; the emitter picks the smallest target length compatible with all ratios (LCM of denominators), propagated upward.
-
-In value-seed context, the length of the piecewise components is derived backward from the target length of the resulting array.
-
-In operation context, `_` is plain concatenation; lengths are inherited from the input and therefore are not included.
+During generator compilation, length constraints from concatenation, piecewise, and their nested expressions are propagated backward from the requested output length to determine the virtual all-`nan` input length. During transformer and permuter compilation, they are propagated forward from the concrete input length.
 
 `_` is strictly a binary infix; `_` does not appear in piecewise tail position or as a literal.
 
@@ -613,11 +600,11 @@ Helpers can be defined in any grouping `{…}`, `[…]`, `(…)`, or `[(…)]` b
 They come in four forms:
 
 - `.v = expr` — value definition.
-- `.F = expr` — a flexible-arity function: 0-ary in value context, behaves as 1-ary in operation context (ignoring its input).
+- `.F = expr` — a helper function with no named argument. Its body is evaluated against the call site's ambient input.
 - `.x .F = expr` — strictly 1-ary function. The bound argument is `.x`; the function name is `.F` (any letter). The argument-name-then-function-name order matches the postfix call convention.
 - `.l .op .r = expr` — custom binary operator. `.op` is a `.`-prefixed token matching some existing built-in operator symbol (`.+`, `.-`, `.*`, …); the new operator inherits that symbol's precedence and associativity. `.l` and `.r` are the left and right helper arguments and can use any two distinct letters.
 
-In all the above, `expr` must be a value expression.
+In all the above, `expr` must be an expression.
 
 A 0-ary helper (`.F = expr`) and a strictly 1-ary helper (`.x .F = expr`) are distinguished by their definition form, not by the call surface — both look like `.F` standalone or `x .F` postfix at a call site.
 
@@ -630,9 +617,9 @@ Helper values appear as lowercase letters prefixed by `.`. Their values are froz
 Examples:
 
 - In the coord-assignment block `{.x=R, h=.x, s=R, v=1}`, `.x` is defined as a helper value sampled randomly, then referenced for `h`.
-- Compound value expression: `D{.x=R, .x 2}` (define `.x`, then return `.x` scaled by 2 — wait, actually `D` here would be the double function from the Color domain applied to the result of `{…}`).
+- Compound expression: `{.x=R, .x 2}` defines `.x`, then returns `.x` scaled by 2.
 
-Compound value expressions can be put inside one of the slots of a piecewise body, e.g. `{.x=R, .x D;1/2;K}`. So can coord-assignment or coord-override bodies — `{.x=R, h=H .x;1/2;r=K}` defines an array using coord-assignment separately in two sections.
+Compound expressions can be put inside the slots of a piecewise body, e.g. `{.x=R, .x D;1/2;K}`. So can coord-assignment bodies — `{.x=R, h=H .x;1/2;r=K}` assigns coords separately in two sections.
 
 ### Helper functions
 
@@ -652,34 +639,17 @@ When a helper function is invoked, its body sees the ambient context of the call
 
 Note that the value of the argument(s) passed in to a helper function retains its original shape, so these definitions are generic over shapes; they can produce different shapes depending on the argument shape.
 
-## Unified value/operation syntax
+## Expression syntax
 
-Iris source is built up from **units**, **terms**, and **expressions** using two chain operators. Both **operation** and **value** flavors exist; the surrounding context picks the flavor.
+Iris source is built up from **units**, **terms**, and **expressions** using two chain operators. There is one expression flavor. Every expression receives an implicit input and produces an array value.
 
-### Operation flavor
+- A **unit** is a juxtaposed sequence of components. It starts with the implicit input unless its first component independently produces replacement values, as a number literal, helper value, or 0-ary function does. Each component after the first consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, and grouping operators can participate according to their syntax.
+- A **term** is one or more `\`-joined units. The output of each unit becomes the input of the next.
+- A **unit expression** is one or more terms joined by binary value-based operators. Each operand expression receives the input available at its position.
+- An **expression** is one or more `\\`-joined unit expressions. The output of each unit expression becomes the input of the next.
+- A **compound expression** is an expression optionally preceded by helper definitions. Multiple compound expressions may occupy the slots of a piecewise body.
 
-- **Operation unit**: a juxtaposed sequence of postfix operations applied to an implicit input. Each component (function, coord extractor, scaling literal, negation marker) consumes the running value and produces the next.
-- **Operation term**: one or more `\`-joined operation units.
-- **Operation unit-expression**: operation terms possibly joined by binary value-based operators.
-- **Operation expression**: one or more `\\`-joined operation unit-expressions. An entire operation expression may be wrapped in `[…]`, `(…)`, `[(…)]`, or `{…}` to form an operation unit again. Multiple operation expressions may be placed inside a grouping as a piecewise body.
-
-### Value flavor
-
-The value flavor mirrors the operation flavor with the addition of a **value seed** at the very front.
-
-- **Value unit**: `seed postfix-ops`. The seed (any value seed — coord assignment, helper value reference, 0-ary function, parenthesized value expression, etc.) is the only mandatory ingredient; the postfix-ops part is optional.
-- **Value term**: one or more `\`-joined units. The first unit must be a value unit; later units in the chain are operation units (a value is now flowing).
-- **Value unit-expression**: value terms joined by binary value-based operators.
-- **Value expression**: one or more `\\`-joined unit-expressions. The first must be a value unit-expression; later slots are operation unit-expressions.
-- **Compound value expression**: a value expression optionally prepended with helper definitions. A compound value expression may be wrapped in `{…}` to form a value unit again. Multiple compound value expressions may be placed inside `{…}` as a piecewise body.
-
-A value expression is the form that ultimately specifies the output of an Iris source.
-
-Value expressions cannot appear in a postfix position. They exist only inside `{…}` as value seeds (or at the top of source).
-
-### Why two flavors share so much
-
-Operation- and value-flavor expressions are structurally near-identical because they describe the same kind of computation tree — the only difference is where the input comes from (an explicit value seed vs an implicit input from the enclosing operation). Sharing the chain operators `\` and `\\`, the postfix-op set, the function-application rules, and the precedence ladder lets users transfer their intuition between contexts without learning two parallel syntaxes.
+A grouped expression consumes the value immediately to the grouping's left when one is written and otherwise consumes its enclosing expression's implicit input. At the top level, the compilation mode supplies that input. Consequently there is only one expression context.
 
 ### Operator precedence
 
@@ -716,7 +686,9 @@ Three top-level compile entry points produce numba-compatible Python functions f
 
 Signature of returned function: `(length: int, rng_key: int) → vector_array`.
 
-The source is generative — its top level is a value expression that produces an array from scratch. Length is target-driven: the emitter computes `length_base` as the LCM of divisibility constraints (blocking, stride, fixed-length concat, length-changing resequencing) propagated backward from the intrinsically variable target length. The caller's `length` must be a multiple of `length_base`; the function checks this on entry.
+The source is generative. Compilation supplies its top-level expression with a virtual vector array whose every coord in the active vector space's base coord system is `nan`. The caller's `length` is the requested output length; it is not necessarily the length of this virtual input.
+
+Length is target-driven. The compiler propagates length relations and divisibility constraints backward from the requested output, determining the required virtual-input length and computing `length_base` as their LCM. Relevant constraints include blocking, stride, concatenation, piecewise branches, and length-changing resequencing. If no consistent virtual-input length can be deduced for the allowed target lengths, the source is not valid as a generator. The caller's `length` must be a multiple of `length_base`; the function checks this on entry.
 
 Compiled-function metadata: `f.length_base : int`.
 
@@ -726,13 +698,13 @@ A generator source's top-level expression must be wrapped in a vector-space wrap
 
 Signature of returned function: `(input_array: vector_array, rng_key: int) → vector_array`.
 
-The source's top level is a value expression where the empty-input reference at the top is permitted (and resolves to the function's input argument). The body almost acts semantically as if wrapped in a top-level `{…}` placed to the right of a value term producing the input array; this analogy is broken only by the vector-space wrapping behavior (see below).
+Compilation supplies the caller's vector array as the top-level expression's input. An empty-input reference at the top resolves directly to that array.
 
-Length is forward-facing: input length determines the start, and operations propagate length forward. Length-changing ops (concat, fixed-length piecewise, length-changing resequencing) are allowed; their output length is computed from the input. The only divisibility constraints are those imposed by operations that read divided segments of the input (e.g. `#/3` requires input length divisible by 3).
+Length is forward-facing: the concrete input length determines the start, and operations propagate length forward. Length-changing operations, including concatenation, length-changing piecewise branches, and length-changing resequencing, are allowed; their output length is computed from the input. The only divisibility constraints are those imposed by operations that read divided segments of the input (e.g. `#/3` requires input length divisible by 3).
 
 Compiled-function metadata: `f.input_length_base : int` (LCM of input-side divisibility constraints; `1` if there are none).
 
-A transformer source does not have to be wrapped in a top-level vector-space wrap. If no top-level wrap is given, the input vector array's vector space is used for the output. This is the only behavior deviation from seeing the top-level body as being wrapped in a `{…}`.
+A transformer source does not have to be wrapped in a top-level vector-space wrap. If no top-level wrap is given, the input vector array's vector space is used for the output.
 
 ### `compile_permuter` — permutation-only
 
@@ -740,7 +712,7 @@ Signature of returned function: `(input_array: vector_array, rng_key: int) → i
 
 Returns an integer index array `idx` of length `N` (input length) such that the equivalent transformer would produce `arr[idx]` for any input `arr`. The input array itself is required (not just its length) because sort-key reorder ops read coord values from the input to determine the resulting permutation.
 
-The semantic pass enforces compile-time permutation purity: the source must be derivable to a permutation of the input array's entries only. Operations and constructs that change vector values (coord assignment, coord override anywhere), change array length (concatenation, length-changing piecewise, length-changing resequencing), duplicate or drop entries, or otherwise produce new values rather than reorder existing entries (for example, 1-ary value functions used as transforms) are rejected.
+The semantic pass enforces compile-time permutation purity: the source must be derivable to a permutation of the input array's entries only. Operations and constructs that change vector values (coord assignment anywhere), change array length (concatenation, length-changing piecewise, length-changing resequencing), duplicate or drop entries, or otherwise produce new values rather than reorder existing entries (for example, 1-ary functions used as transforms) are rejected.
 
 Value-producing constructs are still allowed in positions where they only contribute keys (e.g. inside `!{…}` sort keys), since the surrounding `!` reorders rather than transforms.
 
@@ -750,7 +722,9 @@ The vector-space wrap is optional for permutation-only sources whose operations 
 
 ### `determine_function`
 
-Takes Iris source and returns an enum value from {Generator, Transformer, Permuter}. Generator is mutually incompatible with Transformer and Permuter; `compile_permuter` can only be fed a Permuter, but `compile_transformer` can be fed a Permuter too.
+Takes Iris source and returns the set of valid classifications drawn from `{Generator, Transformer, Permuter}`. It accepts the compile-time settings relevant to those classifications, with the same defaults as the compile entry points.
+
+Generator and Transformer are tested independently and may both be present. They still represent fundamentally different compilation: Generator validity uses backward length deduction and an all-`nan` virtual input, while Transformer validity uses forward length propagation from a caller-supplied input. Permuter applies the additional permutation-purity rules to transformer semantics; therefore Permuter implies Transformer, although `compile_permuter` still requires Permuter specifically.
 
 ### Length propagation summary
 
@@ -773,6 +747,10 @@ These are not runtime arguments; choosing `float32`/`int32` produces a different
 
 Each compile entry point accepts compile-time representative-read policy settings for the array, partition, segment, and atom levels. Each setting is one of `allow`, `warn`, `error`, or `strict`, with the behavior defined in _Representative reads_. These settings control emitted validation but are not arguments of the compiled function.
 
+### NaN-output policy
+
+The compile-time configuration for `compile_generator` and `compile_transformer` includes the NaN-output policy defined in _NaN values and output policy_. The policy controls compile-time diagnostics and emitted output validation; it is not an argument of the compiled function. `compile_permuter` returns indices rather than vector values and therefore has no NaN-output check, but its sort keys remain subject to the unconditional `nan` error in _Sort keys_.
+
 ## RNG
 
 ### Stream identity
@@ -791,7 +769,7 @@ For each random-using construct, the index supplied to the SplitMix64 generator 
 
 A random generator with `item=0` uses each entry's array index. At a coarser item level, it makes one draw for the division unit using the array index of that unit's representative entry, then broadcasts the result to every entry in the unit. Thus the default `item=1` uses the first entry's array index for each atom.
 
-Concretely: if two `R` calls each produce one of two concatenated partitions of entry count `N/2` (e.g. `{R}_{R}`), the calls have distinct call-site identities and their item indices come from their positions in the combined array. With one-entry atoms, the first call uses `0..N/2−1` and the second uses `N/2..N−1`.
+Concretely, when `{R}_{R}` is compiled as a generator of output length `N`, backward length deduction gives each concatenated partition entry count `N/2`. The calls have distinct call-site identities and their item indices come from their positions in the combined array. With one-entry atoms, the first call uses `0..N/2−1` and the second uses `N/2..N−1`. Compiled as a transformer, the same source instead gives each call the concrete input length and therefore produces output length `2N`.
 
 ### No cross-N coherence
 
@@ -805,14 +783,14 @@ The specific random primitives (`R`, `U`, `Z`, `B`) and the random reorder `~`, 
 
 ## Domain binding
 
-The Iris core language is **domain-agnostic**: it defines the grammar, the array-division model, the unified value/operation syntax, the compilation APIs, and the RNG mechanism, all without committing to any specific vector spaces or function letters. A **domain** supplies the missing concrete pieces and is **bound** to the core to instantiate an **environment** in which actual Iris source compiles.
+The Iris core language is **domain-agnostic**: it defines the grammar, expression syntax, array-division model, compilation APIs, and RNG mechanism, all without committing to any specific vector spaces or function letters. A **domain** supplies the missing concrete pieces and is **bound** to the core to instantiate an **environment** in which actual Iris source compiles.
 
 ### What a domain supplies
 
 A domain supplies:
 
 - A set of **vector spaces**, each with a name (used in the `name<…>` wrap syntax).
-- For each vector space, one or more **coord systems** with their coord-name tuples, per-coord defaults, and a **default vector**.
+- For each vector space, one or more **coord systems** with their coord-name tuples.
 - Cross-coord-system **mappings** within each vector space, and cross-vector-space mappings between base coord systems.
 - A **function registry**: the assignments of capital letters to functions, with each function's arity, semantic options, supported division options and defaults, and classification (componentwise, vector-native, or non-local).
 - A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `|`, and `_`. The array-division behavior of each binary operator is part of its definition here, not in the core.
@@ -826,10 +804,11 @@ What is core:
 - Array division (array / partition / segment / atom / entry levels, division units, partitioning, segmentation, atomization).
 - Grouping operator semantics (`{}`, `[]`, `()`, `[(…)]`).
 - Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, chain operators.
-- Function-call syntax (postfix application, option rows, negation marker), division-option behavior, representative reads, and the rules of arity promotion and componentwise vs vector-native treatment.
+- NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
+- Function-call syntax (postfix application, option rows, negation marker), division-option behavior, representative reads, and the rules of arity and componentwise vs vector-native treatment.
 - Coord extractor syntax.
 - Helpers (values, functions, binary operators).
-- Value and operation expression flavors, operator precedence.
+- Expression syntax and operator precedence.
 - Compilation APIs.
 - The RNG mechanism (SplitMix64, stream identity, counter indices from array positions, no cross-N coherence).
 
@@ -840,7 +819,6 @@ What is domain:
 - Coord-system and vector-space mappings.
 - Binary-operator semantics and array-division behavior.
 - Random primitive distributions.
-- Default vectors.
 
 ### Binding and versioning
 
@@ -854,23 +832,23 @@ The concrete API by which a domain is described and registered to the implementa
 
 Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: linear `rgb`. Alternate coord systems: `rgb`, `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
 
-Default vector: `(0, 0, 0)` in the base `rgb` system (black).
+Coord letters:
 
-Coord letters and defaults:
-
-| Letter | Meaning          | Coord systems               | Default                 |
-| ------ | ---------------- | --------------------------- | ----------------------- |
-| `r`    | red              | `rgb`                       | 0                       |
-| `g`    | green            | `rgb`                       | 0                       |
-| `b`    | blue             | `rgb`                       | 0                       |
-| `h`    | hue              | `hsv`, `htl`                | none (must be assigned) |
-| `s`    | saturation (HSV) | `hsv`                       | 0                       |
-| `v`    | value (HSV)      | `hsv`                       | 0                       |
-| `t`    | saturation (HSL) | `htl`                       | 0                       |
-| `l`    | lightness (HSL)  | `htl`                       | 0                       |
-| `c`    | chroma           | (read-only; not assignable) | computed from base      |
+| Letter | Meaning          | Coord systems               |
+| ------ | ---------------- | --------------------------- |
+| `r`    | red              | `rgb`                       |
+| `g`    | green            | `rgb`                       |
+| `b`    | blue             | `rgb`                       |
+| `h`    | hue              | `hsv`, `htl`                |
+| `s`    | saturation (HSV) | `hsv`                       |
+| `v`    | value (HSV)      | `hsv`                       |
+| `t`    | saturation (HSL) | `htl`                       |
+| `l`    | lightness (HSL)  | `htl`                       |
+| `c`    | chroma           | (read-only; not assignable) |
 
 The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the default color space simultaneously, so `s` and `t` had to be distinct letters.
+
+Hue `h` may be `nan` for an achromatic color, even when all base `rgb` coords are non-`nan`. Coord-system mappings must preserve the defined base color in such cases; an intermediate `nan` hue does not itself trigger the NaN-output policy.
 
 Now for the functions. Each entry shows the symbol with its semantic and identity options and its semantics. The optional division row follows those rows. Functions are componentwise unless explicitly grouped under "non-local" or "vector-native" below.
 
@@ -925,7 +903,7 @@ For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values corres
 | `A`    | Absolute value: `\|x\|`.                          |
 | `E`    | `exp(x)`.                                         |
 | `L`    | `log(x)`.                                         |
-| `G`    | Gate: `1` if `x ≥ 0` else `0`.                    |
+| `G`    | Gate: `1` if `x ≥ 0` else `0`; `nan` maps to `nan`. |
 | `T:a:` | Translation: `x + a`. `a` is required.            |
 | `Y`    | Negate: `−x`.                                     |
 | `V`    | One-minus: `1 − x`.                               |
@@ -957,15 +935,13 @@ Now binary value-based operators. All apply entry by entry across operand arrays
 | `%`    | Remainder (Python semantics).       |                                                                                                                                                                                                        |
 | `+`    | Addition.                           |                                                                                                                                                                                                        |
 | `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                                  |
-| `&`    | Elementwise minimum.                | Tighter than `\|`.                                                                                                                                                                                     |
-| `\|`   | Elementwise maximum.                |                                                                                                                                                                                                        |
-| `_`    | Array concatenation (end-to-end).   | Lowest precedence; joins separately-defined partitions. Note: piecewise and `_` behave differently in value vs operation context — see _Coord assignment and override_ and the _Piecewise_ subsection. |
+| `&`    | Elementwise minimum.                | Tighter than `\|`; `nan` in either operand produces `nan`.                                                                                                                                             |
+| `\|`   | Elementwise maximum.                | `nan` in either operand produces `nan`.                                                                                                                                                                |
+| `_`    | Array concatenation (end-to-end).   | Lowest precedence; joins separately defined partitions. See _Concatenation_.                                                                                                                           |
 
 ### OK color space `ok<>`
 
 OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`. Coordinate conversions (between `lab` and `lch`, and between `lab` and the default sRGB base) are implemented in our own numba-compatible kernels, not by an external library.
-
-Default vector: `(0, 0, 0)` in the base `lab` system.
 
 The functions and binary-operator definitions are shared with the standard color space.
 
@@ -987,10 +963,8 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 
   This pair is a bijection on `[0, 9]^3`.
 
-- Default vector: `(0, 0, 0)`.
-
 - Vectors are stored internally as 3-tuples of floats. In all examples, however, the values per coordinate are kept as integers in `[0, 9]`, so each vector is unambiguously displayed as a 3-digit integer `abc ∈ [000, 999]` (or `aqr ∈ [000, 999]`).
-- All arithmetic is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10.
+- All arithmetic on non-`nan` values is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10; the core `nan`-propagation rules apply first.
 - Function definitions:
 
 | Function | Semantics                                                       |
@@ -1026,8 +1000,6 @@ This is a bijection on `[0, 9]^3` because `gcd(7, 1000) = 1`.
 Worked example: Ten `(1, 2, 3)` displays `123`; `7 · 123 = 861`; Sten displays `861`. Round trip: `143 · 861 = 123123`; `123123 mod 1000 = 123`.
 
 Sten registers the same two coord-system names as Ten (`abc` base, `aqr` view) with the same forward/inverse formulas linking them. As a distinct vector space, its coord letters do not collide with Ten's. Mod-10 arithmetic and the function table of Ten apply identically inside Sten.
-
-Default vector: `(0, 0, 0)`.
 
 ---
 
