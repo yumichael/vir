@@ -474,7 +474,7 @@ Body terms (comma-separated):
 - `*` — random index, with replacement. Each `*` is an independent uniform draw.
 - `+` — random index, drawn without replacement from the complementary pool: the set `[0, input_atom_count)` minus the indices that are _explicitly_ picked by integer, fractional, or slice terms elsewhere in the body. The random `*` terms do not constrain the pool (they are themselves random and may collide with `+` draws or each other). If there are `k` `+` terms, the collection of all `+` results together is a uniform random sample without replacement of size `k` from the complementary pool.
 
-Repetition is permitted (`1,1,1`). Atoms not referenced are dropped. The output atom count need not match the input atom count.
+Repetition is permitted (`1,1,1`). Atoms not referenced are dropped. The output atom count need not match the input atom count. Length-changing resequences in generators are subject to the backward-deduction requirement in _`compile_generator`_.
 
 In strict reordering contexts (see the _`compile_permuter`_ subsection of _Compilation APIs_), the complete program must be provably equivalent to a permutation of the array's entries.
 
@@ -692,7 +692,11 @@ Signature of returned function: `(length: int, rng_key: int) → vector_array`.
 
 The source is generative. Compilation supplies its top-level expression with a virtual vector array whose every coord in the active vector space's base coord system is `nan`. The caller's `length` is the requested output length; it is not necessarily the length of this virtual input.
 
-Length is target-driven. The compiler propagates length relations and divisibility constraints backward from the requested output, determining the required virtual-input length and computing `length_base` as their LCM. Relevant constraints include blocking, stride, concatenation, piecewise branches, and length-changing resequencing. If no consistent virtual-input length can be deduced for the allowed target lengths, the source is not valid as a generator. The caller's `length` must be a multiple of `length_base`; the function checks this on entry.
+Length is target-driven. The compiler propagates length relations and divisibility constraints backward from the requested output, determining the required virtual-input length and computing `length_base` as their LCM. Relevant constraints include blocking, stride, concatenation, piecewise branches, and length-changing resequencing. The caller's `length` must be a multiple of `length_base`; the function checks this on entry.
+
+Generator compilation is valid only when the requested output length uniquely determines the virtual-input length as a symbolic function of that output length, and when every permitted runtime evaluation from that input length is guaranteed to produce the requested output length. Divisibility constraints are permitted. Intermediate division-unit counts and boundaries need not be known at compile time when they do not make the input length or guaranteed output length ambiguous.
+
+For example, `something[(:0.5,)]` is generally invalid in a generator. The `[(…)]` grouping turns the current segments into atoms, `:0.5` retains the first half of those segment-atoms, and the selected atoms then expand back into their carried entries. The requested final entry count does not determine how many entries were carried by the discarded segments, so it does not uniquely determine the input length. The construct is valid only if earlier static structure removes that ambiguity. The same source may still be valid as a transformer, where concrete input division flows forward.
 
 Compiled-function metadata: `f.length_base : int`.
 
