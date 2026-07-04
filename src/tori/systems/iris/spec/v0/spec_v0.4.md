@@ -199,7 +199,7 @@ When a grouping has no piecewise content, it introduces no additional piecewise 
 
 When operations do not care about segmentation or atomization, use `{…}` by default.
 
-`_` (concatenation; see the entry under _Operations_ and the _Color domain_ appendix) joins separately defined partitions.
+`++` (concatenation; see _Concatenation_ and the _Color domain_ appendix) joins separately defined partitions independently within each input partition.
 
 ### Division effect of operations
 
@@ -223,7 +223,7 @@ Ordinary operations leave partitioning alone and act on the current atoms within
 | `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition            |
 | `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                                       |
 | Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                                       |
-| `_` (concatenation)                                                           | TODO                                                                                            |
+| `++` (concatenation)                                                          | within each input partition, appends the right operand result after the left; result partition boundaries preserved |
 | Function application (postfix function on a value)                            | preserves division; generated or selected values are broadcast within their item or scope units |
 | Coord extractor (postfix coord letter)                                        | TODO                                                                                            |
 | Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | TODO                                                                                            |
@@ -231,7 +231,7 @@ Ordinary operations leave partitioning alone and act on the current atoms within
 
 Segmentation is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
-The value-based binary operators have their array-division semantics fixed as part of their definitions in the domain registry rather than the language core; for the built-in Color domain they are tabulated in the _Color domain_ appendix.
+Except for `++`, the value-based binary operators have their array-division semantics fixed as part of their definitions in the domain registry rather than the language core; for the built-in Color domain they are tabulated in the _Color domain_ appendix. Concatenation has the core division behavior specified above.
 
 ## Value kind and resolution
 
@@ -456,7 +456,7 @@ Examples:
 - `[!a;3;@]` on an input with six one-entry atoms applies `!a` to the first three atoms and reverses the last three.
 - `{1K;1/3;2K;2/3;3K}` is three thirds: constant 1 ramp, constant 2 ramp, constant 3 ramp (each `K` scaled by a different constant).
 
-Piecewise always distributes the current input atoms across its slots. Concatenation (`_`) instead evaluates its operands against their inputs and joins the resulting arrays. Generator compilation reasons backward from the requested output length through both constructs, whereas transformer compilation propagates the concrete input length forward; the constructs themselves do not have separate value and operation meanings. See _Concatenation_ and _Compilation APIs_.
+Piecewise always distributes the current input atoms across its slots. Concatenation (`++`) instead evaluates its operands against their inputs and joins the resulting arrays. Generator compilation reasons backward from the requested output length through both constructs, whereas transformer compilation propagates the concrete input length forward; the constructs themselves do not have separate value and operation meanings. See _Concatenation_ and _Compilation APIs_.
 
 ### Resequencing
 
@@ -578,13 +578,17 @@ Coord assignments may appear inside any of the four grouping operators. Their va
 
 ### Concatenation
 
-`_` is always a binary infix concatenation. Its operands are independently evaluated against the input available at their positions, and their result arrays are joined end-to-end as separately defined partitions. There is no seed-specific form or context-specific length regime.
+`++` is always a binary infix concatenation. It is parsed as one token, not as two `+` operators.
 
-Piecewise syntax remains `expr_0;n_1;expr_1;n_2;…;n_k;expr_k` and always uses the cumulative input-atom endpoints defined in _Piecewise_. A piecewise body and `_` cannot be mixed at the same syntactic level without grouping.
+Concatenation operates independently within each input partition. For each partition, both operands are independently evaluated against that same partition input. The complete right-operand result is appended after the complete left-operand result, preserving any partition boundaries produced by either operand; evaluation then proceeds to the next input partition. Concatenation never gathers operand results across distinct input partitions.
+
+The operands supply their complete results after being applied to the input partition. There is no syntax for assigning custom lengths or weights to concatenation operands. The concatenated entry count is the sum of the two result entry counts.
+
+Piecewise syntax remains `expr_0;n_1;expr_1;n_2;…;n_k;expr_k` and always uses the cumulative input-atom endpoints defined in _Piecewise_. A piecewise body and `++` cannot be mixed at the same syntactic level without grouping.
 
 During generator compilation, length constraints from concatenation, piecewise, and their nested expressions are propagated backward from the requested output length to determine the virtual all-`nan` input length. During transformer and permuter compilation, they are propagated forward from the concrete input length.
 
-`_` is strictly a binary infix; `_` does not appear in piecewise tail position or as a literal.
+`++` is strictly a binary infix; it does not appear in piecewise tail position or as a literal.
 
 ## Helpers
 
@@ -663,13 +667,13 @@ function juxtaposition / postfix-ops    (within a unit)
 + -
 &
 |
-_                                       (concatenation)
+++                                      (concatenation)
 \\                                      (expression-level chain)
 ,                                       (within a compound expression)
 ;                                       (piecewise separator)
 ```
 
-Within the binary value-based operator block: all are left-associative except `**`, which is right-associative; `&` (elementwise minimum) binds tighter than `|` (elementwise maximum); `_` (concatenation) is the lowest of the value-based operators.
+Within the binary value-based operator block: all are left-associative except `**`, which is right-associative; `&` (elementwise minimum) binds tighter than `|` (elementwise maximum); `++` (concatenation) is the lowest of the value-based operators.
 
 To reiterate in another way: the chain operators `\` and `\\` bracket the binary operators on both sides:
 
@@ -769,7 +773,7 @@ For each random-using construct, the index supplied to the SplitMix64 generator 
 
 A random generator with `item=0` uses each entry's array index. At a coarser item level, it makes one draw for the division unit using the array index of that unit's representative entry, then broadcasts the result to every entry in the unit. Thus the default `item=1` uses the first entry's array index for each atom.
 
-Concretely, when `{R}_{R}` is compiled as a generator of output length `N`, backward length deduction gives each concatenated partition entry count `N/2`. The calls have distinct call-site identities and their item indices come from their positions in the combined array. With one-entry atoms, the first call uses `0..N/2−1` and the second uses `N/2..N−1`. Compiled as a transformer, the same source instead gives each call the concrete input length and therefore produces output length `2N`.
+Concretely, when `{R}++{R}` is compiled as a generator of output length `N`, backward length deduction gives each concatenated partition entry count `N/2`. The calls have distinct call-site identities and their item indices come from their positions in the combined array. With one-entry atoms, the first call uses `0..N/2−1` and the second uses `N/2..N−1`. Compiled as a transformer, the same source instead gives each call the concrete input length and therefore produces output length `2N`.
 
 ### No cross-N coherence
 
@@ -793,7 +797,7 @@ A domain supplies:
 - For each vector space, one or more **coord systems** with their coord-name tuples.
 - Cross-coord-system **mappings** within each vector space, and cross-vector-space mappings between base coord systems.
 - A **function registry**: the assignments of capital letters to functions, with each function's arity, semantic options, supported division options and defaults, and classification (componentwise, vector-native, or non-local).
-- A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `|`, and `_`. The array-division behavior of each binary operator is part of its definition here, not in the core.
+- A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`. The array-division behavior of each of these operators is part of its definition here. Concatenation (`++`) is defined by the core.
 - Implementations of the random primitive distributions (`R`, `U`, `Z`, `B`) — the RNG _mechanism_ is core, but which distributions are exposed and how they map output bytes to values is domain.
 
 ### Core / domain boundary
@@ -803,7 +807,7 @@ What is core:
 - Grammar (lexical structure, identifiers, number literals, the negation marker, the empty-input rule).
 - Array division (array / partition / segment / atom / entry levels, division units, partitioning, segmentation, atomization).
 - Grouping operator semantics (`{}`, `[]`, `()`, `[(…)]`).
-- Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, chain operators.
+- Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, concatenation, and chain operators.
 - NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
 - Function-call syntax (postfix application, option rows, negation marker), division-option behavior, representative reads, and the rules of arity and componentwise vs vector-native treatment.
 - Coord extractor syntax.
@@ -817,7 +821,7 @@ What is domain:
 - Which letters are functions and what they compute.
 - Which vector spaces exist and what their coord systems are.
 - Coord-system and vector-space mappings.
-- Binary-operator semantics and array-division behavior.
+- Non-concatenating binary-operator semantics and array-division behavior.
 - Random primitive distributions.
 
 ### Binding and versioning
@@ -924,7 +928,7 @@ For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values corres
 | `N:p:` | Per-element `p`-norm-normalized vector. `p = 2` by default. |
 | `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default.         |
 
-Now binary value-based operators. All apply entry by entry across operand arrays except `_` (concatenation, which joins arrays end-to-end). Precedence ladder is in the _Operator precedence_ subsection; semantics:
+Now binary value-based operators. All apply entry by entry across operand arrays except `++` (concatenation, which joins arrays end-to-end within each input partition). Precedence ladder is in the _Operator precedence_ subsection; semantics:
 
 | Symbol | Semantics                           | Notes                                                                                                                                                                                                  |
 | ------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -937,7 +941,7 @@ Now binary value-based operators. All apply entry by entry across operand arrays
 | `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                                  |
 | `&`    | Elementwise minimum.                | Tighter than `\|`; `nan` in either operand produces `nan`.                                                                                                                                             |
 | `\|`   | Elementwise maximum.                | `nan` in either operand produces `nan`.                                                                                                                                                                |
-| `_`    | Array concatenation (end-to-end).   | Lowest precedence; joins separately defined partitions. See _Concatenation_.                                                                                                                           |
+| `++`   | Partition-local array concatenation. | Lowest precedence; joins separately defined partitions within each input partition. See _Concatenation_.                                                                                              |
 
 ### OK color space `ok<>`
 
