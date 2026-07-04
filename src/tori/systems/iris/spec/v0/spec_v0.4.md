@@ -476,7 +476,7 @@ The intergroup variants accept the same literal or primary `n`, evaluated and va
 
 `^n` **rotates** left by integer literal `n`. `^m/n` and `^.f` use a ratio literal; postfix-negating the literal using `'` reverses direction. The postfix argument may instead be any scalar primary. A nonliteral primary is evaluated against the completed subject, is partition-read, and is always interpreted as a ratio of the partition's atom count, regardless of whether its runtime value happens to be integral.
 
-For a nonempty partition containing `N` atoms, an integer-literal amount is reduced modulo `N` without using the inexact-index policy. For a ratio `q`, rotation computes `(q × N) mod N`, then applies the inexact-index policy and Python ties-to-even rounding. A rounded result equal to `N` is normalized back to `0`. Ratios of any finite magnitude are accepted, so values outside `[−1, 1]` wrap repeatedly. An empty partition is unchanged.
+For a nonempty partition containing `N` atoms, an integer-literal amount is reduced modulo `N` without using the inexact-index policy. For a ratio `q`, rotation computes `q × N`, applies the inexact-index policy and Python ties-to-even rounding, and then reduces the resulting integer modulo `N`. Ratios of any finite magnitude are accepted, so values outside `[−1, 1]` wrap repeatedly. An empty partition is unchanged.
 
 Rotation resets segmentation to one segment spanning the partition. (Per-segment rotation is achieved with `(^…)`.)
 
