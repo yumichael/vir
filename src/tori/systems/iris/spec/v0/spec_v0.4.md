@@ -77,9 +77,9 @@ The dual role of number literals (as constants and as scaling functions) is cove
 - After a number literal: `5'` is −5, `1/2'` is −0.5.
 - After a coord extractor: `a'` is the negative of coord `a`.
 - After a function (with its options, if any): `F'` and `F:o:'` are `F` with its output negated.
-- After any expression: `expr'` is `expr` with its result negated. Use grouping if `expr` is more than a single unit.
+- After any expression: `expr'` is `expr` with its result negated. Use grouping if `expr` is more than a single primary.
 
-`'` chains. `''` is double negation (equivalent to identity); longer chains are legal but pointless.
+`'` chains on every primary. `''` is double negation (equivalent to identity); longer chains are legal but pointless.
 
 There is no unary `-` operator. `-` is strictly binary.
 
@@ -146,11 +146,13 @@ Two distinct numeric kinds coexist in Iris, and they don't get coerced into each
 - Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Ten coords as they appear inside vector arrays, the result of every coord-level expression — is float.
 - Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`.
 
+A scalar expression used in an argument slot produces `value_dtype` values. When an operation requires a bookkeeping integer from such an argument, that operation validates and converts the selected runtime float to `count_dtype` according to the slot's contract. Numeric-kind conversion occurs only at argument slots whose contracts declare it.
+
 ### NaN values and output policy
 
 `nan` is an ordinary possible coordinate value while an expression is evaluated. It may come from an input, from the implicit input used by generator compilation, from a coord-system mapping (for example, an undefined achromatic hue), or from an indeterminate numerical form such as `0 / 0` or `inf - inf`.
 
-Value-producing functions and operators propagate `nan` rather than raising merely because their computation involves a comparison. For example, `G`, `&`, and `|` produce `nan` at entries where a required operand is `nan`. Sorting is the exception: because `nan` has no ordering or equality relation, attempting to use it as a sort key is always an error (see _Sort keys_).
+Value-producing functions and operators propagate `nan` rather than raising merely because their computation involves a comparison. For example, `G`, `&`, and `|` produce `nan` at entries where a required operand is `nan`. Sorting is the exception: because `nan` has no ordering or equality relation, attempting to use it as a sort key is always an error (see _Sort keys_). Positive and negative infinity are ordered values and are valid sort keys.
 
 Generator and transformer compilation have a **NaN-output policy** with values `allow`, `warn`, and `error`; the default is `error`.
 
@@ -180,7 +182,7 @@ Outside `[(…)]`, every atom consists of one entry. An atom may carry multiple 
 
 The initial division for a newly introduced array value is one partition spanning the array, one segment spanning that partition, and one atom per entry.
 
-Some functions have configurable **item** and **scope** division levels. The division units at the item level are the individual items processed by the function. The division units at the scope level are the independent scopes within which those items are enumerated. The **item count** for one scope is the number of item-level units it contains. Both levels are interpreted in the current division, and `item` must be less than or equal to `scope`. When they are equal, each scope contains one item.
+Some functions have configurable **item** and **scope** division levels. The `item` and `scope` settings select levels in the current division. The division units at the item level are the individual items processed by the function. The division units at the scope level are the independent scopes within which those items are enumerated. The **item count** for one scope is the number of item-level units it contains. Both levels are interpreted in the current division, and `item` must be less than or equal to `scope`. When they are equal, each scope contains one item.
 
 Unless stated otherwise, operations run independently over partitions. A configurable scope overrides that default; in particular, an array-level scope may process items from multiple partitions together. Functions that produce one result for an item or scope broadcast that result to every entry in that division unit. They do not otherwise change the division.
 
@@ -233,9 +235,24 @@ Segmentation is a property of the current state, not of the next operation. It d
 
 Except for `++`, the value-based binary operators have their array-division semantics fixed as part of their definitions in the domain registry rather than the language core; for the built-in Color domain they are tabulated in the _Color domain_ appendix. Concatenation has the core division behavior specified above.
 
-## Value kind and resolution
+## Values, arguments, and resolution
 
 The term **value** means either a **vector** or a **scalar**. Every Iris expression produces an array value: an ordered array whose entries are values, together with the array's division.
+
+### Argument contracts
+
+Each Iris source construct argument position has an **argument contract**, which states:
+
+- the accepted source form, such as a literal, primary, expression, or option value;
+- the context, if any, against which the argument is evaluated;
+- whether its value must be present in source, statically known, or may be determined at runtime;
+- its value kind and operation-specific numeric interpretation;
+- its read level and representative-read behavior, when it is read from an array value;
+- its valid range and compile-time or runtime validation.
+
+These properties are independent. For example, the `item` and `scope` contracts require integer literals, while a rotation amount may be a runtime-evaluated primary.
+
+### Value shape and resolution
 
 Every expression has a **shape**. Shape has two compile-time axes:
 
@@ -254,13 +271,17 @@ A **constant value** at a division level is a value determined once for each uni
 
 Value resolution describes evaluation structure, not the equality of runtime results. An entry-resolved computation may happen to produce equal values for every entry in an atom, segment, partition, or array. Static resolution remains entry-resolved unless the compiler can prove a coarser resolution.
 
+A **static value** is a value whose numeric content is known at compile time. Static knowledge and value resolution are independent: an array-resolved random draw is not static, while a source literal is static regardless of the division units through which it is broadcast.
+
 Item counts at nested evaluation levels may not be known until runtime, but the value kind and value resolution of each expression after all helper-function expansions are known at compile time. Values retain the coarsest resolution the compiler can guarantee when combined or operated on. Values are freely broadcast in the vector dimension (scalars broadcast to each coordinate in the base coord system) and across contained division units (for example, a partition-resolved scalar can be used where a segment-resolved or atom-resolved scalar is needed within that partition). Operations derive their value kind and value resolution from the value they are attached to.
 
 ### Representative reads
 
 Some operations require one specific value from an array, partition, segment, or atom. These operations use the division unit's **representative value**, defined as the value of its first entry in current array order. The representative of an entry is the entry's value itself.
 
-A representative read always selects the first entry, but a compiler-configured **representative-read policy** controls what validation surrounds that selection. A policy is configured independently for each non-entry level (`array`, `partition`, `segment`, and `atom`) and has one of four values:
+An argument slot's **read level** is the division level at which it consumes representative values. For example, a partition-read argument consumes one representative per current partition, while an atom-read sort key consumes one key representative per current atom. Reading a value whose resolution is coarser than the read level reuses or broadcasts that value; reading one at the same resolution consumes its naturally corresponding value. Reading a finer-resolved value performs a **representative collapse**: potentially distinct values are discarded in favor of the read unit's representative.
+
+A representative read always selects the first entry, but one global compiler-configured **representative-read policy** controls what validation surrounds every representative read at every division level and in every argument position. It has one of four values:
 
 - `allow` — select the representative without compile-time diagnostics or runtime validation.
 - `warn` — if equality is not statically guaranteed, emit a compile-time warning explaining that runtime inequality will warn. At runtime, validate the entries in every read unit; warn on an unequal unit, then continue using its representative.
@@ -268,6 +289,12 @@ A representative read always selects the first entry, but a compiler-configured 
 - `strict` — require the compiler to guarantee that every entry in each read unit equals its representative. If it cannot, compilation fails. No runtime validation is needed.
 
 The compile-time decision is conservative. For example, if an operation needs one scalar per segment and its argument is atom-resolved, equality within each segment is not guaranteed merely because a particular runtime input may happen to contain equal atom values. The `warn` and `error` policies still compile such a program and perform their respective runtime checks; `strict` rejects it unless some stronger static analysis proves equality.
+
+Argument evaluation may be lazy: an implementation may compute only the representatives that can affect the result. Under `warn` or `error`, however, every value needed to validate equality within a read unit must be computed when equality is not statically guaranteed. Laziness must not change representative values, diagnostics, RNG identities, or any other observable result.
+
+Resolution alone does not establish correspondence between an argument result and the subject it controls. An argument is **read-compatible** when it provides exactly one corresponding, nonempty result unit for every subject unit at its read level. A partition-read argument must provide one corresponding scalar-bearing result partition per subject partition; an item-read option must do the same per subject item; and an atom-read sort key must provide one corresponding scalar-bearing atom per subject atom. A required result unit may contain additional entries, which are handled by representative reads. A missing or empty required unit is an unconditional runtime error; if incompatibility is provable statically, compilation fails.
+
+For example, if `x` has eight atoms, `x!{h[0,]}` is not sort-key-compatible because it produces only one key atom. The analogous partition-read rotation argument `x^{h[0,]}` can be compatible because rotation requires only one nonempty scalar-bearing argument result per partition.
 
 ## Functions
 
@@ -278,20 +305,24 @@ A **function** is a built-in capital letter (from the function registry of the a
 A function appears postfix. Its general form is
 
 ```
-function:semantic-options;call-site-identity;division-options:'
+function:semantic-options;call-site-identity;division-options:'…
 ```
 
 where:
 
 - `function` is the function name (a single capital, possibly with `.` prefix for user helpers).
-- `semantic-options` is a `,`-separated row of scalar values defined by the function registry. Blank slots use registry-declared defaults or are disallowed by the function definition.
-- `call-site-identity` is an optional explicit override for the identity used to fix RNG generation (see _RNG_). It is blank for calls that do not override their identity.
+- `semantic-options` is a `,`-separated row of scalar option values defined individually by the function registry. An option value may be a literal or, when its registry entry permits, an expression containing none of the characters `:`, `,`, or `;`. Blank slots use registry-declared defaults or are disallowed by the function definition.
+- `call-site-identity` is an optional nonnegative integer literal overriding the identity used to fix RNG generation (see _RNG_). It is blank for calls that do not override their identity.
 - `division-options` is a `,`-separated row of named division settings. The currently defined names are `item` and `scope`.
-- `'` is an optional negation marker, applied after the function has been evaluated.
+- `'…` is an optional chain of one or more negation markers, applied after the function has been evaluated.
 
 The rows are separated by `;`. Trailing blank rows may be omitted, so existing short forms do not need empty separators. The fixed identity row separates the primary semantic parameters from the extensible behavioral-option rows that follow it; future option-row families are appended after the division row.
 
 Division levels are integer literals from `0` through `4`. A function rejects division names it does not support, and a call specifying both levels requires `item <= scope`.
+
+The call-site identity and division settings use their literal source values directly.
+
+The function registry declares each semantic option's value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which the option is read. A nonliteral option expression is evaluated against the function's pre-call subject, even for a 0-ary function that subsequently replaces that subject. All value resolutions are admissible; reading a value finer than the option's read level is governed by the global representative-read policy. Option results must be read-compatible with the subject at that level.
 
 Option-bearing non-function constructs use the same row positions. For example, `~:;1:` and `[0,+,+]:;2:` put their call-site identities in the second row; neither construct currently accepts division options.
 
@@ -312,7 +343,7 @@ Application is by juxtaposition. There are no parentheses around function argume
 
 ### Reading direction
 
-In a postfix juxtaposition like `value F G H`, the leftmost element comes first and each subsequent token is applied to whatever the running result is at that point. So `value F G H` is `H(G(F(value)))` in conventional notation. All juxtaposed components within a unit — functions, postfix coord extractors, scaling literals, the negation marker — read left to right.
+In a postfix juxtaposition like `value F G H`, the leftmost element comes first and each subsequent token is applied to whatever the running result is at that point. So `value F G H` is `H(G(F(value)))` in conventional notation. All juxtaposed components within a unit term — functions, postfix coord extractors, scaling literals, the negation marker, and postfix operations with their arguments — have the same tight precedence and associate left to right.
 
 ### Arity and input replacement
 
@@ -341,20 +372,28 @@ Most user-facing functions are componentwise. Vector-native functions are an exp
 
 ## Number literals as constants and scaling
 
-Number literals (possibly negated) have dual roles. The role is determined purely by what sits to the literal's immediate left in the expression:
+Number literals (possibly negated) have three contextually determined roles:
 
-- If a number literal is _not_ applied to anything to its immediate left, it is a **constant**: it stands for the value it represents and replaces the input values.
-- If a number literal is applied in a postfix manner to a term to its left, it acts as a 1-ary **scaling function**: it multiplies that term by itself.
+- A literal occupying a dedicated semantic-option, postfix-argument, piecewise-marker, resequence-index, or slice-endpoint slot takes that slot's declared semantics in place of the constant/scaling rule.
+- Otherwise, a literal with an application predecessor in the same term acts as a 1-ary **scaling function**: it multiplies the running value by itself. A preceding `\` remains within the same term and therefore supplies an application predecessor.
+- Otherwise, it is a **constant**: it stands for the value it represents and replaces the input values.
 
 The evaluation context determines the constant's value resolution and broadcasts it through the corresponding division units.
 
 For example:
 
 - `5` standalone — the constant scalar 5.
+- `(5)` — a grouping whose body is the constant scalar 5.
 - `K 2` — apply the linspace ramp `K`, then scale the result by 2. Equivalent in value terms to `2 * K`.
 - `value F 3 G` — apply `F` to `value`, scale by 3, apply `G`.
+- `value\5` — scale `value` by 5 because `\` joins unit terms within one term.
+- `value\\5` — replace `value` with constant 5 because `\\` begins a new unit expression and therefore a new term.
+- `value + 5\2` — the binary right operand is a new term: it starts with constant 5 and then scales that constant by 2, so the expression is `value + 10`.
+- `value^5` — the `5` is the rotation's postfix argument, not a scaling function.
+- `.a5` and `a'5` — scale the preceding helper value or negated coord value by 5.
+- `value\(5)` and `value\{5}` — the literal begins the nested grouping's own term and is constant, so either grouping replaces `value` with 5.
 
-Two adjacent number literals cannot juxtapose freely as separate units: `x^34` parses the `34` as a single integer literal (so "rotate `x` by 34"). To express "rotate by 3, then scale by 4," use a `\` between them: `x^3\4`.
+Two adjacent number literals cannot juxtapose freely as separate primaries: `x^34` parses the `34` as a single integer literal (so "rotate `x` by 34"). To express "rotate by 3, then scale by 4," use a `\` between them: `x^3\4`.
 
 A scaled standalone literal is just a literal: `5 K` parses as "constant 5, then `K` applied" — but `K` is the 0-ary linspace ramp and ignores the current values, so the result is just `K`'s linspace ramp.
 
@@ -377,9 +416,15 @@ This section describes the postfix operations that act on a value flowing throug
 
 As a value flows through postfix operations, its valuation tracks division state continuously. Segmentation determines whether a fixed-level "bare" operation acts on a partition or independently within each segment. Atomization determines the units indexed, sorted, shuffled, rotated, blocked, or selected by a resequence. These operations have the fixed division behavior defined below; they do not accept division options.
 
+For a postfix operation, the value on the left is its **subject** and an explicit value on the right is its **postfix argument**. A postfix argument is a primary unless the operation explicitly permits a full expression, as piecewise markers do. The subject is evaluated first; a nonliteral postfix argument is then evaluated with the completed subject as its implicit input. The operation consumes the subject and the selected argument representatives. This is different from a value-based binary operator: its left and right operands are both evaluated against the binary expression's incoming input, and the completed left operand does not become the right operand's implicit input.
+
+Function application and all postfix operations have the same tight precedence and associate left to right. For example, `x#I5` parses as `(x#I)5`: `I` is the blocking argument and `5` subsequently scales the operation result. To use `I5` as one compound argument, group it with the segmentation-transparent `{…}` operator, as in `x#{I5}`.
+
+Unless stated otherwise, scalar expressions used as postfix arguments may have any value resolution. The operation reads them at its declared read level, and the global representative-read policy governs any representative collapse. Each argument contract defines its own numeric validity rules.
+
 ### Sort keys
 
-`!k` sorts ascending by key `k`. `'` flips to descending: `!k'` sorts descending. Multi-letter sort-key distribution (e.g. `!ab` meaning `!a!b`) is _not_ supported — each sort is a separate `!k`.
+`!k` sorts ascending by key `k`. `'` flips to descending: `!k'` sorts descending. Its postfix argument `k` must be a scalar primary. Multi-letter sort-key distribution (e.g. `!ab` meaning `!a!b`) is _not_ supported — each sort is a separate `!k`.
 
 A key `k` is one of:
 
@@ -388,13 +433,13 @@ A key `k` is one of:
 - `!{expr}` — an expression whose evaluation against the left operand produces the sort key.
 - `![expr]` — same, but using `[]` segmentation behavior for the evaluation.
 - `!(expr)` — same, but using `()` segmentation behavior.
-- `!I` / `!I'` — sort by the present representative values of the partition's atoms, ascending / descending. This relies on `I` being the identity function in the Color domain; in other domains, the corresponding identity function (if any) plays this role.
+- `!I` / `!I'` — on a scalar subject, sort by the present representative values of the partition's atoms, ascending / descending. This relies on `I` being the identity function in the Color domain; in other domains, the corresponding identity function (if any) plays this role. It is invalid on a vector subject.
 
-When the right argument is a grouped expression (`{…}`, `[…]`, `(…)`), the inside is evaluated against the left operand. An empty input reference inside the grouping (see _Empty input_) resolves to that left operand.
+The key is evaluated against the completed subject. When it is a grouped expression (`{…}`, `[…]`, `(…)`), an empty input reference inside the grouping (see _Empty input_) resolves to that subject.
 
-The sort-key value itself must be scalar and provide one representative key per atom in the operand partition. If the key value has finer resolution than atom-resolved, the representative-read policy for atoms applies. The key's own array division is otherwise ignored — only its representative atom values matter. Vector values cannot be used as keys; vectors have no canonical coord ordering, so lexicographic vector sorts are not a concept in Iris.
+The sort-key value must be read-compatible at the atom read level: it provides one corresponding scalar-bearing atom for every atom in the subject partition. If the key value has finer resolution than atom-resolved, the global representative-read policy applies. The key's deeper array division is otherwise ignored — only its representative atom values matter. Vector values cannot be used as keys; vectors have no canonical coord ordering, so lexicographic vector sorts are not a concept in Iris.
 
-Every representative key used by the sort must be non-`nan`. If any key is `nan`, sorting fails before any atoms are reordered or tie segments are formed. This error is unconditional and is not affected by the NaN-output policy. If the compiler can prove that a sort key will be `nan`, compilation fails; otherwise the emitted program checks the keys at runtime.
+Every representative key used by the sort must be non-`nan`; positive and negative infinity are allowed and sort according to IEEE ordering. If any key is `nan`, sorting fails before any atoms are reordered or tie segments are formed. This error is unconditional and is not affected by the NaN-output policy. If the compiler can prove that a sort key will be `nan`, compilation fails; otherwise the emitted program checks the keys at runtime.
 
 Sorting has fixed division behavior: it stably sorts atoms independently within each segment. Ties preserve pre-existing atom order. After sorting by `k`, each pre-existing segment is further subdivided into `k`-tie segments. `!` does not accept `item` or `scope` options.
 
@@ -408,7 +453,7 @@ Three operations are **bare** (no `!` prefix) and apply per-segment by default:
 
 - `` (empty string) — identity (preserve current order). Note this is also the empty-input reference (see _Empty input_); context disambiguates.
 - `@` — reverse current order.
-- `~` — random permutation (uses the RNG). Accepts an explicit call-site id option: e.g. `~:;1:`.
+- `~` — random permutation (uses the RNG). Accepts an explicit integer-literal call-site id option: e.g. `~:;1:`.
 
 Stable sorts and `~` both respect segment boundaries when applied per-segment.
 
@@ -421,13 +466,17 @@ Stable sorts and `~` both respect segment boundaries when applied per-segment.
 - `$n` — strided blocks: in Python notation, `order[0::n]`, `order[1::n]`, …, `order[n-1::n]`, concatenated.
 - `$/n` — same as `$` followed by the partition's atom count divided by `n`.
 
-In all of them, the partition's atom count must be divisible by `n`.
+In these forms, `n` may be a positive integer literal or a scalar primary. A nonliteral primary is evaluated against the completed subject and is partition-read. Its representative runtime float must be finite, positive, exactly integral, and representable by `count_dtype`; otherwise the operation fails. In all forms, the partition's atom count must be divisible by the resolved `n`.
 
 **Intergroup** variants combine blocking with an atomizing operation over the block list: `#~n` ≡ `#n[(~)]` (block then shuffle blocks); `#@n` ≡ `#n[(@)]` (block then reverse blocks); same for `$`.
 
+The intergroup variants accept the same literal or primary `n`, evaluated and validated in the same way.
+
 ### Rotation
 
-`^n` **rotates** left by integer `n`. `^m/n` and `^.f` rotate by ratio (must resolve to an integer index — see _Piecewise_ for the same exact-integer rule on fractional indices). Postfix-negating the number using `'` reverses direction: `^3'` rotates right by 3.
+`^n` **rotates** left by integer literal `n`. `^m/n` and `^.f` use a ratio literal; postfix-negating the literal using `'` reverses direction. The postfix argument may instead be any scalar primary. A nonliteral primary is evaluated against the completed subject, is partition-read, and is always interpreted as a ratio of the partition's atom count, regardless of whether its runtime value happens to be integral.
+
+For a nonempty partition containing `N` atoms, an integer-literal amount is reduced modulo `N` without using the inexact-index policy. For a ratio `q`, rotation computes `(q × N) mod N`, then applies the inexact-index policy and Python ties-to-even rounding. A rounded result equal to `N` is normalized back to `0`. Ratios of any finite magnitude are accepted, so values outside `[−1, 1]` wrap repeatedly. An empty partition is unchanged.
 
 Rotation resets segmentation to one segment spanning the partition. (Per-segment rotation is achieved with `(^…)`.)
 
@@ -439,15 +488,19 @@ Iris has a **piecewise** construct, used as the body of any of the four grouping
 expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
 ```
 
-with `k + 1` slots separated by `k` numeric markers. Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` and ending at atom index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot ends at the end of the partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
+with `k + 1` slots separated by `k` markers. Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` and ending at atom index `n_(i+1)` (exclusive). The first slot's beginning index is 0 and the trailing slot ends at the end of the partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
 
-Markers, as numerical values, must be strictly increasing along the chain. After this op, segmentation is exactly the atom slices defined by the markers (see _Grouping operators_ for which grouping retains this and which converts it).
+Each marker may be one of the literal forms below or a scalar expression. Every nonliteral marker expression is evaluated independently against the same completed pre-piecewise subject, before any slot body is evaluated. Marker expressions are partition-read; the global representative-read policy governs representative collapse.
 
-A marker may be:
+A literal marker may be:
 
 - An integer (absolute index).
-- A ratio `m/n` ∈ (0, 1) or decimal `.f` ∈ (0, 1). The ratio resolves to `ratio × partition_atom_count`, which must be an integer exactly; otherwise it is an error.
+- A ratio `m/n` ∈ (0, 1) or decimal `.f` ∈ (0, 1). The ratio resolves to `ratio × partition_atom_count` and uses the inexact-index policy.
 - A `'`-negated integer (complement: `partition_atom_count − n`), e.g. `3'`.
+
+A nonliteral marker is always interpreted as a floating-point ratio of the partition atom count. Ratio markers use the inexact-index policy when their product with the count is not integral. Every resolved boundary is then clamped to `[0, partition_atom_count]`.
+
+The final resolved boundaries must be nondecreasing. A decrease is unconditionally invalid: compilation fails when it is statically provable, and otherwise evaluation fails at runtime. Equal adjacent boundaries are valid and make the intervening slot empty. After the operation, segmentation is exactly the possibly empty atom slices defined by the resolved boundaries (see _Grouping operators_ for which grouping retains this and which converts it).
 
 A slot may be empty — by the empty-input rule (see _Empty input_) the empty slot is just the input value flowing through unchanged.
 
@@ -469,24 +522,29 @@ A **resequence** body produces a new array from an existing one by selecting ato
 Body terms (comma-separated):
 
 - Integer index: `0`, `3`, `1'` (last). Negative-style indexing via `'`-negation.
-- Fractional index: `1/2`, `.5` — the index is `ratio × input_atom_count`, which must be an integer exactly. (No rounding or truncation: a non-integer is an error.)
-- Slice: `start:stop` (Python semantics, stop exclusive). Either endpoint optional. Endpoints may be integer, fractional (with the same exact-integer requirement), or `'`-negated.
+- Fractional index: `1/2`, `.5` — the index is `ratio × input_atom_count` and uses the inexact-index policy.
+- Dynamic index: any scalar primary in place of an integer or fractional literal. It is always interpreted as a floating-point ratio, is evaluated against the completed resequence subject, and is partition-read in the grouping's current division. Thus `(reseq)` reads independently from the current partitions promoted from the input segments.
+- Slice: `start:stop` (Python semantics, stop exclusive). Either endpoint is optional. An endpoint may be integer, fractional, `'`-negated, or a scalar primary. A nonliteral endpoint is always interpreted as a floating-point ratio. Ratio endpoints use the inexact-index policy, after which all endpoints are clamped to `[0, input_atom_count]`.
 - `*` — random index, with replacement. Each `*` is an independent uniform draw.
 - `+` — random index, drawn without replacement from the complementary pool: the set `[0, input_atom_count)` minus the indices that are _explicitly_ picked by integer, fractional, or slice terms elsewhere in the body. The random `*` terms do not constrain the pool (they are themselves random and may collide with `+` draws or each other). If there are `k` `+` terms, the collection of all `+` results together is a uniform random sample without replacement of size `k` from the complementary pool.
 
+Every nonliteral index or endpoint primary is evaluated against the same completed resequence subject before selection begins. Its argument result must be read-compatible with the subject's current partitions, and the global representative-read policy governs representative collapse.
+
+After literal interpretation, ratio resolution, and inexact-index handling, every point index must lie in `[0, input_atom_count − 1]`; otherwise evaluation fails. Point indices are never clamped. On an empty selection scope no point index is valid.
+
 Repetition is permitted (`1,1,1`). Atoms not referenced are dropped. The output atom count need not match the input atom count. Length-changing resequences in generators are subject to the backward-deduction requirement in _`compile_generator`_.
 
-In strict reordering contexts (see the _`compile_permuter`_ subsection of _Compilation APIs_), the complete program must be provably equivalent to a permutation of the array's entries.
+In a permuter context (see the _`compile_permuter`_ subsection of _Compilation APIs_), the complete program must produce a permutation of the array's entries on every successful call. Emitted runtime validation may establish this guarantee.
 
 Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1,3;1/2;]` is not allowed but `[[2,1,3];1/2;]` is.
 
-A resequence can get a call-site id override option: `[0,+,+]:;2:`.
+A resequence can get an integer-literal call-site id override option: `[0,+,+]:;2:`.
 
 Disambiguation: `[X]` and `(X)` always parse as a wrapper around an expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` distinguishes them from any expression).
 
 ### Chain operators
 
-- `\` joins **units** into **terms** (higher precedence; sequential apply).
+- `\` joins **unit terms** into **terms** (higher precedence; sequential apply).
 - `\\` joins **unit expressions** into **expressions** (lower precedence; sequential apply across full unit expressions).
 
 Both reset segmentation. See _Operator precedence_ for the full precedence ladder relative to binary value-based operators.
@@ -645,22 +703,25 @@ Note that the value of the argument(s) passed in to a helper function retains it
 
 ## Expression syntax
 
-Iris source is built up from **units**, **terms**, and **expressions** using two chain operators. There is one expression flavor. Every expression receives an implicit input and produces an array value.
+Iris source is built up from **primaries**, **unit terms**, **terms**, **unit expressions**, and **expressions** using two chain operators. There is one expression flavor. Every expression receives an implicit input and produces an array value.
 
-- A **unit** is a juxtaposed sequence of components. It starts with the implicit input unless its first component independently produces replacement values, as a number literal, helper value, or 0-ary function does. Each component after the first consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, and grouping operators can participate according to their syntax.
-- A **term** is one or more `\`-joined units. The output of each unit becomes the input of the next.
+- A **primary** is one restricted, self-delimiting value form usable as a postfix argument. It is one of: a number literal; a helper value; a coord extractor; one complete built-in or helper-function token group, including any options; or one of the four grouping-operator forms `{…}`, `[…]`, `(…)`, and `[(…)]`. Any primary may carry one or more trailing negation markers.
+- A **unit term** is a juxtaposed sequence of application components. It starts with the implicit input unless its first component independently produces replacement values; a leading number literal's constant-versus-scaling role additionally depends on whether the unit term has an application predecessor in the same term. Each subsequent component consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, grouping operators, and postfix operations with their argument primaries can participate according to their syntax. Function application and postfix operations have equal precedence and associate left to right within the unit term.
+- A **term** is one or more `\`-joined unit terms. The output of each unit term becomes the input of the next. A number literal beginning a later unit term in the same term has an application predecessor and therefore scales that input; see _Number literals as constants and scaling_.
 - A **unit expression** is one or more terms joined by binary value-based operators. Each operand expression receives the input available at its position.
 - An **expression** is one or more `\\`-joined unit expressions. The output of each unit expression becomes the input of the next.
 - A **compound expression** is an expression optionally preceded by helper definitions. Multiple compound expressions may occupy the slots of a piecewise body.
 
 A grouped expression consumes the value immediately to the grouping's left when one is written and otherwise consumes its enclosing expression's implicit input. At the top level, the compilation mode supplies that input. Consequently there is only one expression context.
 
+The operands of a value-based binary operator branch from the same incoming input. The completed left operand is not supplied as the right operand's implicit input. In contrast, a nonliteral postfix argument is evaluated after its subject and receives that completed subject as its implicit input.
+
 ### Operator precedence
 
 The full precedence ladder under regular expression contexts (e.g. function-option-specification context is excluded), high → low:
 
 ```
-function juxtaposition / postfix-ops    (within a unit)
+function juxtaposition / postfix-ops    (within a unit term; equal precedence, left-associative)
 \                                       (term-level chain)
 **                                      (right-associative)
 * / // %
@@ -677,8 +738,8 @@ Within the binary value-based operator block: all are left-associative except `*
 
 To reiterate in another way: the chain operators `\` and `\\` bracket the binary operators on both sides:
 
-- `\` is tighter than every binary value-based operator. Units are first joined by `\` into terms; the binary operators then combine terms into unit-expressions. So in `A \ B + C \ D`, the term `A \ B` and the term `C \ D` are formed first, and `+` then combines them into a unit-expression.
-- `\\` is looser than every binary value-based operator. Binary operators first combine terms into unit-expressions; `\\` then chains those unit-expressions.
+- `\` is tighter than every binary value-based operator. Unit terms are first joined by `\` into terms; the binary operators then combine terms into unit expressions. So in `A \ B + C \ D`, the term `A \ B` and the term `C \ D` are formed first, and `+` then combines them into a unit expression.
+- `\\` is looser than every binary value-based operator. Binary operators first combine terms into unit expressions; `\\` then chains those unit expressions.
 
 Grouping overrides this precedence as usual.
 
@@ -692,9 +753,9 @@ Signature of returned function: `(length: int, rng_key: int) → vector_array`.
 
 The source is generative. Compilation supplies its top-level expression with a virtual vector array whose every coord in the active vector space's base coord system is `nan`. The caller's `length` is the requested output length; it is not necessarily the length of this virtual input.
 
-Length is target-driven. The compiler propagates length relations and divisibility constraints backward from the requested output, determining the required virtual-input length and computing `length_base` as their LCM. Relevant constraints include blocking, stride, concatenation, piecewise branches, and length-changing resequencing. The caller's `length` must be a multiple of `length_base`; the function checks this on entry.
+Length is target-driven. The compiler propagates statically known length relations and divisibility constraints backward from the requested output, determining the required virtual-input length and computing `length_base` as their LCM. Relevant static constraints include literal-argument blocking and stride, concatenation, piecewise branches, and length-changing resequencing. The caller's `length` must be a multiple of `length_base`; the function checks this on entry. Value-dependent divisibility constraints cannot contribute to this static LCM and are checked within their current partitions at runtime.
 
-Generator compilation is valid only when the requested output length uniquely determines the virtual-input length as a symbolic function of that output length, and when every permitted runtime evaluation from that input length is guaranteed to produce the requested output length. Divisibility constraints are permitted. Intermediate division-unit counts and boundaries need not be known at compile time when they do not make the input length or guaranteed output length ambiguous.
+Generator compilation is valid only when the requested output length uniquely determines the virtual-input length as a symbolic function of that output length, and when every permitted runtime evaluation from that input length is guaranteed to produce the requested output length. Dynamic blocking, rotation, and piecewise boundaries are allowed when this condition continues to hold. A runtime-dependent resequence or other length-changing construct is rejected when its requested output length does not uniquely determine the virtual-input length. Divisibility constraints are permitted and may be checked at runtime. Intermediate division-unit counts and boundaries need not be known at compile time when they do not make the input length or guaranteed output length ambiguous.
 
 For example, `something[(:0.5,)]` is generally invalid in a generator. The `[(…)]` grouping turns the current segments into atoms, `:0.5` retains the first half of those segment-atoms, and the selected atoms then expand back into their carried entries. The requested final entry count does not determine how many entries were carried by the discarded segments, so it does not uniquely determine the input length. The construct is valid only if earlier static structure removes that ambiguity. The same source may still be valid as a transformer, where concrete input division flows forward.
 
@@ -708,9 +769,9 @@ Signature of returned function: `(input_array: vector_array, rng_key: int) → v
 
 Compilation supplies the caller's vector array as the top-level expression's input. An empty-input reference at the top resolves directly to that array.
 
-Length is forward-facing: the concrete input length determines the start, and operations propagate length forward. Length-changing operations, including concatenation, length-changing piecewise branches, and length-changing resequencing, are allowed; their output length is computed from the input. The only divisibility constraints are those imposed by operations that read divided segments of the input (e.g. `#/3` requires input length divisible by 3).
+Length is forward-facing: the concrete input length determines the start, and operations propagate length forward. Length-changing operations, including concatenation, length-changing piecewise branches, and length-changing resequencing, are allowed; their output length is computed from the input and may itself depend on runtime argument values. Divisibility constraints are imposed by operations that read divided segments of the input (e.g. `#/3` requires input length divisible by 3). Statically known constraints contribute to `input_length_base`; value-dependent constraints are checked at runtime.
 
-Compiled-function metadata: `f.input_length_base : int` (LCM of input-side divisibility constraints; `1` if there are none).
+Compiled-function metadata: `f.input_length_base : int` (LCM of statically known input-side divisibility constraints; `1` if there are none).
 
 A transformer source does not have to be wrapped in a top-level vector-space wrap. If no top-level wrap is given, the input vector array's vector space is used for the output.
 
@@ -720,11 +781,13 @@ Signature of returned function: `(input_array: vector_array, rng_key: int) → i
 
 Returns an integer index array `idx` of length `N` (input length) such that the equivalent transformer would produce `arr[idx]` for any input `arr`. The input array itself is required (not just its length) because sort-key reorder ops read coord values from the input to determine the resulting permutation.
 
-The semantic pass enforces compile-time permutation purity: the source must be derivable to a permutation of the input array's entries only. Operations and constructs that change vector values (coord assignment anywhere), change array length (concatenation, length-changing piecewise, length-changing resequencing), duplicate or drop entries, or otherwise produce new values rather than reorder existing entries (for example, 1-ary functions used as transforms) are rejected.
+The semantic pass enforces **unchanged-entry provenance**: every candidate output entry must be an unchanged reference to some input entry. Intermediate operations may duplicate, omit, concatenate, or reorder those references and may change candidate length. Operations and constructs that change vector values or produce new values rather than input-entry references (for example, coord assignment or a 1-ary function used as a transform) are rejected except in argument positions whose results affect only the candidate index calculation. The final candidate is validated as described below.
 
-Value-producing constructs are still allowed in positions where they only contribute keys (e.g. inside `!{…}` sort keys), since the surrounding `!` reorders rather than transforms.
+Value-producing constructs are still allowed in such argument positions, including sort keys and dynamic reorder arguments, because their results determine the candidate index calculation rather than replacing or modifying the referenced input entries.
 
-A resequence is locally permutation-pure iff, for an input selection scope containing `N` atoms, its output also contains `N` atoms, every term resolves to a distinct integer in `[0, N)`, and no `*` (random-with-replacement) appears. `+` (random-without-replacement) terms count toward the output count; `+,+,…,+` with `N` terms is a permutation. Fractional and slice terms are accepted when they resolve (at compile time if the count is known, otherwise at runtime) to a permutation: e.g. `(.4:.6,:.4,.6:)` is a valid per-segment permutation. Inside `[(…)]`, such a permutation moves multi-entry atoms as indivisible units, so selecting every atom exactly once still selects every carried array entry exactly once.
+A resequence is locally permutation-pure iff, for an input selection scope containing `N` atoms, its output also contains `N` atoms and every resolved index is a distinct integer in `[0, N)`. `+` (random-without-replacement) terms count toward the output count; `+,+,…,+` with `N` terms is a permutation. A `*` term prevents static proof because it draws with replacement, but does not by itself prevent compilation when runtime validation is available. Fractional, dynamic, and slice terms are accepted when they can be evaluated as a candidate permutation: e.g. `(.4:.6,:.4,.6:)` is a valid per-segment permutation. Inside `[(…)]`, a valid permutation moves multi-entry atoms as indivisible units, so selecting every atom exactly once still selects every carried array entry exactly once.
+
+A compile-time permutation proof permits omission of runtime permutation validation. Otherwise the emitted permuter computes a candidate index array and, before returning, validates that its length is exactly `N`, every index lies in `[0, N)`, and every index occurs exactly once. A failed validation raises a runtime error. Thus every successful `compile_permuter` call returns a genuine permutation.
 
 The vector-space wrap is optional for permutation-only sources whose operations never read a coord value (e.g. just `~`, `@`, `^3`).
 
@@ -732,7 +795,7 @@ The vector-space wrap is optional for permutation-only sources whose operations 
 
 Takes Iris source and returns the set of valid classifications drawn from `{Generator, Transformer, Permuter}`. It accepts the compile-time settings relevant to those classifications, with the same defaults as the compile entry points.
 
-Generator and Transformer are tested independently and may both be present. They still represent fundamentally different compilation: Generator validity uses backward length deduction and an all-`nan` virtual input, while Transformer validity uses forward length propagation from a caller-supplied input. Permuter applies the additional permutation-purity rules to transformer semantics; therefore Permuter implies Transformer, although `compile_permuter` still requires Permuter specifically.
+Generator and Transformer are tested independently and may both be present. They still represent fundamentally different compilation: Generator validity uses backward length deduction and an all-`nan` virtual input, while Transformer validity uses forward length propagation from a caller-supplied input. Permuter applies unchanged-entry provenance and final-permutation validation to transformer semantics; therefore Permuter implies Transformer, although `compile_permuter` still requires Permuter specifically.
 
 ### Length propagation summary
 
@@ -751,13 +814,23 @@ Each compiled function has two dtypes set at code-generation time:
 
 These are not runtime arguments; choosing `float32`/`int32` produces a different compiled function.
 
-### Representative-read parameters
+### Inexact-index policy
 
-Each compile entry point accepts compile-time representative-read policy settings for the array, partition, segment, and atom levels. Each setting is one of `allow`, `warn`, `error`, or `strict`, with the behavior defined in _Representative reads_. These settings control emitted validation but are not arguments of the compiled function.
+Each compile entry point accepts one global **inexact-index policy**, `inexact_index_policy`, controlling proportional rotation amounts, piecewise markers, resequence point indices, and resequence slice endpoints whose resolved floating-point position is not exactly integral. The setting is one of:
+
+- `allow` — apply Python ties-to-even rounding without a diagnostic.
+- `warn` — emit a warning, then apply Python ties-to-even rounding.
+- `error` — fail instead of using a rounded index.
+
+The default is `allow`. If non-integrality is provable at compile time, `warn` warns during compilation and `error` rejects compilation. Otherwise the emitted program performs the corresponding runtime check. Operation-specific modulo, clamping, and bounds rules are applied in the order stated by the operation. This policy does not govern block or stride arguments, which always require exact positive integers, or unconditional failures such as `nan`, infinity, `count_dtype` overflow, and absence of a required representative.
+
+### Representative-read parameter
+
+Each compile entry point accepts one global compile-time `representative_read_policy` setting. It is one of `allow`, `warn`, `error`, or `strict`, with the behavior defined in _Representative reads_, and applies to all representative reads at every division level. It controls emitted validation but is not an argument of the compiled function.
 
 ### NaN-output policy
 
-The compile-time configuration for `compile_generator` and `compile_transformer` includes the NaN-output policy defined in _NaN values and output policy_. The policy controls compile-time diagnostics and emitted output validation; it is not an argument of the compiled function. `compile_permuter` returns indices rather than vector values and therefore has no NaN-output check, but its sort keys remain subject to the unconditional `nan` error in _Sort keys_.
+The compile-time configuration for `compile_generator` and `compile_transformer` includes the NaN-output policy defined in _NaN values and output policy_. The policy controls compile-time diagnostics and emitted output validation; it is not an argument of the compiled function. `compile_permuter` returns indices rather than vector values and therefore has no NaN-output check, but its sort keys remain subject to the unconditional `nan` prohibition in _Sort keys_.
 
 ## RNG
 
@@ -800,7 +873,7 @@ A domain supplies:
 - A set of **vector spaces**, each with a name (used in the `name<…>` wrap syntax).
 - For each vector space, one or more **coord systems** with their coord-name tuples.
 - Cross-coord-system **mappings** within each vector space, and cross-vector-space mappings between base coord systems.
-- A **function registry**: the assignments of capital letters to functions, with each function's arity, semantic options, supported division options and defaults, and classification (componentwise, vector-native, or non-local).
+- A **function registry**: the assignments of capital letters to functions, with each function's arity, semantic-option contracts, supported division options and defaults, and classification (componentwise, vector-native, or non-local). Each semantic-option contract states its default and value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which it reads that expression.
 - A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`. The array-division behavior of each of these operators is part of its definition here. Concatenation (`++`) is defined by the core.
 - Implementations of the random primitive distributions (`R`, `U`, `Z`, `B`) — the RNG _mechanism_ is core, but which distributions are exposed and how they map output bytes to values is domain.
 
@@ -871,6 +944,8 @@ The division-option families and defaults are:
 
 For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values correspond to segments, `R:;id;item=2:` samples once per segment, `I:;;item=1:` applies identity to each atom representative and broadcasts it within that atom, and `C:;;item=1,scope=2:` counts atoms independently in each segment. Sorting remains fixed and accepts no division options.
 
+Every Color-domain semantic option accepts either a number literal or a delimiter-free scalar expression and is read at the function's item level, unless its table entry states a stronger restriction. The expression is evaluated against the function's pre-call subject as defined in _Surface syntax_. The global representative-read policy applies. Option ranges and exceptional values are checked at compile time when statically known and otherwise at runtime.
+
 0-ary functions:
 
 | Symbol    | Semantics                                                                                                                                                          |
@@ -881,7 +956,7 @@ For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values corres
 | `R:;id:`  | Independent uniform samples on `[0, 1)`, one per item and broadcast within it. `;id` pins the RNG stream.                                                          |
 | `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per item and broadcast within it (rejection sampling on `[0, 1)`, then scaled and shifted).                          |
 | `Z:;id:`  | Independent standard-normal samples, one per item and broadcast within it.                                                                                         |
-| `B:p;id:` | Independent Bernoulli samples with success probability `p` (default `0.5`), one per item and broadcast within it.                                                  |
+| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per item and broadcast within it.                                   |
 
 1-ary functions, identity:
 
@@ -901,7 +976,7 @@ For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values corres
 
 | Symbol                      | Semantics                                                                           |
 | --------------------------- | ----------------------------------------------------------------------------------- |
-| `X:octaves,persistence;id:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. |
+| `X:octaves,persistence;id:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. `octaves` must resolve to a finite, positive, exact integer representable by `count_dtype`; it need not be static. |
 | `F:alpha;id:`               | FFT / spectral noise with spectral exponent `alpha`.                                |
 
 1-ary functions, shaping:
