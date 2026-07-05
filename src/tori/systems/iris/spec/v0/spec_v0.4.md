@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
 version: 0.4
-status: draft
+status: stable
 ---
 
 # Iris Language Specification
@@ -207,29 +207,29 @@ When operations do not care about segmentation or atomization, use `{…}` by de
 
 Ordinary operations leave partitioning alone and act on the current atoms within each partition, using segmentation when relevant. The full table:
 
-| Construct                                                                     | Effect on division                                                                              |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                          |
-| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved              |
-| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                           |
-| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                       |
-| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                 |
-| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments      |
-| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                   |
-| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                                                      |
-| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                                                      |
-| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                                                      |
-| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry; output atoms expand as segments                       |
-| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                |
-| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved            |
-| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition            |
-| `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                                       |
-| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                                       |
+| Construct                                                                     | Effect on division                                                                                                  |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                                              |
+| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                  |
+| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                                               |
+| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                                           |
+| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                                     |
+| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments                          |
+| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                                       |
+| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                                                                          |
+| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                                                                          |
+| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                                                                          |
+| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry; output atoms expand as segments                                           |
+| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                                    |
+| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved                                |
+| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition                                |
+| `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                                                           |
+| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                                                           |
 | `++` (concatenation)                                                          | within each input partition, appends the right operand result after the left; result partition boundaries preserved |
-| Function application (postfix function on a value)                            | preserves division; generated or selected values are broadcast within their item or scope units |
-| Coord extractor (postfix coord letter)                                        | TODO                                                                                            |
-| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | TODO                                                                                            |
-| `[(expr)]` atomizing grouping                                                 | atomizes current segments; body result expands each output atom as one segment                  |
+| Function application (postfix function on a value)                            | preserves division; generated or selected values are broadcast within their item or scope units                     |
+| Coord extractor (postfix coord letter)                                        | TODO                                                                                                                |
+| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | TODO                                                                                                                |
+| `[(expr)]` atomizing grouping                                                 | atomizes current segments; body result expands each output atom as one segment                                      |
 
 Segmentation is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
@@ -587,13 +587,13 @@ When a ramp scope contains only one atom-level item, its item count is 1. The st
 
 ### What can go inside each grouping
 
-| Body form                                     | `{…}` | `[…]` | `(…)` | `[(…)]` |
-| --------------------------------------------- | ----- | ----- | ----- | ------- |
-| Expression                                    | ✓     | ✓     | ✓     | ✓       |
-| Piecewise body                                | ✓     | ✓     | ✓     | ✓       |
-| Coord assignment                              | ✓     | ✓     | ✓     | ✓       |
-| Helper definitions (prefix-only, before body) | ✓     | ✓     | ✓     | ✓       |
-| Resequencing                                  | —     | ✓     | ✓     | ✓       |
+| Body form                                     | `{…}`                                                                 | `[…]`                                                                 | `(…)`                                                                 | `[(…)]`                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Expression                                    | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
+| Piecewise body                                | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
+| Coord assignment                              | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
+| Helper definitions (prefix-only, before body) | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
+| Resequencing                                  | —                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
 | Empty body                                    | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies |
 
 A single grouping body cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{F G}`. A grouping may still start with helper definitions before either kind of body.
@@ -960,7 +960,7 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 | `R:;id:`  | Independent uniform samples on `[0, 1)`, one per item and broadcast within it. `;id` pins the RNG stream.                                                          |
 | `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per item and broadcast within it (rejection sampling on `[0, 1)`, then scaled and shifted).                          |
 | `Z:;id:`  | Independent standard-normal samples, one per item and broadcast within it.                                                                                         |
-| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per item and broadcast within it.                                   |
+| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per item and broadcast within it.                                      |
 
 1-ary functions, identity:
 
@@ -978,24 +978,24 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 
 1-ary functions, noises — semantics intentionally underspecified within these contracts:
 
-| Symbol                      | Semantics                                                                           |
-| --------------------------- | ----------------------------------------------------------------------------------- |
+| Symbol                      | Semantics                                                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `X:octaves,persistence;id:` | Simplex / fBm noise, optionally combined across octaves with the given persistence. `octaves` must resolve to a finite, positive, exact integer representable by `count_dtype`; it need not be static. |
-| `F:alpha;id:`               | FFT / spectral noise with spectral exponent `alpha`.                                |
+| `F:alpha;id:`               | FFT / spectral noise with spectral exponent `alpha`.                                                                                                                                                   |
 
 1-ary functions, shaping:
 
-| Symbol | Semantics                                         |
-| ------ | ------------------------------------------------- |
-| `A`    | Absolute value: `\|x\|`.                          |
-| `E`    | `exp(x)`.                                         |
-| `L`    | `log(x)`.                                         |
+| Symbol | Semantics                                           |
+| ------ | --------------------------------------------------- |
+| `A`    | Absolute value: `\|x\|`.                            |
+| `E`    | `exp(x)`.                                           |
+| `L`    | `log(x)`.                                           |
 | `G`    | Gate: `1` if `x ≥ 0` else `0`; `nan` maps to `nan`. |
-| `T:a:` | Translation: `x + a`. `a` is required.            |
-| `Y`    | Negate: `−x`.                                     |
-| `V`    | One-minus: `1 − x`.                               |
-| `H`    | Half: `0.5 x + 0.5` (maps `[−1, 1]` to `[0, 1]`). |
-| `D`    | Double: `2 x − 1` (maps `[0, 1]` to `[−1, 1]`).   |
+| `T:a:` | Translation: `x + a`. `a` is required.              |
+| `Y`    | Negate: `−x`.                                       |
+| `V`    | One-minus: `1 − x`.                                 |
+| `H`    | Half: `0.5 x + 0.5` (maps `[−1, 1]` to `[0, 1]`).   |
+| `D`    | Double: `2 x − 1` (maps `[0, 1]` to `[−1, 1]`).     |
 
 1-ary functions, non-local:
 
@@ -1013,18 +1013,18 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 
 Now binary value-based operators. All apply entry by entry across operand arrays except `++` (concatenation, which joins arrays end-to-end within each input partition). Precedence ladder is in the _Operator precedence_ subsection; semantics:
 
-| Symbol | Semantics                           | Notes                                                                                                                                                                                                  |
-| ------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `**`   | Exponentiation (float power).       | Right-associative.                                                                                                                                                                                     |
-| `*`    | Multiplication.                     |                                                                                                                                                                                                        |
-| `/`    | Division (float).                   |                                                                                                                                                                                                        |
-| `//`   | Floor division (still float-typed). |                                                                                                                                                                                                        |
-| `%`    | Remainder (Python semantics).       |                                                                                                                                                                                                        |
-| `+`    | Addition.                           |                                                                                                                                                                                                        |
-| `-`    | Subtraction.                        | Strictly binary; no unary `−` exists.                                                                                                                                                                  |
-| `&`    | Elementwise minimum.                | Tighter than `\|`; `nan` in either operand produces `nan`.                                                                                                                                             |
-| `\|`   | Elementwise maximum.                | `nan` in either operand produces `nan`.                                                                                                                                                                |
-| `++`   | Partition-local array concatenation. | Lowest precedence; joins separately defined partitions within each input partition. See _Concatenation_.                                                                                              |
+| Symbol | Semantics                            | Notes                                                                                                    |
+| ------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `**`   | Exponentiation (float power).        | Right-associative.                                                                                       |
+| `*`    | Multiplication.                      |                                                                                                          |
+| `/`    | Division (float).                    |                                                                                                          |
+| `//`   | Floor division (still float-typed).  |                                                                                                          |
+| `%`    | Remainder (Python semantics).        |                                                                                                          |
+| `+`    | Addition.                            |                                                                                                          |
+| `-`    | Subtraction.                         | Strictly binary; no unary `−` exists.                                                                    |
+| `&`    | Elementwise minimum.                 | Tighter than `\|`; `nan` in either operand produces `nan`.                                               |
+| `\|`   | Elementwise maximum.                 | `nan` in either operand produces `nan`.                                                                  |
+| `++`   | Partition-local array concatenation. | Lowest precedence; joins separately defined partitions within each input partition. See _Concatenation_. |
 
 ### OK color space `ok<>`
 
