@@ -62,13 +62,13 @@ Within a coord-assignment block, a lowercase coord letter may be followed by one
 - Decimal: `.5` or `0.5` are both legal — the leading `0` is allowed but not required. Trailing `.` is illegal (`5.` is not a valid literal). Disallowing trailing `.` frees up `.` as a universal prefix for other syntaxes.
 - Fraction: `m/n` where `m` and `n` are integer-literal digit sequences. The `/` between two adjacent digit sequences binds at literal-parse precedence — tighter than any binary operator. Outside a literal context, `/` is the binary division operator.
 
-Fraction literals use IEEE floating-point division. A zero denominator is therefore permitted: `0/0` is `nan`, while a nonzero numerator over `0` is infinite. These constant results participate in the compile-time `nan` analysis described below.
+Fraction literals use IEEE floating-point division. A zero denominator is therefore permitted: `0/0` is `nan`, while a nonzero numerator over `0` is infinite. These static results participate in the compile-time `nan` analysis described below.
 
 Negation of a number literal is by the postfix `'` marker (see below): `5'` is the literal −5, `1/2'` is the literal −0.5. The negation is a postfix operator, not part of the literal token.
 
 Convention: In any context where only values with absolute value in `(0, 1)` are admissible (piecewise markers, ratio rotations), dropping the leading `0` from a decimal is encouraged for visual neatness — `.5` reads more cleanly than `0.5` when only fractional values can occur. This is style, not enforcement.
 
-The dual role of number literals (as constants and as scaling functions) is covered in the _Number literals as constants and scaling_ section.
+The dual role of number literals (as value literals and scaling literals) is covered in the _Number literals as values and scaling_ section.
 
 ### Negation marker `'`
 
@@ -235,7 +235,7 @@ Segmentation is a property of the current state, not of the next operation. It d
 
 Except for `++`, the value-based binary operators have their array-division semantics fixed as part of their definitions in the domain registry rather than the language core; for the built-in Color domain they are tabulated in the _Color domain_ appendix. Concatenation has the core division behavior specified above.
 
-## Values, arguments, and resolution
+## Values, resolution, uniformity, and reads
 
 The term **value** means either a **vector** or a **scalar**. Every Iris expression produces an array value: an ordered array whose entries are values, together with the array's division.
 
@@ -247,50 +247,50 @@ Each Iris source construct argument position has an **argument contract**, which
 - the context, if any, against which the argument is evaluated;
 - whether its value must be present in source, statically known, or may be determined at runtime;
 - its value kind and operation-specific numeric interpretation;
-- its read level and representative-read behavior, when it is read from an array value;
+- its representative-read level and representative-read behavior, when it is read from an array value;
 - its valid range and compile-time or runtime validation.
 
 These properties are independent. For example, the `item` and `scope` contracts require integer literals, while a rotation amount may be a runtime-evaluated primary.
 
-### Value shape and resolution
+### Value shape, resolution, and uniformity
 
 Every expression has a **shape**. Shape has two compile-time axes:
 
 - **Value kind** — either vector or scalar.
-- **Value resolution** — the finest division level at which evaluation may produce independently determined values.
+- **Value resolution** — the value's guaranteed compile-time granularity: the coarsest division level at which the compiler guarantees uniform runtime values.
 
 Value resolutions are:
 
-- **Array-resolved** — one independently determined value for the array.
-- **Partition-resolved** — one independently determined value per partition.
-- **Segment-resolved** — one independently determined value per segment.
-- **Atom-resolved** — one independently determined value per atom.
-- **Entry-resolved** — one independently determined value per entry.
+- **Array-resolved** — guaranteed uniform across the array.
+- **Partition-resolved** — guaranteed uniform within every partition.
+- **Segment-resolved** — guaranteed uniform within every segment.
+- **Atom-resolved** — guaranteed uniform within every atom.
+- **Entry-resolved** — no nontrivial cross-entry uniformity is guaranteed.
 
-A **constant value** at a division level is a value determined once for each unit at that level and broadcast to all entries in that unit. Constant vectors and scalars may therefore be array-resolved, partition-resolved, segment-resolved, or atom-resolved.
+A concrete runtime array value is **L-uniform** when all entries within every division unit at level L have equal values. Its **uniformity level** is its actual runtime granularity: the coarsest level at which it is uniform. Uniformity may vary between executions of the same expression. For uniformity only, scalar equality is exact `value_dtype` equality with all `nan` values treated as equal to one another; vectors are compared coordinate by coordinate. This special `nan` equivalence does not make `nan` an ordered value or a valid sort key. Empty and one-entry units are vacuously uniform, but an empty unit still has no representative.
 
-Value resolution describes evaluation structure, not the equality of runtime results. An entry-resolved computation may happen to produce equal values for every entry in an atom, segment, partition, or array. Static resolution remains entry-resolved unless the compiler can prove a coarser resolution.
+Every runtime result of an L-resolved expression is L-uniform, but it may happen to be uniform at a coarser level. For example, an entry-resolved transformer input may be array-uniform on one invocation because that particular input contains the same value in every entry. This does not change the expression's compile-time resolution.
 
-A **static value** is a value whose numeric content is known at compile time. Static knowledge and value resolution are independent: an array-resolved random draw is not static, while a source literal is static regardless of the division units through which it is broadcast.
+A **static value** is a value whose numeric content is known at compile time. Static knowledge and resolution are independent: an array-resolved random draw is not static, while a source literal is static.
 
-Item counts at nested evaluation levels may not be known until runtime, but the value kind and value resolution of each expression after all helper-function expansions are known at compile time. Values retain the coarsest resolution the compiler can guarantee when combined or operated on. Values are freely broadcast in the vector dimension (scalars broadcast to each coordinate in the base coord system) and across contained division units (for example, a partition-resolved scalar can be used where a segment-resolved or atom-resolved scalar is needed within that partition). Operations derive their value kind and value resolution from the value they are attached to.
+Item counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-function expansions are known at compile time. Values retain the coarsest resolution the compiler can guarantee when combined or operated on. Values are freely broadcast in the vector dimension (scalars broadcast to each coordinate in the base coord system) and across contained division units (for example, a partition-resolved scalar can be used where a segment-resolved or atom-resolved scalar is needed within that partition). Operations derive their value kind and resolution from the value they are attached to.
 
 ### Representative reads
 
 Some operations require one specific value from an array, partition, segment, or atom. These operations use the division unit's **representative value**, defined as the value of its first entry in current array order. The representative of an entry is the entry's value itself.
 
-An argument slot's **read level** is the division level at which it consumes representative values. For example, a partition-read argument consumes one representative per current partition, while an atom-read sort key consumes one key representative per current atom. Reading a value whose resolution is coarser than the read level reuses or broadcasts that value; reading one at the same resolution consumes its naturally corresponding value. Reading a finer-resolved value performs a **representative collapse**: potentially distinct values are discarded in favor of the read unit's representative.
+An argument slot's **representative-read level**, usually shortened to **read level**, is the division level at which it consumes representative values. For example, a partition-read argument consumes one representative per current partition, while an atom-read sort key consumes one key representative per current atom. Reading a value whose resolution is coarser than the read level reuses or broadcasts that value; reading one at the same resolution consumes its naturally corresponding value. Reading a finer-resolved value performs a **representative collapse**: potentially distinct values are discarded in favor of the read unit's representative.
 
 A representative read always selects the first entry, but one global compiler-configured **representative-read policy** controls what validation surrounds every representative read at every division level and in every argument position. It has one of four values:
 
 - `allow` — select the representative without compile-time diagnostics or runtime validation.
-- `warn` — if equality is not statically guaranteed, emit a compile-time warning explaining that runtime inequality will warn. At runtime, validate the entries in every read unit; warn on an unequal unit, then continue using its representative.
-- `error` — if equality is not statically guaranteed, emit a compile-time warning explaining that runtime inequality will be an error. At runtime, validate the entries in every read unit and fail on an unequal unit.
-- `strict` — require the compiler to guarantee that every entry in each read unit equals its representative. If it cannot, compilation fails. No runtime validation is needed.
+- `warn` — if the value's resolution does not guarantee uniformity at the read level, emit a compile-time warning explaining that runtime nonuniformity will warn, then test the read units at runtime. Warn on a nonuniform unit and continue using its representative.
+- `error` — if the value's resolution does not guarantee uniformity at the read level, emit a compile-time warning explaining that runtime nonuniformity will be an error, then test the read units at runtime and fail on a nonuniform unit.
+- `strict` — require the value's resolution to guarantee uniformity at the read level. If it does not, compilation fails. No runtime validation is needed.
 
-The compile-time decision is conservative. For example, if an operation needs one scalar per segment and its argument is atom-resolved, equality within each segment is not guaranteed merely because a particular runtime input may happen to contain equal atom values. The `warn` and `error` policies still compile such a program and perform their respective runtime checks; `strict` rejects it unless some stronger static analysis proves equality.
+The compile-time decision is conservative. For example, if an operation needs one scalar per segment and its argument is atom-resolved, segment-uniformity is not guaranteed. The `warn` and `error` policies still compile such a program and test its actual segment-uniformity at runtime; `strict` rejects it. A particular runtime value may nevertheless be segment-uniform and pass the runtime check.
 
-Argument evaluation may be lazy: an implementation may compute only the representatives that can affect the result. Under `warn` or `error`, however, every value needed to validate equality within a read unit must be computed when equality is not statically guaranteed. Laziness must not change representative values, diagnostics, RNG identities, or any other observable result.
+Argument evaluation may be lazy: an implementation may compute only the representatives that can affect the result. Under `warn` or `error`, however, every value needed to test uniformity within a read unit must be computed when read-level uniformity is not guaranteed by the resolution. Laziness must not change representative values, diagnostics, RNG identities, or any other observable result.
 
 Resolution alone does not establish correspondence between an argument result and the subject it controls. An argument is **read-compatible** when it provides exactly one corresponding, nonempty result unit for every subject unit at its read level. A partition-read argument must provide one corresponding scalar-bearing result partition per subject partition; an item-read option must do the same per subject item; and an atom-read sort key must provide one corresponding scalar-bearing atom per subject atom. A required result unit may contain additional entries, which are handled by representative reads. A missing or empty required unit is an unconditional runtime error; if incompatibility is provable statically, compilation fails.
 
@@ -313,14 +313,16 @@ where:
 - `function` is the function name (a single capital, possibly with `.` prefix for user helpers).
 - `semantic-options` is a `,`-separated row of scalar option values defined individually by the function registry. An option value may be a literal or, when its registry entry permits, an expression containing none of the characters `:`, `,`, or `;`. Blank slots use registry-declared defaults or are disallowed by the function definition.
 - `call-site-identity` is an optional nonnegative integer literal overriding the identity used to fix RNG generation (see _RNG_). It is blank for calls that do not override their identity.
-- `division-options` is a `,`-separated row of named division settings. The currently defined names are `item` and `scope`.
+- `division-options` is a `,`-separated row of division-level values in the positional order declared by the function registry. The currently defined slots are `item` followed, where supported, by `scope`.
 - `'…` is an optional chain of one or more negation markers, applied after the function has been evaluated.
 
 The rows are separated by `;`. Trailing blank rows may be omitted, so existing short forms do not need empty separators. The fixed identity row separates the primary semantic parameters from the extensible behavioral-option rows that follow it; future option-row families are appended after the division row.
 
-Division levels are integer literals from `0` through `4`. A function rejects division names it does not support, and a call specifying both levels requires `item <= scope`.
+Division levels are integer literals from `0` through `4`. Blank division slots use their registry-declared defaults. A function rejects division slots it does not support, and a call specifying both levels requires `item <= scope`.
 
 The call-site identity and division settings use their literal source values directly.
+
+Function options do not have keyword-style call syntax. Spellings such as `item=1` and `scope=3` are used only as informative notation in prose and tables; they are not valid Iris source.
 
 The function registry declares each semantic option's value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which the option is read. A nonliteral option expression is evaluated against the function's pre-call subject, even for a 0-ary function that subsequently replaces that subject. All value resolutions are admissible; reading a value finer than the option's read level is governed by the global representative-read policy. Option results must be read-compatible with the subject at that level.
 
@@ -333,8 +335,8 @@ value F                         — apply F to value
 value F:o0,o1:                  — semantic options o0, o1
 value F:o0,,o2:                 — blank semantic slot uses its default
 value F:o0;id:                  — explicit call-site identity
-value F:o0;;item=1:             — division option with blank identity row
-value F:o0;id;item=1,scope=3:   — all three currently defined rows
+value F:o0;;1:                  — item level 1 with blank identity row
+value F:o0;id;1,3:              — semantic option, identity, item 1, scope 3
 value F'                        — F's output negated
 value F:o:'                     — F with options, output negated
 ```
@@ -370,32 +372,34 @@ Each function registry classifies each function as one of:
 
 Most user-facing functions are componentwise. Vector-native functions are an explicit exception that the registry calls out.
 
-## Number literals as constants and scaling
+## Number literals as values and scaling
 
 Number literals (possibly negated) have three contextually determined roles:
 
-- A literal occupying a dedicated semantic-option, postfix-argument, piecewise-marker, resequence-index, or slice-endpoint slot takes that slot's declared semantics in place of the constant/scaling rule.
-- Otherwise, a literal with an application predecessor in the same term acts as a 1-ary **scaling function**: it multiplies the running value by itself. A preceding `\` remains within the same term and therefore supplies an application predecessor.
-- Otherwise, it is a **constant**: it stands for the value it represents and replaces the input values.
+- A literal occupying a dedicated semantic-option, postfix-argument, piecewise-marker, resequence-index, or slice-endpoint slot takes that slot's declared semantics instead of either value/scaling role.
+- Otherwise, a literal with an application predecessor in the same term is a **scaling literal**: it multiplies the running value by the literal's numeric value. A preceding `\` remains within the same term and therefore supplies an application predecessor.
+- Otherwise, it is a **value literal**: it stands for its numeric value and replaces the input values.
 
-The evaluation context determines the constant's value resolution and broadcasts it through the corresponding division units.
+A value literal produces an array with the same length and division as its input, replacing every entry with the literal's value. It is therefore not a singleton value merely because only one literal appears in source. The resulting value is static and array-resolved.
+
+For example, in `something[5P]`, the value literal `5` first fills an array with the same division as `something` after entry into `[…]`. `P` then sums one representative `5` from every atom in each partition under its default atom item level and partition scope level, rather than summing a single `5`. With ordinary one-entry atoms, the result in each partition is `5 × partition_atom_count`, broadcast throughout that partition.
 
 For example:
 
-- `5` standalone — the constant scalar 5.
-- `(5)` — a grouping whose body is the constant scalar 5.
+- `5` standalone — the scalar value literal 5.
+- `(5)` — a grouping whose body is the scalar value literal 5.
 - `K 2` — apply the linspace ramp `K`, then scale the result by 2. Equivalent in value terms to `2 * K`.
 - `value F 3 G` — apply `F` to `value`, scale by 3, apply `G`.
 - `value\5` — scale `value` by 5 because `\` joins unit terms within one term.
-- `value\\5` — replace `value` with constant 5 because `\\` begins a new unit expression and therefore a new term.
-- `value + 5\2` — the binary right operand is a new term: it starts with constant 5 and then scales that constant by 2, so the expression is `value + 10`.
-- `value^5` — the `5` is the rotation's postfix argument, not a scaling function.
+- `value\\5` — replace every entry of `value` with 5 because `\\` begins a new unit expression and therefore a new term.
+- `value + 5\2` — the binary right operand is a new term: it starts with value literal 5 and then scales that value by 2, so the expression is `value + 10`.
+- `value^5` — the `5` is the rotation's postfix argument, not a scaling literal.
 - `.a5` and `a'5` — scale the preceding helper value or negated coord value by 5.
-- `value\(5)` and `value\{5}` — the literal begins the nested grouping's own term and is constant, so either grouping replaces `value` with 5.
+- `value\(5)` and `value\{5}` — the literal begins the nested grouping's own term as a value literal, so either grouping replaces every input entry with 5.
 
 Two adjacent number literals cannot juxtapose freely as separate primaries: `x^34` parses the `34` as a single integer literal (so "rotate `x` by 34"). To express "rotate by 3, then scale by 4," use a `\` between them: `x^3\4`.
 
-A scaled standalone literal is just a literal: `5 K` parses as "constant 5, then `K` applied" — but `K` is the 0-ary linspace ramp and ignores the current values, so the result is just `K`'s linspace ramp.
+A value literal may itself be followed by application components: `5 K` parses as "value literal 5, then `K` applied." Because `K` is a 0-ary linspace ramp and ignores the current values, the result is just `K`'s linspace ramp.
 
 ## Coord extractors
 
@@ -507,7 +511,7 @@ A slot may be empty — by the empty-input rule (see _Empty input_) the empty sl
 Examples:
 
 - `[!a;3;@]` on an input with six one-entry atoms applies `!a` to the first three atoms and reverses the last three.
-- `{1K;1/3;2K;2/3;3K}` is three thirds: constant 1 ramp, constant 2 ramp, constant 3 ramp (each `K` scaled by a different constant).
+- `{K1;1/3;K2;2/3;K3}` is three thirds: a ramp scaled by 1, a ramp scaled by 2, and a ramp scaled by 3.
 
 Piecewise always distributes the current input atoms across its slots. Concatenation (`++`) instead evaluates its operands against their inputs and joins the resulting arrays. Generator compilation reasons backward from the requested output length through both constructs, whereas transformer compilation propagates the concrete input length forward; the constructs themselves do not have separate value and operation meanings. See _Concatenation_ and _Compilation APIs_.
 
@@ -706,8 +710,8 @@ Note that the value of the argument(s) passed in to a helper function retains it
 Iris source is built up from **primaries**, **unit terms**, **terms**, **unit expressions**, and **expressions** using two chain operators. There is one expression flavor. Every expression receives an implicit input and produces an array value.
 
 - A **primary** is one restricted, self-delimiting value form usable as a postfix argument. It is one of: a number literal; a helper value; a coord extractor; one complete built-in or helper-function token group, including any options; or one of the four grouping-operator forms `{…}`, `[…]`, `(…)`, and `[(…)]`. Any primary may carry one or more trailing negation markers.
-- A **unit term** is a juxtaposed sequence of application components. It starts with the implicit input unless its first component independently produces replacement values; a leading number literal's constant-versus-scaling role additionally depends on whether the unit term has an application predecessor in the same term. Each subsequent component consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, grouping operators, and postfix operations with their argument primaries can participate according to their syntax. Function application and postfix operations have equal precedence and associate left to right within the unit term.
-- A **term** is one or more `\`-joined unit terms. The output of each unit term becomes the input of the next. A number literal beginning a later unit term in the same term has an application predecessor and therefore scales that input; see _Number literals as constants and scaling_.
+- A **unit term** is a juxtaposed sequence of application components. It starts with the implicit input unless its first component independently produces replacement values; a leading number literal's value-versus-scaling role additionally depends on whether the unit term has an application predecessor in the same term. Each subsequent component consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, grouping operators, and postfix operations with their argument primaries can participate according to their syntax. Function application and postfix operations have equal precedence and associate left to right within the unit term.
+- A **term** is one or more `\`-joined unit terms. The output of each unit term becomes the input of the next. A number literal beginning a later unit term in the same term has an application predecessor and therefore scales that input; see _Number literals as values and scaling_.
 - A **unit expression** is one or more terms joined by binary value-based operators. Each operand expression receives the input available at its position.
 - An **expression** is one or more `\\`-joined unit expressions. The output of each unit expression becomes the input of the next.
 - A **compound expression** is an expression optionally preceded by helper definitions. Multiple compound expressions may occupy the slots of a piecewise body.
@@ -933,7 +937,7 @@ Hue `h` may be `nan` for an achromatic color, even when all base `rgb` coords ar
 
 Now for the functions. Each entry shows the symbol with its semantic and identity options and its semantics. The optional division row follows those rows. Functions are componentwise unless explicitly grouped under "non-local" or "vector-native" below.
 
-The division-option families and defaults are:
+The following table lists the division-option families and defaults. The `item=…` and `scope=…` spellings in the Defaults column are informative labels, not Iris call syntax.
 
 | Function family                             | Supported division options | Defaults         |
 | ------------------------------------------- | -------------------------- | ---------------- |
@@ -942,7 +946,7 @@ The division-option families and defaults are:
 | Local 1-ary                                 | `item`                     | `item=0`         |
 | Non-local 1-ary (`C`, `P`)                  | `item`, `scope`            | `item=1,scope=3` |
 
-For example, `K:;;item=2,scope=4:` makes one array-wide ramp whose values correspond to segments, `R:;id;item=2:` samples once per segment, `I:;;item=1:` applies identity to each atom representative and broadcasts it within that atom, and `C:;;item=1,scope=2:` counts atoms independently in each segment. Sorting remains fixed and accepts no division options.
+For example, `K:;;2,4:` makes one array-wide ramp whose values correspond to segments, `R:;id;2:` samples once per segment, `I:;;1:` applies identity to each atom representative and broadcasts it within that atom, and `C:;;1,2:` counts atoms independently in each segment. Sorting remains fixed and accepts no division options.
 
 Every Color-domain semantic option accepts either a number literal or a delimiter-free scalar expression and is read at the function's item level, unless its table entry states a stronger restriction. The expression is evaluated against the function's pre-call subject as defined in _Surface syntax_. The global representative-read policy applies. Option ranges and exceptional values are checked at compile time when statically known and otherwise at runtime.
 
