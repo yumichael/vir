@@ -43,7 +43,7 @@ This rule means a single canonical form exists per piece of source. Two surface 
 
 ### Identifiers
 
-Iris uses an intentionally minimal **identifier** alphabet. Except vector space names, every identifier is exactly one letter.
+Iris uses an intentionally minimal **identifier** alphabet. Except vector-space names, every identifier is exactly one letter.
 
 - A lowercase letter (`a`–`z`) names a **coord** (within a coord system) or a sort key.
 - A capital letter (`A`–`Z`) names a built-in **function**. Each capital is fixed-arity (0-ary or 1-ary) per the function registry.
@@ -51,6 +51,8 @@ Iris uses an intentionally minimal **identifier** alphabet. Except vector space 
 - A dot-prefixed capital letter (`.X`, `.Y`, …) names a user-defined **helper function**, also scoped to its enclosing block.
 
 Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes (`.F1`), and mixed-case (`.Fa`) are not legal. User-defined `.X` and built-in `X` coexist — the dot prefix distinguishes them.
+
+Vector-space names are case-sensitive, nonempty sequences of ASCII letters (`A`–`Z`, `a`–`z`). Their multi-letter tokenization is specified under _Vector-space wrap_.
 
 Within a coord-assignment block, a lowercase coord letter may be followed by one or more `_` assignment-version markers (`a_`, `a__`, …). These are immutable successive versions of the one-letter coord, not additional identifiers or a general identifier-suffix syntax.
 
@@ -124,7 +126,13 @@ Vector spaces are specified by a `name<>` **wrap** and supply its body as an exp
 
 Vector-space wraps may nest: `s<… ok<…> …>` is well-formed.
 
-> **TODO:** specify exactly where in the grammar a vector-space wrap may appear. (Originally permitted at the top of the source and as a value seed within an expression; the v0.5 restructuring may want to broaden or pin this down.)
+A vector-space wrap is a primary. It may appear wherever a primary is accepted, including as the first or a later application component of a unit term and as the argument of a construct whose argument contract accepts a primary. It may also stand as an expression or participate in a larger expression. A slot restricted to a narrower source form, such as a literal-only slot, does not accept a wrap merely because it accepts a value derived from one.
+
+When a wrap is the first application component of a unit term, its body receives that unit term's implicit input. When it follows another application component, its body receives the running value produced by the component to its left. In a postfix-argument position, the usual argument-evaluation rule determines the implicit input, including the rule that a nonliteral postfix argument receives the completed subject.
+
+After whitespace is stripped, each `<` in expression source claims the maximal contiguous run of ASCII letters immediately to its left as its vector-space name. That run is one indivisible, case-sensitive token, and recognizing it takes precedence over tokenizing any of its letters as one-letter identifiers. The parser never shortens the run or retries a registered suffix. Therefore `Dok<expr>` names the vector space `Dok`; it never parses as function `D` followed by `ok<expr>`. Since whitespace is stripped first, `D ok<expr>` has the same parse. Source is invalid if there is no such run, the captured name is not registered, or the run begins at a position where a primary is not permitted.
+
+The body between `<` and its matching `>` is an expression. It may be empty: under the empty-input rule, `name<>` evaluates the input available to the wrap in `name`. Because a wrap is a primary, it may carry trailing negation markers.
 
 Within a vector-space wrap, vector values not further nested in another vector-space wrap are computed and represented in the base coord system. On nesting vector-space wraps, if values specific to the nested vector space are needed, the cross-vector-space **mapping** specified under the domain is applied to get the values, possibly change them, and then mapped back to the original vector space on leaving the nested wrap. Working at the vector space level, the cross-vector-space mappings are between the base coord systems of the vector spaces.
 
@@ -695,14 +703,14 @@ Helper-function parameters are bound in the call site's ambient partition scope 
 
 Iris source is built up from **primaries**, **unit terms**, **terms**, **unit expressions**, and **expressions** using two chain operators. There is one expression flavor. Every expression receives an implicit input and produces an array value.
 
-- A **primary** is one restricted, self-delimiting value form usable as a postfix argument. It is one of: a number literal; a helper value; a coord extractor; one complete built-in or helper-function token group, including any options; or one of the four grouping-operator forms `{…}`, `[…]`, `(…)`, and `[(…)]`. Any primary may carry one or more trailing negation markers.
+- A **primary** is one restricted, self-delimiting value form usable as a postfix argument. It is one of: a number literal; a helper value; a coord extractor; one complete built-in or helper-function token group, including any options; a vector-space wrap; or one of the four grouping-operator forms `{…}`, `[…]`, `(…)`, and `[(…)]`. Any primary may carry one or more trailing negation markers.
 - A **unit term** is a juxtaposed sequence of application components. It starts with the implicit input unless its first component independently produces replacement values; a leading number literal's value-versus-scaling role additionally depends on whether the unit term has an application predecessor in the same term. Each subsequent component consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, grouping operators, and postfix operations with their argument primaries can participate according to their syntax. Function application and postfix operations have equal precedence and associate left to right within the unit term.
 - A **term** is one or more `\`-joined unit terms. The output of each unit term becomes the input of the next. A number literal beginning a later unit term in the same term has an application predecessor and therefore scales that input; see _Number literals as values and scaling_.
 - A **unit expression** is one or more terms joined by binary value-based operators. Each operand expression receives the input available at its position.
 - An **expression** is one or more `\\`-joined unit expressions. The output of each unit expression becomes the input of the next.
 - A **compound expression** is an expression optionally preceded by helper definitions. Multiple compound expressions may occupy the slots of a piecewise body.
 
-A grouped expression consumes the value immediately to the grouping's left when one is written and otherwise consumes its enclosing expression's implicit input. At the top level, the compilation mode supplies that input. Consequently there is only one expression context.
+A grouped expression or vector-space wrap consumes the value immediately to its left when one is written and otherwise consumes its enclosing expression's implicit input. At the top level, the compilation mode supplies that input. Consequently there is only one expression context.
 
 The operands of a value-based binary operator branch from the same incoming input. The completed left operand is not supplied as the right operand's implicit input. In contrast, a nonliteral postfix argument is evaluated after its subject and receives that completed subject as its implicit input.
 
