@@ -213,28 +213,28 @@ When operations do not care about segmentation or atomization, use `{…}` by de
 
 Ordinary operations leave partitioning alone and act on the current atoms within each partition, using segmentation when relevant. The full table:
 
-| Construct                                                                     | Effect on division                                                                                                  |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                                              |
-| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                  |
-| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                                               |
-| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                                           |
-| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                                     |
-| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments                          |
-| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                                       |
-| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                                                                          |
-| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                                                                          |
-| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                                                                          |
-| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry; exit restores the atom structure carried by each output atom              |
-| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                                    |
-| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved                                |
-| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition                                |
-| `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                                                           |
-| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                                                           |
-| Function application (postfix function on a value)                            | division preserved                                                                                                   |
-| Coord extractor (postfix coord letter)                                        | TODO                                                                                                                |
-| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | TODO                                                                                                                |
-| `[(expr)]` atomizing grouping                                                 | atomizes current segments; exit restores one carried layer of atom structure                                        |
+| Construct                                                                     | Effect on division                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                                 |
+| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                     |
+| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                                  |
+| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                              |
+| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                        |
+| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments             |
+| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                          |
+| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                                                             |
+| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                                                             |
+| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                                                             |
+| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry; exit restores the atom structure carried by each output atom |
+| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                       |
+| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved                   |
+| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition                   |
+| `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                                              |
+| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                                              |
+| Function application (postfix function on a value)                            | division preserved                                                                                     |
+| Coord extractor (postfix coord letter)                                        | TODO                                                                                                   |
+| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | TODO                                                                                                   |
+| `[(expr)]` atomizing grouping                                                 | atomizes current segments; exit restores one carried layer of atom structure                           |
 
 Segmentation is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
@@ -591,14 +591,14 @@ When a partition contains only one atom, its ramp length is 1. The standard `num
 
 ### What can go inside each grouping
 
-| Body form                                     | `{…}`                                                                 | `[…]`                                                                 | `(…)`                                                                 | `[(…)]`                                                               |
-| --------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Expression                                    | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
-| Piecewise body                                | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
-| Coord assignment                              | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
-| Helper definitions (prefix-only, before body) | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
-| Resequencing                                  | —                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                                     |
-| Empty body                                    | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | atom-representative collapse and exit broadcast still apply            |
+| Body form                                     | `{…}`                                                                 | `[…]`                                                                 | `(…)`                                                                 | `[(…)]`                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Expression                                    | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
+| Piecewise body                                | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
+| Coord assignment                              | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
+| Helper definitions (prefix-only, before body) | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
+| Resequencing                                  | —                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
+| Empty body                                    | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | atom-representative collapse and exit broadcast still apply |
 
 A single grouping body cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{F G}`. A grouping may still start with helper definitions before either kind of body.
 
@@ -930,20 +930,20 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 
 0-ary functions:
 
-| Symbol    | Semantics                                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `K`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` over the `N` atoms in each partition (i.e. `numpy.linspace(0, 1, N)`). Each generated value is broadcast to every entry in its atom.        |
-| `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` over the `N` atoms in each partition (`linspace(0, 1, N, endpoint=False)`). Each generated value is broadcast through its atom. |
-| `O`       | Both-open ramp over the `N` atoms in each partition: `[0, 1]`-spaced as if `N+2`, dropping both endpoints, with each generated value broadcast through its atom.                              |
-| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per atom and broadcast through it. `;id` pins the RNG stream.                                                          |
-| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per atom and broadcast through it (rejection sampling on `[0, 1)`, then scaled and shifted).                          |
-| `Z:;id:`  | Independent standard-normal samples, one per atom and broadcast through it.                                                                                         |
-| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per atom and broadcast through it.                                      |
+| Symbol    | Semantics                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `K`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` over the `N` atoms in each partition (i.e. `numpy.linspace(0, 1, N)`). Each generated value is broadcast to every entry in its atom. |
+| `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` over the `N` atoms in each partition (`linspace(0, 1, N, endpoint=False)`). Each generated value is broadcast through its atom.    |
+| `O`       | Both-open ramp over the `N` atoms in each partition: `[0, 1]`-spaced as if `N+2`, dropping both endpoints, with each generated value broadcast through its atom.                      |
+| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per atom and broadcast through it. `;id` pins the RNG stream.                                                                            |
+| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per atom and broadcast through it (rejection sampling on `[0, 1)`, then scaled and shifted).                                            |
+| `Z:;id:`  | Independent standard-normal samples, one per atom and broadcast through it.                                                                                                           |
+| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per atom and broadcast through it.                                                        |
 
 1-ary functions, identity:
 
-| Symbol | Semantics                                                                                                                                                   |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Symbol | Semantics                                                                                                               |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `I`    | Identity: returns its input unchanged. Primarily a hook for scaling literals (e.g. `[I5]` multiplies every entry by 5). |
 
 1-ary functions, waveforms — period 1, amplitude 1:
@@ -977,8 +977,8 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 
 1-ary functions, non-local:
 
-| Symbol | Semantics                                                                                                               |
-| ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Symbol | Semantics                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `C`    | Count: returns the atom count independently for each partition and broadcasts it to every entry in that partition.              |
 | `P`    | Sum: sums the atom representatives independently for each partition and broadcasts the result to every entry in that partition. |
 
@@ -1031,20 +1031,20 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 - All arithmetic on non-`nan` values is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10; the core `nan`-propagation rules apply first.
 - Function definitions:
 
-| Function | Semantics                                                       |
-| -------- | --------------------------------------------------------------- |
-| `A`      | mirror: `x if x ≤ 5 else 10 − x`                                |
-| `C`      | atom count within each partition, mod 10 (per coord)            |
-| `D`      | double: `(2x) mod 10`                                           |
-| `E`      | `(2**x) mod 10`                                                 |
-| `H`      | half: `x // 2`                                                  |
-| `K`      | integer linspace `[0, 1, …, (N−1) mod 10]`                      |
-| `I`      | identity                                                        |
-| `L`      | bit length of `x`                                               |
-| `M`      | `(a+b+c) mod 10` (vector-native)                                |
+| Function | Semantics                                                           |
+| -------- | ------------------------------------------------------------------- |
+| `A`      | mirror: `x if x ≤ 5 else 10 − x`                                    |
+| `C`      | atom count within each partition, mod 10 (per coord)                |
+| `D`      | double: `(2x) mod 10`                                               |
+| `E`      | `(2**x) mod 10`                                                     |
+| `H`      | half: `x // 2`                                                      |
+| `K`      | integer linspace `[0, 1, …, (N−1) mod 10]`                          |
+| `I`      | identity                                                            |
+| `L`      | bit length of `x`                                                   |
+| `M`      | `(a+b+c) mod 10` (vector-native)                                    |
 | `P`      | per-coord sum of atom representatives within each partition, mod 10 |
-| `T:y:`   | translation: `(x+y) mod 10`                                     |
-| `Y`      | negate: `(10−x) mod 10`                                         |
+| `T:y:`   | translation: `(x+y) mod 10`                                         |
+| `Y`      | negate: `(10−x) mod 10`                                             |
 
 ### Sten vector space `sten<>`
 
