@@ -1,4 +1,7 @@
+import functools
+import itertools
 import math
+from itertools import product
 from math import prod
 from pathlib import Path
 
