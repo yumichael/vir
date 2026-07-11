@@ -50,7 +50,7 @@ Iris uses an intentionally minimal **identifier** alphabet. Except vector-space 
 - A dot-prefixed lowercase letter (`.x`, `.y`, …) names a **helper value**, scoped to its enclosing block.
 - A dot-prefixed capital letter (`.X`, `.Y`, …) names a user-defined **helper function**, also scoped to its enclosing block.
 
-Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes (`.F1`), and mixed-case (`.Fa`) are not legal. User-defined `.X` and built-in `X` coexist — the dot prefix distinguishes them.
+Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes (`.F1`), and mixed-case (`.Fa`) are not legal: if they were used, they would mean something else. User-defined `.X` and built-in `X` coexist — the dot prefix distinguishes them.
 
 Vector-space names are case-sensitive, nonempty sequences of ASCII letters (`A`–`Z`, `a`–`z`). Their multi-letter tokenization is specified under _Vector-space wrap_.
 
@@ -64,7 +64,7 @@ Within a coord-assignment block, a lowercase coord letter may be followed by one
 - Decimal: `.5` or `0.5` are both legal — the leading `0` is allowed but not required. Trailing `.` is illegal (`5.` is not a valid literal). Disallowing trailing `.` frees up `.` as a universal prefix for other syntaxes.
 - Fraction: `m/n` where `m` and `n` are integer-literal digit sequences. The `/` between two adjacent digit sequences binds at literal-parse precedence — tighter than any binary operator. Outside a literal context, `/` is the binary division operator.
 
-Fraction literals use IEEE floating-point division. A zero denominator is therefore permitted: `0/0` is `nan`, while a nonzero numerator over `0` is infinite. These static results participate in the compile-time `nan` analysis described below.
+Fraction literals use IEEE floating-point division, except for syntaxes that explicitly accept a fraction literal for marking array index: in these special cases integer multiplication followed by integer division will be used to deduce the index, but the final division step must be an exact quotient in the case of a particular compile-time setting (see _Inexact-index policy_). A zero denominator is therefore permitted: `0/0` is `nan`, while a nonzero numerator over `0` is infinite. These static results participate in the compile-time `nan` analysis described below.
 
 Negation of a number literal is by the postfix `'` marker (see below): `5'` is the literal −5, `1/2'` is the literal −0.5. The negation is a postfix operator, not part of the literal token.
 
@@ -113,7 +113,7 @@ Each coord system registers a tuple of single-letter coord names — typically l
 
 A coord not assigned in a coord assignment retains its value from the block's input. There are no per-coord defaults.
 
-`c` (chroma) in the default color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
+`c` (chroma) in the standard color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
 
 ### Vector-space wrap
 
@@ -128,7 +128,7 @@ Vector-space wraps may nest: `s<… ok<…> …>` is well-formed.
 
 A vector-space wrap is a primary. It may appear wherever a primary is accepted, including as the first or a later application component of a unit term and as the argument of a construct whose argument contract accepts a primary. It may also stand as an expression or participate in a larger expression. A slot restricted to a narrower source form, such as a literal-only slot, does not accept a wrap merely because it accepts a value derived from one.
 
-When a wrap is the first application component of a unit term, its body receives that unit term's implicit input. When it follows another application component, its body receives the running value produced by the component to its left. In a postfix-argument position, the usual argument-evaluation rule determines the implicit input, including the rule that a nonliteral postfix argument receives the completed subject.
+When a wrap is the first application component of a unit term, its body receives that unit term's implicit input. When it follows another application component, its body receives the running value produced by the component to its left. In a postfix-argument position, the usual argument-evaluation rule determines the implicit input, including the rule that a nonliteral postfix argument receives the completed subject. It acts as if wrapping the inside expression in `{}`.
 
 After whitespace is stripped, each `<` in expression source claims the maximal contiguous run of ASCII letters immediately to its left as its vector-space name. That run is one indivisible, case-sensitive token, and recognizing it takes precedence over tokenizing any of its letters as one-letter identifiers. The parser never shortens the run or retries a registered suffix. Therefore `Dok<expr>` names the vector space `Dok`; it never parses as function `D` followed by `ok<expr>`. Since whitespace is stripped first, `D ok<expr>` has the same parse. Source is invalid if there is no such run, the captured name is not registered, or the run begins at a position where a primary is not permitted.
 
@@ -160,7 +160,7 @@ A scalar expression used in an argument slot produces `value_dtype` values. When
 
 `nan` is an ordinary possible coordinate value while an expression is evaluated. It may come from an input, from the implicit input used by generator compilation, from a coord-system mapping (for example, an undefined achromatic hue), or from an indeterminate numerical form such as `0 / 0` or `inf - inf`.
 
-Value-producing functions and operators propagate `nan` rather than raising merely because their computation involves a comparison. For example, `G`, `&`, and `|` produce `nan` at entries where a required operand is `nan`. Sorting is the exception: because `nan` has no ordering or equality relation, attempting to use it as a sort key is always an error (see _Sort keys_). Positive and negative infinity are ordered values and are valid sort keys.
+Value-producing functions and operators propagate `nan` rather than raising. Sorting is the exception: because `nan` has no ordering or equality relation, attempting to use it as a sort key is always an error (see _Sort keys_). Positive and negative infinity are ordered values and are valid sort keys.
 
 Generator and transformer compilation have a **NaN-output policy** with values `allow`, `warn`, and `error`; the default is `error`.
 
@@ -196,53 +196,51 @@ Every expression preserves the entry count of each partition in its partition sc
 
 ### How grouping operators affect array division
 
-There are four postfix grouping operators — `{…}`, `[…]`, `(…)`, and `[(…)]` — and they differ precisely in how they affect the division on entry and exit. Each may contain piecewise markers (see _Piecewise_) inside its body.
+There are four postfix grouping operators — `{…}`, `[…]`, `(…)`, and `[(…)]` — and they differ precisely in how they affect the division on entry and exit. Each except `{}` may contain piecewise markers (see _Piecewise_) inside its body.
 
-- `(…)` **refines partitioning from segments**. On entry, each input segment becomes its own partition. Piecewise markers and nested operations may further refine partitioning and segmentation. On exit, the temporary partitioning is undone, and all partitioning and segmentation refinements defined inside are retained as segmentation of the result.
-- `[…]` **forgets segmentation**. On entry, input segmentation is ignored; each partition has one segment spanning it. Piecewise markers further partition. On exit, the temporary partition refinement is undone, but the piecewise refinement is converted into segmentation.
-- `{…}` **lets array division pass through**. On entry, input segmentation is preserved. Piecewise markers further partition. On exit, the temporary partition refinement is converted into segmentation while any deeper segmentation defined inside is kept.
-- `[(…)]` atomizes segments. On entry, each current segment becomes one atom carrying that segment's previous atom structure and entries. Piecewise markers count these newly created atoms and further partition the body. On exit, each output atom becomes one segment by restoring the atom structure it carries.
+- `{…}` evaluates an expression on the input and lets array division pass through both entry and exit.
+- `[…]` forgets segmentation. On entry, input segmentation is ignored; each partition has one segment spanning it. Piecewise markers further partition. On exit, the temporary partition refinement is undone, but the piecewise refinement is converted into segmentation.
+- `(…)` refines partitioning from segments. On entry, each input segment becomes its own partition. Piecewise markers and nested operations may further refine partitioning and segmentation. On exit, the temporary partitioning is undone, and all partitioning and segmentation refinements defined inside are retained as segmentation of the result.
+- `[(…)]` atomizes segments. On entry, each current segment becomes one atom, latently carrying that segment's previous atom structure. Entries within the new atoms are replaced using the atom representatives. Piecewise markers count these newly created atoms and further partition the body. On exit, each output atom becomes one segment by restoring the atom structure it carries. The markers do not affect exit.
 
-When `(…)` contains a piecewise body, each input segment is promoted to a partition before that piecewise body is applied. The promoted partitions together form the partition scope of the body. Consequently, `(piecewise)` is equivalent to `({piecewise})`; the piecewise slots are created independently under each segment-turned-partition, not directly under the original input partitions.
+When `(…)` contains a piecewise body, each input segment is promoted to a partition before that piecewise body is applied. The promoted partitions together form the partition scope of the body. In other words, the piecewise slots are created independently under each segment-turned-partition, not directly under the original input partitions.
 
 When a grouping has no piecewise content, it introduces no additional piecewise partitioning.
 
-When operations do not care about segmentation or atomization, use `{…}` by default.
+When operations do not care about segmentation or atomization, prefer to use `{…}` by default.
 
 ### Division effect of operations
 
 Ordinary operations leave partitioning alone and act on the current atoms within each partition, using segmentation when relevant. The full table:
 
-| Construct                                                                     | Effect on division                                                                                     |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                                 |
-| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                     |
-| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                                  |
-| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                              |
-| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                        |
-| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments             |
-| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                          |
-| Piecewise inside `{…}`                                                        | (see _Grouping operators_)                                                                             |
-| Piecewise inside `[…]`                                                        | (see _Grouping operators_)                                                                             |
-| Piecewise inside `(…)`                                                        | (see _Grouping operators_)                                                                             |
-| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry; exit restores the atom structure carried by each output atom |
-| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                       |
-| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved                   |
-| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition                   |
-| `\`, `\\` (chains)                                                            | resets segmentation to one segment spanning the partition                                              |
-| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | TODO — to be filled in by the spec author                                                              |
-| Function application (postfix function on a value)                            | division preserved                                                                                     |
-| Coord extractor (postfix coord letter)                                        | TODO                                                                                                   |
-| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | TODO                                                                                                   |
-| `[(expr)]` atomizing grouping                                                 | atomizes current segments; exit restores one carried layer of atom structure                           |
+| Construct                                                                     | Effect on division                                                                                                                     |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                                                                 |
+| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                                     |
+| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                                                                  |
+| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                                                              |
+| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                                                        |
+| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments                                             |
+| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                                                          |
+| Grouping only `{…}`                                                           | lets division pass through                                                                                                             |
+| Piecewise inside `[…]`                                                        | markers add partitioning and resets segmentation within; exit turns markers into segment markers                                       |
+| Piecewise inside `(…)`                                                        | turns segments into partitions, then additionally partition using markers; exit makes partitions segments and keeps inner segments too |
+| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry, adding partitioning; exit restores the input segment and atom structures                     |
+| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                                                       |
+| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved                                                   |
+| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition                                                   |
+| `\` (high-precedence chain)                                                   | does not change division                                                                                                               |
+| `\\` (low-precedence chain)                                                   | resets segmentation to one segment spanning the partition                                                                              |
+| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | resets segmentation to one segment spanning the partition                                                                              |
+| Function application (postfix function on a value)                            | division preserved                                                                                                                     |
+| Coord extractor (postfix coord letter)                                        | division preserved                                                                                                                     |
+| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | preserves division of vector input                                                                                                     |
 
-Segmentation is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
-
-The value-based binary operators have their array-division semantics fixed as part of their definitions in the domain registry rather than the language core; for the built-in Color domain they are tabulated in the _Color domain_ appendix.
+Division is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
 ## Values, resolution, uniformity, and reads
 
-The term **value** means either a **vector** or a **scalar**. Every Iris expression produces an array value: an ordered array whose entries are values, together with the array's division.
+The term **value** means an ordered array of either a **vector** or a **scalar**. Every Iris expression produces a value, together with the value's array division.
 
 ### Argument contracts
 
@@ -266,13 +264,13 @@ Every expression has a **shape**. Shape has two compile-time axes:
 
 Value resolutions are:
 
-- **Array-resolved** — guaranteed uniform across the array.
-- **Partition-resolved** — guaranteed uniform within every partition.
-- **Segment-resolved** — guaranteed uniform within every segment.
-- **Atom-resolved** — guaranteed uniform within every atom.
-- **Entry-resolved** — no nontrivial cross-entry uniformity is guaranteed.
+- **Array-resolved** — guaranteed uniform throughout the partition scope.
+- **Partition-resolved** — guaranteed uniform within every partition in the partition scope.
+- **Segment-resolved** — guaranteed uniform within every segment in the partition scope.
+- **Atom-resolved** — guaranteed uniform within every atom in the partition scope.
+- **Entry-resolved** — no nontrivial cross-entry uniformity is guaranteed in the partition scope.
 
-A concrete runtime array value is **L-uniform** when all entries within every division unit at level L have equal values. Its **uniformity level** is its actual runtime granularity: the coarsest level at which it is uniform. Uniformity may vary between executions of the same expression. For uniformity only, scalar equality is exact `value_dtype` equality with all `nan` values treated as equal to one another; vectors are compared coordinate by coordinate. This special `nan` equivalence does not make `nan` an ordered value or a valid sort key. Empty and one-entry units are vacuously uniform, but an empty unit still has no representative.
+A concrete runtime value is **L-uniform** when all entries within every division unit at level L in the partition scope have equal values. Its **uniformity level** is its actual runtime granularity: the coarsest level at which it is uniform. Uniformity may vary between executions of the same expression. For uniformity only, scalar equality is exact `value_dtype` equality with all `nan` values treated as equal to one another; vectors are compared coordinate by coordinate. This special `nan` equivalence does not make `nan` an ordered value or a valid sort key. Empty and one-entry units are vacuously uniform, but an empty unit still has no representative.
 
 Every runtime result of an L-resolved expression is L-uniform, but it may happen to be uniform at a coarser level. Resolution records the coarsest level whose uniformity is established by static analysis; it does not reflect equalities that happen only for particular runtime values. For example, an entry-resolved transformer input may be array-uniform on one invocation because that particular input contains the same value in every entry. This does not change the expression's compile-time resolution.
 
@@ -286,7 +284,7 @@ Some operations require one specific value from an array, partition, segment, or
 
 An argument slot's **representative-read level**, usually shortened to **read level**, is the division level at which it consumes representative values. For example, a partition-read argument consumes one representative per current partition, while an atom-read sort key consumes one key representative per current atom. Reading a value whose resolution is coarser than the read level reuses or broadcasts that value; reading one at the same resolution consumes its naturally corresponding value. Reading a finer-resolved value performs a **representative collapse**: potentially distinct values are discarded in favor of the read unit's representative.
 
-A representative read always selects the first entry, but one global compiler-configured **representative-read policy** controls what validation surrounds every representative read at every division level and in every argument position. It has one of four values:
+A representative read always selects the first entry, but one global compiler-configured **representative-read policy** controls what validation surrounds every representative read at every division level and in every argument position. It has one of four values, with the default being `strict`:
 
 - `allow` — select the representative without compile-time diagnostics or runtime validation.
 - `warn` — if the value's resolution does not guarantee uniformity at the read level, emit a compile-time warning explaining that runtime nonuniformity will warn, then test the read units at runtime. Warn on a nonuniform unit and continue using its representative.
@@ -297,13 +295,11 @@ The compile-time decision is conservative. For example, if an operation needs on
 
 Argument evaluation may be lazy: an implementation may compute only the representatives that can affect the result. Under `warn` or `error`, however, every value needed to test uniformity within a read unit must be computed when read-level uniformity is not guaranteed by the resolution. Laziness must not change representative values, diagnostics, RNG identities, or any other observable result.
 
-Resolution alone does not establish correspondence between an argument result and the subject it controls. An argument is **read-compatible** when it provides exactly one corresponding, nonempty result unit for every subject unit at its read level. A partition-read argument must provide one corresponding scalar-bearing result partition per subject partition, and an atom-read argument such as a sort key must provide one corresponding scalar-bearing atom per subject atom. A required result unit may contain additional entries, which are handled by representative reads. A missing or empty required unit is an unconditional runtime error; if incompatibility is provable statically, compilation fails.
-
-For example, if `x` has eight atoms, `x!{h[0,]}` is not sort-key-compatible because it produces only one key atom. The analogous partition-read rotation argument `x^{h[0,]}` can be compatible because rotation requires only one nonempty scalar-bearing argument result per partition.
+In rare cases (e.g. runtime piecewise markers being equal) a division unit may end up being empty. This is allowed. They will just remain empty whenever that makes sense. The case where they are not allowed is sort keys with empty atoms, even if the subject's atoms that the empty keys correspond to are also empty.
 
 ## Functions
 
-A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are _not_ functions — they are described separately in _Coord extractors_.
+A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are not considered functions — they are described separately in _Coord extractors_.
 
 ### Surface syntax
 
@@ -324,11 +320,11 @@ The rows are separated by `;`. The semantic row comes first and the call-site id
 
 The call-site identity uses its literal source value directly. Function options are positional and do not have keyword-style call syntax.
 
-The function registry declares each semantic option's value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which the option is read. A nonliteral option expression is evaluated against the function's pre-call subject, even for a 0-ary function that subsequently replaces that subject. All value resolutions are admissible; reading a value finer than the option's read level is governed by the global representative-read policy. Option results must be read-compatible with the subject at that level.
+The function registry declares each semantic option's value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level of the subject at which the option is read. A nonliteral option expression is evaluated against the function's pre-call subject, even for a 0-ary function that subsequently replaces that subject. All value resolutions are admissible; reading a value finer than the option's read level is governed by the global representative-read policy.
 
 Option-bearing non-function constructs use the same row positions. For example, `~:;1:` and `[0,+,+]:;2:` put their call-site identities in the second row.
 
-The function is applied to whatever value sits to its immediate left:
+The function is applied to whatever value sits to its immediate left. That value is called its **subject**.
 
 ```
 value F                         — apply F to value
@@ -399,24 +395,28 @@ A value literal may itself be followed by application components: `5 K` parses a
 
 ## Coord extractors
 
-A **coord extractor** is a lowercase coord letter used postfix on a value. It extracts the named coord from each vector in the value's vector array, producing a scalar array with the same division.
+A **coord extractor** is a lowercase coord letter used postfix on a value. It extracts the named coord from each vector in the **subject** value's vector array, producing a scalar array with the same division.
 
 - `v a` — extract coord `a` from each vector in `v`.
 - `v a'` — extract coord `a`, then negate.
 
-A coord extractor is _not_ a function (it is not registered in the function registry). It is kept syntactically distinct so that the spec's notion of "function" stays tightly scoped to registered callables.
+A coord extractor is not a function (it is not registered in the function registry). It is kept syntactically distinct so that the spec's notion of "function" stays tightly scoped to registered callables.
 
 Any coord from any coord system in the currently active vector space can be extracted from a vector. The runtime applies whatever coord-system mapping is needed.
 
-The bare or `_`-suffixed lowercase name on the left-hand side of an assignment (e.g. `{a = expr}` or `{a_ = expr}`) is _not_ a coord extractor — it is the assignment target. The parser distinguishes the two by the presence of `=`.
+A coord extractor's subject can also be a scalar value. In this case, we derive the actual vector value the coord extraction will be made from by the most recent vector input from which the subject came from.
+
+The bare or `_`-suffixed lowercase name on the left-hand side of an assignment (e.g. `{a = expr}` or `{a_ = expr}`) is not a coord extractor — it is the assignment target. The parser distinguishes the two by the presence of `=`.
 
 ## Operations
 
-This section describes the postfix operations that act on a value flowing through an expression. Grouping operators (`{}`, `[]`, `()`, `[(…)]`) are covered in _Grouping operators_; they too are postfix operations but warrant separate treatment.
+This section describes the postfix operations that act on a value flowing through an expression. Grouping operators (`{}`, `[]`, `()`, `[()]`) are covered in _Grouping operators_; they too are postfix operations but warrant separate treatment.
 
 As a value flows through postfix operations, its valuation tracks division state continuously. Segmentation determines whether a fixed-level "bare" operation acts on a partition or independently within each segment. Atomization determines the units indexed, sorted, shuffled, rotated, blocked, or selected by a resequence. These operations have the fixed division behavior defined below.
 
 For a postfix operation, the value on the left is its **subject** and an explicit value on the right is its **postfix argument**. A postfix argument is a primary unless the operation explicitly permits a full expression, as piecewise markers do. The subject is evaluated first; a nonliteral postfix argument is then evaluated with the completed subject as its implicit input. The operation consumes the subject and the selected argument representatives. This is different from a value-based binary operator: its left and right operands are both evaluated against the binary expression's incoming input, and the completed left operand does not become the right operand's implicit input.
+
+Even though these postfix operations evaluate based on a left-hand-side subject and a right-hand-side postfix argument, they are importantly not considered binary operators in the terminology of this doc.
 
 Function application and all postfix operations have the same tight precedence and associate left to right. For example, `x#I5` parses as `(x#I)5`: `I` is the blocking argument and `5` subsequently scales the operation result. To use `I5` as one compound argument, group it with the segmentation-transparent `{…}` operator, as in `x#{I5}`.
 
@@ -424,34 +424,25 @@ Unless stated otherwise, scalar expressions used as postfix arguments may have a
 
 ### Sort keys
 
-`!k` sorts ascending by key `k`. `'` flips to descending: `!k'` sorts descending. Its postfix argument `k` must be a scalar primary. Multi-letter sort-key distribution (e.g. `!ab` meaning `!a!b`) is _not_ supported — each sort is a separate `!k`.
+`!k` sorts ascending by key `k`. `'` flips to descending: `!k'` sorts descending. Its postfix argument `k` must be a scalar primary. Multi-letter sort-key distribution (e.g. `!ab` meaning `!a!b`) is not supported — each sort is a separate `!k`.
 
-A key `k` is one of:
+A key `k` can be any primary. The key is evaluated against the completed subject. When it is a grouped expression (`{…}`, `[…]`, `(…)`), an empty input reference inside the grouping (see _Empty input_) resolves to that subject.
 
-- A coord extractor: `!a`, `!a'`.
-- A helper value or function reference: `!.x`, `!.x'`, `!.F`, `!.F'`.
-- `!{expr}` — an expression whose evaluation against the left operand produces the sort key.
-- `![expr]` — same, but using `[]` segmentation behavior for the evaluation.
-- `!(expr)` — same, but using `()` segmentation behavior.
-- `!I` / `!I'` — on a scalar subject, sort by the present representative values of the partition's atoms, ascending / descending. This relies on `I` being the identity function in the Color domain; in other domains, the corresponding identity function (if any) plays this role. It is invalid on a vector subject.
+The key's segmentation is ignored — only its representative atom values within each partition matter. However, the key cannot have empty atoms, even if the subject's atoms that the empty key atoms correspond to are also empty.
 
-The key is evaluated against the completed subject. When it is a grouped expression (`{…}`, `[…]`, `(…)`), an empty input reference inside the grouping (see _Empty input_) resolves to that subject.
-
-The sort-key value must be read-compatible at the atom read level: it provides one corresponding scalar-bearing atom for every atom in the subject partition. If the key value has finer resolution than atom-resolved, the global representative-read policy applies. The key's deeper array division is otherwise ignored — only its representative atom values matter. Vector values cannot be used as keys; vectors have no canonical coord ordering, so lexicographic vector sorts are not a concept in Iris.
+Vector values cannot be used as keys; vectors have no canonical coord ordering, so lexicographic vector sorts are not a concept in Iris.
 
 Every representative key used by the sort must be non-`nan`; positive and negative infinity are allowed and sort according to IEEE ordering. If any key is `nan`, sorting fails before any atoms are reordered or tie segments are formed. This error is unconditional and is not affected by the NaN-output policy. If the compiler can prove that a sort key will be `nan`, compilation fails; otherwise the emitted program checks the keys at runtime.
 
-Sorting has fixed division behavior: it stably sorts atoms independently within each segment. Ties preserve pre-existing atom order. After sorting by `k`, each pre-existing segment is further subdivided into `k`-tie segments.
+Sorting has fixed division behavior: it stably sorts atoms independently within each segment of the subject. Ties preserve pre-existing atom order. After sorting by `k`, each pre-existing segment is further subdivided into `k`-tie segments.
 
-`!` binds tightly: `x ! a + b` parses as `(x ! a) + b`. To sort by `a + b`, write `x !{a + b}`.
-
-> **TODO:** the v0.1 spec restricted coord-letter sort keys at coord level (only `!I` / `!I'` were allowed). The intent for v0.5 is to lift that restriction, but the exact semantics need to be filled in. For now, treat coord-level sort keys as restricted to `!I` and `!I'`.
+`!` binds tightly: `x ! a .B` parses as `(x ! a) .B`. To sort by `a .B`, write `x !{a + .B}`. For readability's sake it is recommended to use `x ! a \ .B` over the equivalent `x ! a .B`.
 
 ### Bare per-segment ops
 
 Three operations are **bare** (no `!` prefix) and apply per-segment by default:
 
-- `` (empty string) — identity (preserve current order). Note this is also the empty-input reference (see _Empty input_); context disambiguates.
+- `` (empty string) — identity (preserve current order). Note this is also the empty-input reference (see _Empty input_).
 - `@` — reverse current order.
 - `~` — random permutation (uses the RNG). Accepts an explicit integer-literal call-site id option: e.g. `~:;1:`.
 
@@ -459,11 +450,11 @@ Stable sorts and `~` both respect segment boundaries when applied per-segment.
 
 ### Blocking and striding
 
-**Blocking** and **striding** operations redefine segmentation, ignoring prior structure:
+**Blocking** and **striding** operations redefine segmentation, ignoring prior segmentation:
 
-- `#n` — consecutive blocks of size `n`.
-- `#/n` — same as `#` followed by the partition's atom count divided by `n`.
-- `$n` — strided blocks: in Python notation, `order[0::n]`, `order[1::n]`, …, `order[n-1::n]`, concatenated.
+- `#n` — consecutive blocks of `n` atoms.
+- `#/n` — the same as `#` followed by the partition's atom count divided by `n`.
+- `$n` — strided blocks: in Python notation, `atoms[0::n]`, `atoms[1::n]`, …, `atoms[n-1::n]`, concatenated.
 - `$/n` — same as `$` followed by the partition's atom count divided by `n`.
 
 In these forms, `n` may be a positive integer literal or a scalar primary. A nonliteral primary is evaluated against the completed subject and is partition-read. Its representative runtime float must be finite, positive, exactly integral, and representable by `count_dtype`; otherwise the operation fails. In all forms, the partition's atom count must be divisible by the resolved `n`.
@@ -476,13 +467,13 @@ The intergroup variants accept the same literal or primary `n`, evaluated and va
 
 `^n` **rotates** left by integer literal `n`. `^m/n` and `^.f` use a ratio literal; postfix-negating the literal using `'` reverses direction. The postfix argument may instead be any scalar primary. A nonliteral primary is evaluated against the completed subject, is partition-read, and is always interpreted as a ratio of the partition's atom count, regardless of whether its runtime value happens to be integral.
 
-For a nonempty partition containing `N` atoms, an integer-literal amount is reduced modulo `N` without using the inexact-index policy. For a ratio `q`, rotation computes `q × N`, applies the inexact-index policy and Python ties-to-even rounding, and then reduces the resulting integer modulo `N`. Ratios of any finite magnitude are accepted, so values outside `[−1, 1]` wrap repeatedly. An empty partition is unchanged.
+For a nonempty partition containing `N` atoms, an integer-literal amount is reduced modulo `N` without using the inexact-index policy. For a ratio `q`, rotation computes `q × N`, applies the inexact-index policy and Python ties-to-even rounding, and then reduces the resulting integer modulo `N`. For fraction `q` in particular, the `q × N` is not computed as floating point but rather computed using `N * m / n`, although the inexact-index policy is still nonetheless applied. Ratios of any finite magnitude are accepted, so values outside `[−1, 1]` wrap repeatedly. An empty partition is unchanged.
 
 Rotation resets segmentation to one segment spanning the partition. (Per-segment rotation is achieved with `(^…)`.)
 
 ### Piecewise
 
-A **piecewise body**, which may be used as the body of any of the four grouping operators, has the form
+A **piecewise body**, which may be used as the body of any of three grouping operators, has the form
 
 ```
 expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
@@ -490,23 +481,23 @@ expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
 
 Each of the `k + 1` expressions occupies a **piecewise slot**, and the slots are separated by `k` markers. Within every partition of the current partition scope, the markers divide that parent partition into contiguous child partitions. For a given slot, the child partitions from all parent partitions together form the partition scope of the slot expression; this scope may therefore be disconnected. Each slot expression must preserve the entry count of each of its child partitions. After all slots have been evaluated, the child partitions are recombined in order within each parent partition.
 
-Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` and ending at atom index `n_(i+1)` (exclusive) in each parent partition. The first slot begins at atom index 0, and the trailing slot ends at the end of that partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
+Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` (inclusive) and ending at atom index `n_(i+1)` (exclusive) in each parent partition. The first slot begins at atom index 0, and the trailing slot ends at the end of that partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
 
 Each marker may be one of the literal forms below or a scalar expression. Within each parent partition, every nonliteral marker expression is evaluated independently against the same completed pre-piecewise subject for that partition, before any slot body is evaluated. Marker expressions are partition-read; the global representative-read policy governs representative collapse.
 
 A literal marker may be:
 
 - An integer (absolute index).
-- A ratio `m/n` ∈ (0, 1) or decimal `.f` ∈ (0, 1). The ratio resolves to `ratio × partition_atom_count` and uses the inexact-index policy.
+- A ratio `m/n` ∈ (0, 1) or decimal `.f` ∈ (0, 1). The ratio resolves to `ratio × partition_atom_count` and uses the inexact-index policy. Similar to rotation, fraction literal ratio resolution is calculated exactly by remembering the numerator and denominator separately.
 - A `'`-negated integer (complement: `partition_atom_count − n`), e.g. `3'`.
 
-A nonliteral marker is always interpreted as a floating-point ratio of the parent partition's atom count. Ratio markers use the inexact-index policy when their product with the count is not integral. Every resolved boundary is then clamped to `[0, partition_atom_count]`. Marker values and boundaries are resolved separately for every parent partition.
+A nonliteral marker is always interpreted as a floating-point ratio of the parent partition's atom count. Ratio markers use the inexact-index policy when their (theoretical real number) product with the count is not integral. Every resolved boundary is then clamped to `[0, partition_atom_count]`. Marker values and boundaries are resolved separately for every parent partition.
 
-Within each parent partition, the final resolved boundaries must be nondecreasing. A decrease is unconditionally invalid: compilation fails when it is statically provable, and otherwise evaluation fails at runtime. Equal adjacent boundaries are valid and make the intervening slot empty. After the operation, segmentation within each parent partition is exactly the possibly empty atom slices defined by its resolved boundaries (see _Grouping operators_ for which grouping retains this and which converts it).
+Within each parent partition, the final resolved boundaries must be nondecreasing. A decrease is unconditionally invalid: compilation fails when it is statically provable, and otherwise evaluation fails at runtime. Equal adjacent boundaries are valid and make the intervening slot empty. After the operation, segmentation within each parent partition is considered added by the possibly empty atom slices defined by its resolved boundaries (see _Grouping operators_ for exactly how each grouping handles this on exit).
 
 A slot expression may be empty. By the empty-input rule (see _Empty input_), that slot returns each child partition in its partition scope unchanged.
 
-Under `(…)`, each input segment is first promoted to a partition and the piecewise body is then evaluated independently within each such partition. Thus `(piecewise)` is shorthand for `({piecewise})`.
+Note that under `(…)`, each input segment is first promoted to a partition and the piecewise body is then evaluated independently within each such partition.
 
 Examples:
 
@@ -523,10 +514,10 @@ A **resequence** body produces a new array from an existing one by selecting ato
 
 Body terms (comma-separated):
 
-- Integer index: `0`, `3`, `1'` (last). Negative-style indexing via `'`-negation.
-- Fractional index: `1/2`, `.5` — the index is `ratio × input_atom_count` and uses the inexact-index policy.
+- Integer index: `0`, `3`, `1'` (`1'` means last). Negative-style indexing via `'`-negation.
+- Fractional index: `1/2`, `.5` — the index is `ratio × input_atom_count` and uses the inexact-index policy and also the exact fraction resolved index calculation.
 - Dynamic index: any scalar primary in place of an integer or fractional literal. It is always interpreted as a floating-point ratio, is evaluated against the completed resequence subject, and is partition-read in the grouping's current division. Thus `(reseq)` reads independently from the current partitions promoted from the input segments.
-- Slice: `start:stop` (Python semantics, stop exclusive). Either endpoint is optional. An endpoint may be integer, fractional, `'`-negated, or a scalar primary. A nonliteral endpoint is always interpreted as a floating-point ratio. Ratio endpoints use the inexact-index policy, after which all endpoints are clamped to `[0, input_atom_count]`.
+- Slice: `start:stop` (Python semantics, stop exclusive). Either endpoint is optional. An endpoint may be integer, fractional, `'`-negated, or a scalar primary. A nonliteral endpoint is always interpreted as a floating-point ratio. Ratio endpoints use the inexact-index policy and exact fraction resolution calculation, after which all endpoints are clamped to `[0, input_atom_count]`.
 - `*` — random index, with replacement. Each `*` is an independent uniform draw.
 - `+` — random index, drawn without replacement from the complementary pool: the set `[0, input_atom_count)` minus the indices that are _explicitly_ picked by integer, fractional, or slice terms elsewhere in the body. The random `*` terms do not constrain the pool (they are themselves random and may collide with `+` draws or each other). If there are `k` `+` terms, the collection of all `+` results together is a uniform random sample without replacement of size `k` from the complementary pool.
 
@@ -542,42 +533,42 @@ Resequencing is not allowed nakedly inside nontrivial piecewise bodies — `[2,1
 
 A resequence can get an integer-literal call-site id override option: `[0,+,+]:;2:`.
 
-Disambiguation: `[X]` and `(X)` always parse as a wrapper around an expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` distinguishes them from any expression).
+Disambiguation: `[X]` and `(X)` always parse as a wrapper around an expression, not as a single-element resequence. To denote a single-element resequence, use a trailing comma: `[1,]`, `(1,)`. Multi-element resequences `[1,2]` and `(1,2)` are unambiguous (the `,` and lack of `=` distinguishes them from any expression).
 
 ### Chain operators
 
 - `\` joins **unit terms** into **terms** (higher precedence; sequential apply).
 - `\\` joins **unit expressions** into **expressions** (lower precedence; sequential apply across full unit expressions).
 
-Both reset segmentation. See _Operator precedence_ for the full precedence ladder relative to binary value-based operators.
+See _Operator precedence_ for the full precedence ladder relative to binary value-based operators.
 
 ## Grouping operators
 
-The four grouping operators `{}`, `[]`, `()`, and `[(…)]` differ in array-division behavior (see _Array division_). This section covers their other roles.
+The four grouping operators `{}`, `[]`, `()`, and `[()]` differ in array-division behavior (see _Array division_). This section covers their other roles.
 
 ### `{…}`
 
-`{…}` is a segmentation-transparent grouping. Its body can be an expression, a coord-assignment block (`{a=expr_a, b=expr_b, …}`), an expression with helper definitions, or a piecewise body. `value{expr}` evaluates the body against `value`; when no value appears immediately to the left, the grouping consumes the implicit input of the enclosing expression.
+`{…}` is a segmentation-transparent grouping. Its body can be a compound expression or a coord-assignment block. `value{expr}` evaluates the body against `value`; when no value appears immediately to the left, the grouping consumes the implicit input of the enclosing expression.
 
 Empty `{}` is identity. It returns its input values and division unchanged, including when that input is the implicit all-`nan` input supplied during generator compilation.
 
 ### `[…]`
 
-Grouping that **forgets segmentation** on entry. Its body may contain an expression, a piecewise body, a coord assignment, helper definitions, or a resequence. It consumes the value immediately to its left when one is present and otherwise consumes the implicit input.
+Grouping that forgets segmentation on entry. Its body may contain a piecewise body consisting of compound-expression or coord-assignment slots, or it may contain a resequence. It consumes the value immediately to its left when one is present and otherwise consumes the implicit input.
 
 ### `(…)`
 
-Grouping that **refines partitioning from segments** by promoting each input segment to its own partition on entry. Its body may contain an expression, a piecewise body, a coord assignment, helper definitions, or a resequence. It consumes the value immediately to its left when one is present and otherwise consumes the implicit input.
+Grouping that refines partitioning from segments by promoting each input segment to its own partition on entry. Its body may contain a piecewise body consisting of compound-expression or coord-assignment slots, or it may contain a resequence. It consumes the value immediately to its left when one is present and otherwise consumes the implicit input.
 
 ### `[(…)]` atomizing grouping
 
-`[(…)]` is its own distinct grouping operator (it is _not_ literally a `[…]` wrapping a `(…)`; for it to be recognized as `[(…)]`, the parens and brackets must match at the outer level). It atomizes segments: on entry, each current segment becomes one atom carrying that segment's previous atom structure and entries.
+`[(…)]` is its own distinct grouping operator (it is not literally a `[…]` wrapping a `(…)`; for it to be recognized as `[(…)]`, the parens and brackets must match at the outer level). It atomizes segments: on entry, each current segment becomes one atom carrying that segment's previous atom structure and entries.
 
 Before a value enters the body, one representative is read from each newly created atom and broadcast to every entry in that atom. This applies to the grouping's subject, helper-value references, postfix arguments, and values produced by nested children. The resulting values are guaranteed uniform within every atom. Their recorded resolution is the coarsest guarantee that remains valid in the body's division, so a value is classified as atom-resolved only when no coarser uniformity is guaranteed. The representative-read policy governs every such collapse. A helper-value reference first adopts the current partition scope and ambient division, then undergoes this atom-level representative read.
 
 Inside the body, fixed atom-based operations such as blocking, striding, sorting, rotation, and resequencing operate on the newly created atoms. `K`, `J`, and random generators produce one value per new atom and broadcast it to every entry carried by that atom. Because the entries inside an atom stay attached to that atom, reordering atoms reorders their carried entry spans as units.
 
-The body may contain any expression, piecewise body, coord assignment, helper definitions, or resequence that is otherwise valid in a grouping. Piecewise markers count the atoms created on entry. All operations remain available in nested children. Atomizing groupings may nest arbitrarily with one another and with `{…}`, `[…]`, and `(…)`; each `[(…)]` turns the segments present at its own entry point into the atoms of its body.
+The body may contain a piecewise body consisting of compound-expression or coord-assignment slots, or it may contain a resequence. Piecewise markers count the atoms created on entry. All operations remain available in nested children. Atomizing groupings may nest arbitrarily with one another and with `{…}`, `[…]`, and `(…)`; each `[(…)]` turns the segments present at its own entry point into the atoms of its body.
 
 Local 1-ary functions continue to apply entry by entry. Since every value inside the grouping is uniform within each atom, this is equivalent to applying the function once per atom and broadcasting its result.
 
@@ -585,32 +576,23 @@ On exit, each output atom becomes one segment by restoring the atom structure it
 
 Even an empty `[(…)]` performs the representative collapse and exit broadcast, so appending it to a term guarantees atom-level uniformity. On exit, the result's resolution is the coarsest guarantee valid in the restored division.
 
-When a partition contains only one atom, its ramp length is 1. The standard `numpy.linspace` behavior applies: a length-1 linear ramp gives just the starting point.
-
 `[(…)]` may consume a value immediately to its left or the implicit input, like the other grouping operators.
 
 ### What can go inside each grouping
 
-| Body form                                     | `{…}`                                                                 | `[…]`                                                                 | `(…)`                                                                 | `[(…)]`                                                     |
-| --------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Expression                                    | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
-| Piecewise body                                | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
-| Coord assignment                              | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
-| Helper definitions (prefix-only, before body) | ✓                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
-| Resequencing                                  | —                                                                     | ✓                                                                     | ✓                                                                     | ✓                                                           |
-| Empty body                                    | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | identity values; the grouping's fixed division behavior still applies | atom-representative collapse and exit broadcast still apply |
+A single grouping body or piecewise slot cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{F G}`. A grouping may still start with helper definitions before either kind of body, within each slot if piecewise is allowed.
 
-A single grouping body cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{F G}`. A grouping may still start with helper definitions before either kind of body.
+A grouping operator cannot straddle a piecewise body's semicolon operators.
 
 ## Empty input
 
-Every expression is evaluated against an input. In any position where an expression is expected and the slot is parsed as empty (between delimiters, before or after an operator, etc.), the empty slot denotes the input value to the enclosing expression. This is the **empty input** rule. It replaces the `?` family from v0.1.
+Every expression is evaluated against an input. In any position where an expression is expected and the slot is parsed as empty (between delimiters, before or after an operator, etc.), the empty slot denotes the input value to the enclosing expression. This is the **empty input** rule.
 
 Examples:
 
-- `something{.x=, H .x}` — inside the `{}`, the helper `.x` is defined as the empty input, i.e. the value flowing into the block. Subsequent uses of `.x` reference that frozen snapshot.
-- `{+ 4}` — inside the `{}`, the expression starts with `+`. The left operand of `+` is empty (= input); the right operand is `4`. So `{+4}` adds 4 to the input.
-- Empty slot inside a piecewise body — just the input flowing through (identity on that slice).
+- `something{.x=,.xH}` — inside the `{}`, the helper `.x` is defined as the empty input, i.e. the value flowing into the block. Subsequent uses of `.x` reference that frozen snapshot.
+- `{+4}` — inside the `{}`, the expression starts with `+`. The left operand of `+` is empty (= input); the right operand is `4`. So `{+4}` adds 4 to the input.
+- Empty slot inside a piecewise body — just the input flowing through (identity on that slot's scope).
 
 At the outermost level, the compilation mode supplies the input. A transformer or permuter uses the caller's vector array. A generator uses a virtual vector array whose every base coord is `nan` and whose length is the caller's requested output length.
 
@@ -640,7 +622,9 @@ For example:
 
 The block operates in the coord system named by its assignment letters. Its input is mapped into that coord system if necessary. The assigned versions and retained input coords form the result in that coord system, which is mapped back on leaving the coord-system context when required.
 
-Coord assignments may appear inside any of the four grouping operators. Their value semantics are identical across the groupings; only the grouping's array-division behavior differs. With a generator's all-`nan` input, omitted coords remain `nan` unless coord-system mapping and the assigned coords make the final base coords non-`nan`.
+Coord assignments may appear inside any of the four grouping operators. Their value semantics are identical across the groupings; only the grouping's array-division behavior differs.
+
+With a generator's all-`nan` input, omitted coords remain `nan` unless coord-system mapping and the assigned coords make the final base coords non-`nan`.
 
 ## Helpers
 
@@ -651,7 +635,7 @@ Coord assignments may appear inside any of the four grouping operators. Their va
 
 ### Helper syntax
 
-Helpers can be defined in any grouping `{…}`, `[…]`, `(…)`, or `[(…)]` body, at the front of the body (before the main body content). They act like `let` bindings — they are scoped to the grouping where they are defined, and cannot be redefined. Anything that uses them has to appear after their definition in the same grouping.
+Helpers can be defined in any grouping `{…}`, `[…]`, `(…)`, or `[(…)]` body (within a piecewise slot if that is allowed), at the front of the compound expression (before the main expression content). They act like `let` bindings — they are scoped to the grouping or more specifically piecewise slot where they are defined, and cannot be redefined. Anything that uses them has to appear after their definition in the same grouping slot.
 
 They come in four forms:
 
@@ -662,13 +646,11 @@ They come in four forms:
 
 In all the above, `expr` must be an expression.
 
-A 0-ary helper (`.F = expr`) and a strictly 1-ary helper (`.x .F = expr`) are distinguished by their definition form, not by the call surface — both look like `.F` standalone or `x .F` postfix at a call site.
-
-Definitions may reference earlier definitions in the same grouping; resolution is by DAG over the helpers' definitions. Self-reference and reference cycles are compile errors. The top-level source body counts as a grouping for helpers to be defined in.
+Definitions may reference earlier definitions in the same grouping; resolution is by DAG over the helpers' definitions. Self-reference and reference cycles are compile errors. The top-level source body counts as a grouping slot for helpers to be defined in.
 
 ### Helper values
 
-Helper values appear as lowercase letters prefixed by `.`. A helper-value definition freezes its dense raw per-entry values over every partition in its definition partition scope. The name is lexically scoped to the enclosing grouping.
+Helper values appear as lowercase letters prefixed by `.`. A helper-value definition freezes its dense raw per-entry values over every partition in its definition partition scope. The name is lexically scoped to the enclosing grouping slot.
 
 At each reference, every partition in the current partition scope corresponds to exactly one partition in the definition partition scope from which it was formed. Grouping and piecewise evaluation preserve this correspondence, including for empty partitions. A nonempty current partition's index span is contained within its corresponding definition partition's span. The reference positionally selects the frozen entries corresponding to each current partition's span, then adopts the division of the ambient input. The helper expression is not reevaluated, and any random values sampled by its definition remain frozen. Its resolution is the coarsest uniformity guarantee established for the adopted division.
 
@@ -679,7 +661,7 @@ Examples:
 - In the coord-assignment block `{.x=R, h=.x, s=R, v=1}`, `.x` is defined as a helper value sampled randomly, then referenced for `h`.
 - Compound expression: `{.x=R, .x 2}` defines `.x`, then returns `.x` scaled by 2.
 
-Compound expressions can be put inside the slots of a piecewise body, e.g. `{.x=R, .x D;1/2;K}`. So can coord-assignment bodies — `{.x=R, h=H .x;1/2;r=K}` assigns coords separately in two sections.
+Compound expressions can be put inside the slots of a piecewise body, e.g. `{.x=R, .xD ;1/2; K}`. So can coord-assignment bodies — `{.x=R, h=.xH ;1/2; r=K}` assigns coords separately in two sections.
 
 ### Helper functions
 
@@ -690,12 +672,12 @@ Names are lexically scoped. Every identifier mentioned in a helper-function body
 The **ambient context** is dynamically scoped. Iris source carries a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
 
 - The current partition scope and array division (a 0-ary function whose body uses `K` without any nesting produces ramps over the atoms of each call-site partition).
-- The current segmentation (a helper-function body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
+  - That includes the current segmentation (a helper-function body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
 - The empty-input reference: an empty slot inside a helper-function body resolves against the call site's input at the position the body is inlined.
-- The active vector space and coord system (a helper-function body that reads coord letter `a` reads it from the call site's active coord system).
+- The active vector space and coord system (a helper-function body that reads coord letter `a` reads it from the call site's active vector space).
 - The RNG salt path used to derive stream identities (see _RNG_).
 
-When a helper function is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper function as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-function body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. Shape compatibility, slot arity, variadic resolution, and mode-polymorphism checks are performed against the expanded form. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
+When a helper function is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper function as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-function body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
 
 Helper-function parameters are bound in the call site's ambient partition scope and division. Their value kind and resolution are analyzed after expansion, so one helper function may be valid for calls with different value kinds or resolutions.
 
@@ -703,12 +685,12 @@ Helper-function parameters are bound in the call site's ambient partition scope 
 
 Iris source is built up from **primaries**, **unit terms**, **terms**, **unit expressions**, and **expressions** using two chain operators. There is one expression flavor. Every expression receives an implicit input and produces an array value.
 
-- A **primary** is one restricted, self-delimiting value form usable as a postfix argument. It is one of: a number literal; a helper value; a coord extractor; one complete built-in or helper-function token group, including any options; a vector-space wrap; or one of the four grouping-operator forms `{…}`, `[…]`, `(…)`, and `[(…)]`. Any primary may carry one or more trailing negation markers.
-- A **unit term** is a juxtaposed sequence of application components. It starts with the implicit input unless its first component independently produces replacement values; a leading number literal's value-versus-scaling role additionally depends on whether the unit term has an application predecessor in the same term. Each subsequent component consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, grouping operators, and postfix operations with their argument primaries can participate according to their syntax. Function application and postfix operations have equal precedence and associate left to right within the unit term.
+- A **primary** is one restricted, self-delimiting value form, notable for being usable as a postfix argument. It is one of: a number literal; a helper value; a coord extractor; one complete built-in or helper-function token group, including any options; a vector-space wrap; or one of the four grouping-operator forms `{…}`, `[…]`, `(…)`, and `[(…)]`. Any primary may carry one or more trailing negation markers.
+- A **unit term** is a juxtaposed sequence of application components. It starts with the implicit input. Each subsequent component consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, grouping operators, and postfix operations with their argument primaries can participate according to their syntax. Function application and postfix operations have equal precedence and associate left to right within the unit term.
 - A **term** is one or more `\`-joined unit terms. The output of each unit term becomes the input of the next. A number literal beginning a later unit term in the same term has an application predecessor and therefore scales that input; see _Number literals as values and scaling_.
 - A **unit expression** is one or more terms joined by binary value-based operators. Each operand expression receives the input available at its position.
 - An **expression** is one or more `\\`-joined unit expressions. The output of each unit expression becomes the input of the next.
-- A **compound expression** is an expression optionally preceded by helper definitions. Multiple compound expressions may occupy the slots of a piecewise body.
+- A **compound expression** is an expression optionally preceded by helper definitions. A compound expression may occupy a slot of a piecewise body.
 
 A grouped expression or vector-space wrap consumes the value immediately to its left when one is written and otherwise consumes its enclosing expression's implicit input. At the top level, the compilation mode supplies that input. Consequently there is only one expression context.
 
@@ -742,7 +724,7 @@ Grouping overrides this precedence as usual.
 
 ## Compilation APIs
 
-Three top-level compile entry points produce numba-compatible Python functions from Iris source.
+Three top-level compile entry points produce Python functions from Iris source.
 
 ### `compile_generator` — 0-ary
 
@@ -809,7 +791,7 @@ These are not runtime arguments; choosing `float32`/`int32` produces a different
 
 ### Inexact-index policy
 
-Each compile entry point accepts one global **inexact-index policy**, `inexact_index_policy`, controlling proportional rotation amounts, piecewise markers, resequence point indices, and resequence slice endpoints whose resolved floating-point position is not exactly integral. The setting is one of:
+Each compile entry point accepts one global **inexact-index policy**, `inexact_index_policy`, controlling proportional rotation amounts, piecewise markers, resequence point indices, and resequence slice endpoints whose resolved float-point or theoretical fractional position is not exactly integral. The setting is one of:
 
 - `allow` — apply Python ties-to-even rounding without a diagnostic.
 - `warn` — emit a warning, then apply Python ties-to-even rounding.
@@ -817,7 +799,7 @@ Each compile entry point accepts one global **inexact-index policy**, `inexact_i
 
 The default is `allow`. If non-integrality is provable at compile time, `warn` warns during compilation and `error` rejects compilation. Otherwise the emitted program performs the corresponding runtime check. Operation-specific modulo, clamping, and bounds rules are applied in the order stated by the operation. This policy does not govern block or stride arguments, which always require exact positive integers, or unconditional failures such as `nan`, infinity, `count_dtype` overflow, and absence of a required representative.
 
-### Representative-read parameter
+### Representative-read policy
 
 Each compile entry point accepts one global compile-time `representative_read_policy` setting. It is one of `allow`, `warn`, `error`, or `strict`, with the behavior defined in _Representative reads_, and applies to all representative reads at every division level. It controls emitted validation but is not an argument of the compiled function.
 
@@ -876,7 +858,7 @@ What is core:
 
 - Grammar (lexical structure, identifiers, number literals, the negation marker, the empty-input rule).
 - Array division (array / partition / segment / atom / entry levels, division units, partitioning, segmentation, atomization).
-- Grouping operator semantics (`{}`, `[]`, `()`, `[(…)]`).
+- Grouping operator semantics (`{}`, `[]`, `()`, `[()]`).
 - Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, and chain operators.
 - NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
 - Function-call syntax (postfix application, option rows, negation marker), representative reads, fixed function division behavior, and the rules of arity and componentwise vs vector-native treatment.
@@ -896,7 +878,7 @@ What is domain:
 
 ### Binding and versioning
 
-A bound environment is the pairing of the core language with one (or more — _TODO if multiple are ever to be supported_) domain. The optional `:environment:` prefix on an Iris source identifies which environment the source expects to be compiled against. Domains can be versioned independently of the core language; the environment string is the place where a domain version is selected.
+A bound environment is the pairing of the core language with one domain. The optional `:environment:` prefix on an Iris source identifies which environment the source expects to be compiled against. Domains can be versioned independently of the core language; the environment string is the place where a domain version is selected.
 
 The concrete API by which a domain is described and registered to the implementation is outside the scope of this spec.
 
@@ -920,13 +902,13 @@ Coord letters:
 | `l`    | lightness (HSL)  | `htl`                       |
 | `c`    | chroma           | (read-only; not assignable) |
 
-The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the default color space simultaneously, so `s` and `t` had to be distinct letters.
+The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the standard color space simultaneously, so `s` and `t` had to be distinct letters.
 
 Hue `h` may be `nan` for an achromatic color, even when all base `rgb` coords are non-`nan`. Coord-system mappings must preserve the defined base color in such cases; an intermediate `nan` hue does not itself trigger the NaN-output policy.
 
 Now for the functions. Each entry shows the symbol with its semantic and identity options and its semantics. Functions are componentwise unless explicitly grouped under "non-local" or "vector-native" below.
 
-Every Color-domain semantic option accepts either a number literal or a delimiter-free scalar expression unless its table entry states a stronger restriction. Options of random-generator 0-ary functions are atom-read; options of local 1-ary and vector-native functions are entry-read. The expression is evaluated against the function's pre-call subject as defined in _Surface syntax_, and the global representative-read policy applies whenever the level requires representative collapse. Option ranges and exceptional values are checked at compile time when statically known and otherwise at runtime.
+Every Color-domain semantic option accepts either a number literal or a delimiter-free scalar expression unless its table entry states a stronger restriction. Options of functions are atom-read. The expression is evaluated against the function's pre-call subject as defined in _Surface syntax_, and the global representative-read policy applies whenever the level requires representative collapse. Option ranges and exceptional values are checked at compile time when statically known and otherwise at runtime.
 
 0-ary functions:
 
@@ -977,10 +959,10 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 
 1-ary functions, non-local:
 
-| Symbol | Semantics                                                                                                                       |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `C`    | Count: returns the atom count independently for each partition and broadcasts it to every entry in that partition.              |
-| `P`    | Sum: sums the atom representatives independently for each partition and broadcasts the result to every entry in that partition. |
+| Symbol | Semantics                                                                                                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `C`    | Count: returns the atom count (includes empty atoms) independently for each partition and broadcasts it to every entry in that partition.                                                         |
+| `P`    | Sum: sums the atom representatives (0 if atom is empty, so having a representative is not mandatory) independently for each partition and broadcasts the result to every entry in that partition. |
 
 1-ary functions, vector-native (require the full vector; vector-level only):
 
@@ -1005,7 +987,7 @@ Now binary value-based operators. All apply entry by entry across operand arrays
 
 ### OK color space `ok<>`
 
-OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`. Coordinate conversions (between `lab` and `lch`, and between `lab` and the default sRGB base) are implemented in our own numba-compatible kernels, not by an external library.
+OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`.
 
 The functions and binary-operator definitions are shared with the standard color space.
 
@@ -1031,20 +1013,20 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 - All arithmetic on non-`nan` values is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10; the core `nan`-propagation rules apply first.
 - Function definitions:
 
-| Function | Semantics                                                           |
-| -------- | ------------------------------------------------------------------- |
-| `A`      | mirror: `x if x ≤ 5 else 10 − x`                                    |
-| `C`      | atom count within each partition, mod 10 (per coord)                |
-| `D`      | double: `(2x) mod 10`                                               |
-| `E`      | `(2**x) mod 10`                                                     |
-| `H`      | half: `x // 2`                                                      |
-| `K`      | integer linspace `[0, 1, …, (N−1) mod 10]`                          |
-| `I`      | identity                                                            |
-| `L`      | bit length of `x`                                                   |
-| `M`      | `(a+b+c) mod 10` (vector-native)                                    |
-| `P`      | per-coord sum of atom representatives within each partition, mod 10 |
-| `T:y:`   | translation: `(x+y) mod 10`                                         |
-| `Y`      | negate: `(10−x) mod 10`                                             |
+| Function | Semantics                                                                        |
+| -------- | -------------------------------------------------------------------------------- |
+| `A`      | mirror: `x if x ≤ 5 else 10 − x`                                                 |
+| `C`      | atom count (includes empty atoms) within each partition, mod 10 (per coord)      |
+| `D`      | double: `(2x) mod 10`                                                            |
+| `E`      | `(2**x) mod 10`                                                                  |
+| `H`      | half: `x // 2`                                                                   |
+| `K`      | integer linspace `[0, 1, …, (N−1) mod 10]`                                       |
+| `I`      | identity                                                                         |
+| `L`      | bit length of `x`                                                                |
+| `M`      | `(a+b+c) mod 10` (vector-native)                                                 |
+| `P`      | per-coord sum of atom representatives (0 if empty) within each partition, mod 10 |
+| `T:y:`   | translation: `(x+y) mod 10`                                                      |
+| `Y`      | negate: `(10−x) mod 10`                                                          |
 
 ### Sten vector space `sten<>`
 
