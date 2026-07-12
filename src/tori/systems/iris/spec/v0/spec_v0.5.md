@@ -517,7 +517,7 @@ Note that under `(…)`, each input segment is first promoted to a partition and
 Examples:
 
 - `[!a;3;@]` on an input with six one-entry atoms applies `!a` to the first three atoms and reverses the last three.
-- `{K1;1/3;K2;2/3;K3}` is three thirds: a ramp scaled by 1, a ramp scaled by 2, and a ramp scaled by 3.
+- `[K1;1/3;K2;2/3;K3]` is three thirds: a ramp scaled by 1, a ramp scaled by 2, and a ramp scaled by 3.
 
 ### Resequencing
 
@@ -687,7 +687,7 @@ Examples:
 - Compound expression: `{.x=R, .x 2}` defines `.x`, then returns `.x` scaled by 2.
 - `{.x=K,.x~\.x}` returns the original unshuffled ramp from the second `.x` reference; the shuffle applies only to the running value.
 
-Compound expressions can be put inside the slots of a piecewise body, e.g. `{.x=R, .xD ;1/2; K}`. So can coord-assignment bodies — `{.x=R, h=.xH ;1/2; r=K}` assigns coords separately in two sections.
+Compound expressions can be put inside the slots of a piecewise body, e.g. `[.x=R, .xD ;1/2; K]`. So can coord-assignment bodies — `[.x=R, h=.xH ;1/2; r=K]` assigns coords separately in two sections.
 
 ### Helper functions
 
@@ -853,7 +853,7 @@ For each random-using construct, the index supplied to the SplitMix64 generator 
 
 A random generator makes one draw per atom using the array index of that atom's representative entry, then broadcasts the result to every entry in the atom.
 
-For example, in `{R;1/2;R}` over an even-length array with one partition and one-entry atoms, the two calls have distinct call-site identities. The first uses array indices `0..N/2−1`, and the second uses `N/2..N−1`. The same indices apply in every compilation mode because the piecewise slots preserve and recombine the input partition.
+For example, in `[R;1/2;R]` over an even-length array with one partition and one-entry atoms, the two calls have distinct call-site identities. The first uses array indices `0..N/2−1`, and the second uses `N/2..N−1`. The same indices apply in every compilation mode because the piecewise slots preserve and recombine the input partition.
 
 ### No cross-N coherence
 
@@ -916,7 +916,7 @@ The concrete API by which a domain is described and registered to the implementa
 
 ### Standard color space `s<>`
 
-Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: linear `rgb`. Alternate coord systems: `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
+Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: standard `rgb`. Alternate coord systems: `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
 
 Coord letters:
 
@@ -1017,7 +1017,7 @@ The binary operators are listed below. All apply entry by entry across operand a
 
 ### OK color space `ok<>`
 
-OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`.
+OKLAB. Base coord system: `lab`. Alternate coord systems: `lch`.
 
 The functions and binary-operator definitions are shared with the standard color space.
 
