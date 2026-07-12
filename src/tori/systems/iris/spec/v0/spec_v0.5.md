@@ -54,7 +54,7 @@ Identifiers are exactly one letter. Multi-letter names (`.FOO`), digit suffixes 
 
 Vector-space names are case-sensitive, nonempty sequences of ASCII letters (`A`–`Z`, `a`–`z`). Their multi-letter tokenization is specified under _Vector-space wrap_.
 
-Within a coord-assignment block, a lowercase coord letter may be followed by one or more `_` assignment-version markers (`a_`, `a__`, …). These are immutable successive versions of the one-letter coord, not additional identifiers or a general identifier-suffix syntax.
+Within an updater coord-assignment block, a lowercase coord letter may be followed by one or more `_` assignment-version markers (`a_`, `a__`, …). These are immutable successive versions of the one-letter coord, not additional identifiers or a general identifier-suffix syntax. Suffixed coord names are legal only as updater assignment targets and references to completed updater versions.
 
 ### Number literals
 
@@ -111,7 +111,7 @@ A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or m
 
 Each coord system registers a tuple of single-letter coord names — typically length three (RGB, HSV, OKLAB, abc, …), but the tuple size is possibly variable, even within the same vector space. Coord letters from different tuples cannot mix in one coord assignment block.
 
-A coord not assigned in a coord assignment retains its value from the block's input. There are no per-coord defaults.
+An updater coord assignment retains unassigned input coords. A constructor coord assignment instead initializes every coord to `nan`; see _Coord assignment_.
 
 `c` (chroma) in the standard color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not assignable in any coord system that does not register `c` in its coord-name tuple.
 
@@ -276,7 +276,7 @@ Every runtime result of an L-resolved expression is L-uniform, but it may happen
 
 A **static value** is a value whose numeric content is known at compile time. Static knowledge and resolution are independent: an atom-resolved random sample is not static, while a source literal is static.
 
-Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-function expansions are known at compile time. Values are freely broadcast in the vector dimension (scalars broadcast to each coordinate in the base coord system) and across contained division units (for example, a partition-resolved scalar can be used where a segment-resolved or atom-resolved scalar is needed within that partition). Each construct defines how it derives or assigns the resolution of its result.
+Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-function expansions are known at compile time. A scalar broadcasts to a vector only when a consuming construct requires one, filling every coord of the active vector space's base coord system. The broadcast is an ordinary vector value. There is no implicit vector-to-scalar conversion. An input-ignoring construct does not trigger broadcasting of its subject. Values also broadcast across contained division units (for example, a partition-resolved scalar can be used where a segment-resolved or atom-resolved scalar is needed within that partition). Each construct defines how it derives or assigns the resolution of its result.
 
 ### Representative reads
 
@@ -343,15 +343,15 @@ In a postfix juxtaposition like `value F G H`, the leftmost element comes first 
 
 ### Arity and input replacement
 
-Each capital letter has fixed arity (0-ary or 1-ary) per the registry.
+Each function definition declares fixed arity (0-ary or 1-ary), accepted input kind, and output kind.
 
-Every expression has an input flowing through it. A 0-ary function ignores the current values and replaces them with its generated value while retaining the current partition scope and division. This rule is the same whether the call starts an expression or follows an explicitly written value. For example, `value Z` applies the 0-ary random source `Z`; its result replaces `value` while retaining its division.
+Every expression has an input flowing through it. A 0-ary function ignores both the current values and their kind and returns its declared kind while retaining the subject's length, partition scope, division, and input-lineage position. This rule is the same whether the call starts an expression or follows an explicitly written value. For example, `value Z` applies the 0-ary random source `Z`; its result replaces `value` while retaining its structural context.
 
 Linear-ramp 0-ary functions generate one ramp independently within each partition, using the partition's atom count as the ramp length. They generate one value per atom and broadcast that value to every entry carried by the atom. Their results are atom-resolved.
 
 Random-generator 0-ary functions sample once per atom and broadcast that sample to every entry carried by the atom. Their results are atom-resolved.
 
-Local 1-ary functions apply entry by entry. Their result resolution is the finest resolution among the input values that determine the result. Inside `[(…)]`, every entry carried by one atom has the same atom-resolved input value, so applying a local 1-ary function entry by entry is equivalent to applying it once per atom and broadcasting the result. Local function application therefore cannot reintroduce entry-level distinctions inside an atomizing grouping.
+Local 1-ary functions apply entry by entry. Componentwise functions are normally kind-preserving; vector-native functions explicitly declare their input and output kinds. Their result resolution is the finest resolution among the input values that determine the result. Inside `[(…)]`, every entry carried by one atom has the same atom-resolved input value, so applying a local 1-ary function entry by entry is equivalent to applying it once per atom and broadcasting the result. Local function application therefore cannot reintroduce entry-level distinctions inside an atomizing grouping.
 
 Non-local 1-ary functions operate independently within each partition. They treat each atom as one aggregation input and broadcast the result to every entry in the partition. Whether an aggregation reads atom representatives depends on the function; for example, a sum does, while a count does not. Their results are partition-resolved.
 
@@ -359,8 +359,8 @@ Non-local 1-ary functions operate independently within each partition. They trea
 
 Each function registry classifies each function as one of:
 
-- **Componentwise** — applies per-coord. Works at any coord system; broadcasts at vector level.
-- **Vector-native** — requires the full vector (e.g. `N` is a vector norm-normalize, `M` is a magnitude). Vector-level only; cannot appear inside a coord-level expression.
+- **Componentwise** — applies per-coord and is normally kind-preserving. Applies to the base coord system if applied at the vector level.
+- **Vector-native** — has explicitly declared input and output kinds (e.g. `N` is vector-to-vector and `M` is vector-to-scalar).
 
 Most user-facing functions are componentwise. Vector-native functions are an explicit exception that the registry calls out.
 
@@ -404,9 +404,20 @@ A coord extractor is not a function (it is not registered in the function regist
 
 Any coord from any coord system in the currently active vector space can be extracted from a vector. The runtime applies whatever coord-system mapping is needed.
 
-A coord extractor's subject can also be a scalar value. In this case, we derive the actual vector value the coord extraction will be made from by the most recent vector input from which the subject came from.
+A coord extractor's subject may be scalar. It then follows the subject's input lineage to the nearest vector layer and extracts there.
 
 The bare or `_`-suffixed lowercase name on the left-hand side of an assignment (e.g. `{a = expr}` or `{a_ = expr}`) is not a coord extractor — it is the assignment target. The parser distinguishes the two by the presence of `=`.
+
+### Input lineage
+
+Except for lineage roots, every evaluated value has one **input predecessor**, forming a linear **input lineage**. Unless stated otherwise, a result's predecessor is the input against which it was evaluated. Coord lookup on a scalar follows predecessors to the nearest vector layer. Lookup stops there even if the requested coord or assignment version is unavailable; it never skips that layer for an older one.
+
+- A postfix result's predecessor is its subject. A 0-ary function uses its pre-call subject despite ignoring that subject's values and kind.
+- Both operands of a binary operator receive the same incoming input, and the result's predecessor is that common input rather than either operand result.
+- A scalar helper reference uses the lineage at its reference site. A vector helper reference introduces a vector layer containing the helper's value.
+- The transformer input and the generator's virtual all-`nan` input are vector lineage roots. Scalar-to-vector broadcasting also introduces an ordinary vector layer.
+
+An ordinary vector layer permits bare coord extraction, including mapping to another coord system in its vector space, but has no `_`-suffixed assignment versions. Coord-assignment layers impose the additional lookup rules in _Coord assignment_.
 
 ## Operations
 
@@ -480,6 +491,8 @@ expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
 ```
 
 Each of the `k + 1` expressions occupies a **piecewise slot**, and the slots are separated by `k` markers. Within every partition of the current partition scope, the markers divide that parent partition into contiguous child partitions. For a given slot, the child partitions from all parent partitions together form the partition scope of the slot expression; this scope may therefore be disconnected. Each slot expression must preserve the entry count of each of its child partitions. After all slots have been evaluated, the child partitions are recombined in order within each parent partition.
+
+After helper-function expansion, if any slot takes on a vector value, other slots with scalar values are broadcasted to the base coord system of the vector space enclosing the piecewise body grouping.
 
 Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` (inclusive) and ending at atom index `n_(i+1)` (exclusive) in each parent partition. The first slot begins at atom index 0, and the trailing slot ends at the end of that partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
 
@@ -588,6 +601,8 @@ A grouping operator cannot straddle a piecewise body's semicolon operators.
 
 Every expression is evaluated against an input. In any position where an expression is expected and the slot is parsed as empty (between delimiters, before or after an operator, etc.), the empty slot denotes the input value to the enclosing expression. This is the **empty input** rule.
 
+Constructor coord-assignment bodies and their right-hand sides are the exception: their entering value has been discarded and is unavailable through empty input. Input-independent forms, including literals, 0-ary functions, helper references, explicit vector references, and previously assigned coordinates, remain usable.
+
 Examples:
 
 - `something{.x=,.xH}` — inside the `{}`, the helper `.x` is defined as the empty input, i.e. the value flowing into the block. Subsequent uses of `.x` reference that frozen snapshot.
@@ -600,27 +615,33 @@ Only the input to the _enclosing_ expression is accessible by empty input. There
 
 ## Coord assignment
 
-A **coord assignment** block assigns or successively reassigns coords of its vector-array input. Each right-hand side is a coord-level expression evaluating to a 1-D coord array. For one coord, the assignment names are its bare letter followed by successively longer `_` postfixes: `a`, `a_`, `a__`, and so on.
+A **coord assignment** block is either a constructor, containing only bare targets, or an updater, containing only `_`-suffixed targets. The two forms cannot mix, even across different coords. Each right-hand side is a coord-level expression evaluating to a 1-D coord array. Target letters must come from one registered coord-name tuple in the active vector space; assignments and preceding helper definitions evaluate left-to-right, and helpers may not be redefined.
 
-- Letters must come from a single registered coord-name tuple in the active coord system (you cannot mix `rgb` and `hsv` letters in one block). They are lowercase.
-- Each exact assignment name may appear at most once. Assignment names for a coord must occur in textual order and without gaps.
-- A coord's sequence may start with its bare name (`a`, then optionally `a_`, `a__`, …) or, when retaining the input as the initial version, with one underscore (`a_`, then optionally `a__`, …). It may not start with `a__` or skip a later version.
-- If bare `a` is assigned anywhere in the block, it denotes that first assigned version. It may not be referenced before or inside its own assignment. Afterward, `a` continues to denote that immutable first version even if `a_` or later versions are assigned.
-- If bare `a` is not assigned in the block, every bare `a` reference denotes the `a` coord of the block's input snapshot. This remains true even after `a_` or a later version is assigned.
-- A suffixed version may be referenced only after its assignment. Self-reference and forward reference are compile errors.
-- Assignments of different coords and helper definitions also evaluate strictly left-to-right. Helpers must appear before any coord assignments and may not be redefined.
-- The longest assigned version of each coord supplies that coord in the block's result. A coord with no assignment retains the corresponding coord from the input snapshot.
+### Constructor coord assignment
+
+A constructor coord assignment acts as a vector-valued 0-ary function. It ignores the entering value and kind while retaining its length, division, partition scope, and active vector-space context. All coords in the target system begin as `nan`; assignments replace them, and unassigned coords remain `nan`.
+
+Completed bare assignments are available to later right-hand sides. A bare coord not yet assigned is unavailable, including within its own assignment. The partially constructed vector cannot be mapped for cross-coord-system extraction; an explicit ordinary vector such as a vector helper can still be mapped normally. Empty input cannot recover the discarded entering value, as specified in _Empty input_.
 
 For example:
 
-- `{a=1, a_=a+1, a__=a_*2}` constructs `a` without reading input `a`; the final value is `a__`.
-- `{a_=a+1, a__=a_*2}` starts from input `a`; the final value is again `a__`.
-- `{a__=1}` is invalid because `a_` was skipped.
-- `{a=a+1}` is invalid because bare `a` is referenced inside its own assignment.
-- `{b=a, a=1}` is invalid because bare `a` is referenced before its assignment.
-- `{b=a}` reads input `a`, because bare `a` is not assigned in the block.
+- `{r=K,g=r,b=g}` is valid.
+- `{r=g,g=K}` is invalid because `g` is not yet assigned.
+- `{r=K,g=h}` is invalid if `h` requires mapping the partial vector.
+- `{r=.v h,g=.v s,b=.v v}` is valid when `.v` is a vector helper.
+- `{r=}` is invalid because constructor input is unavailable.
 
-The block operates in the coord system named by its assignment letters. Its input is mapped into that coord system if necessary. The assigned versions and retained input coords form the result in that coord system, which is mapped back on leaving the coord-system context when required.
+The constructor result is a vector lineage layer. At that layer, only previously completed bare assignments in the target coord system are readable while the block is being evaluated.
+
+### Updater coord assignment
+
+An updater coord assignment acts as a vector-to-vector 1-ary function. It requires vector input, so a scalar subject is first broadcast in the active vector space. It preserves an original input-vector snapshot. Bare coords always refer to that snapshot, including coords obtained by mapping it to another coord system. Completed suffixed versions are added incrementally to an assignment frame and may be read by later right-hand sides. All the suffixed definitions must belong to one coord system.
+
+For each coord, targets must begin at `a_`, continue without gaps (`a__`, …), and occur in textual order. Each exact target may appear only once; self-reference and forward reference are invalid. The longest completed version supplies an assigned output coord, while every unassigned coord retains its original input value.
+
+For example, in `{r_=r2,g_=r_+g}`, bare `r` and `g` come from the original input and `r_` from the assignment frame. In `{r_=K,g_=.v r F r_}`, lookup of `r_` reaches the ordinary vector layer introduced by `.v` and fails there rather than falling back to the updater frame.
+
+The updater operates in the coord system named by its targets. Its original input is mapped into that system if necessary, and the result is mapped back on exit when required.
 
 Coord assignments may appear inside any of the four grouping operators. Their value semantics are identical across the groupings; only the grouping's array-division behavior differs.
 
@@ -646,7 +667,7 @@ They come in four forms:
 
 In all the above, `expr` must be an expression.
 
-Definitions may reference earlier definitions in the same grouping; resolution is by DAG over the helpers' definitions. Self-reference and reference cycles are compile errors. The top-level source body counts as a grouping slot for helpers to be defined in.
+Definitions may reference earlier definitions in the same grouping. Self-reference is compile errors. Shadowing definitions from a parent lexical scope is allowed, but discouraged. The top-level source body counts as a grouping slot for helpers to be defined in.
 
 ### Helper values
 
@@ -848,7 +869,7 @@ A domain supplies:
 - A set of **vector spaces**, each with a name (used in the `name<…>` wrap syntax).
 - For each vector space, one or more **coord systems** with their coord-name tuples.
 - Cross-coord-system **mappings** within each vector space, and cross-vector-space mappings between base coord systems.
-- A **function registry**: the assignments of capital letters to functions, with each function's arity, semantic-option contracts, fixed division behavior, and classification (componentwise, vector-native, or non-local). Each semantic-option contract states its default and value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which it reads that expression.
+- A **function registry**: the assignments of capital letters to functions, with each function's arity, accepted and output value kinds, semantic-option contracts, fixed division behavior, and classification (componentwise, vector-native, or non-local). Each semantic-option contract states its default and value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which it reads that expression.
 - A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`. The array-division behavior of each of these operators is part of its definition here.
 - Implementations of the random primitive distributions (`R`, `U`, `Z`, `B`) — the RNG _mechanism_ is core, but which distributions are exposed and how they map output bytes to values is domain.
 
@@ -862,7 +883,7 @@ What is core:
 - Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, and chain operators.
 - NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
 - Function-call syntax (postfix application, option rows, negation marker), representative reads, fixed function division behavior, and the rules of arity and componentwise vs vector-native treatment.
-- Coord extractor syntax.
+- Coord extractor syntax and input lineage.
 - Helpers (values, functions, binary operators).
 - Expression syntax and operator precedence.
 - Compilation APIs.
@@ -906,11 +927,11 @@ The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its 
 
 Hue `h` may be `nan` for an achromatic color, even when all base `rgb` coords are non-`nan`. Coord-system mappings must preserve the defined base color in such cases; an intermediate `nan` hue does not itself trigger the NaN-output policy.
 
-Now for the functions. Each entry shows the symbol with its semantic and identity options and its semantics. Functions are componentwise unless explicitly grouped under "non-local" or "vector-native" below.
+Now for the functions. Each entry shows the symbol with its semantic and identity options and its semantics. Componentwise functions accept scalar or vector input and preserve its kind unless stated otherwise.
 
 Every Color-domain semantic option accepts either a number literal or a delimiter-free scalar expression unless its table entry states a stronger restriction. Options of functions are atom-read. The expression is evaluated against the function's pre-call subject as defined in _Surface syntax_, and the global representative-read policy applies whenever the level requires representative collapse. Option ranges and exceptional values are checked at compile time when statically known and otherwise at runtime.
 
-0-ary functions:
+0-ary functions (ignored input → scalar):
 
 | Symbol    | Semantics                                                                                                                                                                             |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -964,14 +985,14 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 | `C`    | Count: returns the atom count (includes empty atoms) independently for each partition and broadcasts it to every entry in that partition.                                                         |
 | `P`    | Sum: sums the atom representatives (0 if atom is empty, so having a representative is not mandatory) independently for each partition and broadcasts the result to every entry in that partition. |
 
-1-ary functions, vector-native (require the full vector; vector-level only):
+1-ary functions, vector-native:
 
-| Symbol | Semantics                                                   |
-| ------ | ----------------------------------------------------------- |
-| `N:p:` | Per-element `p`-norm-normalized vector. `p = 2` by default. |
-| `M:p:` | Per-element `p`-norm magnitude. `p = 2` by default.         |
+| Symbol | Kinds           | Semantics                                                   |
+| ------ | --------------- | ----------------------------------------------------------- |
+| `N:p:` | vector → vector | Per-element `p`-norm-normalized vector. `p = 2` by default. |
+| `M:p:` | vector → scalar | Per-element `p`-norm magnitude. `p = 2` by default.         |
 
-Now binary value-based operators. All apply entry by entry across operand arrays. The precedence ladder is in the _Operator precedence_ subsection; semantics:
+Now binary value-based operators. All apply entry by entry across operand arrays. When either operand is vector, the operator requires a vector pair and broadcasts a scalar operand. The precedence ladder is in the _Operator precedence_ subsection; semantics:
 
 | Symbol | Semantics                           | Notes                                                      |
 | ------ | ----------------------------------- | ---------------------------------------------------------- |
@@ -1011,7 +1032,7 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 
 - Vectors are stored internally as 3-tuples of floats. In all examples, however, the values per coordinate are kept as integers in `[0, 9]`, so each vector is unambiguously displayed as a 3-digit integer `abc ∈ [000, 999]` (or `aqr ∈ [000, 999]`).
 - All arithmetic on non-`nan` values is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10; the core `nan`-propagation rules apply first.
-- Function definitions:
+- Function definitions (all are kind-preserving 1-ary functions except scalar-output 0-ary `K` and vector-to-scalar 1-ary `M`):
 
 | Function | Semantics                                                                        |
 | -------- | -------------------------------------------------------------------------------- |
