@@ -213,28 +213,28 @@ When operations do not care about segmentation or atomization, prefer to use `{�
 
 Ordinary operations leave partitioning alone and act on the current atoms within each partition, using segmentation when relevant. The full table:
 
-| Construct                                                         | Effect on division                                                                                                                     |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Initial state (on entry to a partition)                           | one segment spanning the partition; one atom per entry                                                                                 |
-| `!k` (sort)                                                       | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                                     |
-| `@` (bare reverse)                                                | segment boundaries preserved; atom order reversed within each segment                                                                  |
-| `~` (bare random shuffle)                                         | segment boundaries preserved; atoms randomly permuted within each segment                                                              |
-| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                    | segmentation redefined to those blocks of atoms                                                                                        |
-| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                  | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments                                             |
-| `^…` (rotation)                                                   | rotates atoms, then resets segmentation to one segment spanning the partition                                                          |
-| Grouping only `{…}`                                               | lets division pass through                                                                                                             |
-| Piecewise inside `[…]`                                            | markers add partitioning and resets segmentation within; exit turns markers into segment markers                                       |
-| Piecewise inside `(…)`                                            | turns segments into partitions, then additionally partition using markers; exit makes partitions segments and keeps inner segments too |
-| Piecewise inside `[(…)]`                                          | markers count the atoms created on entry, adding partitioning; exit restores the input segment and atom structures                     |
-| `[reseq]`                                                         | indices select atoms within each partition; output has one segment per partition                                                       |
-| `(reseq)`                                                         | indices select atoms independently within each segment; segment boundaries preserved                                                   |
-| `[(reseq)]`                                                       | current segments become atoms, then indices select those atoms within each partition                                                   |
-| `\` (high-precedence chain)                                       | does not change division                                                                                                               |
-| `\\` (low-precedence chain)                                       | resets segmentation to one segment spanning the partition                                                                              |
-| Binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | resets segmentation to one segment spanning the partition                                                                              |
-| Function application (postfix function on a value)                | division preserved                                                                                                                     |
-| Coord extractor (postfix coord letter)                            | division preserved                                                                                                                     |
-| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)         | preserves division of vector input                                                                                                     |
+| Construct                                                                      | Effect on division                                                                                                                     |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial state (on entry to a partition)                                        | one segment spanning the partition; one atom per entry                                                                                 |
+| `!k` (sort)                                                                    | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                                     |
+| `@` (bare reverse)                                                             | segment boundaries preserved; atom order reversed within each segment                                                                  |
+| `~` (bare random shuffle)                                                      | segment boundaries preserved; atoms randomly permuted within each segment                                                              |
+| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                 | segmentation redefined to those blocks of atoms                                                                                        |
+| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                               | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments                                             |
+| `^…` (rotation)                                                                | rotates atoms, then resets segmentation to one segment spanning the partition                                                          |
+| Grouping only `{…}`                                                            | lets division pass through                                                                                                             |
+| Piecewise inside `[…]`                                                         | markers add partitioning and resets segmentation within; exit turns markers into segment markers                                       |
+| Piecewise inside `(…)`                                                         | turns segments into partitions, then additionally partition using markers; exit makes partitions segments and keeps inner segments too |
+| Piecewise inside `[(…)]`                                                       | markers count the atoms created on entry, adding partitioning; exit restores the input segment and atom structures                     |
+| `[reseq]`                                                                      | indices select atoms within each partition; output has one segment per partition                                                       |
+| `(reseq)`                                                                      | indices select atoms independently within each segment; segment boundaries preserved                                                   |
+| `[(reseq)]`                                                                    | current segments become atoms, then indices select those atoms within each partition                                                   |
+| `\` (high-precedence chain)                                                    | does not change division (subject to change depending on the domain)                                                                   |
+| `\\` (low-precedence chain)                                                    | resets segmentation to one segment spanning the partition (subject to change depending on the domain)                                  |
+| Binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`)              | resets segmentation to one segment spanning the partition (subject to change depending on the domain)                                  |
+| Function application (postfix function on a value)                             | division preserved (subject to change depending on the domain)                                                                         |
+| Coord extractor (postfix coord letter)                                         | division preserved                                                                                                                     |
+| Coord assignment (combining the different coord assigned values into a vector) | resets segmentation                                                                                                                    |
 
 Division is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
@@ -871,8 +871,9 @@ A domain supplies:
 - A set of **vector spaces**, each with a name (used in the `name<…>` wrap syntax).
 - For each vector space, one or more **coord systems** with their coord-name tuples.
 - Cross-coord-system **mappings** within each vector space, and cross-vector-space mappings between base coord systems.
-- A **function registry**: the assignments of capital letters to functions, with each function's arity, accepted and output value kinds, semantic-option contracts, fixed division behavior, and classification (componentwise, vector-native, or non-local). Each semantic-option contract states its default and value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which it reads that expression.
-- A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`. The array-division behavior of each of these operators is part of its definition here.
+- A **function registry**: the assignments of capital letters to functions, with each function's arity, accepted and output value kinds, semantic-option contracts, segmentation behavior (partition and atom behaviors are core and fixed), and classification (componentwise, vector-native, or non-local). Each semantic-option contract states its default and value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which it reads that expression.
+- A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`. The segmentation behavior of each of these operators is part of its definition here.
+- A **special semantics registry**: specifies semantics of special operators not belonging to the previous groups. For now this only includes the segmentation behavior for `\` and `\\`.
 - Implementations of the random primitive distributions (`R`, `U`, `Z`, `B`) — the RNG _mechanism_ is core, but which distributions are exposed and how they map output bytes to values is domain.
 
 ### Core / domain boundary
@@ -884,7 +885,7 @@ What is core:
 - Grouping operator semantics (`{}`, `[]`, `()`, `[()]`).
 - Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, and chain operators.
 - NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
-- Function-call syntax (postfix application, option rows, negation marker), representative reads, fixed function division behavior, and the rules of arity and componentwise vs vector-native treatment.
+- Function-call syntax (postfix application, option rows, negation marker), representative reads.
 - Coord extractor syntax and input lineage.
 - Helpers (values, functions, binary operators).
 - Expression syntax and operator precedence.
@@ -893,10 +894,11 @@ What is core:
 
 What is domain:
 
-- Which letters are functions and what they compute.
+- Which letters are functions and what they compute, including their segmentation behavior.
 - Which vector spaces exist and what their coord systems are.
 - Coord-system and vector-space mappings.
 - Binary-operator semantics and array-division behavior.
+- Segmentation behavior for `\` and `\\`.
 - Random primitive distributions.
 
 ### Binding and versioning
