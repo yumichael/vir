@@ -213,28 +213,28 @@ When operations do not care about segmentation or atomization, prefer to use `{�
 
 Ordinary operations leave partitioning alone and act on the current atoms within each partition, using segmentation when relevant. The full table:
 
-| Construct                                                                     | Effect on division                                                                                                                     |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Initial state (on entry to a partition)                                       | one segment spanning the partition; one atom per entry                                                                                 |
-| `!k` (sort)                                                                   | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                                     |
-| `@` (bare reverse)                                                            | segment boundaries preserved; atom order reversed within each segment                                                                  |
-| `~` (bare random shuffle)                                                     | segment boundaries preserved; atoms randomly permuted within each segment                                                              |
-| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                                | segmentation redefined to those blocks of atoms                                                                                        |
-| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                              | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments                                             |
-| `^…` (rotation)                                                               | rotates atoms, then resets segmentation to one segment spanning the partition                                                          |
-| Grouping only `{…}`                                                           | lets division pass through                                                                                                             |
-| Piecewise inside `[…]`                                                        | markers add partitioning and resets segmentation within; exit turns markers into segment markers                                       |
-| Piecewise inside `(…)`                                                        | turns segments into partitions, then additionally partition using markers; exit makes partitions segments and keeps inner segments too |
-| Piecewise inside `[(…)]`                                                      | markers count the atoms created on entry, adding partitioning; exit restores the input segment and atom structures                     |
-| `[reseq]`                                                                     | indices select atoms within each partition; output has one segment per partition                                                       |
-| `(reseq)`                                                                     | indices select atoms independently within each segment; segment boundaries preserved                                                   |
-| `[(reseq)]`                                                                   | current segments become atoms, then indices select those atoms within each partition                                                   |
-| `\` (high-precedence chain)                                                   | does not change division                                                                                                               |
-| `\\` (low-precedence chain)                                                   | resets segmentation to one segment spanning the partition                                                                              |
-| Value-based binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | resets segmentation to one segment spanning the partition                                                                              |
-| Function application (postfix function on a value)                            | division preserved                                                                                                                     |
-| Coord extractor (postfix coord letter)                                        | division preserved                                                                                                                     |
-| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)                     | preserves division of vector input                                                                                                     |
+| Construct                                                         | Effect on division                                                                                                                     |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial state (on entry to a partition)                           | one segment spanning the partition; one atom per entry                                                                                 |
+| `!k` (sort)                                                       | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                                     |
+| `@` (bare reverse)                                                | segment boundaries preserved; atom order reversed within each segment                                                                  |
+| `~` (bare random shuffle)                                         | segment boundaries preserved; atoms randomly permuted within each segment                                                              |
+| `#n`, `#/n`, `$n`, `$/n` (blocking / striding)                    | segmentation redefined to those blocks of atoms                                                                                        |
+| `#~n`, `#@n`, `$~n`, `$@n` (intergroup variants)                  | segmentation redefined to those blocks, then `[(…)]` reorders the resulting block segments                                             |
+| `^…` (rotation)                                                   | rotates atoms, then resets segmentation to one segment spanning the partition                                                          |
+| Grouping only `{…}`                                               | lets division pass through                                                                                                             |
+| Piecewise inside `[…]`                                            | markers add partitioning and resets segmentation within; exit turns markers into segment markers                                       |
+| Piecewise inside `(…)`                                            | turns segments into partitions, then additionally partition using markers; exit makes partitions segments and keeps inner segments too |
+| Piecewise inside `[(…)]`                                          | markers count the atoms created on entry, adding partitioning; exit restores the input segment and atom structures                     |
+| `[reseq]`                                                         | indices select atoms within each partition; output has one segment per partition                                                       |
+| `(reseq)`                                                         | indices select atoms independently within each segment; segment boundaries preserved                                                   |
+| `[(reseq)]`                                                       | current segments become atoms, then indices select those atoms within each partition                                                   |
+| `\` (high-precedence chain)                                       | does not change division                                                                                                               |
+| `\\` (low-precedence chain)                                       | resets segmentation to one segment spanning the partition                                                                              |
+| Binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`) | resets segmentation to one segment spanning the partition                                                                              |
+| Function application (postfix function on a value)                | division preserved                                                                                                                     |
+| Coord extractor (postfix coord letter)                            | division preserved                                                                                                                     |
+| Coord assignment (inside `{…}` / `[…]` / `(…)` / `[(…)]`)         | preserves division of vector input                                                                                                     |
 
 Division is a property of the current state, not of the next operation. It does not depend on how the next operation will be applied.
 
@@ -425,9 +425,9 @@ This section describes the postfix operations that act on a value flowing throug
 
 As a value flows through postfix operations, its valuation tracks division state continuously. Segmentation determines whether a fixed-level "bare" operation acts on a partition or independently within each segment. Atomization determines the units indexed, sorted, shuffled, rotated, blocked, or selected by a resequence. These operations have the fixed division behavior defined below.
 
-For a postfix operation, the value on the left is its **subject** and an explicit value on the right is its **postfix argument**. A postfix argument is a primary unless the operation explicitly permits a full expression, as piecewise markers do. The subject is evaluated first; a nonliteral postfix argument is then evaluated with the completed subject as its implicit input. The operation consumes the subject and the selected argument representatives. This is different from a value-based binary operator: its left and right operands are both evaluated against the binary expression's incoming input, and the completed left operand does not become the right operand's implicit input.
+For a postfix operation, the value on the left is its **subject** and an explicit value on the right is its **postfix argument**. A postfix argument is a primary unless the operation explicitly permits a full expression, as piecewise markers do. The subject is evaluated first; a nonliteral postfix argument is then evaluated with the completed subject as its implicit input. The operation consumes the subject and the selected argument representatives. This is different from a binary operator: its left and right operands are both evaluated against the binary expression's incoming input, and the completed left operand does not become the right operand's implicit input.
 
-Even though these postfix operations evaluate based on a left-hand-side subject and a right-hand-side postfix argument, they are importantly not considered binary operators in the terminology of this doc.
+A postfix operation is not a binary operator, even when it has both a left-hand subject and an explicit right-hand argument.
 
 Function application and all postfix operations have the same tight precedence and associate left to right. For example, `x#I5` parses as `(x#I)5`: `I` is the blocking argument and `5` subsequently scales the operation result. To use `I5` as one compound argument, group it with the segmentation-transparent `{…}` operator, as in `x#{I5}`.
 
@@ -553,7 +553,7 @@ Disambiguation: `[X]` and `(X)` always parse as a wrapper around an expression, 
 - `\` joins **unit terms** into **terms** (higher precedence; sequential apply).
 - `\\` joins **unit expressions** into **expressions** (lower precedence; sequential apply across full unit expressions).
 
-See _Operator precedence_ for the full precedence ladder relative to binary value-based operators.
+See _Operator precedence_ for the full precedence ladder relative to binary operators.
 
 ## Grouping operators
 
@@ -709,13 +709,15 @@ Iris source is built up from **primaries**, **unit terms**, **terms**, **unit ex
 - A **primary** is one restricted, self-delimiting value form, notable for being usable as a postfix argument. It is one of: a number literal; a helper value; a coord extractor; one complete built-in or helper-function token group, including any options; a vector-space wrap; or one of the four grouping-operator forms `{…}`, `[…]`, `(…)`, and `[(…)]`. Any primary may carry one or more trailing negation markers.
 - A **unit term** is a juxtaposed sequence of application components. It starts with the implicit input. Each subsequent component consumes the running value and produces the next. Functions, coord extractors, scaling literals, the negation marker, vector-space wraps, grouping operators, and postfix operations with their argument primaries can participate according to their syntax. Function application and postfix operations have equal precedence and associate left to right within the unit term.
 - A **term** is one or more `\`-joined unit terms. The output of each unit term becomes the input of the next. A number literal beginning a later unit term in the same term has an application predecessor and therefore scales that input; see _Number literals as values and scaling_.
-- A **unit expression** is one or more terms joined by binary value-based operators. Each operand expression receives the input available at its position.
+- A **unit expression** is one or more terms joined by binary operators. Each operand expression receives the input available at its position.
 - An **expression** is one or more `\\`-joined unit expressions. The output of each unit expression becomes the input of the next.
 - A **compound expression** is an expression optionally preceded by helper definitions. A compound expression may occupy a slot of a piecewise body.
 
-A grouped expression or vector-space wrap consumes the value immediately to its left when one is written and otherwise consumes its enclosing expression's implicit input. At the top level, the compilation mode supplies that input. Consequently there is only one expression context.
+A **binary operator** is an infix operator whose two operand expressions are evaluated against the same incoming input. The built-in binary operators are `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`; custom helper binary operators belong to the same operator class. Postfix operations and the chain operators `\` and `\\` are not binary operators.
 
-The operands of a value-based binary operator branch from the same incoming input. The completed left operand is not supplied as the right operand's implicit input. In contrast, a nonliteral postfix argument is evaluated after its subject and receives that completed subject as its implicit input.
+The operands of a binary operator branch from the same incoming input. The completed left operand is not supplied as the right operand's implicit input. In contrast, a nonliteral postfix argument is evaluated after its subject and receives that completed subject as its implicit input.
+
+A grouped expression or vector-space wrap consumes the value immediately to its left when one is written and otherwise consumes its enclosing expression's implicit input. At the top level, the compilation mode supplies that input. Consequently there is only one expression context.
 
 ### Operator precedence
 
@@ -734,12 +736,12 @@ function juxtaposition / postfix-ops    (within a unit term; equal precedence, l
 ;                                       (piecewise separator)
 ```
 
-Within the binary value-based operator block, all are left-associative except `**`, which is right-associative; `&` (elementwise minimum) binds tighter than `|` (elementwise maximum).
+Within the binary operator block, all are left-associative except `**`, which is right-associative; `&` (elementwise minimum) binds tighter than `|` (elementwise maximum).
 
 To reiterate in another way: the chain operators `\` and `\\` bracket the binary operators on both sides:
 
-- `\` is tighter than every binary value-based operator. Unit terms are first joined by `\` into terms; the binary operators then combine terms into unit expressions. So in `A \ B + C \ D`, the term `A \ B` and the term `C \ D` are formed first, and `+` then combines them into a unit expression.
-- `\\` is looser than every binary value-based operator. Binary operators first combine terms into unit expressions; `\\` then chains those unit expressions.
+- `\` is tighter than every binary operator. Unit terms are first joined by `\` into terms; the binary operators then combine terms into unit expressions. So in `A \ B + C \ D`, the term `A \ B` and the term `C \ D` are formed first, and `+` then combines them into a unit expression.
+- `\\` is looser than every binary operator. Binary operators first combine terms into unit expressions; `\\` then chains those unit expressions.
 
 Grouping overrides this precedence as usual.
 
@@ -992,7 +994,7 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 | `N:p:` | vector → vector | Per-element `p`-norm-normalized vector. `p = 2` by default. |
 | `M:p:` | vector → scalar | Per-element `p`-norm magnitude. `p = 2` by default.         |
 
-Now binary value-based operators. All apply entry by entry across operand arrays. When either operand is vector, the operator requires a vector pair and broadcasts a scalar operand. The precedence ladder is in the _Operator precedence_ subsection; semantics:
+The binary operators are listed below. All apply entry by entry across operand arrays. When either operand is vector, the operator requires a vector pair and broadcasts a scalar operand. The precedence ladder is in the _Operator precedence_ subsection; semantics:
 
 | Symbol | Semantics                           | Notes                                                      |
 | ------ | ----------------------------------- | ---------------------------------------------------------- |
