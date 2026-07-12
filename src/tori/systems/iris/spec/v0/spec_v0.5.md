@@ -465,7 +465,7 @@ Stable sorts and `~` both respect segment boundaries when applied per-segment.
 
 - `#n` — consecutive blocks of `n` atoms.
 - `#/n` — the same as `#` followed by the partition's atom count divided by `n`.
-- `$n` — strided blocks: in Python notation, `atoms[0::n]`, `atoms[1::n]`, …, `atoms[n-1::n]`, concatenated.
+- `$n` — reorders atoms in strided blocks: in Python notation, `atoms[0::n]`, `atoms[1::n]`, …, `atoms[n-1::n]`, concatenated.
 - `$/n` — same as `$` followed by the partition's atom count divided by `n`.
 
 In these forms, `n` may be a positive integer literal or a scalar primary. A nonliteral primary is evaluated against the completed subject and is partition-read. Its representative runtime float must be finite, positive, exactly integral, and representable by `count_dtype`; otherwise the operation fails. In all forms, the partition's atom count must be divisible by the resolved `n`.
@@ -850,7 +850,7 @@ For example, in `{R;1/2;R}` over an even-length array with one partition and one
 
 ### No cross-N coherence
 
-There is no cross-N coherence. Two calls of the same compiled function with different array lengths produce independent random patterns. There is no attempt to make the i-th draw at N=10 match anything specific at N=100, and no proportional-position rule.
+There is no cross-N coherence. Two calls of the same compiled function with different array lengths produce independent random patterns. There is no attempt to make the i-th draw at N=10 match anything specific at N=100, and no proportional-position rule. The array length could be fed as an input to the RNG to support this.
 
 Proportional locking would not be observable as "the same shape" because changing N adds elements at intermediate positions whose neighbors will be different draws regardless of whether some specific indices are aligned. So a proportional-position rule wouldn't deliver a useful guarantee, and the simpler "every length is its own world" model is more honest.
 
@@ -939,7 +939,7 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 | `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` over the `N` atoms in each partition (`linspace(0, 1, N, endpoint=False)`). Each generated value is broadcast through its atom.    |
 | `O`       | Both-open ramp over the `N` atoms in each partition: `[0, 1]`-spaced as if `N+2`, dropping both endpoints, with each generated value broadcast through its atom.                      |
 | `R:;id:`  | Independent uniform samples on `[0, 1)`, one per atom and broadcast through it. `;id` pins the RNG stream.                                                                            |
-| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per atom and broadcast through it (rejection sampling on `[0, 1)`, then scaled and shifted).                                            |
+| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per atom and broadcast through it (rejection sampling on `[0, 1)` to exclude 0, then scaled and shifted).                               |
 | `Z:;id:`  | Independent standard-normal samples, one per atom and broadcast through it.                                                                                                           |
 | `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per atom and broadcast through it.                                                        |
 
