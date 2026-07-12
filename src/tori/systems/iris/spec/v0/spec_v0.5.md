@@ -909,7 +909,7 @@ The concrete API by which a domain is described and registered to the implementa
 
 ### Standard color space `s<>`
 
-Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: linear `rgb`. Alternate coord systems: `rgb`, `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
+Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: linear `rgb`. Alternate coord systems: `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
 
 Coord letters:
 
