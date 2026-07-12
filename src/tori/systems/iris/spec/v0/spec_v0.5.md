@@ -109,7 +109,7 @@ The environment can be any string not containing `:`. It's not specified how an 
 
 A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or more **coord systems**, each a named representation. One coord system per space is the **base**: linear operations (`+`, scalar multiply) and vector-native functions (`N`, `M`) are defined natively in the base. Other coord systems are called **alternate**.
 
-Each coord system registers a tuple of single-letter coord names — typically length three (RGB, HSV, OKLAB, abc, …), but the tuple size is possibly variable, even within the same vector space. Coord letters from different tuples cannot mix in one coord assignment block.
+Each coord system registers a tuple of single-letter coord names — typically length three (RGB, HSV, OKLAB, abc, …), but the tuple size is possibly variable, even within the same vector space. Coord letters from different tuples cannot mix in one coord assignment block. The assignment-target letters in a block must collectively identify exactly one registered coord-name tuple; otherwise the block is invalid.
 
 An updater coord assignment retains unassigned input coords. A constructor coord assignment instead initializes every coord to `nan`; see _Coord assignment_.
 
@@ -343,9 +343,11 @@ In a postfix juxtaposition like `value F G H`, the leftmost element comes first 
 
 ### Arity and input replacement
 
-Each function definition declares fixed arity (0-ary or 1-ary), accepted input kind, and output kind.
+Each built-in function registry entry declares fixed arity (0-ary or 1-ary), accepted input kind, and output kind.
 
-Every expression has an input flowing through it. A 0-ary function ignores both the current values and their kind and returns its declared kind while retaining the subject's length, partition scope, division, and input-lineage position. This rule is the same whether the call starts an expression or follows an explicitly written value. For example, `value Z` applies the 0-ary random source `Z`; its result replaces `value` while retaining its structural context.
+Every expression has an input flowing through it. A built-in 0-ary function ignores both the current values and their kind and returns its declared kind while retaining the subject's length, partition scope, and division; its input predecessor remains its pre-call subject. This rule is the same whether the call starts an expression or follows an explicitly written value. For example, `value Z` applies the 0-ary random source `Z`; its result replaces `value` while retaining its structural context.
+
+A helper function defined without a named argument is instead a **zero-parameter helper function**. Its body is evaluated against the call site's ambient input and may depend on that input. Its accepted and output kinds are determined after expansion at each call site.
 
 Linear-ramp 0-ary functions generate one ramp independently within each partition, using the partition's atom count as the ramp length. They generate one value per atom and broadcast that value to every entry carried by the atom. Their results are atom-resolved.
 
@@ -412,7 +414,7 @@ The bare or `_`-suffixed lowercase name on the left-hand side of an assignment (
 
 Except for lineage roots, every evaluated value has one **input predecessor**, forming a linear **input lineage**. Unless stated otherwise, a result's predecessor is the input against which it was evaluated. Coord lookup on a scalar follows predecessors to the nearest vector layer. Lookup stops there even if the requested coord or assignment version is unavailable; it never skips that layer for an older one.
 
-- A postfix result's predecessor is its subject. A 0-ary function uses its pre-call subject despite ignoring that subject's values and kind.
+- A postfix result's predecessor is its subject. A built-in 0-ary function uses its pre-call subject despite ignoring that subject's values and kind.
 - Both operands of a binary operator receive the same incoming input, and the result's predecessor is that common input rather than either operand result.
 - A scalar helper reference uses the lineage at its reference site. A vector helper reference introduces a vector layer containing the helper's value.
 - The transformer input and the generator's virtual all-`nan` input are vector lineage roots. Scalar-to-vector broadcasting also introduces an ordinary vector layer.
@@ -492,7 +494,7 @@ expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
 
 Each of the `k + 1` expressions occupies a **piecewise slot**, and the slots are separated by `k` markers. Within every partition of the current partition scope, the markers divide that parent partition into contiguous child partitions. For a given slot, the child partitions from all parent partitions together form the partition scope of the slot expression; this scope may therefore be disconnected. Each slot expression must preserve the entry count of each of its child partitions. After all slots have been evaluated, the child partitions are recombined in order within each parent partition.
 
-After helper-function expansion, if any slot takes on a vector value, other slots with scalar values are broadcasted to the base coord system of the vector space enclosing the piecewise body grouping.
+After helper-function expansion, if every slot is scalar-valued, the piecewise result is scalar-valued. If any slot is vector-valued, the result is vector-valued in the vector space enclosing the piecewise body grouping. Before recombination, vector-valued slots are represented in that enclosing vector space and scalar-valued slots are broadcast to its base coord system. Slots therefore need not originate in the same vector space. For example, `[r=1,g=0,b=0;1/2;K]` broadcasts the second slot's scalar `K` into the enclosing vector space.
 
 Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` (inclusive) and ending at atom index `n_(i+1)` (exclusive) in each parent partition. The first slot begins at atom index 0, and the trailing slot ends at the end of that partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
 
@@ -601,7 +603,7 @@ A grouping operator cannot straddle a piecewise body's semicolon operators.
 
 Every expression is evaluated against an input. In any position where an expression is expected and the slot is parsed as empty (between delimiters, before or after an operator, etc.), the empty slot denotes the input value to the enclosing expression. This is the **empty input** rule.
 
-Constructor coord-assignment bodies and their right-hand sides are the exception: their entering value has been discarded and is unavailable through empty input. Input-independent forms, including literals, 0-ary functions, helper references, explicit vector references, and previously assigned coordinates, remain usable.
+Constructor coord-assignment bodies and their right-hand sides are the exception: their entering value has been discarded and is unavailable through empty input. Input-independent forms, including literals, built-in 0-ary functions, helper-value references, explicit vector references, and previously assigned coordinates, remain usable. Helper-function calls are permitted in constructor bodies and right-hand sides. After expansion at the call site, their bodies are checked under the same rules as directly written source: no operation may consume the unavailable constructor input before an input-independent form establishes a value.
 
 Examples:
 
@@ -619,7 +621,9 @@ A **coord assignment** block is either a constructor, containing only bare targe
 
 ### Constructor coord assignment
 
-A constructor coord assignment acts as a vector-valued 0-ary function. It ignores the entering value and kind while retaining its length, division, partition scope, and active vector-space context. All coords in the target system begin as `nan`; assignments replace them, and unassigned coords remain `nan`.
+A constructor coord assignment acts as a vector-valued 0-ary function. It ignores the entering value and kind while retaining its length, partition scope, active vector-space context, and incoming division while its right-hand sides are evaluated. Combining the completed coords into the result resets segmentation as specified in _Division effect of operations_. All coords in the target system begin as `nan`; assignments replace them, and unassigned coords remain `nan`.
+
+Although the entering value is unavailable, the partially constructed vector is the ambient lineage layer for every constructor right-hand side. An input-independent form that begins a right-hand side, such as a literal, built-in 0-ary function, or helper reference, has that layer as its input predecessor. A leading bare coord extractor may read a previously completed target-system assignment from that layer.
 
 Completed bare assignments are available to later right-hand sides. A bare coord not yet assigned is unavailable, including within its own assignment. The partially constructed vector cannot be mapped for cross-coord-system extraction; an explicit ordinary vector such as a vector helper can still be mapped normally. Empty input cannot recover the discarded entering value, as specified in _Empty input_.
 
@@ -635,7 +639,7 @@ The constructor result is a vector lineage layer. At that layer, only previously
 
 ### Updater coord assignment
 
-An updater coord assignment acts as a vector-to-vector 1-ary function. It requires vector input, so a scalar subject is first broadcast in the active vector space. It preserves an original input-vector snapshot. Bare coords always refer to that snapshot, including coords obtained by mapping it to another coord system. Completed suffixed versions are added incrementally to an assignment frame and may be read by later right-hand sides. All the suffixed definitions must belong to one coord system.
+An updater coord assignment acts as a vector-to-vector 1-ary function. It requires vector input, so a scalar subject is first broadcast in the active vector space. It preserves an original input-vector snapshot and the incoming division while its right-hand sides are evaluated; combining the completed coords into the result resets segmentation as specified in _Division effect of operations_. Bare coords always refer to the original snapshot, including coords obtained by mapping it to another coord system. Completed suffixed versions are added incrementally to an assignment frame and may be read by later right-hand sides. All the suffixed definitions must belong to one coord system.
 
 For each coord, targets must begin at `a_`, continue without gaps (`a__`, …), and occur in textual order. Each exact target may appear only once; self-reference and forward reference are invalid. The longest completed version supplies an assigned output coord, while every unassigned coord retains its original input value.
 
@@ -652,7 +656,7 @@ With a generator's all-`nan` input, omitted coords remain `nan` unless coord-sys
 **Helpers** are like what other programming languages call variables. The important distinction is between helper values and helper functions:
 
 - A **helper value** has its value evaluated at the definition site and subsequent references reference that locked value.
-- A **helper function** (one of 0-ary function, 1-ary function, or binary operator) has its value evaluated each time at each call site using the call site's ambient context.
+- A **helper function** (one of zero-parameter function, strictly 1-ary function, or binary operator) has its value evaluated each time at each call site using the call site's ambient context.
 
 ### Helper syntax
 
@@ -661,19 +665,19 @@ Helpers can be defined in any grouping `{…}`, `[…]`, `(…)`, or `[(…)]` b
 They come in four forms:
 
 - `.v = expr` — value definition.
-- `.F = expr` — a helper function with no named argument. Its body is evaluated against the call site's ambient input.
+- `.F = expr` — a zero-parameter helper function. Its body is evaluated against the call site's ambient input and may depend on that input.
 - `.x .F = expr` — strictly 1-ary function. The bound argument is `.x`; the function name is `.F` (any letter). The argument-name-then-function-name order matches the postfix call convention.
 - `.l .op .r = expr` — custom binary operator. `.op` is a `.`-prefixed token matching some existing built-in operator symbol (`.+`, `.-`, `.*`, …); the new operator inherits that symbol's precedence and associativity. `.l` and `.r` are the left and right helper arguments and can use any two distinct letters.
 
 In all the above, `expr` must be an expression.
 
-Definitions may reference earlier definitions in the same grouping. Self-reference is compile errors. Shadowing definitions from a parent lexical scope is allowed, but discouraged. The top-level source body counts as a grouping slot for helpers to be defined in.
+Definitions may reference earlier definitions in the same grouping. Self-reference is a compile error. Shadowing definitions from a parent lexical scope is allowed, but discouraged. The top-level source body counts as a grouping slot for helpers to be defined in.
 
 ### Helper values
 
 Helper values appear as lowercase letters prefixed by `.`. A helper-value definition freezes its dense raw per-entry values over every partition in its definition partition scope. The name is lexically scoped to the enclosing grouping slot.
 
-At each reference, every partition in the current partition scope corresponds to exactly one partition in the definition partition scope from which it was formed. Grouping and piecewise evaluation preserve this correspondence, including for empty partitions. A nonempty current partition's index span is contained within its corresponding definition partition's span. The reference positionally selects the frozen entries corresponding to each current partition's span, then adopts the division of the ambient input. The helper expression is not reevaluated, and any random values sampled by its definition remain frozen. Its resolution is the coarsest uniformity guarantee established for the adopted division.
+At each reference, every partition in the current partition scope corresponds to exactly one partition in the definition partition scope from which it was formed. Grouping and piecewise evaluation preserve this correspondence, including for empty partitions. A nonempty current partition's index span is contained within its corresponding definition partition's span. The reference positionally selects the frozen entries corresponding to each current partition's span, then adopts the division of the ambient input. The helper expression is not reevaluated, and any random values sampled by its definition remain frozen. Helper values are fixed to positions in their definition partitions, not attached to entries that later move through those positions; reordering the running value does not apply the same reordering to a previously defined helper value. Its resolution is the coarsest uniformity guarantee established for the adopted division.
 
 Inside `[(…)]`, this recontextualization occurs before the grouping's atom-level representative collapse. A helper value can therefore be referenced inside a piecewise slot or a differently divided child without creating a length or division mismatch.
 
@@ -681,18 +685,19 @@ Examples:
 
 - In the coord-assignment block `{.x=R, h=.x, s=R, v=1}`, `.x` is defined as a helper value sampled randomly, then referenced for `h`.
 - Compound expression: `{.x=R, .x 2}` defines `.x`, then returns `.x` scaled by 2.
+- `{.x=K,.x~\.x}` returns the original unshuffled ramp from the second `.x` reference; the shuffle applies only to the running value.
 
 Compound expressions can be put inside the slots of a piecewise body, e.g. `{.x=R, .xD ;1/2; K}`. So can coord-assignment bodies — `{.x=R, h=.xH ;1/2; r=K}` assigns coords separately in two sections.
 
 ### Helper functions
 
-Helper-function (0-ary, strictly 1-ary, or binary operator) definitions combine two kinds of scope.
+Helper-function (zero-parameter, strictly 1-ary, or binary operator) definitions combine two kinds of scope.
 
 Names are lexically scoped. Every identifier mentioned in a helper-function body resolves against the surrounding lexical environment at definition time, not against the lexical environment at the call site. A helper value `.x` declared in a coord-assignment block at the call site is invisible to the helper function (unless directly passed in as a helper argument). This is conventional lexical scope and matches how identifiers behave in any function-defining language.
 
 The **ambient context** is dynamically scoped. Iris source carries a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
 
-- The current partition scope and array division (a 0-ary function whose body uses `K` without any nesting produces ramps over the atoms of each call-site partition).
+- The current partition scope and array division (a zero-parameter helper function whose body uses `K` without any nesting produces ramps over the atoms of each call-site partition).
   - That includes the current segmentation (a helper-function body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
 - The empty-input reference: an empty slot inside a helper-function body resolves against the call site's input at the position the body is inlined.
 - The active vector space and coord system (a helper-function body that reads coord letter `a` reads it from the call site's active vector space).
@@ -759,7 +764,7 @@ The virtual input has exactly the caller's requested length. Since every express
 
 Compiled-function metadata: `f.length_base : int`.
 
-A generator source's top-level expression must be wrapped in a vector-space wrap. This lets the compiler know which vector-space coord system the output array should be returned in.
+A generator source's top-level expression must be wrapped in a vector-space wrap. This lets the compiler know which vector space the output array should be returned in. If the completed top-level result is scalar-valued, it is broadcast to that vector space before the function returns.
 
 ### `compile_transformer` — 1-ary
 
@@ -771,7 +776,7 @@ Every expression preserves the entry count of every partition in its partition s
 
 Compiled-function metadata: `f.input_length_base : int` (LCM of statically known input-side divisibility constraints; `1` if there are none).
 
-A transformer source does not have to be wrapped in a top-level vector-space wrap. If no top-level wrap is given, the input vector array's vector space is used for the output.
+A transformer source does not have to be wrapped in a top-level vector-space wrap. If no top-level wrap is given, the input vector array's vector space is used for the output. If the completed top-level result is scalar-valued, it is broadcast to the selected output vector space before the function returns.
 
 ### `compile_permuter` — permutation-only
 
@@ -814,7 +819,7 @@ These are not runtime arguments; choosing `float32`/`int32` produces a different
 
 ### Inexact-index policy
 
-Each compile entry point accepts one global **inexact-index policy**, `inexact_index_policy`, controlling proportional rotation amounts, piecewise markers, resequence point indices, and resequence slice endpoints whose resolved float-point or theoretical fractional position is not exactly integral. The setting is one of:
+Each compile entry point accepts one global **inexact-index policy**, `inexact_index_policy`, controlling proportional rotation amounts, piecewise markers, resequence point indices, and resequence slice endpoints whose resolved floating-point or theoretical fractional position is not exactly integral. The setting is one of:
 
 - `allow` — apply Python ties-to-even rounding without a diagnostic.
 - `warn` — emit a warning, then apply Python ties-to-even rounding.
@@ -834,7 +839,7 @@ The compile-time configuration for `compile_generator` and `compile_transformer`
 
 ### Stream identity
 
-The primitive RNG is **SplitMix64**, a counter-based generator deterministic in `(rng_key, *stream_ids, index)`. Each random-using construct in the source has a stable stream identity:
+The primitive RNG is **SplitMix64**, a counter-based generator deterministic in `(rng_key, array_length, *stream_ids, index)`. Here `array_length` is the length of the complete array supplied to or requested from the compiled function. Each random-using construct in the source has a stable stream identity:
 
 - the call to the random-using construct consists of a callstack of helper-function call sites leading up to the final call;
 - each call site either gets an auto-generated stable syntactic hash for its id, or gets an explicitly provided id as part of the option list: `R:;id:`;
@@ -852,7 +857,7 @@ For example, in `{R;1/2;R}` over an even-length array with one partition and one
 
 ### No cross-N coherence
 
-There is no cross-N coherence. Two calls of the same compiled function with different array lengths produce independent random patterns. There is no attempt to make the i-th draw at N=10 match anything specific at N=100, and no proportional-position rule. The array length could be fed as an input to the RNG to support this.
+There is no cross-N coherence. Two calls of the same compiled function with different array lengths produce independent random patterns because `array_length` participates in every RNG invocation. There is no attempt to make the i-th draw at N=10 match anything specific at N=100, and no proportional-position rule.
 
 Proportional locking would not be observable as "the same shape" because changing N adds elements at intermediate positions whose neighbors will be different draws regardless of whether some specific indices are aligned. So a proportional-position rule wouldn't deliver a useful guarantee, and the simpler "every length is its own world" model is more honest.
 
