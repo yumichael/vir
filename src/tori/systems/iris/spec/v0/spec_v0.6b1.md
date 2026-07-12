@@ -382,22 +382,22 @@ When a construct changes division, its incoming resolution is **rebased** onto t
 
 The normative inference rules are:
 
-| Construct                                                          | Result resolution before required rebasing                                                                |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Transformer or permuter input                                      | entry-resolved                                                                                            |
-| Generator virtual all-`nan` input; value literal                   | array-resolved                                                                                            |
+| Construct                                                       | Result resolution before required rebasing                                                                |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Transformer or permuter input                                   | entry-resolved                                                                                            |
+| Generator virtual all-`nan` input; value literal                | array-resolved                                                                                            |
 | Coord extractor; negation; vector-space or coord-system mapping | subject resolution                                                                                        |
-| Scaling; binary operator                                           | finest of determining operand resolutions after any representative sampling                               |
-| Pointwise 1-ary function                                           | finest of the sampled subject resolution and every effective option resolution that determines the result |
-| 0-ary ordinary generator                                           | its sampling level                                                                                        |
-| Linear ramp                                                        | its sampling level                                                                                        |
-| Aggregator                                                         | its extent level                                                                                          |
-| Reordering or selection                                            | subject resolution, then rebased onto the output division                                                 |
-| Piecewise body                                                     | finest of partition-resolution and all slot resolutions in the temporary child-partition division         |
-| Constructor coord assignment                                       | finest of completed coord resolutions; unassigned `nan` coords are array-resolved                         |
-| Updater coord assignment                                           | finest of completed coord resolutions and retained original coord resolutions                             |
-| Helper function                                                    | resolution of its expanded body at that call site                                                         |
-| Chain expression                                                   | resolution of its final component                                                                         |
+| Scaling; binary operator                                        | finest of determining operand resolutions after any representative sampling                               |
+| Pointwise 1-ary function                                        | finest of the sampled subject resolution and every effective option resolution that determines the result |
+| 0-ary ordinary generator                                        | its sampling level                                                                                        |
+| Linear ramp                                                     | its sampling level                                                                                        |
+| Aggregator                                                      | its extent level                                                                                          |
+| Reordering or selection                                         | subject resolution, then rebased onto the output division                                                 |
+| Piecewise body                                                  | finest of partition-resolution and all slot resolutions in the temporary child-partition division         |
+| Constructor coord assignment                                    | finest of completed coord resolutions; unassigned `nan` coords are array-resolved                         |
+| Updater coord assignment                                        | finest of completed coord resolutions and retained original coord resolutions                             |
+| Helper function                                                 | resolution of its expanded body at that call site                                                         |
+| Chain expression                                                | resolution of its final component                                                                         |
 
 A function subject sampled at level `L` has effective resolution equal to the coarser of the subject's resolution and `L`. The same rule applies to semantic options at their effective read levels. A pointwise function then takes the finest of all determining sampled values. A zero-ary generator produces one value per nonempty sampling unit and broadcasts through that unit; a ramp also varies between sampling units and resets at its extent. An aggregator broadcasts one result through each extent unit.
 
@@ -1319,7 +1319,7 @@ These support sampling only and default to entry level.
 All operate entrywise after layout-compatible operand joining. When either operand is vector, scalar operands broadcast and vector operands are represented in the active space. Value arithmetic follows the non-trapping real rules.
 
 | Symbol | Semantics                                       |
-| ------ | ----------------------------------------------- | ------------------------------------- |
+| ------ | ----------------------------------------------- |
 | `**`   | real floating exponentiation; right-associative |
 | `*`    | multiplication                                  |
 | `/`    | floating division                               |
@@ -1328,7 +1328,7 @@ All operate entrywise after layout-compatible operand joining. When either opera
 | `+`    | addition                                        |
 | `-`    | subtraction                                     |
 | `&`    | elementwise minimum; `nan` propagates           |
-| `      | `                                               | elementwise maximum; `nan` propagates |
+| `\|`   | elementwise maximum; `nan` propagates           |
 
 ### OK color space `ok<>`
 
