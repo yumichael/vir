@@ -1210,14 +1210,15 @@ Semantic-option contracts:
 
 | Option | Required/default | Value domain | Default read level |
 | --- | --- | --- | ---: |
-| `B.p` | default `0.5` | finite `[0,1]` | `0` entry |
-| `Q.duty` | default `0.5` | finite `[0,1]` | `0` entry |
-| `W.rise` | default `0.5` | finite `[0,1]` | `0` entry |
-| `X.octaves` | default `1` | finite positive exact integer representable by `count_dtype` | `4` array |
-| `X.persistence` | default `0.5` | finite `[0,1]` | `4` array |
-| `F.alpha` | required | finite value | `4` array |
-| `T.a` | required | any `value_dtype`; `nan` propagates | `0` entry |
-| `N.p`, `M.p` | default `2` | finite `[1,+inf)` | `0` entry |
+| `B:p:` | default `0.5` | finite `[0,1]` | `0` entry |
+| `Q:duty:` | default `0.5` | finite `[0,1]` | `0` entry |
+| `W:rise:` | default `0.5` | finite `[0,1]` | `0` entry |
+| `X:octaves,:` | default `1` | finite positive exact integer representable by `count_dtype` | `4` array |
+| `X:,persistence:` | default `0.5` | finite `[0,1]` | `4` array |
+| `F:alpha:` | required | finite value | `4` array |
+| `T:a:` | required | any `value_dtype`; `nan` propagates | `0` entry |
+| `N:p:` | default `2` | finite `[1,+inf)` | `0` entry |
+| `M:p:` | default `2` | finite `[1,+inf)` | `0` entry |
 
 ### Linear-ramp 0-ary functions
 
@@ -1225,9 +1226,9 @@ Semantic-option contracts:
 
 | Symbol | Sequence over the `N` sampling units |
 | --- | --- |
-| `K` | closed `numpy.linspace(0,1,N)`; `N=0` gives no values and `N=1` gives `0` |
-| `J` | right-open `numpy.linspace(0,1,N,endpoint=False)`; `N=1` gives `0` |
-| `O` | both-open spacing obtained from `N+2` points with endpoints removed; `N=1` gives `0.5` |
+| `K:;;sampling,extent:` | closed `numpy.linspace(0,1,N)`; `N=0` gives no values and `N=1` gives `0` |
+| `J:;;sampling,extent:` | right-open `numpy.linspace(0,1,N,endpoint=False)`; `N=1` gives `0` |
+| `O:;;sampling,extent:` | both-open spacing obtained from `N+2` points with endpoints removed; `N=1` gives `0.5` |
 
 For example, `K:;;0,2:` ramps over entries and restarts per segment, while `K:;;1,2:` ramps over atoms and restarts per segment.
 
@@ -1237,10 +1238,10 @@ For example, `K:;;0,2:` ramps over entries and restarts per segment, while `K:;;
 
 | Symbol | Semantics |
 | --- | --- |
-| `R:;id:` | uniform `[0,1)` |
-| `U:;id:` | uniform `(-1,1)` |
-| `Z:;id:` | standard normal |
-| `B:p;id:` | Bernoulli with probability `p` |
+| `R:;id;sampling:` | uniform `[0,1)` |
+| `U:;id;sampling:` | uniform `(-1,1)` |
+| `Z:;id;sampling:` | standard normal |
+| `B:p;id;sampling:` | Bernoulli with probability `p` |
 
 ### Pointwise 1-ary functions
 
@@ -1248,19 +1249,19 @@ These support sampling only and default to entry level `0`. At a coarser level t
 
 | Symbol | Semantics |
 | --- | --- |
-| `I` | identity; `I:;;1:` explicitly collapses each atom to its representative |
-| `S` | `sin(2πx)` |
-| `Q:duty:` | with `z=x mod 1`, `+1` when `z<duty`, else `-1` |
-| `W:rise:` | centered-rise piecewise-linear sawtooth defined below |
-| `A` | absolute value |
-| `E` | `exp(x)` |
-| `L` | real `log(x)` under non-trapping semantics |
-| `G` | `1` when `x≥0`, else `0`; `nan` maps to `nan` |
-| `T:a:` | `x+a` |
-| `Y` | `-x` |
-| `V` | `1-x` |
-| `H` | `0.5x+0.5` |
-| `D` | `2x-1` |
+| `I:;;sampling:` | identity; `I:;;1:` explicitly collapses each atom to its representative |
+| `S:;;sampling:` | `sin(2πx)` |
+| `Q:duty;;sampling:` | with `z=x mod 1`, `+1` when `z<duty`, else `-1` |
+| `W:rise;;sampling:` | centered-rise piecewise-linear sawtooth defined below |
+| `A:;;sampling:` | absolute value |
+| `E:;;sampling:` | `exp(x)` |
+| `L:;;sampling:` | real `log(x)` under non-trapping semantics |
+| `G:;;sampling:` | `1` when `x≥0`, else `0`; `nan` maps to `nan` |
+| `T:a;;sampling:` | `x+a` |
+| `Y:;;sampling:` | `-x` |
+| `V:;;sampling:` | `1-x` |
+| `H:;;sampling:` | `0.5x+0.5` |
+| `D:;;sampling:` | `2x-1` |
 
 For `W`, let `r=rise` and `t=((x+1/2) mod 1)-1/2`, so `t∈[-1/2,1/2)`. For `0<r<1`:
 
@@ -1277,8 +1278,8 @@ At `r=0`, the rising interval collapses to a jump at each integer and the discon
 
 | Symbol | Semantics |
 | --- | --- |
-| `X:octaves,persistence;id:` | simplex/fBm-like noise over the subject value; precise construction implementation-defined within reproducibility guarantees |
-| `F:alpha;id:` | spectral/FFT-like random function with exponent `alpha`; precise construction implementation-defined |
+| `X:octaves,persistence;id;sampling:` | simplex/fBm-like noise over the subject value; precise construction implementation-defined within reproducibility guarantees |
+| `F:alpha;id;sampling:` | spectral/FFT-like random function with exponent `alpha`; precise construction implementation-defined |
 
 ### Aggregators
 
@@ -1286,8 +1287,8 @@ At `r=0`, the rising interval collapses to a jump at each integer and the discon
 
 | Symbol | Semantics |
 | --- | --- |
-| `C` | count sampling units, including empty ones, independently within every extent; broadcast the count through the extent |
-| `P` | sum one representative from every nonempty sampling unit, with empty-unit contribution `0`, independently within every extent; broadcast the sum |
+| `C:;;sampling,extent:` | count sampling units, including empty ones, independently within every extent; broadcast the count through the extent |
+| `P:;;sampling,extent:` | sum one representative from every nonempty sampling unit, with empty-unit contribution `0`, independently within every extent; broadcast the sum |
 
 ### Vector-native pointwise functions
 
@@ -1295,8 +1296,8 @@ These support sampling only and default to entry level.
 
 | Symbol | Kinds | Semantics |
 | --- | --- | --- |
-| `N:p:` | vector → vector | `p`-norm normalization; zero magnitude produces `nan` coords |
-| `M:p:` | vector → scalar | `p`-norm magnitude |
+| `N:p;;sampling:` | vector → vector | `p`-norm normalization; zero magnitude produces `nan` coords |
+| `M:p;;sampling:` | vector → scalar | `p`-norm magnitude |
 
 ### Binary operators
 
@@ -1387,22 +1388,22 @@ The Test domain is specified only for the exact integer coord values in `[0, 9]`
 - Vectors are stored internally as 3-tuples of floats. In all specified tests, however, the values per coordinate are integers in `[0, 9]`, so each vector is unambiguously displayed as a 3-digit integer `abc ∈ [000, 999]` (or `pqr ∈ [000, 999]`).
 - All arithmetic on non-`nan` values is mod-10 (wrapping). The Test domain binds only `+`, `-`, `*`, `&`, and `|`, which apply coordinate-wise mod-10; the core `nan`-propagation rules apply first. The other reserved binary-operator symbols are unbound and produce a compile-time error if used.
 - The Test segmentation profile is the same as the Color profile: functions use `preserve_subject`, bound binary operators use `reset`, `\` uses `preserve_running`, and `\\` uses `reset`.
-- Function definitions use the same sampling and extent categories as their corresponding Color-domain functions: `K` is a linear-ramp 0-ary function; `C` and `P` are aggregators; the other 1-ary functions are pointwise; `T.y` has default read level `0`. All are kind-preserving except scalar-output `K` and vector-to-scalar `M`:
+- Function definitions use the same sampling and extent categories as their corresponding Color-domain functions: `K` is a linear-ramp 0-ary function; `C` and `P` are aggregators; the other 1-ary functions are pointwise; `T:y:` has default read level `0`. All are kind-preserving except scalar-output `K` and vector-to-scalar `M`:
 
-| Function | Semantics                                                                        |
-| -------- | -------------------------------------------------------------------------------- |
-| `A`      | mirror: `x if x ≤ 5 else 10 − x`                                                 |
-| `C`      | count sampling units within each extent, mod 10; defaults to atoms within partitions |
-| `D`      | double: `(2x) mod 10`                                                            |
-| `E`      | `(2**x) mod 10`                                                                  |
-| `H`      | half: `x // 2`                                                                   |
-| `K`      | integer ramp over sampling units, resetting per extent; defaults to atoms within partitions |
-| `I`      | identity                                                                         |
-| `L`      | bit length of `x`; `x` must be a finite, nonnegative, exact integer              |
-| `M`      | `(a+b+c) mod 10` (vector-native)                                                 |
-| `P`      | per-coord sum of sampling-unit representatives within each extent, mod 10 |
-| `T:y:`   | pointwise translation `(x+y) mod 10`; option `y` defaults to entry-read |
-| `Y`      | negate: `(10−x) mod 10`                                                          |
+| Function | Semantics |
+| --- | --- |
+| `A:;;sampling:` | mirror: `x if x ≤ 5 else 10 − x` |
+| `C:;;sampling,extent:` | count sampling units within each extent, mod 10; defaults to atoms within partitions |
+| `D:;;sampling:` | double: `(2x) mod 10` |
+| `E:;;sampling:` | `(2**x) mod 10` |
+| `H:;;sampling:` | half: `x // 2` |
+| `K:;;sampling,extent:` | integer ramp over sampling units, resetting per extent; defaults to atoms within partitions |
+| `I:;;sampling:` | identity |
+| `L:;;sampling:` | bit length of `x`; `x` must be a finite, nonnegative, exact integer |
+| `M:;;sampling:` | `(a+b+c) mod 10` (vector-native) |
+| `P:;;sampling,extent:` | per-coord sum of sampling-unit representatives within each extent, mod 10 |
+| `T:y;;sampling:` | pointwise translation `(x+y) mod 10`; option `y` defaults to entry-read |
+| `Y:;;sampling:` | negate: `(10−x) mod 10` |
 
 ### Sten vector space `sten<>`
 
