@@ -12,9 +12,9 @@ Iris is a small, declarative DSL for generating, transforming, and reordering ar
 
 A piece of Iris **source** compiles to one of three Python function shapes — a **generator**, a **transformer**, or a **permuter**. These are produced by the three compile entry points described in the _Compilation APIs_ section. The resulting compiled Python function is what is meant when this spec says "an Iris **program**."
 
-One of the goals of Iris is to be able to encode generated arrays as filenames in a human-readable way. This is possible with an appropriate Unicode mapping of Iris source; Iris source itself consists of only standard ASCII characters. The filename Unicode mapping is not part of the spec but is probably exposed as part of the actual implementation.
+One goal of Iris is to encode generated arrays as human-readable filenames. An implementation may expose a Unicode display mapping for this purpose, but canonical Iris source uses only ASCII and the display mapping is outside this spec.
 
-Throughout this spec, examples use the built-in **Color domain** (the standard sRGB and OKLAB vector spaces described in the _Color domain_ appendix). When an example uses a letter like `R`, `H`, `D`, `K`, `I`, etc., that letter's meaning is the one given in the Color domain registry unless the surrounding context makes it clear that some other domain is in use.
+Throughout this spec, examples use the built-in **Color domain** (the linear-light sRGB and OKLAB vector spaces described in the _Color domain_ appendix). When an example uses a letter like `R`, `H`, `D`, `K`, or `I`, that letter has the Color-domain meaning unless the surrounding context identifies another domain.
 
 ## Notation conventions
 
@@ -27,7 +27,7 @@ Code in `monospace` is usually literal Iris source, but the same monospace forma
 
 You can tell which is which from context: anything that could not parse as Iris source (English words, Python operators, mathematical relations) is descriptive prose dressed up in monospace for legibility.
 
-**Bolded** words are technical terms in the Iris language definition. Bolding is used solely for this purpose — never for emphasis and never for sectioning. Each bolded term is defined somewhere in the spec (not necessarily on first use). When you see a bolded word it is worthwhile to search the spec for variants of it. Beware that bolded terms may change form, e.g. get hyphenated when used as adjectives, turned into verbs/nouns, or made plural/singular.
+**Bolded** words are technical terms in the Iris language definition. Bolding is used only for technical terms, not for emphasis or sectioning. Each bolded term is defined in the spec, though not necessarily on first use. Inflected, hyphenated, singular, and plural forms refer to the same term.
 
 _Italics_ are used for two purposes: prose emphasis (sparingly), and marking a section, subsection, or appendix when referenced by name from elsewhere in the spec. The italicized fragment is exactly the heading text (or the meaningful part of it; "Appendix: " prefixes are dropped in favor of the trailing word "appendix"). For example, _Coord assignment_, the _Color domain_ appendix, or the _Piecewise_ subsection of _Operations_.
 
@@ -74,14 +74,14 @@ The dual role of number literals (as value literals and scaling literals) is cov
 
 ### Negation marker `'`
 
-`'` is the only negation syntax in Iris. It is a **postfix** marker that applies to whatever value sits to its immediate left:
+`'` is the only negation syntax in Iris. It is a **postfix** marker that applies to the primary immediately to its left:
 
 - After a number literal: `5'` is −5, `1/2'` is −0.5.
 - After a coord extractor: `a'` is the negative of coord `a`.
 - After a function (with its options, if any): `F'` and `F:o:'` are `F` with its output negated.
-- After any expression: `expr'` is `expr` with its result negated. Use grouping if `expr` is more than a single primary.
+- After a grouped expression: `{expr}'` is `expr` with its result negated.
 
-`'` chains on every primary. `''` is double negation (equivalent to identity); longer chains are legal but pointless.
+`'` chains on every primary. An even-length chain is equivalent to identity and an odd-length chain is equivalent to one negation.
 
 There is no unary `-` operator. `-` is strictly binary.
 
@@ -99,17 +99,17 @@ A complete piece of Iris source has the shape:
 
 The `[` and `]` are not part of Iris — they mean the contained component is optional. The plain words (including the `-` symbol) are placeholders for valid Iris code. Everything else except the whitespace appears literally.
 
-The environment (below) is optional — if not provided it should be expected that the source will be compiled by the latest version of the default environment.
+The environment prefix is optional. Without it, compilation uses the implementation's configured default environment. Because that default may change, source intended for durable reproduction should name an environment explicitly.
 
 ### Environment
 
-The environment can be any string not containing `:`. It's not specified how an implementation of Iris should handle the environment string, but this feature is at least present to allow Iris source to specify which environment (includes version) the code should be compiled against.
+The environment is any nonempty string not containing `:` after whitespace removal. An implementation resolves it to a registered core-and-domain binding, including the binding's version, and rejects an unknown environment at compile time. The registry and version-resolution API are outside this spec.
 
 ## Vector spaces and coord systems
 
-A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or more **coord systems**, each a named representation. One coord system per space is the **base**: linear operations (`+`, scalar multiply) and vector-native functions (`N`, `M`) are defined natively in the base. Other coord systems are called **alternate**.
+A **vector space** has a fixed-arity coordinate tuple (typically 3) and one or more **coord systems**, each a named representation. One coord system per space is the **base**: scalar broadcast, vector-level componentwise operations, and vector-native functions consume or produce vectors in that representation. Other coord systems are called **alternate**.
 
-Each coord system registers a tuple of single-letter coord names — typically length three (RGB, HSV, OKLAB, abc, …), but the tuple size is possibly variable, even within the same vector space. Coord letters from different tuples cannot mix in one coord assignment block. The assignment-target letters in a block must collectively identify exactly one registered coord-name tuple; otherwise the block is invalid.
+Each coord system registers a tuple of single-letter coord names — typically length three (RGB, HSV, OKLAB, abc, …), though tuple size may vary even within one vector space. Coord letters from different tuples cannot mix in one coord assignment block. The assignment-target letters in a block must collectively identify exactly one registered coord-name tuple; otherwise the block is invalid.
 
 An updater coord assignment retains unassigned input coords. A constructor coord assignment instead initializes every coord to `nan`; see _Coord assignment_.
 
@@ -119,7 +119,7 @@ An updater coord assignment retains unassigned input coords. A constructor coord
 
 Vector spaces are specified by a `name<>` **wrap** and supply its body as an expression evaluated in that space:
 
-- `s<expr>` — the standard sRGB color space (see the _Color domain_ appendix).
+- `s<expr>` — sRGB primaries represented as linear-light RGB (see the _Color domain_ appendix).
 - `ok<expr>` — the OKLAB color space (see the _Color domain_ appendix).
 - `ten<expr>` — the Ten space for testing (see the _Test domain_ appendix) (not exposed in production usage).
 - `name<expr>` — any registered vector space.
@@ -134,22 +134,31 @@ After whitespace is stripped, each `<` in expression source claims the maximal c
 
 The body between `<` and its matching `>` is an expression. It may be empty: under the empty-input rule, `name<>` evaluates the input available to the wrap in `name`. Because a wrap is a primary, it may carry trailing negation markers.
 
-Within a vector-space wrap, vector values not further nested in another vector-space wrap are computed and represented in the base coord system. On nesting vector-space wraps, if values specific to the nested vector space are needed, the cross-vector-space **mapping** specified under the domain is applied to get the values, possibly change them, and then mapped back to the original vector space on leaving the nested wrap. Working at the vector space level, the cross-vector-space mappings are between the base coord systems of the vector spaces.
+Within a vector-space wrap, vector values not further nested in another vector-space wrap are represented in that space's base coord system. A wrap is a semantic conversion boundary:
+
+- On entry, a vector implicit input from a different vector space is mapped into the named space before the body is evaluated. A scalar input is not mapped.
+- On exit from a nested wrap, a vector result is mapped back into the immediately surrounding vector space. A scalar result leaves the wrap unchanged.
+- On exit from the outermost wrap, a vector result remains in the named space; that name selects the compiled program's output vector space. A scalar result is broadcast in that named space when required by the compilation API.
+
+Consequently, an empty nested `name<>` performs a round trip through `name`, while an empty outermost `name<>` converts its input to `name` and returns it there. These conversions are part of the language semantics even when the body later ignores or replaces the converted value. An implementation may omit a conversion only when it can prove that doing so cannot change values, diagnostics, lineage-visible coord reads, or any other observable result.
+
+Cross-vector-space mappings operate between the base coord systems of their spaces. Nested wraps convert only across their own boundary; they do not change the representation rules of an enclosing wrap.
 
 ### Coord systems
 
-Vectors can be changed coordinate-wise under any coord system in the surrounding vector-space context (see _Coord assignment_). The block input is mapped into that coord system if necessary, assigned and reassigned coords replace the corresponding input coords, and the resulting vector is mapped back on exit when required.
+Vectors can be changed coordinate-wise under any coord system in the surrounding vector-space context (see _Coord assignment_). An updater target tuple selects exactly one coord system. Its original snapshot is mapped into that system once before right-hand sides are evaluated, and its completed result is mapped back to the surrounding representation once on exit. A constructor begins directly in its selected coord system because it discards its entering value, then maps its completed result to the surrounding representation on exit. A base-system block therefore uses identity mappings at both boundaries.
 
 ### Coord system mapping determination
 
-Although suppliers of Iris domains should take care that mapping-inverse-mapping pairs between coord systems faithfully recover the original data on a round trip, this is practically impossible in floating-point computing. Therefore Iris has a need to provide deterministic conditions under which mappings are used.
+Mapping/inverse-mapping pairs should recover the original data as closely as their numeric representation permits, but floating-point round trips need not be exact. Mapping boundaries are therefore semantic rather than implementation-selected.
 
-- **Direct mappings** between any two coord systems are freely defined by the domain. This way it's up to the domain definition to solve the problem of quadratic blowup of pairs of coord systems, e.g. by using paths in a tree to represent all direct mappings.
-- If the Iris code enters a vector-space wrap or a different coord system block (even if within the same vector space) and values from the new coord system are used, the direct mapping from the previous coord system to the new one is applied and the direct inverse is applied again on exit.
+- A domain supplies one deterministic **direct mapping** for each supported ordered pair of coord systems or vector spaces. The implementation of that direct mapping may internally follow a fixed path through other representations, but the path and numeric result are properties of the bound environment. Source requiring an unsupported mapping is rejected at compile time.
+- Entering and leaving a vector-space wrap applies the mappings specified under _Vector-space wrap_. Entering and leaving a coord assignment applies the mappings specified under _Coord systems_. These rules do not depend on whether an optimizer considers the converted value "needed."
+- A coord extractor for an alternate coord system maps its vector subject to that system to read the coord. If a scalar subject follows its lineage to a vector layer in a different vector space, that vector is first mapped into the active vector space and then into the coord's system. Because the extractor returns a scalar, it does not map that scalar back. The vector subject itself remains unchanged in its input lineage.
 
 ### Numerical dtypes
 
-Two distinct numeric kinds coexist in Iris, and they don't get coerced into each other:
+Two distinct numeric kinds coexist in Iris and are not implicitly coerced into each other:
 
 - Vector coordinate values are IEEE floating-point (default `float64`; the `value_dtype` parameter). Anything appearing as the value of a coord — RGB channels, OKLAB axes, the `[0, 9]` Ten coords as they appear inside vector arrays, the result of every coord-level expression — is float.
 - Indices, lengths, and other bookkeeping are integers (default `int64`; the `count_dtype` parameter). This includes array lengths, segment boundaries, resequence index arrays, slice endpoints, RNG counter positions, and the `int_array` returned by `compile_permuter`.
@@ -211,7 +220,7 @@ When operations do not care about segmentation or atomization, prefer to use `{�
 
 ### Division effect of operations
 
-Ordinary operations leave partitioning alone and act on the current atoms within each partition, using segmentation when relevant. The full table:
+Ordinary operations leave partitioning alone and act on the current atoms within each partition according to the following fixed division effects:
 
 | Construct                                                                      | Effect on division                                                                                                                     |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -229,10 +238,10 @@ Ordinary operations leave partitioning alone and act on the current atoms within
 | `[reseq]`                                                                      | indices select atoms within each partition; output has one segment per partition                                                       |
 | `(reseq)`                                                                      | indices select atoms independently within each segment; segment boundaries preserved                                                   |
 | `[(reseq)]`                                                                    | current segments become atoms, then indices select those atoms within each partition                                                   |
-| `\` (high-precedence chain)                                                    | does not change division (subject to change depending on the domain)                                                                   |
-| `\\` (low-precedence chain)                                                    | resets segmentation to one segment spanning the partition (subject to change depending on the domain)                                  |
-| Binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`)              | resets segmentation to one segment spanning the partition (subject to change depending on the domain)                                  |
-| Function application (postfix function on a value)                             | division preserved (subject to change depending on the domain)                                                                         |
+| `\` (high-precedence chain)                                                    | does not change division                                                                                                               |
+| `\\` (low-precedence chain)                                                    | resets segmentation to one segment spanning the partition                                                                              |
+| Binary operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, `\|`)              | resets segmentation to one segment spanning the partition                                                                              |
+| Function application (postfix function on a value)                             | division preserved                                                                                                                     |
 | Coord extractor (postfix coord letter)                                         | division preserved                                                                                                                     |
 | Coord assignment (combining the different coord assigned values into a vector) | resets segmentation                                                                                                                    |
 
@@ -276,7 +285,36 @@ Every runtime result of an L-resolved expression is L-uniform, but it may happen
 
 A **static value** is a value whose numeric content is known at compile time. Static knowledge and resolution are independent: an atom-resolved random sample is not static, while a source literal is static.
 
-Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-function expansions are known at compile time. A scalar broadcasts to a vector only when a consuming construct requires one, filling every coord of the active vector space's base coord system. The broadcast is an ordinary vector value. There is no implicit vector-to-scalar conversion. An input-ignoring construct does not trigger broadcasting of its subject. Values also broadcast across contained division units (for example, a partition-resolved scalar can be used where a segment-resolved or atom-resolved scalar is needed within that partition). Each construct defines how it derives or assigns the resolution of its result.
+Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-function expansions are known at compile time. A scalar broadcasts to a vector only when a consuming construct requires one, filling every coord of the active vector space's base coord system. The broadcast is an ordinary vector value. There is no implicit vector-to-scalar conversion. An input-ignoring construct does not trigger broadcasting of its subject. Values also broadcast across contained division units (for example, a partition-resolved scalar can be used where a segment-resolved or atom-resolved scalar is needed within that partition).
+
+### Resolution inference
+
+From coarsest to finest, the resolution order is array, partition, segment, atom, entry. The **finest of** several resolutions is the finest member of that ordered set. Unless a rule establishes equality between independently computed values, combining those values takes the finest of their resolutions.
+
+A representative read changes the read value's effective resolution to the coarser of its source resolution and the read level. Thus an array-resolved value remains array-resolved when partition-read, while an atom-resolved value becomes partition-resolved when partition-read. The representative-read policy decides whether the latter collapse is permitted; it does not change the inferred effective resolution.
+
+When a construct changes division, its incoming resolution is **rebased** onto the output division. Rebasing chooses the coarsest output level for which every unit at that level is guaranteed to draw all of its values from at most one uniform unit guaranteed by the incoming resolution. For example, if segmentation is reset while atoms are preserved, a segment-resolved value becomes atom-resolved when a new segment may combine atoms from different old segments. Array- and partition-resolution survive any operation that does not combine partitions. This containment rule applies to reordered and duplicated atoms as well as to atoms that remain in place.
+
+The normative inference rules are:
+
+| Construct                                                       | Result resolution before any required rebasing                                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Transformer or permuter input                                   | entry-resolved                                                                                    |
+| Generator virtual all-`nan` input; value literal                | array-resolved                                                                                    |
+| Coord extractor; negation; vector-space or coord-system mapping | subject resolution                                                                                |
+| Scaling; binary operator; local 1-ary function                  | finest of every subject, operand, and effective option value that determines the result           |
+| Registry-defined 0-ary function                                 | resolution declared by the registry; ramps and random generators are atom-resolved                |
+| Non-local 1-ary function                                        | partition-resolved                                                                                |
+| Reordering or selection operation                               | subject resolution, then rebased onto the output division                                         |
+| Piecewise body                                                  | finest of partition-resolution and all slot resolutions in the temporary child-partition division |
+| Constructor coord assignment                                    | finest of its completed coord resolutions; every unassigned `nan` coord is array-resolved         |
+| Updater coord assignment                                        | finest of its completed coord resolutions and the original resolutions of retained coords         |
+| Helper function                                                 | resolution of its expanded body at that call site                                                 |
+| Chain expression                                                | resolution of its final component                                                                 |
+
+A scalar-to-vector broadcast preserves the scalar's resolution. A coord assignment applies its segmentation reset after combining coords, so its table result is then rebased onto that output division. Ordinary grouping first uses the body's resolution and then rebases it across the grouping's exit division. A piecewise grouping performs the piecewise rule before its exit conversion of child partitions into segments.
+
+On entry to `[(…)]`, representative collapse makes each new body atom uniform. On exit, each output body atom becomes a segment and its value is broadcast through the restored atoms and entries. The result is therefore at least segment-resolved, and it retains a coarser resolution when the body establishes one. Helper-value references use the separate recontextualization rule in _Helper values_ before applying these inference rules.
 
 ### Representative reads
 
@@ -293,9 +331,15 @@ A representative read always selects the first entry, but one global compiler-co
 
 The compile-time decision is conservative. For example, if an operation needs one scalar per segment and its argument is atom-resolved, segment-uniformity is not guaranteed. The `warn` and `error` policies still compile such a program and test its actual segment-uniformity at runtime; `strict` rejects it. A particular runtime value may nevertheless be segment-uniform and pass the runtime check.
 
-Argument evaluation may be lazy: an implementation may compute only the representatives that can affect the result. Under `warn` or `error`, however, every value needed to test uniformity within a read unit must be computed when read-level uniformity is not guaranteed by the resolution. Laziness must not change representative values, diagnostics, RNG identities, or any other observable result.
+Argument evaluation may be lazy: an implementation may compute only the representatives that can affect the result. Under `warn` or `error`, however, every value needed to test uniformity within a nonempty read unit must be computed when read-level uniformity is not guaranteed by the resolution. Laziness must not change representative values, diagnostics, RNG identities, or any other observable result.
 
-In rare cases (e.g. runtime piecewise markers being equal) a division unit may end up being empty. This is allowed. They will just remain empty whenever that makes sense. The case where they are not allowed is sort keys with empty atoms, even if the subject's atoms that the empty keys correspond to are also empty.
+### Empty division units
+
+Piecewise boundaries and nested grouping can produce empty division units. Empty units remain present in the division and partition-scope structures, but they contain no value to read. A representative read over an empty unit is skipped when its result could affect only that empty unit. No runtime argument validation, uniformity diagnostic, or RNG draw is performed for the skipped read; compile-time-invalid source remains invalid regardless of runtime emptiness.
+
+In particular, a dynamic block size or function option need not be read for an empty partition, and representative collapse of an empty atom in `[(…)]` leaves that atom empty. A random generator makes no draw for an empty atom. `P` gives an empty atom the explicitly defined additive contribution `0`, while `C` counts the atom itself.
+
+Constructs that explicitly select or order atoms retain their own stricter rules. A point resequence index is invalid in an empty partition, and a sort key may not contain an empty atom even when the corresponding subject atom is also empty. These failures are structural requirements of those constructs, not representative-read-policy failures.
 
 ## Functions
 
@@ -351,20 +395,27 @@ A helper function defined without a named argument is instead a **zero-parameter
 
 Linear-ramp 0-ary functions generate one ramp independently within each partition, using the partition's atom count as the ramp length. They generate one value per atom and broadcast that value to every entry carried by the atom. Their results are atom-resolved.
 
-Random-generator 0-ary functions sample once per atom and broadcast that sample to every entry carried by the atom. Their results are atom-resolved.
+Random-generator 0-ary functions sample once per nonempty atom and broadcast that sample to every entry carried by the atom. Empty atoms make no draw. Their results are atom-resolved.
 
 Local 1-ary functions apply entry by entry. Componentwise functions are normally kind-preserving; vector-native functions explicitly declare their input and output kinds. Their result resolution is the finest resolution among the input values that determine the result. Inside `[(…)]`, every entry carried by one atom has the same atom-resolved input value, so applying a local 1-ary function entry by entry is equivalent to applying it once per atom and broadcasting the result. Local function application therefore cannot reintroduce entry-level distinctions inside an atomizing grouping.
 
 Non-local 1-ary functions operate independently within each partition. They treat each atom as one aggregation input and broadcast the result to every entry in the partition. Whether an aggregation reads atom representatives depends on the function; for example, a sum does, while a count does not. Their results are partition-resolved.
 
-### Componentwise vs vector-native
+### Function classification
 
-Each function registry classifies each function as one of:
+Each 1-ary function registry entry declares two independent classifications in addition to its accepted and output kinds. A 0-ary entry instead declares its output kind, result resolution, and generation behavior because it has no value input to classify.
 
-- **Componentwise** — applies per-coord and is normally kind-preserving. Applies to the base coord system if applied at the vector level.
-- **Vector-native** — has explicitly declared input and output kinds (e.g. `N` is vector-to-vector and `M` is vector-to-scalar).
+Its **locality** is one of:
 
-Most user-facing functions are componentwise. Vector-native functions are an explicit exception that the registry calls out.
+- **Local** — applies entry by entry.
+- **Non-local** — aggregates the atoms of each partition and broadcasts one result through that partition.
+
+Its **coordinate behavior** is one of:
+
+- **Componentwise** — applies the scalar operation independently to each coord and is normally kind-preserving. At vector level it uses the active vector space's base coord system.
+- **Vector-native** — consumes or produces the vector as a whole and therefore declares its input and output kinds explicitly (for example, `N` is vector-to-vector and `M` is vector-to-scalar).
+
+The axes are orthogonal. For example, a per-coord partition sum is non-local and componentwise, while a local norm magnitude is local and vector-native. Most user-facing functions are local and componentwise; every exception is explicit in the registry.
 
 ## Number literals as values and scaling
 
@@ -393,7 +444,7 @@ For example:
 
 Two adjacent number literals cannot juxtapose freely as separate primaries: `x^34` parses the `34` as a single integer literal (so "rotate `x` by 34"). To express "rotate by 3, then scale by 4," use a `\` between them: `x^3\4`.
 
-A value literal may itself be followed by application components: `5 K` parses as "value literal 5, then `K` applied." Because `K` is a 0-ary linspace ramp and ignores the current values, the result is just `K`'s linspace ramp.
+A value literal may itself be followed by application components: `5 K` parses as "value literal 5, then `K` applied." Because `K` is a 0-ary linspace ramp and ignores the current values, the result is `K`'s linspace ramp.
 
 ## Coord extractors
 
@@ -486,7 +537,7 @@ Rotation resets segmentation to one segment spanning the partition. (Per-segment
 
 ### Piecewise
 
-A **piecewise body**, which may be used as the body of any of three grouping operators, has the form
+A **piecewise body**, which may be used as the body of `[…]`, `(…)`, or `[(…)]`, has the form
 
 ```
 expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
@@ -517,7 +568,7 @@ Note that under `(…)`, each input segment is first promoted to a partition and
 Examples:
 
 - `[!a;3;@]` on an input with six one-entry atoms applies `!a` to the first three atoms and reverses the last three.
-- `{K1;1/3;K2;2/3;K3}` is three thirds: a ramp scaled by 1, a ramp scaled by 2, and a ramp scaled by 3.
+- `[K1;1/3;K2;2/3;K3]` is three thirds: a ramp scaled by 1, a ramp scaled by 2, and a ramp scaled by 3.
 
 ### Resequencing
 
@@ -579,7 +630,7 @@ Grouping that refines partitioning from segments by promoting each input segment
 
 `[(…)]` is its own distinct grouping operator (it is not literally a `[…]` wrapping a `(…)`; for it to be recognized as `[(…)]`, the parens and brackets must match at the outer level). It atomizes segments: on entry, each current segment becomes one atom carrying that segment's previous atom structure and entries.
 
-Before a value enters the body, one representative is read from each newly created atom and broadcast to every entry in that atom. This applies to the grouping's subject, helper-value references, postfix arguments, and values produced by nested children. The resulting values are guaranteed uniform within every atom. Their recorded resolution is the coarsest guarantee that remains valid in the body's division, so a value is classified as atom-resolved only when no coarser uniformity is guaranteed. The representative-read policy governs every such collapse. A helper-value reference first adopts the current partition scope and ambient division, then undergoes this atom-level representative read.
+Before a value enters the body, one representative is read from each nonempty newly created atom and broadcast to every entry in that atom; an empty atom remains empty under the rule in _Empty division units_. This applies to the grouping's subject, helper-value references, postfix arguments, and values produced by nested children. The resulting values are guaranteed uniform within every atom. Their recorded resolution is the coarsest guarantee that remains valid in the body's division, so a value is classified as atom-resolved only when no coarser uniformity is guaranteed. The representative-read policy governs every such collapse. A helper-value reference first adopts the current partition scope and ambient division, then undergoes this atom-level representative read.
 
 Inside the body, fixed atom-based operations such as blocking, striding, sorting, rotation, and resequencing operate on the newly created atoms. `K`, `J`, and random generators produce one value per new atom and broadcast it to every entry carried by that atom. Because the entries inside an atom stay attached to that atom, reordering atoms reorders their carried entry spans as units.
 
@@ -589,7 +640,7 @@ Local 1-ary functions continue to apply entry by entry. Since every value inside
 
 On exit, each output atom becomes one segment by restoring the atom structure it carries from this grouping's input. The output atom's value is broadcast through those restored atoms and their entries. Nested atomizing groupings therefore unwind one layer at a time; an inner `[(…)]` does not necessarily restore one-entry atoms.
 
-Even an empty `[(…)]` performs the representative collapse and exit broadcast, so appending it to a term guarantees atom-level uniformity. On exit, the result's resolution is the coarsest guarantee valid in the restored division.
+Even an empty `[(…)]` performs the representative collapse and exit broadcast. In the restored output division, every body atom has become a segment whose entries share one value, so the result is at least segment-resolved. It retains any coarser guarantee established by the body.
 
 `[(…)]` may consume a value immediately to its left or the implicit input, like the other grouping operators.
 
@@ -609,7 +660,7 @@ Examples:
 
 - `something{.x=,.xH}` — inside the `{}`, the helper `.x` is defined as the empty input, i.e. the value flowing into the block. Subsequent uses of `.x` reference that frozen snapshot.
 - `{+4}` — inside the `{}`, the expression starts with `+`. The left operand of `+` is empty (= input); the right operand is `4`. So `{+4}` adds 4 to the input.
-- Empty slot inside a piecewise body — just the input flowing through (identity on that slot's scope).
+- Empty slot inside a piecewise body — returns the input flowing through that slot's scope.
 
 At the outermost level, the compilation mode supplies the input. A transformer or permuter uses the caller's vector array. A generator uses a virtual vector array whose every base coord is `nan` and whose length is the caller's requested output length.
 
@@ -645,7 +696,7 @@ For each coord, targets must begin at `a_`, continue without gaps (`a__`, …), 
 
 For example, in `{r_=r2,g_=r_+g}`, bare `r` and `g` come from the original input and `r_` from the assignment frame. In `{r_=K,g_=.v r F r_}`, lookup of `r_` reaches the ordinary vector layer introduced by `.v` and fails there rather than falling back to the updater frame.
 
-The updater operates in the coord system named by its targets. Its original input is mapped into that system if necessary, and the result is mapped back on exit when required.
+The updater operates in the coord system named by its targets. Its original input is mapped into that system once on entry, and the result is mapped back to the surrounding representation once on exit; either mapping is the identity when both representations are already the same.
 
 Coord assignments may appear inside any of the four grouping operators. Their value semantics are identical across the groupings; only the grouping's array-division behavior differs.
 
@@ -687,7 +738,7 @@ Examples:
 - Compound expression: `{.x=R, .x 2}` defines `.x`, then returns `.x` scaled by 2.
 - `{.x=K,.x~\.x}` returns the original unshuffled ramp from the second `.x` reference; the shuffle applies only to the running value.
 
-Compound expressions can be put inside the slots of a piecewise body, e.g. `{.x=R, .xD ;1/2; K}`. So can coord-assignment bodies — `{.x=R, h=.xH ;1/2; r=K}` assigns coords separately in two sections.
+Compound expressions can occupy piecewise slots; for example, `[.x=R,.xD;1/2;K]` defines and uses `.x` in the first slot. Coord-assignment bodies can also occupy slots: `[.x=R,h=.xH;1/2;r=K]` assigns coords separately in two sections.
 
 ### Helper functions
 
@@ -718,7 +769,7 @@ Iris source is built up from **primaries**, **unit terms**, **terms**, **unit ex
 - An **expression** is one or more `\\`-joined unit expressions. The output of each unit expression becomes the input of the next.
 - A **compound expression** is an expression optionally preceded by helper definitions. A compound expression may occupy a slot of a piecewise body.
 
-A **binary operator** is an infix operator whose two operand expressions are evaluated against the same incoming input. The built-in binary operators are `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`; custom helper binary operators belong to the same operator class. Postfix operations and the chain operators `\` and `\\` are not binary operators.
+A **binary operator** is an infix operator whose two operand expressions are evaluated against the same incoming input. The reserved built-in binary-operator symbols are `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`; a domain may bind any subset of them. Using a symbol that is bound by neither the active environment nor an in-scope custom helper definition is a compile-time error. Custom helper binary operators belong to the same operator class. Postfix operations and the chain operators `\` and `\\` are not binary operators.
 
 The operands of a binary operator branch from the same incoming input. The completed left operand is not supplied as the right operand's implicit input. In contrast, a nonliteral postfix argument is evaluated after its subject and receives that completed subject as its implicit input.
 
@@ -760,7 +811,7 @@ Signature of returned function: `(length: int, rng_key: int) → vector_array`.
 
 The source is generative. Compilation supplies its top-level expression with a virtual vector array whose every coord in the active vector space's base coord system is `nan`. This virtual input has the caller's requested `length`.
 
-The virtual input has exactly the caller's requested length. Since every expression preserves the entry count of every partition in its partition scope, the result has that same length. The compiler computes `length_base` as the LCM of statically known divisibility constraints, such as those imposed by literal blocking and striding. The caller's `length` must be a multiple of `length_base`; the function checks this on entry. Value-dependent divisibility constraints cannot contribute to the static LCM and are checked within their current partitions at runtime.
+The virtual input has exactly the caller's requested length. Since every expression preserves the entry count of every partition in its partition scope, the result has that same length. The compiler computes `length_base` as the LCM of statically known divisibility constraints, such as those imposed by literal blocking and striding. The caller's `length` must be a multiple of `length_base`; the function checks this on entry. This condition is necessary, not sufficient: constraints on nested or piecewise-created partitions need not reduce to divisibility of the outer length. A statically impossible nested constraint rejects compilation; constraints that depend on runtime partition sizes or values are checked in their current partitions at runtime.
 
 Compiled-function metadata: `f.length_base : int`.
 
@@ -772,11 +823,11 @@ Signature of returned function: `(input_array: vector_array, rng_key: int) → v
 
 Compilation supplies the caller's vector array as the top-level expression's input. An empty-input reference at the top resolves directly to that array.
 
-Every expression preserves the entry count of every partition in its partition scope, so the output length equals the caller's input length. Divisibility constraints are imposed by operations that divide the input (for example, `#/3` requires the relevant partition's atom count to be divisible by 3). Statically known constraints contribute to `input_length_base`; value-dependent constraints are checked at runtime.
+Every expression preserves the entry count of every partition in its partition scope, so the output length equals the caller's input length. Divisibility constraints are imposed by operations that divide the input (for example, `#/3` requires the relevant partition's atom count to be divisible by 3). Statically known outer-length constraints contribute to `input_length_base`; the metadata is a necessary divisibility condition rather than a complete characterization of valid inputs. Constraints on runtime-created partitions are checked where they apply.
 
 Compiled-function metadata: `f.input_length_base : int` (LCM of statically known input-side divisibility constraints; `1` if there are none).
 
-A transformer source does not have to be wrapped in a top-level vector-space wrap. If no top-level wrap is given, the input vector array's vector space is used for the output. If the completed top-level result is scalar-valued, it is broadcast to the selected output vector space before the function returns.
+A transformer source need not have a top-level vector-space wrap. Without one, the input vector array's vector space is used for the output. If the completed top-level result is scalar-valued, it is broadcast to the selected output vector space before the function returns.
 
 ### `compile_permuter` — permutation-only
 
@@ -839,27 +890,29 @@ The compile-time configuration for `compile_generator` and `compile_transformer`
 
 ### Stream identity
 
-The primitive RNG is **SplitMix64**, a counter-based generator deterministic in `(rng_key, array_length, *stream_ids, index)`. Here `array_length` is the length of the complete array supplied to or requested from the compiled function. Each random-using construct in the source has a stable stream identity:
+The primitive RNG is **SplitMix64**, used as a counter-based generator deterministic in `(rng_key, array_length, *stream_ids, index)`. Here `array_length` is the length of the complete array supplied to or requested from the compiled function. Each random-using construct in the source has a stable stream identity:
 
 - the call to the random-using construct consists of a callstack of helper-function call sites leading up to the final call;
-- each call site either gets an auto-generated stable syntactic hash for its id, or gets an explicitly provided id as part of the option list: `R:;id:`;
+- each call site either gets an implementation-defined stable syntactic hash for its id, or gets an explicitly provided id as part of the option list: `R:;id:`;
 - together these ids form the `stream_ids` tuple (fixed length after compilation).
 
-Why counter-based? SplitMix64 is fast, has good statistical properties, and lets us index a stream by integer position rather than stepping a state — which makes parallelism trivial and reproducibility unbreakable.
+Counter-based generation permits parallel evaluation without making results depend on execution order.
+
+Exact random outputs are guaranteed only for the same Iris implementation and bound environment, including their versions, with the same source, compile settings, inputs, `rng_key`, and array length. The packing and hashing of stream identities, conversion of generator words to distributions, shuffle/sampling algorithms, and other low-level choices are implementation details within that guarantee. A different implementation or environment version may produce different random values while still conforming to this spec. An explicit call-site identity replaces the implementation's automatic identity for that site, but does not create a cross-implementation bitstream contract.
 
 ### Random counter indices use array positions
 
-For each random-using construct, the index supplied to the SplitMix64 generator is based on the current array position at the point of the draw, not a position local to a partition. This prevents draws in different partitions of one array from reusing the same indices and producing synchronized patterns.
+For each random-using construct, the index supplied to the SplitMix64 generator is based on the current dense position in the complete array at the point of the draw, not a position local to a partition and not the entry's original provenance. This prevents draws in different partitions of one array from reusing the same indices and producing synchronized patterns.
 
-A random generator makes one draw per atom using the array index of that atom's representative entry, then broadcasts the result to every entry in the atom.
+A random generator makes one draw per nonempty atom using the array index of that atom's representative entry, then broadcasts the result to every entry in the atom. An empty atom makes no draw, as specified under _Empty division units_.
 
-For example, in `{R;1/2;R}` over an even-length array with one partition and one-entry atoms, the two calls have distinct call-site identities. The first uses array indices `0..N/2−1`, and the second uses `N/2..N−1`. The same indices apply in every compilation mode because the piecewise slots preserve and recombine the input partition.
+For example, in `[R;1/2;R]` over an even-length array with one partition and one-entry atoms, the two calls have distinct call-site identities. The first uses array indices `0..N/2−1`, and the second uses `N/2..N−1`. The same indices apply in every compilation mode because the piecewise slots preserve and recombine the input partition.
 
 ### No cross-N coherence
 
 There is no cross-N coherence. Two calls of the same compiled function with different array lengths produce independent random patterns because `array_length` participates in every RNG invocation. There is no attempt to make the i-th draw at N=10 match anything specific at N=100, and no proportional-position rule.
 
-Proportional locking would not be observable as "the same shape" because changing N adds elements at intermediate positions whose neighbors will be different draws regardless of whether some specific indices are aligned. So a proportional-position rule wouldn't deliver a useful guarantee, and the simpler "every length is its own world" model is more honest.
+Changing `N` therefore establishes a distinct random world; the language defines no proportional-position correspondence between results at different lengths.
 
 ### Random primitives
 
@@ -876,9 +929,8 @@ A domain supplies:
 - A set of **vector spaces**, each with a name (used in the `name<…>` wrap syntax).
 - For each vector space, one or more **coord systems** with their coord-name tuples.
 - Cross-coord-system **mappings** within each vector space, and cross-vector-space mappings between base coord systems.
-- A **function registry**: the assignments of capital letters to functions, with each function's arity, accepted and output value kinds, semantic-option contracts, segmentation behavior (partition and atom behaviors are core and fixed), and classification (componentwise, vector-native, or non-local). Each semantic-option contract states its default and value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which it reads that expression.
-- A **binary-operator registry**: the elementwise semantics of `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`. The segmentation behavior of each of these operators is part of its definition here.
-- A **special semantics registry**: specifies semantics of special operators not belonging to the previous groups. For now this only includes the segmentation behavior for `\` and `\\`.
+- A **function registry**: the assignments of capital letters to functions, with each function's arity, accepted and output value kinds, semantic-option contracts, and the classifications required by its arity: locality and coordinate behavior for 1-ary functions, or generation behavior and result resolution for 0-ary functions. Each semantic-option contract states its default and value domain, whether it accepts only a literal or also a delimiter-free scalar expression, and the division level at which it reads that expression.
+- A **binary-operator registry**: the elementwise semantics of any subset of the reserved symbols `+`, `-`, `*`, `/`, `//`, `%`, `**`, `&`, and `|`. An unbound symbol remains syntactically reserved but cannot be used in that environment.
 - Implementations of the random primitive distributions (`R`, `U`, `Z`, `B`) — the RNG _mechanism_ is core, but which distributions are exposed and how they map output bytes to values is domain.
 
 ### Core / domain boundary
@@ -899,16 +951,15 @@ What is core:
 
 What is domain:
 
-- Which letters are functions and what they compute, including their segmentation behavior.
+- Which letters are functions, what they compute, and their arity-specific classifications.
 - Which vector spaces exist and what their coord systems are.
 - Coord-system and vector-space mappings.
-- Binary-operator semantics and array-division behavior.
-- Segmentation behavior for `\` and `\\`.
+- Which reserved binary operators are bound and what they compute.
 - Random primitive distributions.
 
 ### Binding and versioning
 
-A bound environment is the pairing of the core language with one domain. The optional `:environment:` prefix on an Iris source identifies which environment the source expects to be compiled against. Domains can be versioned independently of the core language; the environment string is the place where a domain version is selected.
+A bound environment pairs a specific core-language version with a specific domain version. The optional `:environment:` prefix identifies that binding. Core and domain versions may evolve independently; the environment registry resolves the string to both.
 
 The concrete API by which a domain is described and registered to the implementation is outside the scope of this spec.
 
@@ -916,7 +967,7 @@ The concrete API by which a domain is described and registered to the implementa
 
 ### Standard color space `s<>`
 
-Standard RGB, range `[0, 1]` per coordinate (however float values are not clamped, either during processing or on output). Base coord system: linear `rgb`. Alternate coord systems: `hsv`, `htl`. Chroma `c` is readable in any expression but assignable only in coord systems that register it.
+Linear-light sRGB, with nominal range `[0, 1]` per coord. Values are not clamped during processing or on output. The base coord system is `rgb`; alternate coord systems are `hsv` and `htl`.
 
 Coord letters:
 
@@ -934,9 +985,27 @@ Coord letters:
 
 The HSL view is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the standard color space simultaneously, so `s` and `t` had to be distinct letters.
 
-Hue `h` may be `nan` for an achromatic color, even when all base `rgb` coords are non-`nan`. Coord-system mappings must preserve the defined base color in such cases; an intermediate `nan` hue does not itself trigger the NaN-output policy.
+The coord tuples are `rgb = (r, g, b)`, `hsv = (h, s, v)`, and `htl = (h, t, l)`. Chroma `c` is the read-only derived coord `max(r, g, b) - min(r, g, b)`; it is not an assignment target.
 
-Now for the functions. Each entry shows the symbol with its semantic and identity options and its semantics. Componentwise functions accept scalar or vector input and preserve its kind unless stated otherwise.
+For both alternate systems, let `M = max(r, g, b)`, `m = min(r, g, b)`, and `c = M - m`. Hue is measured in turns and normalized to `[0, 1)`. When `c != 0`, define
+
+```
+h = (((g - b) / c) mod 6) / 6       if M = r
+    (((b - r) / c) + 2) / 6         otherwise, if M = g
+    (((r - g) / c) + 4) / 6         otherwise
+```
+
+The ordered cases above resolve ties deterministically. Equivalent tied cases have the same numeric result. When `c = 0`, `h = nan`.
+
+The forward `rgb → hsv` mapping uses `v = M` and `s = 0 if M = 0 else c / M`. The forward `rgb → htl` mapping uses `l = (M + m) / 2` and `t = 0 if c = 0 else c / (1 - abs(2l - 1))`.
+
+For either inverse mapping, first compute the requested chroma `c`, `x = c * (1 - abs((6h mod 2) - 1))`, and the usual six hue sectors `(c,x,0)`, `(x,c,0)`, `(0,c,x)`, `(0,x,c)`, `(x,0,c)`, `(c,0,x)` selected by `floor(6h mod 6)`. For `hsv`, `c = v*s` and the offset added to all three sector coords is `v-c`. For `htl`, `c = (1 - abs(2l - 1))*t` and the offset is `l-c/2`. If `s = 0` or `t = 0`, the inverse returns `(v,v,v)` or `(l,l,l)` respectively without reading `h`; an achromatic `nan` hue therefore round-trips to defined base coords.
+
+These formulas use `value_dtype` IEEE operations outside the nominal coord ranges as well. They do not clamp or substitute alternate out-of-range conventions, so singular inputs may produce `nan` or infinity under the ordinary numeric rules.
+
+### Color functions and operators
+
+The following registry is shared by `s<>` and `ok<>`. Each entry shows the symbol with its semantic and identity options. Componentwise functions accept scalar or vector input and preserve its kind unless stated otherwise.
 
 Every Color-domain semantic option accepts either a number literal or a delimiter-free scalar expression unless its table entry states a stronger restriction. Options of functions are atom-read. The expression is evaluated against the function's pre-call subject as defined in _Surface syntax_, and the global representative-read policy applies whenever the level requires representative collapse. Option ranges and exceptional values are checked at compile time when statically known and otherwise at runtime.
 
@@ -947,10 +1016,10 @@ Every Color-domain semantic option accepts either a number literal or a delimite
 | `K`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` over the `N` atoms in each partition (i.e. `numpy.linspace(0, 1, N)`). Each generated value is broadcast to every entry in its atom. |
 | `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` over the `N` atoms in each partition (`linspace(0, 1, N, endpoint=False)`). Each generated value is broadcast through its atom.    |
 | `O`       | Both-open ramp over the `N` atoms in each partition: `[0, 1]`-spaced as if `N+2`, dropping both endpoints, with each generated value broadcast through its atom.                      |
-| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per atom and broadcast through it. `;id` pins the RNG stream.                                                                            |
-| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per atom and broadcast through it (rejection sampling on `[0, 1)` to exclude 0, then scaled and shifted).                               |
-| `Z:;id:`  | Independent standard-normal samples, one per atom and broadcast through it.                                                                                                           |
-| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per atom and broadcast through it.                                                        |
+| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per nonempty atom and broadcast through it. `;id` pins the RNG stream.                                                                   |
+| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per nonempty atom and broadcast through it (rejection sampling on `[0, 1)` to exclude 0, then scaled and shifted).                      |
+| `Z:;id:`  | Independent standard-normal samples, one per nonempty atom and broadcast through it.                                                                                                  |
+| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per nonempty atom and broadcast through it.                                               |
 
 1-ary functions, identity:
 
@@ -1017,9 +1086,49 @@ The binary operators are listed below. All apply entry by entry across operand a
 
 ### OK color space `ok<>`
 
-OKLAB. Base coord system: `lab`. Alternate coord systems: `lab`, `lch`.
+OKLAB with base coord system `lab = (l, a, b)` and alternate coord system `lch = (l, c, h)`. Hue is measured in turns. The `lab → lch` mapping is
 
-The functions and binary-operator definitions are shared with the standard color space.
+```
+c = hypot(a, b)
+h = nan                              if c = 0
+    (atan2(b, a) / (2*pi)) mod 1     otherwise
+```
+
+The inverse is `a = c*cos(2*pi*h)`, `b = c*sin(2*pi*h)`. When `c = 0`, the inverse returns `a = b = 0` without reading `h`.
+
+The direct cross-vector-space mapping from linear `s<>` coords `(r, g, b)` to `ok<>` coords `(l, a, b)` is the standard OKLAB transform:
+
+```
+u = 0.4122214708*r + 0.5363325363*g + 0.0514459929*b
+v = 0.2119034982*r + 0.6806995451*g + 0.1073969566*b
+w = 0.0883024619*r + 0.2817188376*g + 0.6299787005*b
+
+u_ = cbrt(u)
+v_ = cbrt(v)
+w_ = cbrt(w)
+
+l = 0.2104542553*u_ + 0.7936177850*v_ - 0.0040720468*w_
+a = 1.9779984951*u_ - 2.4285922050*v_ + 0.4505937099*w_
+b = 0.0259040371*u_ + 0.7827717662*v_ - 0.8086757660*w_
+```
+
+Here `cbrt` is the sign-preserving real cube root. The direct inverse mapping is
+
+```
+u_ = l + 0.3963377774*a + 0.2158037573*b
+v_ = l - 0.1055613458*a - 0.0638541728*b
+w_ = l - 0.0894841775*a - 1.2914855480*b
+
+u = u_**3
+v = v_**3
+w = w_**3
+
+r =  4.0767416621*u - 3.3077115913*v + 0.2309699292*w
+g = -1.2684380046*u + 2.6097574011*v - 0.3413193965*w
+b = -0.0041960863*u - 0.7034186147*v + 1.7076147010*w
+```
+
+No transfer curve or gamut clipping is applied: `s<>` already uses linear-light RGB. The shared Color function and operator registry is defined above.
 
 ## Appendix: Test domain
 
@@ -1040,7 +1149,7 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
   This pair is a bijection on `[0, 9]^3`.
 
 - Vectors are stored internally as 3-tuples of floats. In all examples, however, the values per coordinate are kept as integers in `[0, 9]`, so each vector is unambiguously displayed as a 3-digit integer `abc ∈ [000, 999]` (or `aqr ∈ [000, 999]`).
-- All arithmetic on non-`nan` values is mod-10 (wrapping). Binary operators `+`, `-`, `*`, `&`, `|` apply coordinate-wise mod-10; the core `nan`-propagation rules apply first.
+- All arithmetic on non-`nan` values is mod-10 (wrapping). The Test domain binds only `+`, `-`, `*`, `&`, and `|`, which apply coordinate-wise mod-10; the core `nan`-propagation rules apply first. The other reserved binary-operator symbols are unbound and produce a compile-time error if used.
 - Function definitions (all are kind-preserving 1-ary functions except scalar-output 0-ary `K` and vector-to-scalar 1-ary `M`):
 
 | Function | Semantics                                                                        |
@@ -1052,7 +1161,7 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 | `H`      | half: `x // 2`                                                                   |
 | `K`      | integer linspace `[0, 1, …, (N−1) mod 10]`                                       |
 | `I`      | identity                                                                         |
-| `L`      | bit length of `x`                                                                |
+| `L`      | bit length of `x`; `x` must be a finite, nonnegative, exact integer              |
 | `M`      | `(a+b+c) mod 10` (vector-native)                                                 |
 | `P`      | per-coord sum of atom representatives (0 if empty) within each partition, mod 10 |
 | `T:y:`   | translation: `(x+y) mod 10`                                                      |
