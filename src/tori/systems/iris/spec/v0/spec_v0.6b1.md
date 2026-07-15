@@ -97,7 +97,7 @@ A complete piece of Iris source has the shape:
 [ :environment: ] open-entry-wrap
 ```
 
-The `[` and `]` are not part of Iris — they mean the contained component is optional. The plain words are placeholders for valid Iris code. Everything else except whitespace appears literally.
+The `[` and `]` are not part of Iris — they mean the contained component is optional. The plain words along with the `-` separators are placeholders for valid Iris code. Everything else except whitespace appears literally.
 
 The environment prefix is optional. Without it, compilation uses the implementation's configured default environment. Because that default may change, source intended for durable reproduction should name an environment explicitly.
 
