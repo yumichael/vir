@@ -8,7 +8,7 @@ status: draft
 
 ## Overview
 
-Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain supplies **vector spaces**, each with one or more **coord systems**; function and binary-operator registries; a scaling binding; a postfix-negation binding; and a chain segmentation profile. Once admitted at an API boundary, every vector array is a self-contained tagged value carrying dense base-coordinate data, array division, and a vector-space tag.
+Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain comprises **vector spaces**, each of which has one or more **coord systems** and registries of operations behavior data. The vector arrays that flow as inputs, intermediates, and outputs are self-contained values carrying a vector space tag, dense base-coordinate data, and array division data.
 
 A piece of Iris **source** compiles to one of three Python function shapes — a **generator**, a **transformer**, or a **permuter**. These are produced by the three compile entry points described in the _Compilation APIs_ section. The resulting compiled Python function is what is meant when this spec says "an Iris **program**."
 
@@ -178,7 +178,7 @@ When no ASCII letter immediately precedes `<`, the name is empty and denotes the
 
 ### Evaluation and conversion
 
-During evaluation, every vector array is a self-contained value containing its dense base-coordinate array, division, and vector-space tag. Every expression is evaluated in one **active vector space**. Within a wrap, vector values not further nested in another wrap are represented in that space's base coord system.
+Every expression is evaluated in one **active vector space**. Within a wrap, vector values not further nested in another wrap are represented in that space's base coord system.
 
 When a wrap is the first application component of a unit term, its body receives that term's implicit input. When it follows another component, its body receives the running value to its left. In a postfix-argument position, the ordinary argument rule supplies the completed subject as implicit input.
 
@@ -287,7 +287,7 @@ Partition and atom behavior are fixed by core Iris. Segmentation behavior is fix
 | Default nonempty division                 | one segment spanning the partition; one atom per entry                                                                         |
 | Default empty division                    | one empty segment spanning the partition; zero atoms                                                                           |
 | `!k`                                      | stably sorts atoms within each segment and refines each segment into key-tie segments                                          |
-| `#!k`                                     | resets segmentation, then segments each partition into equal-key runs without reordering                                      |
+| `#!k`                                     | resets segmentation, then segments each partition into equal-key runs without reordering                                       |
 | `@`                                       | preserves segment boundaries and reverses atom order within each segment                                                       |
 | `~`                                       | preserves segment boundaries and randomly permutes atoms within each segment                                                   |
 | `#n`, `#/n`, `$n`, `$/n`                  | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment                               |
@@ -996,7 +996,7 @@ Compiled metadata: `f.length_divisor : int`.
 
 Signature of returned function: `(input_array: vector_array, rng_key: int) → vector_array`.
 
-The input supplies dense base-coordinate data, a vector-space tag, and optionally a division; an omitted division receives the default at the API boundary. Its length must be representable by `count_dtype`. Source must begin with a root wrap:
+The input is a vector array (which carries a vector space tag) with optionally attached division data; omission attaches the default at the API boundary. Its length must be representable by `count_dtype`. Source must begin with a root wrap:
 
 - `<…` uses the original runtime input space without entry conversion;
 - `name<…` maps each accepted input specialization into `name` on entry.
@@ -1335,20 +1335,20 @@ W(x) = 0                               if r=0 and t=0
 
 `C` and `P` support sampling and extent and default to `1,3`.
 
-| Symbol                 | Kinds                                  | Semantics                                                                                                    |
-| ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `C:;;sampling,extent:` | scalar → scalar; vector → vector       | count sampling units, including empty ones, within each extent; for vector input, repeat the count in every coord |
-| `P:;;sampling,extent:` | scalar → scalar; vector → vector       | sum nonempty-unit representatives within each extent, with empty-unit contribution `0`; sum vectors per coord |
+| Symbol                 | Kinds                            | Semantics                                                                                                         |
+| ---------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `C:;;sampling,extent:` | scalar → scalar; vector → vector | count sampling units, including empty ones, within each extent; for vector input, repeat the count in every coord |
+| `P:;;sampling,extent:` | scalar → scalar; vector → vector | sum nonempty-unit representatives within each extent, with empty-unit contribution `0`; sum vectors per coord     |
 
 ### Vector-native pointwise functions
 
 These support sampling only and default to entry level. For finite `p`, the magnitude is `(Σ|x_i|^p)^(1/p)`; for
 `p=+inf`, it is `max_i |x_i|`.
 
-| Symbol           | Kinds           | Semantics                                                    |
-| ---------------- | --------------- | ------------------------------------------------------------ |
+| Symbol           | Kinds           | Semantics                                                       |
+| ---------------- | --------------- | --------------------------------------------------------------- |
 | `N:p;;sampling:` | vector → vector | divide every coord by the magnitude; zero produces `nan` coords |
-| `M:p;;sampling:` | vector → scalar | return the magnitude                                         |
+| `M:p;;sampling:` | vector → scalar | return the magnitude                                            |
 
 ### Binary operators
 
