@@ -4,7 +4,7 @@ Status: initial harness format, version 1.
 
 An `.iristest` file is a plain-text collection of Iris conformance cases. It is intentionally compact enough for
 large, hand-written suites while retaining explicit compilation settings, runtime inputs, output division, and stable
-pytest case names.
+pytest case identifiers.
 
 Normative Iris behavior belongs in the versioned language specification. This document defines only the repository's
 test-fixture syntax and its mapping to the public Python API.
@@ -34,8 +34,12 @@ settings: count_dtype=int64 value_dtype=float64
 
 `iristest` is the fixture-format version. Version 1 requires it to be `1`.
 
-`settings` supplies file-wide compilation settings as whitespace-separated `name=value` tokens. File-wide settings
-are intended for stable blanket choices such as the two dtypes. They apply to every case in the file.
+The `settings` directive is optional. When present, it supplies file-wide compilation settings as whitespace-separated
+`name=value` tokens. File-wide settings are intended for stable blanket choices such as the two dtypes, and apply to
+every case in the file. An empty `settings:` directive is invalid; omit the line when there are no file-wide settings.
+
+Omitting the directive does not enable compiler defaults. After file settings, the compilation profile, and per-case
+settings are merged, each case must still resolve every applicable compilation setting explicitly.
 
 Version 1 deliberately has no stateful mid-file setting sections. A case always names its compilation profile
 immediately beside its source, so a distant section heading cannot silently change its policy settings after
@@ -45,38 +49,42 @@ scrolling out of view. Comments may still be used as visual section headings.
 
 A test case has this order:
 
-1. an optional `case:` name;
-2. exactly one line of Iris source;
-3. one compilation-profile line;
-4. an optional `call:` line;
-5. one input-array line for transformers and permuters;
-6. a line containing only `=`;
-7. one or more alternative expected-result lines, or one expected-error line.
+1. exactly one line of Iris source;
+2. one compilation-profile line;
+3. an optional `call:` line;
+4. one input-array line for transformers and permuters;
+5. a line containing only `=`;
+6. one or more alternative expected-result lines.
 
 For example:
 
 ```text
-case: transformer identity
-:test:<I
-transformer_error_all:
+<I
+transformer_error_all
 ten(abc): 123 456 789
 =
 ten(abc): 123 456 789
 ```
 
-Case names should be unique within a file and are used in pytest IDs. When omitted, the harness constructs an ID from
-the fixture path and source line.
+There is no case-name record. Comments may describe or visually title a case, but are ignored by the harness. Pytest
+identifies each case using the fixture path and Iris source line. A structured naming directive may be added inside
+comments in a future format version if source locations prove insufficient.
 
 Iris source must occupy exactly one physical line. Whitespace within that line retains the ordinary Iris meaning of
-being semantically insignificant.
+being semantically insignificant. The source contains only the program under test; `.iristest` examples do not use
+an environment-selection prelude. The harness supplies the Test-domain context separately.
 
 ## Compilation profiles and settings
 
 The compilation-profile line has this syntax:
 
 ```text
-profile_name: [name=value ...]
+profile_name
+profile_name: name=value [name=value ...]
 ```
+
+The colon introduces per-case setting assignments. It is required when assignments follow and invalid when the
+profile has no assignments.
 
 The initial built-in profiles are:
 
@@ -123,6 +131,17 @@ Call parameters are also whitespace-separated:
 
 ```text
 call: length=4 rng_key=123
+```
+
+For a transformer or permuter, the optional `call:` line comes before the input-array line:
+
+```text
+<I
+transformer_error_all
+call: rng_key=123
+ten(abc): 123 456 789
+=
+ten(abc): 123 456 789
 ```
 
 `rng_key` may be omitted and defaults to `0`, matching the public execution methods. A transformer or permuter with
@@ -207,18 +226,32 @@ Expected errors use stable diagnostic codes:
 
 ```text
 =
-compile-error: UNKNOWN_VECTOR_SPACE
+compile_error: UNKNOWN_VECTOR_SPACE
 ```
 
 or:
 
 ```text
 =
-runtime-error: NONUNIFORM_REPRESENTATIVE_READ
+runtime_error: NONUNIFORM_REPRESENTATIVE_READ
 ```
 
-An error expectation is mutually exclusive with value or permutation alternatives. Full exception messages are not
-part of the fixture contract.
+Every line after `=` independently describes one acceptable terminal result. Valid results, compile errors, and
+runtime errors may appear together. Different acceptable errors occupy separate lines:
+
+```text
+=
+compile_error: STATIC_LENGTH_MISMATCH
+runtime_error: DYNAMIC_LENGTH_MISMATCH
+runtime_error: COUNT_OVERFLOW
+ten(abc): 123 456 789
+```
+
+Each error line contains exactly one code. Writing several codes on one line does not express alternatives. Full
+exception messages are not part of the fixture contract.
+
+Expected warnings are not representable in version 1. Unlike terminal results, warnings accompany a successful value
+or an error, so adding them requires syntax that associates a set of warnings with a particular allowed outcome.
 
 ## Complete example
 
@@ -226,23 +259,23 @@ part of the fixture contract.
 iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
-case: transformer identity
-:test:<I
-transformer_error_all:
+-- Identity transformer.
+<I
+transformer_error_all
 ten(abc): 123 456 789
 =
 ten(abc): 123 456 789
 
-case: reverse atoms
-:test:<@
-permuter_error_all:
+-- Reverse the default atoms.
+<@
+permuter_error_all
 ten(abc): 123 456 789
 =
 indices: 2 1 0
 
-case: test ramp
-:test:ten<K
-generator_error_all:
+-- Generate a Test-domain ramp.
+ten<K
+generator_error_all
 call: length=3
 =
 ten(abc): 000 111 222

@@ -1,8 +1,16 @@
 from pathlib import Path
 
+import iristest
 import numpy as np
 import pytest
-from iristest import ExpectedPermutation, ExpectedVector, IrisTestSyntaxError, load_iristest
+from iristest import (
+    ExpectedError,
+    ExpectedPermutation,
+    ExpectedVector,
+    IrisTestSyntaxError,
+    load_iristest,
+    run_iristest_case,
+)
 
 from tori.systems.iris import CompileKind
 from tori.systems.iris import TestDomain as IrisTestDomain
@@ -13,11 +21,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "smoke.iristest"
 def test_load_iristest_smoke_cases():
     cases = load_iristest(FIXTURE)
 
-    assert [case.name for case in cases] == [
-        "transformer identity",
-        "reverse atoms",
-        "test ramp",
-    ]
+    assert [case.pytest_id for case in cases] == ["smoke:5", "smoke:12", "smoke:19"]
     assert [case.kind for case in cases] == [
         CompileKind.TRANSFORMER,
         CompileKind.PERMUTER,
@@ -68,9 +72,8 @@ def test_multi_entry_atoms_and_empty_segments_are_preserved(tmp_path):
 iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
-case: explicit division
-:test:<I
-transformer_error_all:
+<I
+transformer_error_all
 ten(abc): [{123 456}] [() ()]
 =
 ten(abc): [{123 456}] [() ()]
@@ -91,8 +94,8 @@ def test_mixed_grouped_and_ungrouped_atoms_are_rejected(tmp_path):
 iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
-:test:<I
-transformer_error_all:
+<I
+transformer_error_all
 ten(abc): {123} 456
 =
 ten(abc): 123 456
@@ -100,4 +103,129 @@ ten(abc): 123 456
     )
 
     with pytest.raises(IrisTestSyntaxError, match="atom markers must cover"):
+        load_iristest(fixture)
+
+
+def test_file_settings_can_be_omitted(tmp_path):
+    fixture = tmp_path / "no_file_settings.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+
+<I
+transformer_error_all: count_dtype=int64 value_dtype=float64
+ten(abc): 123
+=
+ten(abc): 123
+"""
+    )
+
+    case = load_iristest(fixture)[0]
+    assert case.settings_dict["count_dtype"] == "int64"
+    assert case.settings_dict["value_dtype"] == "float64"
+
+
+def test_empty_settings_and_empty_profile_colons_are_rejected(tmp_path):
+    empty_settings = tmp_path / "empty_settings.iristest"
+    empty_settings.write_text(
+        """\
+iristest: 1
+settings:
+
+<I
+transformer_error_all: count_dtype=int64 value_dtype=float64
+ten(abc): 123
+=
+ten(abc): 123
+"""
+    )
+    with pytest.raises(IrisTestSyntaxError, match="omit the settings directive"):
+        load_iristest(empty_settings)
+
+    empty_profile = tmp_path / "empty_profile.iristest"
+    empty_profile.write_text(
+        """\
+iristest: 1
+settings: count_dtype=int64 value_dtype=float64
+
+<I
+transformer_error_all:
+ten(abc): 123
+=
+ten(abc): 123
+"""
+    )
+    with pytest.raises(IrisTestSyntaxError, match="omit the profile colon"):
+        load_iristest(empty_profile)
+
+
+def test_outputs_and_multiple_errors_are_independent_alternatives(tmp_path, monkeypatch):
+    fixture = tmp_path / "alternatives.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+settings: count_dtype=int64 value_dtype=float64
+
+<I
+transformer_error_all
+ten(abc): 123
+=
+compile_error: COMPILE_ONE
+compile_error: COMPILE_TWO
+runtime_error: RUNTIME_ONE
+runtime_error: RUNTIME_TWO
+ten(abc): 123
+"""
+    )
+    case = load_iristest(fixture)[0]
+
+    assert [(item.stage, item.code) for item in case.expected if isinstance(item, ExpectedError)] == [
+        ("compile", "COMPILE_ONE"),
+        ("compile", "COMPILE_TWO"),
+        ("runtime", "RUNTIME_ONE"),
+        ("runtime", "RUNTIME_TWO"),
+    ]
+    assert isinstance(case.expected[-1], ExpectedVector)
+
+    class Diagnostic(Exception):
+        def __init__(self, code):
+            self.code = code
+
+    class IdentityResult:
+        def apply_structured(self, input_array, *, rng_key):
+            return input_array
+
+    class RuntimeErrorResult:
+        def apply_structured(self, input_array, *, rng_key):
+            raise Diagnostic("RUNTIME_TWO")
+
+    def raise_compile_error(source, **settings):
+        raise Diagnostic("COMPILE_TWO")
+
+    monkeypatch.setattr(iristest, "compile_transformer", raise_compile_error)
+    run_iristest_case(case)
+
+    monkeypatch.setattr(iristest, "compile_transformer", lambda source, **settings: RuntimeErrorResult())
+    run_iristest_case(case)
+
+    monkeypatch.setattr(iristest, "compile_transformer", lambda source, **settings: IdentityResult())
+    run_iristest_case(case)
+
+
+def test_error_result_accepts_exactly_one_code(tmp_path):
+    fixture = tmp_path / "multiple_codes.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+settings: count_dtype=int64 value_dtype=float64
+
+<I
+transformer_error_all
+ten(abc): 123
+=
+compile_error: FIRST SECOND
+"""
+    )
+
+    with pytest.raises(IrisTestSyntaxError, match="exactly one uppercase diagnostic code"):
         load_iristest(fixture)

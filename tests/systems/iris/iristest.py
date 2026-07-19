@@ -30,7 +30,7 @@ _COUNT_DTYPE_NAMES = frozenset(("int32", "int64"))
 _VALUE_DTYPE_NAMES = frozenset(("float32", "float64"))
 _TOKEN_RE = re.compile(r"\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
 _TAGGED_ARRAY_RE = re.compile(r"^(ten|sten)\(abc\):\s*(.*)$")
-_ERROR_RE = re.compile(r"^(compile|runtime)-error:\s*([A-Z][A-Z0-9_]*)$")
+_ERROR_RE = re.compile(r"^(compile|runtime)_error:\s*([A-Z][A-Z0-9_]*)$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +88,6 @@ type ExpectedResult = ExpectedVector | ExpectedPermutation | ExpectedError
 
 @dataclass(frozen=True, slots=True)
 class IrisTestCase:
-    name: str
     source: str
     kind: CompileKind
     settings: tuple[tuple[str, str], ...]
@@ -100,7 +99,7 @@ class IrisTestCase:
 
     @property
     def pytest_id(self) -> str:
-        return self.name or f"{self.path.stem}:{self.line_number}"
+        return f"{self.path.stem}:{self.line_number}"
 
     @property
     def settings_dict(self) -> dict[str, str]:
@@ -261,11 +260,22 @@ def _parse_preamble(lines: list[_Line], path: Path) -> dict[str, str]:
             raise IrisTestSyntaxError(f"{path}:{line.number}: duplicate preamble directive {name!r}")
         directives[name] = _Line(value.strip(), line.number)
 
-    if set(directives) != {"iristest", "settings"}:
-        raise IrisTestSyntaxError(f"{path}:{lines[0].number}: preamble requires iristest and settings")
+    unknown = set(directives) - {"iristest", "settings"}
+    if unknown:
+        raise IrisTestSyntaxError(
+            f"{path}:{lines[0].number}: unknown preamble directives: {', '.join(sorted(unknown))}"
+        )
+    if "iristest" not in directives:
+        raise IrisTestSyntaxError(f"{path}:{lines[0].number}: preamble requires iristest")
     if directives["iristest"].text != "1":
         raise IrisTestSyntaxError(
             f"{path}:{directives['iristest'].number}: unsupported iristest version {directives['iristest'].text!r}"
+        )
+    if "settings" not in directives:
+        return {}
+    if not directives["settings"].text:
+        raise IrisTestSyntaxError(
+            f"{path}:{directives['settings'].number}: omit the settings directive when it has no assignments"
         )
     return _parse_assignments(
         directives["settings"].text,
@@ -424,6 +434,24 @@ def _parse_permutation(line: _Line, settings: dict[str, str], path: Path) -> Exp
     return ExpectedPermutation(np.asarray(indices, dtype=settings["count_dtype"]), division)
 
 
+def _parse_expected_result(
+    line: _Line,
+    kind: CompileKind,
+    settings: dict[str, str],
+    path: Path,
+) -> ExpectedResult:
+    error_match = _ERROR_RE.fullmatch(line.text)
+    if error_match is not None:
+        return ExpectedError(error_match.group(1), error_match.group(2))
+    if line.text.startswith(("compile_error:", "runtime_error:")):
+        raise IrisTestSyntaxError(
+            f"{path}:{line.number}: an error result requires exactly one uppercase diagnostic code"
+        )
+    if kind is CompileKind.PERMUTER:
+        return _parse_permutation(line, settings, path)
+    return ExpectedVector(_parse_vector_array(line, settings, path))
+
+
 def _parse_case(lines: list[_Line], file_settings: dict[str, str], path: Path) -> IrisTestCase:
     equals_positions = [i for i, line in enumerate(lines) if line.text == "="]
     if len(equals_positions) != 1:
@@ -434,19 +462,19 @@ def _parse_case(lines: list[_Line], file_settings: dict[str, str], path: Path) -
     if not after:
         raise IrisTestSyntaxError(f"{path}:{lines[equals_position].number}: case requires an expected result")
 
-    name = ""
-    if before and before[0].text.startswith("case:"):
-        name = before.pop(0).text.removeprefix("case:").strip()
-        if not name:
-            raise IrisTestSyntaxError(f"{path}:{lines[0].number}: case name cannot be empty")
     if len(before) < 2:
         raise IrisTestSyntaxError(f"{path}:{lines[0].number}: case requires Iris source and compile profile")
 
     source_line = before.pop(0)
     profile_line = before.pop(0)
     profile_name, separator, override_text = profile_line.text.partition(":")
-    if not separator or profile_name not in COMPILE_PROFILES:
+    profile_name = profile_name.strip()
+    if profile_name not in COMPILE_PROFILES:
         raise IrisTestSyntaxError(f"{path}:{profile_line.number}: unknown compile profile {profile_name!r}")
+    if separator and not override_text.strip():
+        raise IrisTestSyntaxError(
+            f"{path}:{profile_line.number}: omit the profile colon when it has no setting assignments"
+        )
     profile = COMPILE_PROFILES[profile_name]
     overrides = _parse_assignments(override_text.strip(), path=path, line_number=profile_line.number)
     settings = _resolve_settings(
@@ -474,18 +502,9 @@ def _parse_case(lines: list[_Line], file_settings: dict[str, str], path: Path) -
             raise IrisTestSyntaxError(f"{path}:{source_line.number}: transformer or permuter requires one input array")
         input_array = _parse_vector_array(before[0], settings, path)
 
-    error_matches = [_ERROR_RE.fullmatch(line.text) for line in after]
-    if any(error_matches):
-        if len(after) != 1 or error_matches[0] is None:
-            raise IrisTestSyntaxError(f"{path}:{after[0].number}: error expectation must be the only result")
-        expected: tuple[ExpectedResult, ...] = (ExpectedError(error_matches[0].group(1), error_matches[0].group(2)),)
-    elif profile.kind is CompileKind.PERMUTER:
-        expected = tuple(_parse_permutation(line, settings, path) for line in after)
-    else:
-        expected = tuple(ExpectedVector(_parse_vector_array(line, settings, path)) for line in after)
+    expected = tuple(_parse_expected_result(line, profile.kind, settings, path) for line in after)
 
     return IrisTestCase(
-        name=name,
         source=source_line.text,
         kind=profile.kind,
         settings=tuple(sorted(settings.items())),
@@ -511,6 +530,19 @@ def load_iristest(path: Path) -> list[IrisTestCase]:
 def _error_code(error: BaseException) -> str | None:
     code = getattr(error, "code", None)
     return code if isinstance(code, str) else None
+
+
+def _accept_expected_error(
+    error: BaseException,
+    stage: Literal["compile", "runtime"],
+    expected: tuple[ExpectedResult, ...],
+) -> bool:
+    codes = {item.code for item in expected if isinstance(item, ExpectedError) and item.stage == stage}
+    if not codes:
+        return False
+    actual_code = _error_code(error)
+    assert actual_code in codes, f"unexpected {stage} error code {actual_code!r}; expected one of {sorted(codes)}"
+    return True
 
 
 def _assert_vector_matches(actual: StructuredVectorArray, expected: tuple[ExpectedResult, ...]) -> None:
@@ -548,7 +580,6 @@ def run_iristest_case(case: IrisTestCase) -> None:
     if case.kind is not CompileKind.PERMUTER:
         compile_kwargs["nan_output_policy"] = settings["nan_output_policy"]
 
-    expected_error = next((item for item in case.expected if isinstance(item, ExpectedError)), None)
     try:
         if case.kind is CompileKind.GENERATOR:
             result = compile_generator(case.source, **compile_kwargs)
@@ -557,32 +588,30 @@ def run_iristest_case(case: IrisTestCase) -> None:
         else:
             result = compile_permuter(case.source, **compile_kwargs)
     except Exception as error:
-        if expected_error is not None and expected_error.stage == "compile":
-            assert _error_code(error) == expected_error.code
+        if _accept_expected_error(error, "compile", case.expected):
             return
         raise
 
-    if expected_error is not None and expected_error.stage == "compile":
-        raise AssertionError(f"expected compile error {expected_error.code}")
+    if all(isinstance(item, ExpectedError) and item.stage == "compile" for item in case.expected):
+        codes = sorted(item.code for item in case.expected if isinstance(item, ExpectedError))
+        raise AssertionError(f"expected one of compile error codes {codes}")
 
     call = case.call_dict
     try:
         if case.kind is CompileKind.GENERATOR:
             actual = result.generate_structured(call["length"], rng_key=call["rng_key"])
-            _assert_vector_matches(actual, case.expected)
         elif case.kind is CompileKind.TRANSFORMER:
             assert case.input_array is not None
             actual = result.apply_structured(case.input_array, rng_key=call["rng_key"])
-            _assert_vector_matches(actual, case.expected)
         else:
             assert case.input_array is not None
             indices, division = result.get_permutation_structured(case.input_array, rng_key=call["rng_key"])
-            _assert_permutation_matches(indices, division, case.expected)
     except Exception as error:
-        if expected_error is not None and expected_error.stage == "runtime":
-            assert _error_code(error) == expected_error.code
+        if _accept_expected_error(error, "runtime", case.expected):
             return
         raise
 
-    if expected_error is not None:
-        raise AssertionError(f"expected runtime error {expected_error.code}")
+    if case.kind is CompileKind.PERMUTER:
+        _assert_permutation_matches(indices, division, case.expected)
+    else:
+        _assert_vector_matches(actual, case.expected)
