@@ -1264,7 +1264,7 @@ Semantic-option contracts:
 
 ### Linear-ramp 0-ary functions
 
-`K`, `J`, and `O` support sampling and extent, defaulting to `1,3` (atoms within partitions). Within every extent, let `N` be the number of sampling units, including empty units. Each generated value is broadcast through its sampling unit.
+`K`, `J`, and `O` have function category linear-ramp 0-ary producer and output kind scalar. They support sampling and extent, defaulting to `1,3` (atoms within partitions). Within every extent, let `N` be the number of sampling units, including empty units. Each generated value is broadcast through its sampling unit.
 
 | Symbol                 | Sequence over the `N` sampling units                                                   |
 | ---------------------- | -------------------------------------------------------------------------------------- |
@@ -1276,7 +1276,7 @@ For example, `K:;;0,2:` ramps over entries and restarts per segment, while `K:;;
 
 ### Ordinary random 0-ary functions
 
-`R`, `U`, `Z`, and `B` support sampling only and default to atom level `1`. They make one draw per nonempty sampling unit and broadcast through it.
+`R`, `U`, `Z`, and `B` have function category ordinary 0-ary producer and output kind scalar. They support sampling only and default to atom level `1`. They make one draw per nonempty sampling unit and broadcast through it.
 
 | Symbol             | Semantics                      |
 | ------------------ | ------------------------------ |
@@ -1287,7 +1287,7 @@ For example, `K:;;0,2:` ramps over entries and restarts per segment, while `K:;;
 
 ### Pointwise 1-ary functions
 
-These support sampling only and default to entry level `0`. At a coarser level they apply to each unit representative and broadcast.
+Every function in this subsection has function category pointwise 1-ary and coordinate behavior componentwise, mapping scalar to scalar and vector to vector. They support sampling only and default to entry level `0`. At a coarser level they apply to each unit representative and broadcast.
 
 | Symbol              | Semantics                                                                                                                     |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -1325,7 +1325,7 @@ W(x) = 0                               if r=0 and t=0
 
 ### Randomly parameterized pointwise functions
 
-`X` and `F` support sampling only and default to entry level. At each call site and complete program invocation, one parameter seed constructs one random pure function; that same function is applied to every sampled subject value. It does not implicitly depend on entry position, atom identity, segmentation, partition identity, or extent identity. Equal sampled inputs at one call site therefore produce equal outputs.
+`X` and `F` have function category pointwise 1-ary and coordinate behavior componentwise. They support sampling only and default to entry level. At each call site and complete program invocation, one parameter seed constructs one random pure function; that same function is applied to every sampled subject value. It does not implicitly depend on entry position, atom identity, segmentation, partition identity, or extent identity. Equal sampled inputs at one call site therefore produce equal outputs.
 
 | Symbol                               | Semantics                                                                                                                    |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -1334,7 +1334,7 @@ W(x) = 0                               if r=0 and t=0
 
 ### Aggregators
 
-`C` and `P` support sampling and extent and default to `1,3`.
+`C` and `P` have function category aggregator 1-ary and coordinate behavior componentwise. They support sampling and extent and default to `1,3`.
 
 | Symbol                 | Kinds                            | Semantics                                                                                                         |
 | ---------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -1343,8 +1343,7 @@ W(x) = 0                               if r=0 and t=0
 
 ### Vector-native pointwise functions
 
-These support sampling only and default to entry level. For finite `p`, the magnitude is `(Σ|x_i|^p)^(1/p)`; for
-`p=+inf`, it is `max_i |x_i|`.
+`N` and `M` have function category pointwise 1-ary and coordinate behavior vector-native, with the kinds below. They support sampling only and default to entry level. For finite `p`, the magnitude is `(Σ|x_i|^p)^(1/p)`; for `p=+inf`, it is `max_i |x_i|`.
 
 | Symbol           | Kinds           | Semantics                                                       |
 | ---------------- | --------------- | --------------------------------------------------------------- |
@@ -1453,7 +1452,7 @@ The Test domain is specified only for the exact integer coord values in `[0, 9]`
 - The Test scaling binding applies `(x * factor) mod 10` to scalar subjects and componentwise to vector subjects. Like every scaling literal, it preserves division independently of the registered binary `*` segmentation effect.
 - The Test postfix-negation binding is `(10-x) mod 10`, like `Y`. Every configurable domain-supplied value operation is marked value-changing for permuter analysis.
 - The Test segmentation profile is the same as the Color profile: functions use `preserve_subject`, bound binary operators use `reset`, `\` uses `preserve_running`, and `\\` uses `reset`.
-- Function definitions use the same sampling and extent categories as their corresponding Color-domain functions: `K` is a linear-ramp 0-ary function; `C` and `P` are aggregators; the other 1-ary functions are pointwise; `T:y:` has default read level `0`. All are kind-preserving except scalar-output `K` and vector-to-scalar `M`:
+- The Test registry assigns `K` the linear-ramp 0-ary producer category and scalar output kind; `C` and `P` the aggregator 1-ary category and componentwise coordinate behavior; `M` the pointwise 1-ary category, vector-native coordinate behavior, and vector-to-scalar kinds; and every other function below the pointwise 1-ary category and componentwise coordinate behavior. `T:y:` has default read level `0`.
 
 | Function               | Semantics                                                                                                                                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
