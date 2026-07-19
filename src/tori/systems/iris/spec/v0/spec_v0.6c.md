@@ -68,7 +68,7 @@ Decimal operands are not permitted inside a fraction: `1/2.5`, `1.5/2`, and `.5/
 
 The numerator and denominator remain separately available to structural argument contracts. As an ordinary value or scaling literal, a fraction uses nontrapping `value_dtype` division: `0/0` is `nan`, while a nonzero numerator over `0` is infinite. A count-relative structural use instead computes from the retained integers and applies the _Inexact-index policy_; under `error`, the final quotient must be exact.
 
-A trailing prime chain attaches after the complete fraction is recognized: `1/2'` is always `(1/2)'`. In an ordinary value context the active domain's postfix-negation binding applies; structural complement contexts assign the prime their separately specified core meaning.
+A trailing prime chain attaches after the complete fraction is recognized: `1/2'` is always `(1/2)'`. In an ordinary value context the active domain's postfix-negation binding applies; structural contexts assign the prime their separately specified core meaning.
 
 Convention: In any context where only values with absolute value in `(0, 1)` are admissible (piecewise markers, ratio rotations), dropping the leading `0` from a decimal is encouraged for visual neatness — `.5` reads more cleanly than `0.5` when only fractional values can occur. This is style, not enforcement.
 
@@ -85,7 +85,7 @@ The dual role of number literals (as value literals and scaling literals) is cov
 
 `'` chains on every primary. An even-length negation chain is equivalent to identity and an odd-length chain invokes the active domain's postfix-negation binding once. The domain supplies scalar semantics; core lifts them componentwise over vectors in the active base coord system and preserves division and resolution.
 
-Structural index, endpoint, and marker contracts may interpret an attached prime chain as complement notation instead. Those meanings are core-defined and do not invoke the domain binding.
+Structural index, endpoint, marker, and rotation-amount contracts may interpret an attached prime chain as complement or direction-reversal notation instead. Those meanings are core-defined and do not invoke the domain binding.
 
 There is no unary `-` operator. `-` is strictly binary.
 
@@ -262,7 +262,7 @@ Every expression preserves the entry count of each partition in its partition sc
 
 ### How grouping operators affect array division
 
-There are four postfix grouping operators — `{…}`, `[…]`, `(…)`, and `[(…)]` — and they differ precisely in how they affect the division on entry and exit. Each except `{}` may contain piecewise markers inside its body.
+There are four postfix grouping operators — `{…}`, `[…]`, `(…)`, and `[(…)]` — and they differ in how they affect the division on entry and exit. Each except `{}` may contain piecewise markers inside its body.
 
 - `{…}` evaluates an expression on the input and lets array division pass through both entry and exit.
 - `[…]` forgets segmentation. On entry, input segmentation is ignored and each partition has one segment spanning it. Piecewise markers further partition. On exit, all segmentation produced inside the body slots is discarded, the temporary partition refinement is undone, and the piecewise child slices become the result segments. With no piecewise markers, each partition exits with one spanning segment.
@@ -803,7 +803,7 @@ A grouping operator cannot straddle a piecewise body's semicolon operators.
 
 Every expression is evaluated against an input. An empty expression slot denotes the input value to the enclosing expression; this is the **implicit-input reference**.
 
-A binary operator may omit exactly one operand only when its result is immediately enclosed by `{…}`, `[…]`, `(…)`, or `[(…)]`. A required postfix argument may not be omitted.
+A binary operator may omit exactly one operand only when its result is immediately enclosed by `{…}`, `[…]`, `(…)`, `[(…)]`, a vector-space wrap (closed or open, including the root wrap), or a piecewise slot; helper definitions preceding the expression do not break this immediacy. A required postfix argument may not be omitted.
 
 Chain operators require a nonempty component on each side.
 
@@ -1490,4 +1490,4 @@ Sten registers the same two coord-system names as Ten (`abc` base, `pqr` alterna
 
 ---
 
-_End of Iris Specification, v0.6b1 draft._
+_End of Iris Specification, v0.6c draft._
