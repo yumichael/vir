@@ -115,7 +115,7 @@ The environment is any nonempty string not containing `:` after whitespace remov
 
 A **vector space** has a fixed **dimension count** (typically 3) and one or more **coord systems**, each a named representation with a coord-name tuple of that length. One coord system per space is the **base**: scalar broadcast, vector-level componentwise operations, and vector-native functions consume or produce vectors in that representation. Other coord systems are called **alternate**.
 
-Each coord system registers an ordered tuple of distinct single-letter coord names. A derived readable coord may not reuse a letter with a different meaning in the same vector space. Coord letters from different tuples cannot mix in one coord assignment block. To select the target system for a coord assignment, the compiler collects the registered coord systems whose tuples contain every target letter and chooses the earliest registered candidate. The block is invalid only when there is no candidate. Coord-system registration order is therefore normative environment data; the base system should normally be registered first.
+Each coord system registers an ordered tuple of distinct single-letter coord names. Coord letters from different tuples cannot mix in one coord assignment block. To select the target system for a coord assignment, the compiler collects the registered coord systems whose tuples contain every target letter and chooses the earliest registered candidate. The block is invalid only when there is no candidate. Coord-system registration order is therefore normative environment data; the base system should normally be registered first.
 
 A production domain should give a shared coord letter the same update meaning in every coord system that registers it: updating any shared targets while retaining the other coords should produce the same base-space vector regardless of which matching system is selected, apart from floating-point error and explicitly documented singular values. Equivalently, conversion between the systems' nonshared coords should not depend on the shared coords. Registration order still makes behavior deterministic for a domain that intentionally does not provide this guarantee.
 
@@ -132,7 +132,6 @@ A vector-space wrap evaluates its body in one active vector space. Registered sp
 - `s<expr>` — a closed wrap in transfer-encoded sRGB.
 - `lin<expr>` — a closed wrap in linear-light RGB.
 - `ok<expr>` — a closed wrap in OKLAB.
-- `ten<expr>` — a closed wrap in the Ten test space when the active environment registers it.
 - `name<expr>` — a closed wrap in any registered vector space.
 
 An empty name is a special **input-space name**:
@@ -624,11 +623,11 @@ Keys use IEEE numeric comparisons and tie exactly when `x == y`, so signed zeros
 
 Sorting has fixed division behavior: it stably sorts atoms independently within each segment of the subject. Ties preserve pre-existing atom order. After sorting by `k`, each pre-existing segment is further subdivided into `k`-tie segments.
 
+`!` binds tightly: `x ! a .B` parses as `(x ! a) .B`. To sort by `a .B`, write `x !{a.B}`. For readability's sake it is recommended to use `x ! a \ .B` over the equivalent `x ! a .B`.
+
 ### Key-run segmentation
 
 `#!k` resets each partition to one spanning segment, then evaluates `k` under the sort-key contract. Without reordering atoms, it segments each partition into maximal contiguous runs of equal representative keys. All key behavior, including errors and equality, is inherited from sort. An empty partition yields the canonical empty segment.
-
-`!` binds tightly: `x ! a .B` parses as `(x ! a) .B`. To sort by `a .B`, write `x !{a.B}`. For readability's sake it is recommended to use `x ! a \ .B` over the equivalent `x ! a .B`.
 
 ### Bare per-segment ops
 
@@ -653,7 +652,7 @@ In these forms, `n` may be any scalar primary. A nonliteral primary is evaluated
 
 **Interblock** variants combine blocking with an atomizing operation over the block list: `#~n` ≡ `#n[(~)]` (**block shuffle**); `#@n` ≡ `#n[(@)]` (**block reverse**); same for `$`.
 
-Interblock variants accept the same `n`. Block shuffles also accept an identity row before it, as in `#~:;1:n` and `$~:;1:n`.
+Interblock variants accept the same `n`. Block shuffles also accept a call-site identity row before it, as in `#~:;1:n` and `$~:;1:n`.
 
 ### Rotation
 
@@ -712,13 +711,13 @@ Body terms are comma-separated:
 - Integer point index: `0`, `3`, `1'`.
 - Fractional point index: `1/2`, `.5`.
 - Dynamic point index: any scalar primary; it is always interpreted as a ratio of the current input atom count and is partition-read.
-- Slice: `start:stop`, with either endpoint optional. Endpoints may be integer, fractional, complemented, or dynamic. A dynamic endpoint is partition-read and interpreted as a ratio of the current input atom count. After Iris endpoint computation and clamping, the slice selects `atoms[start:stop]` with Python semantics: `start` is inclusive, `stop` is exclusive, the stride is `+1`, omitted endpoints default to `0` and `N`, and `start >= stop` selects no atoms.
+- Slice: `start:stop`, with either endpoint optional. Endpoints may be integer, fractional, complemented, or dynamic. A dynamic endpoint is partition-read and interpreted as a ratio of the current input atom count. After Iris endpoint computation, the slice selects `atoms[start:stop]` with Python semantics: `start` is inclusive, `stop` is exclusive, the stride is `+1`, omitted endpoints default to `0` and `N`, and `start >= stop` selects no atoms.
 - `*` — a uniformly random index with replacement. Each `*` is an independent uniform draw.
 - `+` — a uniformly random complementary index without replacement.
 
 Before random selection, every nonrandom term is computed. The `+` pool is `[0, input_atom_count)` minus the union of indices selected by every nonrandom point or slice term elsewhere in the body; `*` terms do not constrain it. Plus positions are filled left to right by uniform draws from the remaining pool and fail if the pool is exhausted. Collectively, `k` occurrences of `+` form a uniform random sample without replacement of size `k` from the complementary pool.
 
-`*` and `+` are point-index terms and are invalid in an empty partition.
+`*` and `+` can be used as point-index terms and are invalid in an empty partition.
 
 ### Literal resolution and complement notation
 
@@ -740,11 +739,13 @@ Every point index must lie in `[0, N-1]`; an empty partition admits no point ind
 
 For example, `(.4:.6,:.4,.6:)` selects, independently within each segment, the middle fifth, then the first two fifths, then the last two fifths. Whenever index computation succeeds, the three slices cover every input atom exactly once, so the resequence is a permutation. The surrounding `(…)` has already promoted each segment to a partition, so dynamic arguments remain partition-read.
 
+In a permuter context, every output-contributing resequence must additionally produce a provenance bijection of input entry occurrences independently within each relevant partition. Resequences used only to compute control values need not satisfy that condition.
+
 A resequence cannot be the direct body of a piecewise slot: `[2,1,3;1/2;]` is invalid, while `[[2,1,3];1/2;]` is valid.
 
 A resequence may carry an identity override, such as `[0,+,+]:;2:`.
 
-Disambiguation: `[X]` and `(X)` are expression groupings. A single-element resequence requires a trailing comma: `[1,]`, `[*,]`, or `[+,]`. Forms such as `[*]`, `[+]`, `[-]`, and `[./]` are invalid binary expressions because both operands are omitted. Multi-element resequences are unambiguous.
+Disambiguation: `[X]` and `(X)` are expression groupings. A single-element resequence requires a trailing comma: `[1,]`, `[*,]`, or `[+,]`. Multi-element resequences are unambiguous.
 
 ### Chain operators
 
@@ -818,7 +819,7 @@ Examples:
 
 At the outermost level, the compilation mode supplies the input. A transformer or permuter uses the caller's vector array. A generator uses a virtual vector array whose every base coord is `nan` and whose length is the caller's requested output length.
 
-Only the input to the _enclosing_ expression is accessible through the implicit-input reference. To use an ancestor's input deeper inside, first capture it with a helper value.
+Only the input to the enclosing expression is accessible through the implicit-input reference. To use an ancestor's input deeper inside, first capture it with a helper value.
 
 ## Coord assignment
 
@@ -916,7 +917,7 @@ Compound expressions can occupy piecewise slots; for example, `[.x=R,.xD;1/2;K]`
 
 Helper-function (implicit-subject, explicit-subject, or binary operator) definitions combine two kinds of scope.
 
-Helper names are lexically scoped and resolve against the definition-site environment. A helper value `.x` declared at the call site is therefore invisible to the helper function unless passed as an argument.
+Helper names are lexically scoped and resolve against the definition-site environment. A helper value `.x` declared at the call site is therefore invisible to the helper function unless passed as an argument. This is conventional lexical scope and matches how identifiers behave in any function-defining language.
 
 The **ambient context** is dynamically scoped. Iris source carries a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
 
@@ -1024,13 +1025,13 @@ The returned `int_array` is one-dimensional, has `count_dtype`, has the same len
 
 An expression is **output-contributing** when its values flow into candidate output entries. An argument expression is **control-only** when its numeric results are consumed by the argument contract rather than entering those entries; structural effects caused by those results do not make the expression output-contributing.
 
-The provenance criterion distinguishes occurrences even when values repeat, are `nan`, or are signed zeros. Because output-contributing closed-wrap round-trip error is explicitly ignored, value equality is not required. Without such a round trip, a positional comparison of equivalent-transformer values against `input_array.values[idx]`, pairing `nan` with `nan`, is a useful weaker test. The equivalent transformer's division must equal `output_division`.
+The provenance criterion distinguishes occurrences even when values repeat, are `nan`, or are signed zeros. Because output-contributing closed-wrap round-trip error is explicitly ignored, value equality is not required. Without such a round trip, a positional comparison of equivalent-transformer values against `input_array.values[idx]`, pairing `nan` with `nan`, is a useful weaker test. The equivalent transformer's division must equal the returned division.
 
 Output-contributing value changes are invalid. Core structural constructs are non-value-changing exactly while they preserve each carried entry value; other core constructs are value-changing. Helper status follows its expanded body. For domain-supplied value operations:
 
 - a bound binary operator is always value-changing;
 - a vector-space mapping whose result survives to output is always value-changing;
-- the mapping pair of a closed vector-space wrap is always non-value-changing, ignoring round-trip floating-point error;
+- the mapping pair of a closed vector-space wrap is always non-value-changing as long as the inside expression is non-value-changing; thus this ignores round-trip floating-point error;
 - every other operation declares a value-changing flag, independent of its options.
 
 Value-changing operations remain legal in control-only paths. Every output-contributing resequence must produce a provenance permutation independently within its partition scope. Inside `[(…)]`, multi-entry atoms move as indivisible carried structures, but final validation is over input entry occurrences.
@@ -1058,7 +1059,7 @@ The classification result may include accepted input-space specialization metada
 | Transformer | input-array length      | divisibility LCM   | `input_length_divisor` |
 | Permuter    | input-array length      | divisibility LCM   | `input_length_divisor` |
 
-Every compiled function also exposes `f.classify_length(n)`, returning one of `invalid`, `indeterminate`, or `valid`. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither. For a callable with multiple accepted input-space specializations, these claims must hold for all of them; a mixed result is `indeterminate`. Other runtime errors remain possible after `valid`.
+Every compiled function also exposes `f.assess_length(n)`, returning one of `invalid`, `indeterminate`, or `valid`. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither. For a callable with multiple accepted input-space specializations, these claims must hold for all of them; a mixed result is `indeterminate`. Other runtime errors remain possible after `valid`.
 
 ### Dtype parameters
 
