@@ -27,3 +27,7 @@ All 0-ary producers output scalars. Non-vector-native 1-ary functions are scalar
 ### Additional feature
 
 Let's introduce a new postfix operator, `#!k`. It accepts a key `k` and segments each partition into runs of equal `k` atom-representative values. `k` can be anything that `!` accepts. `k`'s equality is same as sorting equality. It first resets segmentation in each partition before acting. It also throws on `nan`s in `k` same as sort.
+
+### `N` and `M` option domain
+
+Extend their `p` option domain to `(0, +inf]`, with the standard mathematical meanings for finite positive `p` and `p = +inf`.
