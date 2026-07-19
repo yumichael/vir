@@ -1,4 +1,4 @@
-## Prompt
+# Prompt
 
 > Review this DSL spec `src/tori/systems/iris/spec/v0/spec_v0.6b1.md` and only this file. Really dig into the details. Try to break the language through edge cases. Also pick apart the writing. Only briefly comment on the style side though; what I really want picked apart is any lacking of logical coherence or precision. Also audit the specialized terminology invented in the spec; will alternatives suit their places better? Keep in mind these terms will likely be written into the implementation code, which could make them very hard to change after.
 
@@ -14,7 +14,7 @@ Bottom line: the underlying semantic model is unusually coherent for a DSL this 
 
 ## Implementation blockers
 
-1. Apostrophe ownership is contradictory
+### 1. Apostrophe ownership is contradictory
 
 The universal rule says `'` belongs to the primary immediately to its left and negates it ([lines 75–90](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:75>)). Later:
 
@@ -26,13 +26,13 @@ Consequently, `!a'` can mean either “ascending by `-a`” or “descending by 
 
 This needs one normative ownership table: context, syntactic owner, meaning of odd/even chains, and whether ordinary primary negation remains expressible in that context.
 
-2. “Explicit vector references” do not exist anywhere else
+### 2. “Explicit vector references” do not exist anywhere else
 
 Constructor-safe input-independent forms include “explicit vector references” ([line 789](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:789>)), but that is their only appearance. There is no syntax, value rule, lineage rule, resolution rule, or primary category for one.
 
 Either remove the phrase or define the feature. It cannot safely remain as an implementation hint.
 
-3. The initial division of transformer/permuter inputs is unclear
+### 3. The initial division of transformer/permuter inputs is unclear
 
 Vector arrays are described as self-contained values carrying division ([lines 11 and 175](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:11>)), but the canonical “initial division” applies to a vaguely defined “newly introduced” array ([line 250](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:250>)). The compilation APIs never explicitly say whether an input array’s existing division is honored or replaced.
 
@@ -45,7 +45,7 @@ This matters immediately for:
 
 My reading is that transformer/permuter inputs retain their supplied division and only generator virtual inputs receive canonical initial division, but the spec must say so.
 
-4. Helper lexical scope contradicts dynamic coord resolution
+### 4. Helper lexical scope contradicts dynamic coord resolution
 
 “Every identifier” in a helper body is said to resolve at definition time ([line 897](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:897>)); a few lines later, coord `a` resolves against the call-site vector space ([line 904](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:904>)). Coord letters are identifiers according to the lexical section.
 
@@ -56,7 +56,7 @@ The intended rule seems to be:
 
 Say that rather than “every identifier.”
 
-5. Permuter dataflow vocabulary is not defined tightly enough
+### 5. Permuter dataflow vocabulary is not defined tightly enough
 
 The correctness-critical terms “candidate output path,” “output-contributing,” and “control-only argument path” appear only in the permuter rules ([lines 999–1016](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:999>)). Reasonable compilers could disagree about a helper, nested wrap, piecewise marker, or branch that affects order but not payload values.
 
@@ -69,7 +69,7 @@ Define this as a dataflow analysis, probably with separate concepts for:
 
 Also, the proposed testing equality uses ordinary `==` even though the preceding sentence explicitly mentions `nan` ([lines 1003–1010](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:1003>)). Ordinary float equality is false for gathered `nan`. Use a NaN-aware comparison or describe occurrence-preserving gather without spelling it as `==`.
 
-6. The Color function registry omits required kind contracts
+### 6. The Color function registry omits required kind contracts
 
 Core requires every built-in to declare accepted and output kinds ([line 499](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:499>)); the domain contract repeats that requirement ([line 1112](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:1112>)). The Color appendix provides explicit kinds only for `N` and `M`.
 
@@ -84,13 +84,13 @@ The introductory “componentwise functions preserve kind” does not resolve 0-
 
 ## Other significant precision gaps
 
-7. Sort tie equality is undefined
+### 7. Sort tie equality is undefined
 
 Sorting forms tie segments, so equality affects later semantics, not just presentation ([lines 608–614](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:608>)). “IEEE ordering” does not decide whether `-0.0` and `+0.0` are one tie or separate ties; IEEE numeric comparison and `totalOrder` differ.
 
 Specify both the ordering relation and tie relation. Exact `value_dtype` numeric comparison with signed zeros tied is probably the least surprising, but this is a semantic choice the current text does not make.
 
-8. Explicit sampling through helpers loses its “explicitness” provenance
+### 8. Explicit sampling through helpers loses its “explicitness” provenance
 
 A caller-written sampling override bypasses the representative-read policy; registry defaults do not ([line 422](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:422>)). Helper level parameters are substituted during expansion ([lines 861–873](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:861>)).
 
@@ -103,19 +103,19 @@ The spec must classify:
 
 Those can currently produce different policy behavior depending on how the compiler represents expansion.
 
-9. `\` is serving as a token separator while retaining semantic effects
+### 9. `\` is serving as a token separator while retaining semantic effects
 
 `F\<>` is prescribed when `F<>` would be captured as a space name ([line 141](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:141>)). But `\` has a domain-defined segmentation effect ([line 301](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:301>)).
 
 In a domain where `\` resets segmentation, merely separating the tokens changes structure. The spec should explicitly acknowledge this as intended, or add a semantically neutral lexical separator.
 
-10. The `W` endpoint functions are not fully specified
+### 10. The `W` endpoint functions are not fully specified
 
 `rise` accepts both `0` and `1`, but the actual formula covers only `0 < r < 1` ([lines 1281–1288](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:1281>)). The prose gives discontinuity locations and values, but not a normative formula away from those discontinuities.
 
 Give explicit `r=0` and `r=1` formulas rather than relying on an inferred limiting waveform.
 
-11. Empty-expression insertion needs a normalization rule
+### 11. Empty-expression insertion needs a normalization rule
 
 The empty-input rule includes positions “before or after an operator” ([line 787](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:787>)), but only a simple leading `+` example is supplied.
 
@@ -129,17 +129,17 @@ The spec should decide, without needing a formal grammar, what ASTs result from:
 
 This is especially important for right-associative `**`.
 
-12. Slash blocking terminology overloads `n`
+### 12. Slash blocking terminology overloads `n`
 
 For `#/n`, `n` is the written divisor while the effective `#` argument is `N/n`; later, “resolved `n`” is used in the divisibility rule ([lines 628–637](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:628>)).
 
 Use separate metavariables such as `requested_count` and `effective_size`, and state validation order. Do the same for `$/n`, whose effective stride has a subtly different structural interpretation.
 
-13. Coord-system registry invariants are incomplete
+### 13. Coord-system registry invariants are incomplete
 
 Coord tuples have the correct arity, but the spec does not require letters within a tuple to be distinct ([lines 112–118](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:112>)). A tuple such as `(a,a,b)` makes extraction and assignment ill-defined. Derived-readable letter collisions should also be prohibited or defined.
 
-14. Runtime length contracts need boundary rules
+### 14. Runtime length contracts need boundary rules
 
 `compile_generator` accepts `length: int`, but never explicitly requires it to be nonnegative and representable by `count_dtype` ([lines 961–969](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:961>)). Also state:
 
@@ -147,7 +147,7 @@ Coord tuples have the correct arity, but the spec does not require letters withi
 - That `length_base` is `1` when there are no constraints.
 - That satisfying `length_base` is necessary but may not be sufficient because local runtime constraints remain.
 
-15. A few smaller context holes
+### 15. A few smaller context holes
 
 - Rotation and piecewise spell decimal ratios as `.f`, while the lexical section says `0.5` is equally legal and dropping the zero is only style ([line 71](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:71>)). State explicitly that both spellings are admitted.
 - `*` resequencing does not explicitly say what happens in an empty partition; `+` exhaustion is specified, and point indices are invalid, but `*` should be named too ([lines 697–703](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:697>)).
