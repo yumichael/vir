@@ -1,6 +1,6 @@
 # Prompt
 
-> Review this DSL spec `src/tori/systems/iris/spec/v0/spec_v0.6b1.md` and only this file. Really dig into the details. Try to break the language through edge cases. Also pick apart the writing. Only briefly comment on the style side though; what I really want picked apart is any lacking of logical coherence or precision. Also audit the specialized terminology invented in the spec; will alternatives suit their places better? Keep in mind these terms will likely be written into the implementation code, which could make them very hard to change after.
+> Review this DSL spec `docs/systems/iris/spec/v0/spec_v0.6b1.md` and only this file. Really dig into the details. Try to break the language through edge cases. Also pick apart the writing. Only briefly comment on the style side though; what I really want picked apart is any lacking of logical coherence or precision. Also audit the specialized terminology invented in the spec; will alternatives suit their places better? Keep in mind these terms will likely be written into the implementation code, which could make them very hard to change after.
 
 > No need to pick apart the design choices of the language. They are pretty much all already thought through and intentional. Some things other AIs are known to have complained about but I don't care about: the hard to parse syntax, used up capital letters namespace, lack of formal grammar. The RNG is underspecified because it's not important to have random effects be reproducible at this stage of the language, so don't care about that. Having full examples is out of scope for this spec; ideally it should read well with only small examples.
 
@@ -10,7 +10,7 @@
 
 ## Context
 
-Review of `src/tori/systems/iris/spec/v0/spec_v0.6b1.md` (only this file), per request: break the language via edge cases, audit logical coherence/precision, audit invented terminology (code-permanence lens), briefly note style, and propose compatible features. Design choices, syntax difficulty, letter namespace, RNG underspecification, and lack of full examples are explicitly out of scope.
+Review of `docs/systems/iris/spec/v0/spec_v0.6b1.md` (only this file), per request: break the language via edge cases, audit logical coherence/precision, audit invented terminology (code-permanence lens), briefly note style, and propose compatible features. Design choices, syntax difficulty, letter namespace, RNG underspecification, and lack of full examples are explicitly out of scope.
 
 Overall: the spec is unusually rigorous for a draft. Several hard things are done well — the resolution (static) vs uniformity (runtime) split, empty-unit semantics (skipped reads, canonical empty segment, preserved explicit empties), the permuter's provenance-bijection definition with the values-equality demoted to "testing aid", the complement-vs-`(1−q)` rounding warning, and the hsv tie-case determinism claim (I verified all three tie cases numerically; also verified the `W` `r=1` discontinuity value 0 is forced by oddness, so no contradiction with the `0<r<1` formula; the Sten `7·143 ≡ 1 mod 1000` inverse; and that `$/n` is exactly the inverse of `$n`). Findings below are ordered by severity within each section.
 

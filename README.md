@@ -87,6 +87,7 @@ src/tori/        # core library
   ops/           # curation scripts
 studio/          # working interface (play notebooks, systematic runs)
 tests/           # unit tests
+docs/            # specifications, public API contracts, and contributor documentation
 archives/        # legacy / reference code
 assets/          # saved media, possibly external sources
 ```
