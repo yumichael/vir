@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
 version: 0.6a
-status: draft
+status: stable
 ---
 
 # Iris Language Specification
@@ -231,7 +231,7 @@ Partition and atom behavior are fixed by core Iris. Segmentation behavior is fix
 
 | Construct                                                                      | Effect on division                                                                                                                     |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Initial division of a newly introduced array                                  | one segment spanning the partition; one atom per entry                                                                                 |
+| Initial division of a newly introduced array                                   | one segment spanning the partition; one atom per entry                                                                                 |
 | `!k` (sort)                                                                    | refines: each segment is further subdivided into `k`-tie segments; atoms preserved                                                     |
 | `@` (bare reverse)                                                             | segment boundaries preserved; atom order reversed within each segment                                                                  |
 | `~` (bare random shuffle)                                                      | segment boundaries preserved; atoms randomly permuted within each segment                                                              |
@@ -245,12 +245,12 @@ Partition and atom behavior are fixed by core Iris. Segmentation behavior is fix
 | `[reseq]`                                                                      | indices select atoms within each partition; output has one segment per partition                                                       |
 | `(reseq)`                                                                      | indices select atoms independently within each segment; segment boundaries preserved                                                   |
 | `[(reseq)]`                                                                    | current segments become atoms, then indices select those atoms within each partition                                                   |
-| Scaling literal                                                               | division preserved                                                                                                                     |
-| Registered pipeline `\` or `\\`                                               | domain declares `preserve_running` or `reset`                                                                                           |
-| Registered binary operator                                                    | domain declares `preserve_input` or `reset`                                                                                             |
-| Registered built-in function application                                      | domain declares `preserve_subject` or `reset`                                                                                           |
-| Helper-function application                                                   | division effect of the expanded helper body                                                                                            |
-| Custom helper binary operator                                                 | division effect of the expanded helper body                                                                                            |
+| Scaling literal                                                                | division preserved                                                                                                                     |
+| Registered pipeline `\` or `\\`                                                | domain declares `preserve_running` or `reset`                                                                                          |
+| Registered binary operator                                                     | domain declares `preserve_input` or `reset`                                                                                            |
+| Registered built-in function application                                       | domain declares `preserve_subject` or `reset`                                                                                          |
+| Helper-function application                                                    | division effect of the expanded helper body                                                                                            |
+| Custom helper binary operator                                                  | division effect of the expanded helper body                                                                                            |
 | Coord extractor (postfix coord letter)                                         | division preserved                                                                                                                     |
 | Coord assignment (combining the different coord assigned values into a vector) | resets segmentation                                                                                                                    |
 
@@ -1080,28 +1080,28 @@ The Color segmentation profile declares `preserve_subject` for every built-in fu
 
 Semantic-option contracts:
 
-| Function option | Required/default | Value domain |
-| --------------- | ---------------- | ------------ |
-| `B.p` | default `0.5` | finite value in `[0, 1]` |
-| `Q.duty` | default `0.5` | finite value in `[0, 1]` |
-| `W.rise` | default `0.5` | finite value in `[0, 1]` |
-| `X.octaves` | default `1` | finite positive exact integer representable by `count_dtype` |
-| `X.persistence` | default `0.5` | finite value in `[0, 1]` |
-| `F.alpha` | required | finite value |
-| `T.a` | required | any `value_dtype` value; `nan` propagates |
-| `N.p`, `M.p` | default `2` | finite value in `[1, +inf)` |
+| Function option | Required/default | Value domain                                                 |
+| --------------- | ---------------- | ------------------------------------------------------------ |
+| `B.p`           | default `0.5`    | finite value in `[0, 1]`                                     |
+| `Q.duty`        | default `0.5`    | finite value in `[0, 1]`                                     |
+| `W.rise`        | default `0.5`    | finite value in `[0, 1]`                                     |
+| `X.octaves`     | default `1`      | finite positive exact integer representable by `count_dtype` |
+| `X.persistence` | default `0.5`    | finite value in `[0, 1]`                                     |
+| `F.alpha`       | required         | finite value                                                 |
+| `T.a`           | required         | any `value_dtype` value; `nan` propagates                    |
+| `N.p`, `M.p`    | default `2`      | finite value in `[1, +inf)`                                  |
 
 0-ary functions (ignored input → scalar):
 
-| Symbol    | Semantics                                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Symbol    | Semantics                                                                                                                                                                                                                                       |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `K`       | Closed linear ramp `[0, 1/(N−1), 2/(N−1), …, 1]` over the `N` atoms in each partition (i.e. `numpy.linspace(0, 1, N)`). Explicitly, `N=0` produces `[]` and `N=1` produces `[0]`. Each generated value is broadcast to every entry in its atom. |
-| `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` over the `N` atoms in each partition (`linspace(0, 1, N, endpoint=False)`). Explicitly, `N=0` produces `[]` and `N=1` produces `[0]`. Each generated value is broadcast through its atom. |
-| `O`       | Both-open ramp over the `N` atoms in each partition: `[0, 1]`-spaced as if `N+2`, dropping both endpoints. Explicitly, `N=0` produces `[]` and `N=1` produces `[0.5]`. Each generated value is broadcast through its atom. |
-| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per nonempty atom and broadcast through it. `;id` pins the RNG stream.                                                                   |
-| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per nonempty atom and broadcast through it (rejection sampling on `[0, 1)` to exclude 0, then scaled and shifted).                      |
-| `Z:;id:`  | Independent standard-normal samples, one per nonempty atom and broadcast through it.                                                                                                  |
-| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per nonempty atom and broadcast through it.                                               |
+| `J`       | Right-open linear ramp `[0, 1/N, 2/N, …, (N−1)/N]` over the `N` atoms in each partition (`linspace(0, 1, N, endpoint=False)`). Explicitly, `N=0` produces `[]` and `N=1` produces `[0]`. Each generated value is broadcast through its atom.    |
+| `O`       | Both-open ramp over the `N` atoms in each partition: `[0, 1]`-spaced as if `N+2`, dropping both endpoints. Explicitly, `N=0` produces `[]` and `N=1` produces `[0.5]`. Each generated value is broadcast through its atom.                      |
+| `R:;id:`  | Independent uniform samples on `[0, 1)`, one per nonempty atom and broadcast through it. `;id` pins the RNG stream.                                                                                                                             |
+| `U:;id:`  | Independent uniform samples on `(−1, 1)`, one per nonempty atom and broadcast through it (rejection sampling on `[0, 1)` to exclude 0, then scaled and shifted).                                                                                |
+| `Z:;id:`  | Independent standard-normal samples, one per nonempty atom and broadcast through it.                                                                                                                                                            |
+| `B:p;id:` | Independent Bernoulli samples with success probability `p` in `[0, 1]` (default `0.5`), one per nonempty atom and broadcast through it.                                                                                                         |
 
 1-ary functions, identity:
 
@@ -1111,11 +1111,11 @@ Semantic-option contracts:
 
 1-ary functions, waveforms — period 1, amplitude 1:
 
-| Symbol    | Semantics                                                                                                                                                                                                                                |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `S`       | Sine of period 1: `sin(2π x)`.                                                                                                                                                                                                           |
+| Symbol    | Semantics                                                                                                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `S`       | Sine of period 1: `sin(2π x)`.                                                                                                                                                           |
 | `Q:duty:` | Let `z = x mod 1`. Returns `+1` when `z < duty` and `−1` otherwise. Thus it takes the right-hand value at each discontinuity. With `duty = 0.5` it is odd except at its discontinuities. |
-| `W:rise:` | The centered-rise piecewise-linear sawtooth defined below. It has period 1, range `[−1, 1]`, value `0` at every integer, and is odd for every permitted `rise`. |
+| `W:rise:` | The centered-rise piecewise-linear sawtooth defined below. It has period 1, range `[−1, 1]`, value `0` at every integer, and is odd for every permitted `rise`.                          |
 
 For `W`, let `r = rise` and `t = ((x + 1/2) mod 1) - 1/2`, so `t ∈ [−1/2, 1/2)`. For `0 < r < 1`:
 
@@ -1128,10 +1128,10 @@ The central rising interval has total length `r`; the complementary interval is 
 
 1-ary functions, noises — semantics intentionally underspecified within these contracts:
 
-| Symbol                      | Semantics                                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Symbol                      | Semantics                                                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `X:octaves,persistence;id:` | Simplex / fBm noise combined across the requested octaves with the given persistence. The precise noise construction remains implementation-defined within the reproducibility guarantee. |
-| `F:alpha;id:`               | FFT / spectral noise with spectral exponent `alpha`; the precise spectral construction remains implementation-defined within the reproducibility guarantee. |
+| `F:alpha;id:`               | FFT / spectral noise with spectral exponent `alpha`; the precise spectral construction remains implementation-defined within the reproducibility guarantee.                               |
 
 1-ary functions, shaping:
 
@@ -1156,10 +1156,10 @@ The central rising interval has total length `r`; the complementary interval is 
 
 1-ary functions, vector-native:
 
-| Symbol | Kinds           | Semantics                                                   |
-| ------ | --------------- | ----------------------------------------------------------- |
+| Symbol | Kinds           | Semantics                                                                                                                     |
+| ------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `N:p:` | vector → vector | Per-element `p`-norm-normalized vector. A zero-magnitude vector produces `nan` coords under ordinary zero-division semantics. |
-| `M:p:` | vector → scalar | Per-element `p`-norm magnitude; a zero vector has magnitude `0`. |
+| `M:p:` | vector → scalar | Per-element `p`-norm magnitude; a zero vector has magnitude `0`.                                                              |
 
 The binary operators are listed below. All apply entry by entry across operand arrays. When either operand is vector, the operator requires a vector pair and broadcasts a scalar operand. The precedence ladder is in the _Operator precedence_ subsection; semantics:
 

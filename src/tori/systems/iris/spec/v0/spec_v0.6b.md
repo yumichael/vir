@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
 version: 0.6b
-status: draft
+status: stable
 ---
 
 # Iris Language Specification
@@ -274,29 +274,29 @@ When operations do not care about segmentation or atomization, prefer `{…}` by
 
 Partition and atom behavior are fixed by core Iris. Segmentation behavior is fixed for core structural operations and declared by the active domain for registered functions, registered binary operators, and the two pipeline operators.
 
-| Construct | Effect on division |
-| --- | --- |
-| Initial nonempty division | one segment spanning the partition; one atom per entry |
-| Initial empty division | one empty segment spanning the partition; zero atoms |
-| `!k` | stably sorts atoms within each segment and refines each segment into key-tie segments |
-| `@` | preserves segment boundaries and reverses atom order within each segment |
-| `~` | preserves segment boundaries and randomly permutes atoms within each segment |
-| `#n`, `#/n`, `$n`, `$/n` | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment |
-| `#~n`, `#@n`, `$~n`, `$@n` | forms the blocks, structurally atomizes them, and reorders the block atoms |
-| `^…` | rotates atoms, then resets to one segment spanning each partition |
-| `{…}` | lets division pass through |
-| Piecewise inside `[…]` | markers add temporary child partitions; exit turns them into segments |
-| Piecewise inside `(…)` | promotes segments to partitions, adds marker partitions, then restores all resulting boundaries as segments |
-| Piecewise inside `[(…)]` | markers count the segment-atoms created on entry; exit restores each output atom's carried structure |
-| `[reseq]` | selects atoms within each partition; output has one segment per partition |
-| `(reseq)` | selects independently within each segment; segment boundaries preserved |
-| `[(reseq)]` | turns current segments into atoms, selects those atoms, then restores selected carried structures on exit |
-| Scaling literal; coord extractor | division preserved |
-| Registered pipeline `\` or `\\` | domain declares `preserve_running` or `reset` |
-| Registered binary operator | domain declares `preserve_input` or `reset`, subject to layout compatibility below |
-| Registered built-in function | domain declares `preserve_subject` or `reset` |
-| Helper function or helper binary operator | effect of its expanded body |
-| Coord assignment | combines coords, then resets segmentation |
+| Construct                                 | Effect on division                                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Initial nonempty division                 | one segment spanning the partition; one atom per entry                                                      |
+| Initial empty division                    | one empty segment spanning the partition; zero atoms                                                        |
+| `!k`                                      | stably sorts atoms within each segment and refines each segment into key-tie segments                       |
+| `@`                                       | preserves segment boundaries and reverses atom order within each segment                                    |
+| `~`                                       | preserves segment boundaries and randomly permutes atoms within each segment                                |
+| `#n`, `#/n`, `$n`, `$/n`                  | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment            |
+| `#~n`, `#@n`, `$~n`, `$@n`                | forms the blocks, structurally atomizes them, and reorders the block atoms                                  |
+| `^…`                                      | rotates atoms, then resets to one segment spanning each partition                                           |
+| `{…}`                                     | lets division pass through                                                                                  |
+| Piecewise inside `[…]`                    | markers add temporary child partitions; exit turns them into segments                                       |
+| Piecewise inside `(…)`                    | promotes segments to partitions, adds marker partitions, then restores all resulting boundaries as segments |
+| Piecewise inside `[(…)]`                  | markers count the segment-atoms created on entry; exit restores each output atom's carried structure        |
+| `[reseq]`                                 | selects atoms within each partition; output has one segment per partition                                   |
+| `(reseq)`                                 | selects independently within each segment; segment boundaries preserved                                     |
+| `[(reseq)]`                               | turns current segments into atoms, selects those atoms, then restores selected carried structures on exit   |
+| Scaling literal; coord extractor          | division preserved                                                                                          |
+| Registered pipeline `\` or `\\`           | domain declares `preserve_running` or `reset`                                                               |
+| Registered binary operator                | domain declares `preserve_input` or `reset`, subject to layout compatibility below                          |
+| Registered built-in function              | domain declares `preserve_subject` or `reset`                                                               |
+| Helper function or helper binary operator | effect of its expanded body                                                                                 |
+| Coord assignment                          | combines coords, then resets segmentation                                                                   |
 
 For a registered function, `preserve_subject` retains the subject's segmentation and `reset` creates one segment spanning each partition. For a registered pipeline operator, `preserve_running` passes the left side's output segmentation to the right side and `reset` first replaces it with one segment per partition.
 
@@ -380,22 +380,22 @@ When a construct changes division, its incoming resolution is **rebased** onto t
 
 The normative inference rules are:
 
-| Construct | Result resolution before required rebasing |
-| --- | --- |
-| Transformer or permuter input | entry-resolved |
-| Generator virtual all-`nan` input; value literal | array-resolved |
-| Coord extractor; negation; vector-space or coord-system mapping | subject resolution |
-| Scaling; binary operator | finest of determining operand resolutions after any representative sampling |
-| Pointwise 1-ary function | finest of the sampled subject resolution and every effective option resolution that determines the result |
-| 0-ary ordinary generator | its sampling level |
-| Linear ramp | its sampling level |
-| Aggregator | its extent level |
-| Reordering or selection | subject resolution, then rebased onto the output division |
-| Piecewise body | finest of partition-resolution and all slot resolutions in the temporary child-partition division |
-| Constructor coord assignment | finest of completed coord resolutions; unassigned `nan` coords are array-resolved |
-| Updater coord assignment | finest of completed coord resolutions and retained original coord resolutions |
-| Helper function | resolution of its expanded body at that call site |
-| Chain expression | resolution of its final component |
+| Construct                                                       | Result resolution before required rebasing                                                                |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Transformer or permuter input                                   | entry-resolved                                                                                            |
+| Generator virtual all-`nan` input; value literal                | array-resolved                                                                                            |
+| Coord extractor; negation; vector-space or coord-system mapping | subject resolution                                                                                        |
+| Scaling; binary operator                                        | finest of determining operand resolutions after any representative sampling                               |
+| Pointwise 1-ary function                                        | finest of the sampled subject resolution and every effective option resolution that determines the result |
+| 0-ary ordinary generator                                        | its sampling level                                                                                        |
+| Linear ramp                                                     | its sampling level                                                                                        |
+| Aggregator                                                      | its extent level                                                                                          |
+| Reordering or selection                                         | subject resolution, then rebased onto the output division                                                 |
+| Piecewise body                                                  | finest of partition-resolution and all slot resolutions in the temporary child-partition division         |
+| Constructor coord assignment                                    | finest of completed coord resolutions; unassigned `nan` coords are array-resolved                         |
+| Updater coord assignment                                        | finest of completed coord resolutions and retained original coord resolutions                             |
+| Helper function                                                 | resolution of its expanded body at that call site                                                         |
+| Chain expression                                                | resolution of its final component                                                                         |
 
 A function subject sampled at level `L` has effective resolution equal to the coarser of the subject's resolution and `L`. The same rule applies to semantic options at their effective read levels. A pointwise function then takes the finest of all determining sampled values. A zero-ary generator produces one value per nonempty sampling unit and broadcasts through that unit; a ramp also varies between sampling units and resets at its extent. An aggregator broadcasts one result through each extent unit.
 
@@ -1208,26 +1208,26 @@ Every semantic option accepts a number literal or delimiter-free scalar expressi
 
 Semantic-option contracts:
 
-| Option | Required/default | Value domain | Default read level |
-| --- | --- | --- | ---: |
-| `B:p:` | default `0.5` | finite `[0,1]` | `0` entry |
-| `Q:duty:` | default `0.5` | finite `[0,1]` | `0` entry |
-| `W:rise:` | default `0.5` | finite `[0,1]` | `0` entry |
-| `X:octaves,:` | default `1` | finite positive exact integer representable by `count_dtype` | `4` array |
-| `X:,persistence:` | default `0.5` | finite `[0,1]` | `4` array |
-| `F:alpha:` | required | finite value | `4` array |
-| `T:a:` | required | any `value_dtype`; `nan` propagates | `0` entry |
-| `N:p:` | default `2` | finite `[1,+inf)` | `0` entry |
-| `M:p:` | default `2` | finite `[1,+inf)` | `0` entry |
+| Option            | Required/default | Value domain                                                 | Default read level |
+| ----------------- | ---------------- | ------------------------------------------------------------ | -----------------: |
+| `B:p:`            | default `0.5`    | finite `[0,1]`                                               |          `0` entry |
+| `Q:duty:`         | default `0.5`    | finite `[0,1]`                                               |          `0` entry |
+| `W:rise:`         | default `0.5`    | finite `[0,1]`                                               |          `0` entry |
+| `X:octaves,:`     | default `1`      | finite positive exact integer representable by `count_dtype` |          `4` array |
+| `X:,persistence:` | default `0.5`    | finite `[0,1]`                                               |          `4` array |
+| `F:alpha:`        | required         | finite value                                                 |          `4` array |
+| `T:a:`            | required         | any `value_dtype`; `nan` propagates                          |          `0` entry |
+| `N:p:`            | default `2`      | finite `[1,+inf)`                                            |          `0` entry |
+| `M:p:`            | default `2`      | finite `[1,+inf)`                                            |          `0` entry |
 
 ### Linear-ramp 0-ary functions
 
 `K`, `J`, and `O` support sampling and extent, defaulting to `1,3` (atoms within partitions). Within every extent, let `N` be the number of sampling units, including empty units. Each generated value is broadcast through its sampling unit.
 
-| Symbol | Sequence over the `N` sampling units |
-| --- | --- |
-| `K:;;sampling,extent:` | closed `numpy.linspace(0,1,N)`; `N=0` gives no values and `N=1` gives `0` |
-| `J:;;sampling,extent:` | right-open `numpy.linspace(0,1,N,endpoint=False)`; `N=1` gives `0` |
+| Symbol                 | Sequence over the `N` sampling units                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `K:;;sampling,extent:` | closed `numpy.linspace(0,1,N)`; `N=0` gives no values and `N=1` gives `0`              |
+| `J:;;sampling,extent:` | right-open `numpy.linspace(0,1,N,endpoint=False)`; `N=1` gives `0`                     |
 | `O:;;sampling,extent:` | both-open spacing obtained from `N+2` points with endpoints removed; `N=1` gives `0.5` |
 
 For example, `K:;;0,2:` ramps over entries and restarts per segment, while `K:;;1,2:` ramps over atoms and restarts per segment.
@@ -1236,32 +1236,32 @@ For example, `K:;;0,2:` ramps over entries and restarts per segment, while `K:;;
 
 `R`, `U`, `Z`, and `B` support sampling only and default to atom level `1`. They make one draw per nonempty sampling unit and broadcast through it.
 
-| Symbol | Semantics |
-| --- | --- |
-| `R:;id;sampling:` | uniform `[0,1)` |
-| `U:;id;sampling:` | uniform `(-1,1)` |
-| `Z:;id;sampling:` | standard normal |
+| Symbol             | Semantics                      |
+| ------------------ | ------------------------------ |
+| `R:;id;sampling:`  | uniform `[0,1)`                |
+| `U:;id;sampling:`  | uniform `(-1,1)`               |
+| `Z:;id;sampling:`  | standard normal                |
 | `B:p;id;sampling:` | Bernoulli with probability `p` |
 
 ### Pointwise 1-ary functions
 
 These support sampling only and default to entry level `0`. At a coarser level they apply to each unit representative and broadcast.
 
-| Symbol | Semantics |
-| --- | --- |
-| `I:;;sampling:` | identity; `I:;;1:` explicitly collapses each atom to its representative |
-| `S:;;sampling:` | `sin(2πx)` |
-| `Q:duty;;sampling:` | with `z=x mod 1`, `+1` when `z<duty`, else `-1` |
-| `W:rise;;sampling:` | centered-rise piecewise-linear sawtooth defined below |
-| `A:;;sampling:` | absolute value |
-| `E:;;sampling:` | `exp(x)` |
-| `L:;;sampling:` | real `log(x)` under non-trapping semantics |
-| `G:;;sampling:` | `1` when `x≥0`, else `0`; `nan` maps to `nan` |
-| `T:a;;sampling:` | `x+a` |
-| `Y:;;sampling:` | `-x` |
-| `V:;;sampling:` | `1-x` |
-| `H:;;sampling:` | `0.5x+0.5` |
-| `D:;;sampling:` | `2x-1` |
+| Symbol              | Semantics                                                               |
+| ------------------- | ----------------------------------------------------------------------- |
+| `I:;;sampling:`     | identity; `I:;;1:` explicitly collapses each atom to its representative |
+| `S:;;sampling:`     | `sin(2πx)`                                                              |
+| `Q:duty;;sampling:` | with `z=x mod 1`, `+1` when `z<duty`, else `-1`                         |
+| `W:rise;;sampling:` | centered-rise piecewise-linear sawtooth defined below                   |
+| `A:;;sampling:`     | absolute value                                                          |
+| `E:;;sampling:`     | `exp(x)`                                                                |
+| `L:;;sampling:`     | real `log(x)` under non-trapping semantics                              |
+| `G:;;sampling:`     | `1` when `x≥0`, else `0`; `nan` maps to `nan`                           |
+| `T:a;;sampling:`    | `x+a`                                                                   |
+| `Y:;;sampling:`     | `-x`                                                                    |
+| `V:;;sampling:`     | `1-x`                                                                   |
+| `H:;;sampling:`     | `0.5x+0.5`                                                              |
+| `D:;;sampling:`     | `2x-1`                                                                  |
 
 For `W`, let `r=rise` and `t=((x+1/2) mod 1)-1/2`, so `t∈[-1/2,1/2)`. For `0<r<1`:
 
@@ -1276,44 +1276,44 @@ At `r=0`, the rising interval collapses to a jump at each integer and the discon
 
 `X` and `F` support sampling only and default to entry level. At each call site and complete program invocation, one parameter seed constructs one random pure function; that same function is applied to every sampled subject value. It does not implicitly depend on entry position, atom identity, segmentation, partition identity, or extent identity. Equal sampled inputs at one call site therefore produce equal outputs.
 
-| Symbol | Semantics |
-| --- | --- |
+| Symbol                               | Semantics                                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | `X:octaves,persistence;id;sampling:` | simplex/fBm-like noise over the subject value; precise construction implementation-defined within reproducibility guarantees |
-| `F:alpha;id;sampling:` | spectral/FFT-like random function with exponent `alpha`; precise construction implementation-defined |
+| `F:alpha;id;sampling:`               | spectral/FFT-like random function with exponent `alpha`; precise construction implementation-defined                         |
 
 ### Aggregators
 
 `C` and `P` support sampling and extent and default to `1,3`.
 
-| Symbol | Semantics |
-| --- | --- |
-| `C:;;sampling,extent:` | count sampling units, including empty ones, independently within every extent; broadcast the count through the extent |
+| Symbol                 | Semantics                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `C:;;sampling,extent:` | count sampling units, including empty ones, independently within every extent; broadcast the count through the extent                            |
 | `P:;;sampling,extent:` | sum one representative from every nonempty sampling unit, with empty-unit contribution `0`, independently within every extent; broadcast the sum |
 
 ### Vector-native pointwise functions
 
 These support sampling only and default to entry level.
 
-| Symbol | Kinds | Semantics |
-| --- | --- | --- |
+| Symbol           | Kinds           | Semantics                                                    |
+| ---------------- | --------------- | ------------------------------------------------------------ |
 | `N:p;;sampling:` | vector → vector | `p`-norm normalization; zero magnitude produces `nan` coords |
-| `M:p;;sampling:` | vector → scalar | `p`-norm magnitude |
+| `M:p;;sampling:` | vector → scalar | `p`-norm magnitude                                           |
 
 ### Binary operators
 
 All operate entrywise after layout-compatible operand joining. When either operand is vector, scalar operands broadcast and vector operands are represented in the active space. Value arithmetic follows the non-trapping real rules.
 
-| Symbol | Semantics |
-| --- | --- |
-| `**` | real floating exponentiation; right-associative |
-| `*` | multiplication |
-| `/` | floating division |
-| `//` | floating floor division |
-| `%` | floating remainder |
-| `+` | addition |
-| `-` | subtraction |
-| `&` | elementwise minimum; `nan` propagates |
-| `|` | elementwise maximum; `nan` propagates |
+| Symbol | Semantics                                       |
+| ------ | ----------------------------------------------- | ------------------------------------- |
+| `**`   | real floating exponentiation; right-associative |
+| `*`    | multiplication                                  |
+| `/`    | floating division                               |
+| `//`   | floating floor division                         |
+| `%`    | floating remainder                              |
+| `+`    | addition                                        |
+| `-`    | subtraction                                     |
+| `&`    | elementwise minimum; `nan` propagates           |
+| `      | `                                               | elementwise maximum; `nan` propagates |
 
 ### OK color space `ok<>`
 
@@ -1390,20 +1390,20 @@ The Test domain is specified only for the exact integer coord values in `[0, 9]`
 - The Test segmentation profile is the same as the Color profile: functions use `preserve_subject`, bound binary operators use `reset`, `\` uses `preserve_running`, and `\\` uses `reset`.
 - Function definitions use the same sampling and extent categories as their corresponding Color-domain functions: `K` is a linear-ramp 0-ary function; `C` and `P` are aggregators; the other 1-ary functions are pointwise; `T:y:` has default read level `0`. All are kind-preserving except scalar-output `K` and vector-to-scalar `M`:
 
-| Function | Semantics |
-| --- | --- |
-| `A:;;sampling:` | mirror: `x if x ≤ 5 else 10 − x` |
-| `C:;;sampling,extent:` | count sampling units within each extent, mod 10; defaults to atoms within partitions |
-| `D:;;sampling:` | double: `(2x) mod 10` |
-| `E:;;sampling:` | `(2**x) mod 10` |
-| `H:;;sampling:` | half: `x // 2` |
+| Function               | Semantics                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `A:;;sampling:`        | mirror: `x if x ≤ 5 else 10 − x`                                                            |
+| `C:;;sampling,extent:` | count sampling units within each extent, mod 10; defaults to atoms within partitions        |
+| `D:;;sampling:`        | double: `(2x) mod 10`                                                                       |
+| `E:;;sampling:`        | `(2**x) mod 10`                                                                             |
+| `H:;;sampling:`        | half: `x // 2`                                                                              |
 | `K:;;sampling,extent:` | integer ramp over sampling units, resetting per extent; defaults to atoms within partitions |
-| `I:;;sampling:` | identity |
-| `L:;;sampling:` | bit length of `x`; `x` must be a finite, nonnegative, exact integer |
-| `M:;;sampling:` | `(a+b+c) mod 10` (vector-native) |
-| `P:;;sampling,extent:` | per-coord sum of sampling-unit representatives within each extent, mod 10 |
-| `T:y;;sampling:` | pointwise translation `(x+y) mod 10`; option `y` defaults to entry-read |
-| `Y:;;sampling:` | negate: `(10−x) mod 10` |
+| `I:;;sampling:`        | identity                                                                                    |
+| `L:;;sampling:`        | bit length of `x`; `x` must be a finite, nonnegative, exact integer                         |
+| `M:;;sampling:`        | `(a+b+c) mod 10` (vector-native)                                                            |
+| `P:;;sampling,extent:` | per-coord sum of sampling-unit representatives within each extent, mod 10                   |
+| `T:y;;sampling:`       | pointwise translation `(x+y) mod 10`; option `y` defaults to entry-read                     |
+| `Y:;;sampling:`        | negate: `(10−x) mod 10`                                                                     |
 
 ### Sten vector space `sten<>`
 
