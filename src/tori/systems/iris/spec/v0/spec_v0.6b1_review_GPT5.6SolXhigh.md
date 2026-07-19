@@ -26,11 +26,23 @@ Consequently, `!a'` can mean either “ascending by `-a`” or “descending by 
 
 This needs one normative ownership table: context, syntactic owner, meaning of odd/even chains, and whether ordinary primary negation remains expressible in that context.
 
+**Decision**
+
+`!a'` derives its meaning from what `a'` means in the usual Color domain, and then sort by that.
+
+To resolve `!{a}'` adopt the rule that a primary is parsed greedily, so this means `!{{a}'}` and not `{!{a}}'`.
+
+The other points can be addressed by adding more normative statements. No need for a table, as I understand (raise if I'm not correct).
+
 ### 2. “Explicit vector references” do not exist anywhere else
 
 Constructor-safe input-independent forms include “explicit vector references” ([line 789](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:789>)), but that is their only appearance. There is no syntax, value rule, lineage rule, resolution rule, or primary category for one.
 
 Either remove the phrase or define the feature. It cannot safely remain as an implementation hint.
+
+**Decision**
+
+Remove it.
 
 ### 3. The initial division of transformer/permuter inputs is unclear
 
@@ -45,6 +57,10 @@ This matters immediately for:
 
 My reading is that transformer/permuter inputs retain their supplied division and only generator virtual inputs receive canonical initial division, but the spec must say so.
 
+**Decision**
+
+Correct. Described more thoroughly in the Claude review.
+
 ### 4. Helper lexical scope contradicts dynamic coord resolution
 
 “Every identifier” in a helper body is said to resolve at definition time ([line 897](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:897>)); a few lines later, coord `a` resolves against the call-site vector space ([line 904](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:904>)). Coord letters are identifiers according to the lexical section.
@@ -55,6 +71,10 @@ The intended rule seems to be:
 - Registry-backed coord meanings and ambient constructs resolve at the call site.
 
 Say that rather than “every identifier.”
+
+**Decision**
+
+Ok.
 
 ### 5. Permuter dataflow vocabulary is not defined tightly enough
 
@@ -69,6 +89,12 @@ Define this as a dataflow analysis, probably with separate concepts for:
 
 Also, the proposed testing equality uses ordinary `==` even though the preceding sentence explicitly mentions `nan` ([lines 1003–1010](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:1003>)). Ordinary float equality is false for gathered `nan`. Use a NaN-aware comparison or describe occurrence-preserving gather without spelling it as `==`.
 
+**Decision**
+
+Addressed partially in Claude review. Agree that the "output-contributing" concept should be properly defined. Use your judgement to define it for me.
+
+The `==` problem should be fixed. Fix it for me.
+
 ### 6. The Color function registry omits required kind contracts
 
 Core requires every built-in to declare accepted and output kinds ([line 499](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:499>)); the domain contract repeats that requirement ([line 1112](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:1112>)). The Color appendix provides explicit kinds only for `N` and `M`.
@@ -82,6 +108,10 @@ It should explicitly settle:
 
 The introductory “componentwise functions preserve kind” does not resolve 0-ary output kind.
 
+**Decision**
+
+Yes, add these explicit statements for me. I clarify some of these behaviors in my manual review.
+
 ## Other significant precision gaps
 
 ### 7. Sort tie equality is undefined
@@ -89,6 +119,10 @@ The introductory “componentwise functions preserve kind” does not resolve 0-
 Sorting forms tie segments, so equality affects later semantics, not just presentation ([lines 608–614](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:608>)). “IEEE ordering” does not decide whether `-0.0` and `+0.0` are one tie or separate ties; IEEE numeric comparison and `totalOrder` differ.
 
 Specify both the ordering relation and tie relation. Exact `value_dtype` numeric comparison with signed zeros tied is probably the least surprising, but this is a semantic choice the current text does not make.
+
+**Decision**
+
+Use IEEE numeric comparison (`<` and the other comparisons).
 
 ### 8. Explicit sampling through helpers loses its “explicitness” provenance
 
@@ -103,17 +137,29 @@ The spec must classify:
 
 Those can currently produce different policy behavior depending on how the compiler represents expansion.
 
+**Decision**
+
+As long as a sampling override is passed in it bypasses the representative-read policy.
+
 ### 9. `\` is serving as a token separator while retaining semantic effects
 
 `F\<>` is prescribed when `F<>` would be captured as a space name ([line 141](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:141>)). But `\` has a domain-defined segmentation effect ([line 301](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:301>)).
 
 In a domain where `\` resets segmentation, merely separating the tokens changes structure. The spec should explicitly acknowledge this as intended, or add a semantically neutral lexical separator.
 
+**Decision**
+
+That's fine. Acknowledge it.
+
 ### 10. The `W` endpoint functions are not fully specified
 
 `rise` accepts both `0` and `1`, but the actual formula covers only `0 < r < 1` ([lines 1281–1288](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:1281>)). The prose gives discontinuity locations and values, but not a normative formula away from those discontinuities.
 
 Give explicit `r=0` and `r=1` formulas rather than relying on an inferred limiting waveform.
+
+**Decision**
+
+You failed to read it properly: it says `W(0)=0`. I also think the formula can be expanded for free to `0<=r<1`. Check this and add it in if it's true.
 
 ### 11. Empty-expression insertion needs a normalization rule
 
@@ -129,15 +175,27 @@ The spec should decide, without needing a formal grammar, what ASTs result from:
 
 This is especially important for right-associative `**`.
 
+**Decision**
+
+See the manual review.
+
 ### 12. Slash blocking terminology overloads `n`
 
 For `#/n`, `n` is the written divisor while the effective `#` argument is `N/n`; later, “resolved `n`” is used in the divisibility rule ([lines 628–637](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:628>)).
 
 Use separate metavariables such as `requested_count` and `effective_size`, and state validation order. Do the same for `$/n`, whose effective stride has a subtly different structural interpretation.
 
+**Decision**
+
+Partially addressed in Claude review. Don't add the metavariables; just remove "the resolved", since it doesn't matter which `n` is taken, either way the count must be divisible by `n`.
+
 ### 13. Coord-system registry invariants are incomplete
 
 Coord tuples have the correct arity, but the spec does not require letters within a tuple to be distinct ([lines 112–118](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:112>)). A tuple such as `(a,a,b)` makes extraction and assignment ill-defined. Derived-readable letter collisions should also be prohibited or defined.
+
+**Decision**
+
+Sure, explain that.
 
 ### 14. Runtime length contracts need boundary rules
 
@@ -147,11 +205,18 @@ Coord tuples have the correct arity, but the spec does not require letters withi
 - That `length_base` is `1` when there are no constraints.
 - That satisfying `length_base` is necessary but may not be sufficient because local runtime constraints remain.
 
+**Decision**
+
+Yes, make these edits.
+
 ### 15. A few smaller context holes
 
 - Rotation and piecewise spell decimal ratios as `.f`, while the lexical section says `0.5` is equally legal and dropping the zero is only style ([line 71](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:71>)). State explicitly that both spellings are admitted.
+  - **Decision**: fine.
 - `*` resequencing does not explicitly say what happens in an empty partition; `+` exhaustion is specified, and point indices are invalid, but `*` should be named too ([lines 697–703](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:697>)).
+  - **Decision**: `*` is a point index when used like a point index (same as `+`); you can add this explanation in, although you should double check if it's really necessary.
 - “Not allowed nakedly” should be replaced with an AST-level statement: a resequence cannot be the direct root of a slot in a piecewise body with markers ([line 727](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:727>)).
+  - **Decision**: answered in Claude review.
 
 ## Edge cases worth making conformance cases
 
@@ -172,22 +237,26 @@ Some are unresolved defects above; others are correctly specified but unusually 
 - A caller input whose division contains duplicate empty boundaries.
 - Coord-system registration with duplicate letters, which should be rejected.
 
+**Decision**
+
+Handled elsewhere.
+
 ## Terminology audit
 
 The highest-risk names to settle before implementation are:
 
-| Current term                            | Assessment                                                                                                                          | Suggested replacement                                                                     |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **array division**                      | Most problematic. It collides with arithmetic division and divisibility throughout the same spec.                                   | **array structure** or **grouping structure**; `StructuralUnit` instead of `DivisionUnit` |
-| **value resolution**                    | Easily confused with image resolution and the many places where an index “resolves.” It really means a static uniformity guarantee. | **value granularity** or **uniformity guarantee**                                         |
-| **vector space**                        | Mathematically stronger than what sRGB/HSV-like values satisfy. Likely to leak deeply into code.                                    | **value space**, **vector type**, or simply **space**                                     |
-| **environment**                         | Sounds runtime-mutable, while this is a versioned core/domain binding.                                                              | **dialect**, **language profile**, or **binding**                                         |
-| **helper**                              | Friendly but vague in code and diagnostics.                                                                                         | **local value**, **local function**, **local operator**                                   |
-| **strictly 1-ary helper**               | Awkward and does not communicate the contrast cleanly.                                                                              | **explicit-subject helper** versus **ambient-subject helper**                             |
-| **argument-result recontextualization** | Accurate but forbiddingly abstract.                                                                                                 | **argument alignment** or **positional realignment**                                      |
-| **intergroup variant**                  | Does not clearly say that blocks are the reordered units.                                                                           | **block-reorder variant**, **block shuffle**, **block reverse**                           |
-| **call-site identity**                  | It is specifically an RNG concern.                                                                                                  | **RNG stream ID** or **random stream ID**                                                 |
-| **ordinary 0-ary generator**            | Collides with the top-level compiled “generator.”                                                                                   | **nullary producer** or **sample generator**                                              |
+| Current term                            | Assessment                                                                                                                          | Suggested replacement                                                                     | **Decision**                                                              |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **array division**                      | Most problematic. It collides with arithmetic division and divisibility throughout the same spec.                                   | **array structure** or **grouping structure**; `StructuralUnit` instead of `DivisionUnit` | no                                                                        |
+| **value resolution**                    | Easily confused with image resolution and the many places where an index “resolves.” It really means a static uniformity guarantee. | **value granularity** or **uniformity guarantee**                                         | no                                                                        |
+| **vector space**                        | Mathematically stronger than what sRGB/HSV-like values satisfy. Likely to leak deeply into code.                                    | **value space**, **vector type**, or simply **space**                                     | no                                                                        |
+| **environment**                         | Sounds runtime-mutable, while this is a versioned core/domain binding.                                                              | **dialect**, **language profile**, or **binding**                                         | no                                                                        |
+| **helper**                              | Friendly but vague in code and diagnostics.                                                                                         | **local value**, **local function**, **local operator**                                   | no                                                                        |
+| **strictly 1-ary helper**               | Awkward and does not communicate the contrast cleanly.                                                                              | **explicit-subject helper** versus **ambient-subject helper**                             | **explicit-subject helper**                                               |
+| **argument-result recontextualization** | Accurate but forbiddingly abstract.                                                                                                 | **argument alignment** or **positional realignment**                                      | no                                                                        |
+| **intergroup variant**                  | Does not clearly say that blocks are the reordered units.                                                                           | **block-reorder variant**, **block shuffle**, **block reverse**                           | **interblock variant** along with **block shuffle** and **block reverse** |
+| **call-site identity**                  | It is specifically an RNG concern.                                                                                                  | **RNG stream ID** or **random stream ID**                                                 | no                                                                        |
+| **ordinary 0-ary generator**            | Collides with the top-level compiled “generator.”                                                                                   | **nullary producer** or **sample generator**                                              | rename "generator" to **producer** here, and also for the linear ramps    |
 
 Terms I would keep: **atom**, **partition**, **segment**, **resequence**, **permuter**, **input lineage**, **representative read**, **atom layout**, and probably **wrap**. They are distinctive and mostly match their semantics.
 
@@ -206,6 +275,10 @@ The best-fitting additions are those that reuse the existing resolution, lineage
 5. **Explicit lineage anchors.** A concise way to name the current vector layer or an enclosing input would make scalar coord extraction and deeply nested helpers easier to reason about. This might also be what the stray “explicit vector references” phrase was anticipating.
 
 6. **Assertions/contracts.** Runtime/compile-time assertions for uniformity, integrality, finiteness, non-NaN, and divisibility would work naturally with the existing policies and make sophisticated filename programs debuggable.
+
+**Decision**
+
+Skip all.
 
 ## Brief writing assessment
 
