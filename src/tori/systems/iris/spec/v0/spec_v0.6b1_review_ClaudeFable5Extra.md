@@ -29,6 +29,10 @@ This is observable behavior (e.g. `<@` on a pre-segmented input differs under th
 
 Program level vector array inputs to transformer and permuter are optionally attached with division data, which should be respected like the input to an Iris operation. When the division data is not given, and also in the case of the all `nan` start for the generator, the default division structure is used, which is one partition and one segment over the entire array, and one atom per entry.
 
+**Clarification**
+
+Division is optional only at the compilation-API input boundary. Before evaluation begins, missing division is replaced by the canonical default. Every vector array participating in Iris evaluation therefore carries one concrete division, preserving the general self-contained-value invariant.
+
 ### A2. Updater version visibility after block exit
 
 Identifiers: suffixed names are legal as "references to completed updater versions" — scope unstated. Updater section grants reads only "by later right-hand sides". So in `x{r_=K}{g_=r_}`, is the second block's `r_` (a) invalid (versions die at block exit), or (b) resolved through lineage to the first block's completed frame? The `{r_=K,g_=.v r F r_}` example shows version lookup _does_ traverse lineage within a block (and stops at ordinary vector layers), so a reader can plausibly construct reading (b). State explicitly that completed versions are readable only from later RHSs of the same block (including nested expressions), and do not survive the block's exit / are not carried by the result layer.
@@ -46,6 +50,10 @@ The permuter pass "rejects value-changing constructs on the candidate output pat
 Allow all domain supplied operation effects to specify a binary answer to whether it counts as value changing for the permuter (regardless of options).
 
 You're also right about the "within partition" business: "Independently within every relevant partition, " and ", and none crosses a forbidden partition boundary." ought to simply be dropped and then the sentence should be cleaned up.
+
+**Clarification**
+
+Only unary, subject-preserving domain functions may declare themselves non-value-changing, in which case their output entries retain the subject entries' provenance. Every domain binary operator, scaling operation, producer, vector-space or coord-system mapping, and postfix-negation binding is value-changing for permuter analysis. This classification is per registered operation and does not vary with options; for example, an otherwise value-changing translation remains value-changing when called with an option value of zero.
 
 ### A4. Fraction-literal tokenization needs a priority rule
 
@@ -84,6 +92,10 @@ Clamping applies to literal and complement literals. The nondecreasing check is 
 
 Domain should supply semantics for `'`.
 
+**Clarification**
+
+Color binds `'` to IEEE `-x`; the Test domain binds it to `(10-x) mod 10`, like `Y`. Core lifts the scalar binding componentwise over vectors and preserves division. Structural complement primes remain core-defined and do not invoke this binding.
+
 ### A8. `!k'` — special syntax or derived behavior?
 
 "`'` flips to descending: `!k'` sorts descending" reads as a special rule, but by composition `k'` is just a negated key, and (I checked: stability, ties incl. ±0.0, ±inf, and the nan-error all coincide) ascending-by-negated-key is _extensionally identical_ to descending-by-key. Say which it is — ideally "this is not special syntax; a negated key yields descending order" — so implementers don't special-case `'`-counting and diverge on e.g. `!k''`.
@@ -91,6 +103,10 @@ Domain should supply semantics for `'`.
 **Decision**
 
 It's a derived behavior, according to the Color-domain-specified behavior for `'`.
+
+**Clarification**
+
+The core description must not claim that `!k'` is universally descending. It sorts by the domain-transformed key and is descending only when the active domain's `'` binding reverses the numeric ordering.
 
 ### A9. `[*]`, `[+]`, `[-]`, `[/]` — expression readings are legal and surprising
 
@@ -210,8 +226,15 @@ Ordered by how much leverage they get from machinery already in the spec:
    - **Decision**: already addressed.
 2. **Length-validity metadata beyond the LCM.** Integer markers and point indices induce minimums and congruences (`N ≡ r mod m` after ratio splits) that a single LCM can't express, and the spec already concedes "nested runtime constraints are checked where they apply". Expose `f.length_valid(n) -> bool` (and maybe `next_valid_length`) computed from the same static analysis. Cheap, honest, and very useful for the filename-encoding workflow.
    - **Decision**: sure, add this.
+   - **Clarification**: Name the API `f.classify_length(n)`. It returns a tri-state result drawn from `{invalid, indeterminate, valid}`:
+     - `invalid` — static analysis proves that the supplied total length cannot satisfy the program's length-dependent structural contracts;
+     - `valid` — static analysis proves that all length-dependent structural contracts hold for that length over every runtime case admitted by the compiled specialization;
+     - `indeterminate` — neither conclusion is provable without runtime input, division, argument, or RNG-dependent information.
+
+     `valid` concerns length-dependent structural validity only; unrelated runtime errors remain possible. Do not add `next_valid_length` at this stage because an indeterminate classification does not define a reliable next valid value.
 3. **Grouped option expressions.** Semantic options are delimiter-free (`:`, `,`, `;` excluded), which silently excludes resequences, piecewise, multi-option nested calls. Allow a brace-matched `{…}` in an option slot to lift the restriction: `F:{expr,with,commas}:`. Purely lexical; no semantic change.
    - **Decision**: great idea, add this one.
+   - **Clarification**: The braces are an ordinary segmentation-transparent Iris grouping, not quotation syntax. The option parser ignores option-row delimiters nested inside the matching braces. The grouping is evaluated against the normal pre-call subject and must still satisfy the option's scalar-result, recontextualization, representative-read, and validation contract.
 4. **Registered helper preludes.** Helpers are powerful but single-letter and per-source. Let an environment (or a compile-API parameter) inject named helper definitions at the top scope — reusable `.X` libraries without touching the identifier design or the source-is-self-contained story (the environment prefix already pins what a name means).
 5. **Permuter algebra at the API level.** A permuter returns `(int_array, division)`; inversion is argsort and composition is index composition. `f.inverse()` / `compose(f, g)` cost almost nothing and suit a reordering-centric language.
 6. **Alternate coord systems as vector spaces (domain-level pattern, zero core change).** Registering e.g. `hsv` as a full vector space with mappings would let componentwise functions act on hsv coords directly via `hsv<…>` — the wrap machinery already does all the work. Worth a spec note that this is a supported domain pattern rather than a new feature.
@@ -238,6 +261,8 @@ A bare `/` occurs only as the constructor of an integer fraction literal:
 ```text
 fraction-literal := integer-literal "/" integer-literal
 ```
+
+The reserved structural tokens `#/` and `$/` are exceptions: their slash belongs to the blocking or striding operator and does not construct a fraction literal. Apart from those two structural tokens, `//`, and the binary-division token `./`, a bare `/` is legal only inside an integer fraction literal.
 
 Both the numerator and denominator must be unsigned integer digit sequences. Examples include:
 
@@ -445,6 +470,7 @@ The lexical and precedence sections must be updated so that:
 - bare `/` is removed from the binary-operator table;
 - `./` occupies the binary-division position at multiplicative precedence;
 - bare `/` is legal only within an integer fraction literal;
+- `#/` and `$/` remain reserved structural tokens and are explicit exceptions to that rule;
 - a fraction literal contains exactly one `/`;
 - decimal operands in fraction literals are rejected;
 - malformed contiguous numeric-looking clusters are rejected as a whole;
