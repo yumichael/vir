@@ -34,10 +34,6 @@ To resolve `!{a}'` adopt the rule that a primary is parsed greedily, so this mea
 
 The other points can be addressed by adding more normative statements. No need for a table, as I understand (raise if I'm not correct).
 
-**Clarification**
-
-Postfix `'` has domain-supplied numeric semantics. Color binds it to IEEE `-x`; the Test domain binds it to `(10-x) mod 10`, like `Y`. Core lifts the scalar binding componentwise over vectors and preserves division. Prime chains in structural complement positions remain core-defined and do not invoke the domain binding. `!k'` is not universally a descending-sort form: it sorts by the domain-transformed key and is descending only when that transformation reverses the key ordering.
-
 ### 2. “Explicit vector references” do not exist anywhere else
 
 Constructor-safe input-independent forms include “explicit vector references” ([line 789](</Users/michaelyu/Library/CloudStorage/GoogleDrive-michael.yang2357@gmail.com/My Drive/mac/art/tori/src/tori/systems/iris/spec/v0/spec_v0.6b1.md:789>)), but that is their only appearance. There is no syntax, value rule, lineage rule, resolution rule, or primary category for one.
@@ -147,7 +143,7 @@ As long as a sampling override is passed in it bypasses the representative-read 
 
 **Clarification**
 
-A level hard-coded in a helper body, a caller-supplied helper level forwarded into a function call, and a helper declaration default forwarded into a function call all count as explicit overrides and bypass the policy. Only an omitted function level supplied from the built-in registry default is implicit and governed by the representative-read policy.
+Helper defaults and forwarded or hard-coded levels count as passed overrides; only registry defaults do not.
 
 ### 9. `\` is serving as a token separator while retaining semantic effects
 
@@ -171,7 +167,7 @@ You failed to read it properly: it says `W(0)=0`. I also think the formula can b
 
 **Clarification**
 
-`W(0)=0` fixes the value at input `x=0`; it does not by itself define the parameter endpoints. The interior formula cannot be extended literally to either endpoint because it would evaluate `0/0` at `r=0, t=0`, and it would give `-1` rather than the required discontinuity value `0` at `r=1, t=-1/2`. Use the explicit endpoint formulas:
+The interior formula does not cover the endpoints. Use:
 
 ```text
 r = 0: W = 0 when t = 0; otherwise sign(t)*(1-2*abs(t))
@@ -274,10 +270,6 @@ The highest-risk names to settle before implementation are:
 | **intergroup variant**                  | Does not clearly say that blocks are the reordered units.                                                                           | **block-reorder variant**, **block shuffle**, **block reverse**                           | **interblock variant** along with **block shuffle** and **block reverse** |
 | **call-site identity**                  | It is specifically an RNG concern.                                                                                                  | **RNG stream ID** or **random stream ID**                                                 | no                                                                        |
 | **ordinary 0-ary generator**            | Collides with the top-level compiled “generator.”                                                                                   | **nullary producer** or **sample generator**                                              | rename "generator" to **producer** here, and also for the linear ramps    |
-
-**Clarification**
-
-The `generator` → `producer` rename applies to all function-category terminology, including ordinary 0-ary producers, linear-ramp 0-ary producers, random producers, and generic references to zero-ary producers. It does not rename `compile_generator` or the top-level `Generator` program classification.
 
 Terms I would keep: **atom**, **partition**, **segment**, **resequence**, **permuter**, **input lineage**, **representative read**, **atom layout**, and probably **wrap**. They are distinctive and mostly match their semantics.
 
