@@ -1,0 +1,214 @@
+iristest: 1
+settings: count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- 08: Compilation modes (generator/transformer/permuter),
+--     NaN-output, inexact-index, and representative-read
+--     policies, RNG determinism, and settings overrides.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Generator ramp at an explicit length.
+ten<K
+generator_error_all
+call: length=4
+=
+
+-- Zero-length generation is allowed and yields an empty array.
+ten<K
+generator_error_all
+call: length=0
+=
+
+-- Constructor generator: ramp, negated ramp, constant.
+ten<{a=K,b=K',c=5}
+generator_error_all
+call: length=3
+=
+
+-- Value-literal generator.
+ten<5
+generator_error_all
+call: length=2
+=
+
+-- The bare virtual input is all nan; every output coord is nan under error.
+ten<
+generator_error_all
+call: length=3
+=
+
+-- nan propagates through pointwise translation; NaN-output policy rejects it.
+ten<T:1:
+generator_error_all
+call: length=2
+=
+
+-- Unassigned constructor coord stays nan; rejected on output.
+ten<{a=1,b=2}
+generator_error_all
+call: length=2
+=
+
+-- Updater retains nan input coords; rejected on output.
+ten<{a_=1}
+generator_error_all
+call: length=2
+=
+
+-- Generator blocking succeeds when the requested length divides evenly.
+ten<#2
+generator_error_all
+call: length=4
+=
+
+-- The same program at an indivisible length fails.
+ten<#2
+generator_error_all
+call: length=3
+=
+
+-- Shuffle of identical constructed values: deterministic output regardless of order.
+ten<{a=0,b=0,c=0}~
+generator_error_all
+call: length=2 rng_key=123
+=
+
+-- A permuter requires the empty-name root wrap.
+ten<@
+permuter_error_all
+ten(abc): 123 456
+=
+
+-- Output-contributing value change is invalid in a permuter.
+<D
+permuter_error_all
+ten(abc): 123 456
+=
+
+-- A bound binary operator is always value-changing for permuter analysis.
+<+1
+permuter_error_all
+ten(abc): 123 456
+=
+
+-- A coord extraction does not preserve entry occurrences.
+<a
+permuter_error_all
+ten(abc): 123 456
+=
+
+-- Closed-wrap round trip is non-value-changing when its body is structural.
+<sten<@>
+permuter_error_all
+ten(abc): 123 456
+=
+
+-- A named open output wrap is invalid for a permuter.
+<sten<@
+permuter_error_all
+ten(abc): 123 456
+=
+
+-- Value-changing operations are legal on a control-only path (block-size read).
+<#{aD}
+permuter_error_all
+ten(abc): 111 122 133 144
+=
+
+-- Piecewise reversal as a permuter: per-slot index blocks.
+<[@;2;@]
+permuter_error_all
+ten(abc): 123 456 789 987
+=
+
+-- Ratio rotation 3/2 is inexact; error policy fails at runtime.
+<^1/2
+transformer_error_all
+ten(abc): 111 222 333
+=
+
+-- Same rotation under allow: 1.5 rounds ties-to-even to 2.
+<^1/2
+transformer_error_all: inexact_index_policy=allow
+ten(abc): 111 222 333
+=
+
+-- Ties-to-even rounds 0.5 down to 0: identity rotation.
+<^1/6
+transformer_error_all: inexact_index_policy=allow
+ten(abc): 111 222 333
+=
+
+-- Inexact piecewise marker (4/3) under error.
+<[@;1/3;]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Same marker under allow rounds to 1; observable through the slice segments.
+<[@;1/3;]
+transformer_error_all: inexact_index_policy=allow
+ten(abc): 111 222 333 444
+=
+
+-- Inexact slice endpoint under error.
+<[:1/3,1/3:]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Same endpoints under allow round to 1: identity selection.
+<[:1/3,1/3:]
+transformer_error_all: inexact_index_policy=allow
+ten(abc): 111 222 333 444
+=
+
+-- Partition-read block size over a nonuniform coord fails under error.
+<#{a}
+transformer_error_all
+ten(abc): 212 322 232 342
+=
+
+-- Same read under allow uses the partition representative (first entry).
+<#{a}
+transformer_error_all: representative_read_policy=allow
+ten(abc): 212 322 232 342
+=
+
+-- Nonuniform marker expression fails the partition-level representative read.
+<[@;{a};]
+transformer_error_all
+ten(abc): 011 122 011 122
+=
+
+-- Same marker under allow: representative 0 makes the first slice empty.
+<[@;{a};]
+transformer_error_all: representative_read_policy=allow
+ten(abc): 011 122 011 122
+=
+
+-- rng_key is accepted for transformers; forced shuffle stays the identity.
+<~
+transformer_error_all
+call: rng_key=9
+ten(abc): (111)(222)
+=
+
+-- Per-case dtype overrides replace the file-wide settings.
+<@
+transformer_error_all: count_dtype=int32 value_dtype=float32
+ten(abc): 123 456
+=
+
+-- Permuter accepts a sten input; indices are space-agnostic.
+<@
+permuter_error_all
+sten(abc): 861 229
+=
+
+-- Fully marked caller-supplied division is adopted unchanged.
+<I
+transformer_error_all
+ten(abc): [({123} {456})] [({789})]
+=

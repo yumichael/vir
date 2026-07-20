@@ -1,0 +1,260 @@
+iristest: 1
+settings: count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- 05: Grouping operators, piecewise bodies, division effects,
+--     empty units, and atom-layout joins.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Empty {} is identity for values and division.
+<{}
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- {} evaluates its body against the input and passes division through.
+<{D}
+transformer_error_all
+ten(abc): 123
+=
+
+-- [] forgets segmentation: one spanning segment on exit.
+<[]
+transformer_error_all
+ten(abc): (111 222)(333)
+=
+
+-- () promotes segments to partitions and restores their boundaries as segmentation.
+<()
+transformer_error_all
+ten(abc): (111 222)(333)
+=
+
+-- Empty [()] is a structural atomize-and-restore round trip: full identity.
+<[()]
+transformer_error_all
+ten(abc): (111 222)(333)
+=
+
+-- [] over empty segments: segmentation reset leaves one empty spanning segment.
+<[]
+transformer_error_all
+ten(abc): [() ()]
+=
+
+-- () preserves both distinct empty segments.
+<()
+transformer_error_all
+ten(abc): [() ()]
+=
+
+-- [()] turns each empty segment into an empty atom and restores both.
+<[()]
+transformer_error_all
+ten(abc): [() ()]
+=
+
+-- [@] forgets segmentation first, so the reverse spans the whole partition.
+<[@]
+transformer_error_all
+ten(abc): (111 222)(333 444)
+=
+
+-- Baseline: K ramps over all atoms of the partition, crossing segments.
+<K
+transformer_error_all
+ten(abc): (111 222)(333 444)
+=
+
+-- (K): segments promoted to partitions, so the ramp restarts per segment.
+<(K)
+transformer_error_all
+ten(abc): (111 222)(333 444)
+=
+
+-- [(K)]: each segment becomes one atom, so K gives one value per segment.
+<[(K)]
+transformer_error_all
+ten(abc): (111 222)(333 444)
+=
+
+-- Reverse the segment order; ragged carried structures follow their atoms.
+<[(@)]
+transformer_error_all
+ten(abc): (111 222)(333)
+=
+
+-- Rotate segments as atoms.
+<[(^1)]
+transformer_error_all
+ten(abc): (111)(222)(333)
+=
+
+-- Sort segments by the representative key of each segment-atom.
+<[(!a)]
+transformer_error_all
+ten(abc): (212 222)(101 111)
+=
+
+-- Pointwise functions stay entrywise inside the atomizing grouping.
+<[(D)]
+transformer_error_all
+ten(abc): (111 222)(333)
+=
+
+-- Piecewise: reverse the first two atoms, leave the rest.
+<[@;2;]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Piecewise: leave the first two, reverse the rest.
+<[;2;@]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Ratio marker at half the atom count.
+<[;1/2;@]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Decimal marker spelling of the same boundary.
+<[;.5;@]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Complemented marker: 2' means two atoms from the end.
+<[@;2';]
+transformer_error_all
+ten(abc): 111 222 333 444 555
+=
+
+-- Two function slots.
+<[D;2;Y]
+transformer_error_all
+ten(abc): 123 456 654 321
+=
+
+-- Value-literal slot replaces only the first two atoms.
+<[5;2;]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Equal adjacent markers make the middle slot empty; net effect is identity values.
+<[;2;D;2;]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Decreasing markers are unconditionally invalid.
+<[;2;;1;]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Markers clamp to the atom count; the whole partition lands in the first slot.
+<[@;9;]
+transformer_error_all
+ten(abc): 123 456 789
+=
+
+-- A nonliteral marker is read as a ratio of the partition atom count.
+<[@;{1/2};]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Piecewise with empty slots still creates the child slices as result segments.
+<[;2;]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Each slot's ramp runs over that slot's child partition.
+<[K;2;K]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Scalar slot broadcast next to an untouched vector slot.
+<[K;2;]
+transformer_error_all
+ten(abc): 123 456 654 321
+=
+
+-- Piecewise inside (): applied independently within each segment.
+<(;1;@)
+transformer_error_all
+ten(abc): (111 222 333)(444 555 666)
+=
+
+-- Piecewise inside [()]: markers count segment-atoms; reverse the last two segments.
+<[(;2;@)]
+transformer_error_all
+ten(abc): (111)(222)(333)(444)
+=
+
+-- Value slot inside [()]: the literal fills every carried entry of the first segment.
+<[(5;1;)]
+transformer_error_all
+ten(abc): (111 222)(333)
+=
+
+-- Binary join of two congruent one-entry-atom layouts: reversed plus original.
+<@+I
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- Reversing ragged atoms breaks congruence with the unreversed operand.
+<@+I
+transformer_error_all
+ten(abc): {111 222} {333}
+=
+
+-- A partition-resolved aggregate is layout-neutral and broadcasts onto the other operand.
+<C+I
+transformer_error_all
+ten(abc): 123 456 789
+=
+
+-- Both operands layout-neutral: the incoming layout is used.
+<C+C
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- Updater join: atom-resolved K broadcast against retained entry-level coords.
+<{a_=K}
+transformer_error_all
+ten(abc): {111 111} {222 222}
+=
+
+-- Ramp skips the empty partition and restarts in the populated one.
+<K
+transformer_error_all
+ten(abc): [] [111 222]
+=
+
+-- Count runs per partition; the empty partition has no entries to broadcast through.
+<C
+transformer_error_all
+ten(abc): [] [111]
+=
+
+-- A grouping body cannot mix coord assignment with an ordinary expression.
+<{a_=1,D}
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- Chained groupings: assign, then transform.
+<{a_=1}{D}
+transformer_error_all
+ten(abc): 123 456
+=
