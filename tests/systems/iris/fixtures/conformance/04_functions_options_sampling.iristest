@@ -2,7 +2,7 @@ iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 03: The Test-domain function registry, semantic options,
+-- 04: The Test-domain function registry, semantic options,
 --     sampling levels, extent levels, and aggregators.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
@@ -19,26 +19,32 @@ transformer_error_all
 ten(abc): 123 456
 =
 
--- Powers of two mod 10.
+-- Powers of two mod 10, including high digits.
 <E
 transformer_error_all
-ten(abc): 034 567
+ten(abc): 034 567 890
 =
 
 -- Half (floor).
 <H
 transformer_error_all
-ten(abc): 123 456
+ten(abc): 123 456 789
 =
 
 -- Bit length.
 <L
 transformer_error_all
-ten(abc): 013 457
+ten(abc): 013 457 926
 =
 
--- Negate: (10 - x) mod 10.
+-- Negate: (10 - x) mod 10, including the 0 fixed point.
 <Y
+transformer_error_all
+ten(abc): 102 456
+=
+
+-- Identity function.
+<I
 transformer_error_all
 ten(abc): 123 456
 =
@@ -61,8 +67,20 @@ transformer_error_all
 ten(abc): 123
 =
 
+-- Option expression reorders internally; its dense result is recontextualized positionally.
+<T:{@b}:
+transformer_error_all
+ten(abc): 110 220 330
+=
+
 -- Vector-native M: (a+b+c) mod 10, vector to scalar.
 <M
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- Vector-native M forces a scalar subject to broadcast first: 3a mod 10.
+<aM
 transformer_error_all
 ten(abc): 123 456
 =
@@ -85,16 +103,34 @@ transformer_error_all
 ten(abc): 123 456 789 987
 =
 
+-- Ramp over a single atom: position 0 gives 0.
+<K
+transformer_error_all
+ten(abc): 111
+=
+
 -- Ramp restarts per partition.
 <K
 transformer_error_all
 ten(abc): [111 222] [333 444 555]
 =
 
+-- The Test ramp wraps mod 10 past ten sampling units.
+ten<K
+generator_error_all
+call: length=12
+=
+
 -- Explicit third row: entry sampling with segment extent.
 <K:;;0,2:
 transformer_error_all
 ten(abc): (111 222)(333 444 555)
+=
+
+-- Atom sampling with segment extent, over ragged atoms.
+<K:;;1,2:
+transformer_error_all
+ten(abc): ({111 222} {333})({444} {555})
 =
 
 -- Segment-level sampling: one ramp value per segment, extent still partition.
@@ -113,6 +149,12 @@ ten(abc): (111 222)(333)
 <C:;;2:
 transformer_error_all
 ten(abc): (111)(222 333)
+=
+
+-- Count atoms within each segment.
+<C:;;1,2:
+transformer_error_all
+ten(abc): (111 222 333)(444)
 =
 
 -- Count entries within each segment; result broadcast per segment.
@@ -143,6 +185,12 @@ ten(abc): 123 456
 <D:;;1:
 transformer_error_all
 ten(abc): {111 222} {333}
+=
+
+-- Pointwise function at segment sampling: one representative per segment.
+<D:;;2:
+transformer_error_all
+ten(abc): (111 222)(333 444)
 =
 
 -- Option read level is coarsened to the call's sampling level; uniform within atoms.
@@ -185,6 +233,30 @@ ten(abc): (111)()(222)
 <P:;;2:
 transformer_error_all
 ten(abc): (111)()(222)
+=
+
+-- L's contract requires an exact nonnegative integer; the virtual input is nan.
+ten<L
+generator_error_all
+call: length=2
+=
+
+-- T's option y has no declared default; a blank slot is invalid.
+<T::
+transformer_error_all
+ten(abc): 123
+=
+
+-- T's required option cannot be omitted entirely.
+<T
+transformer_error_all
+ten(abc): 123
+=
+
+-- D declares no semantic options; providing one is invalid.
+<D:1:
+transformer_error_all
+ten(abc): 123
 =
 
 -- D supports sampling only; supplying extent is invalid.

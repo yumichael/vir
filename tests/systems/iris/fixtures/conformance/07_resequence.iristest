@@ -2,7 +2,7 @@ iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 06: Resequencing: point indices, complements, slices,
+-- 07: Resequencing: point indices, complements, slices,
 --     dynamic terms, random terms, and grouping variants.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
@@ -19,6 +19,18 @@ transformer_error_all
 ten(abc): 123 456 789
 =
 
+-- A fraction point index: 1/3 of three atoms is atom 1.
+<[1/3,0,2]
+transformer_error_all
+ten(abc): 123 456 789
+=
+
+-- Decimal ratio point mixed with a slice: .5 of four atoms is atom 2.
+<[.5,:.5,3]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
 -- Repetition is permitted for a transformer when entry count is preserved.
 <[0,0,0]
 transformer_error_all
@@ -29,6 +41,12 @@ ten(abc): 123 456 789
 <[0,0,0]
 permuter_error_all
 ten(abc): 123 456 789
+=
+
+-- Provenance tracks occurrences, not values: swapping equal values still permutes.
+<[1,0]
+permuter_error_all
+ten(abc): 111 111
 =
 
 -- Selecting one atom from three loses entries: entry count must be preserved.
@@ -91,6 +109,18 @@ transformer_error_all
 ten(abc): 123 456 789
 =
 
+-- start >= stop selects no atoms; the remaining slice restores the count.
+<[2:1,:]
+transformer_error_all
+ten(abc): 123 456 789
+=
+
+-- Complement is N - compute(q*N), not compute((1-q)*N): 3 - 2 = 1, not 2.
+<[1/2':,:1/2']
+transformer_error_all: inexact_index_policy=allow
+ten(abc): 123 456 789
+=
+
 -- Point indices are never clamped; 3 is out of range.
 <[3,0,1]
 transformer_error_all
@@ -133,8 +163,20 @@ transformer_error_all
 ten(abc): 111 222
 =
 
+-- Slice-selected indices also constrain the pool: the + is forced to 0.
+<[1:,+]
+transformer_error_all
+ten(abc): 123 456 789
+=
+
 -- Two + draws: a random permutation with two acceptable results.
 <[+,+]
+transformer_error_all
+ten(abc): 111 222
+=
+
+-- * does not constrain +: all four outcome pairs are acceptable.
+<[*,+]
 transformer_error_all
 ten(abc): 111 222
 =
@@ -143,6 +185,12 @@ ten(abc): 111 222
 <[1,+,+]
 permuter_error_all
 ten(abc): 123 456 789
+=
+
+-- Nonrandom terms already cover the pool; the + draw has nothing left.
+<[0,1,+]
+transformer_error_all
+ten(abc): 111 222
 =
 
 -- (reseq) selects independently within each segment; boundaries preserved.
@@ -154,6 +202,12 @@ ten(abc): (111 222)(333 444)
 -- [(reseq)] selects whole segments as carried atoms.
 <[(1,0)]
 transformer_error_all
+ten(abc): (111 222)(333)
+=
+
+-- Reversing ragged segments by resequence, as a permuter: indices plus division.
+<[(@)]
+permuter_error_all
 ten(abc): (111 222)(333)
 =
 
@@ -191,6 +245,12 @@ ten(abc): 111 222
 <[0,]
 transformer_error_all
 ten(abc): [] [111]
+=
+
+-- Slices clamp to nothing on an empty partition: legal, unlike point indices.
+<[:1,1:]
+transformer_error_all
+ten(abc): [] [111 222]
 =
 
 -- Helper definitions are not allowed before a resequence body.

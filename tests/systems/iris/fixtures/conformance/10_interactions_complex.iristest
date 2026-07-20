@@ -19,10 +19,22 @@ transformer_error_all
 ten(abc): 123 456 654 321
 =
 
+-- Reordering before a frozen-key sort: keys stay attached to positions, not atoms.
+<{.x=b,@\!{.x}}
+transformer_error_all
+ten(abc): 121 111 132
+=
+
 -- Pair atoms into blocks, then sort the blocks by their representative key.
 <#2[(!a)]
 transformer_error_all
 ten(abc): 311 322 111 122
+=
+
+-- Sort, pair the sorted atoms, then swap the pairs.
+<!a\#2[(@)]
+transformer_error_all
+ten(abc): 311 122 233 444
 =
 
 -- Update a coord, then sort by its new value.
@@ -49,6 +61,12 @@ transformer_error_all
 sten(abc): 861
 =
 
+-- Piecewise slots evaluated in different vector spaces, recombined in ten.
+<[sten<D>;1/2;D]
+transformer_error_all
+ten(abc): 123 456 654 321
+=
+
 -- Generator: construct a ramp coord, then stride the atoms.
 ten<{a=K,b=0,c=0}$2
 generator_error_all
@@ -57,6 +75,12 @@ call: length=4
 
 -- Generator: piecewise negation of the second half of a constructed ramp.
 ten<{a=K,b=K,c=K}[;1/2;Y]
+generator_error_all
+call: length=4
+=
+
+-- Generator: construct, then sort by the negated-ramp coord.
+ten<{a=K,b=K',c=0}!b
 generator_error_all
 call: length=4
 =
@@ -97,6 +121,12 @@ permuter_error_all
 ten(abc): (111 222)(333)
 =
 
+-- A structural pipeline permuter: sort, reset, pair-swap, rotate.
+<!a\\#2[(@)]\\^1
+permuter_error_all
+ten(abc): 311 122 233 444
+=
+
 -- Per-segment entry sums via an aggregator inside the atomizing grouping.
 <[(P:;;0,1:)]
 transformer_error_all
@@ -113,6 +143,12 @@ ten(abc): (111 222)(333)
 <!{M\P:;;0,1:}
 transformer_error_all
 ten(abc): {111 222} {001 001}
+=
+
+-- Aggregator extent follows piecewise child partitions: C counts per slot.
+<[C;1/2;C]
+transformer_error_all
+ten(abc): 123 456 654 321
 =
 
 -- Function results combined through the min/max operator ladder.

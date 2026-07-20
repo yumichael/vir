@@ -2,8 +2,8 @@ iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 01: Number literals, postfix negation, and literal roles
---     (value literal vs scaling literal vs malformed).
+-- 01: Lexical rules, number-literal forms, postfix negation,
+--     and literal-role selection (value vs scaling literal).
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
 
@@ -39,6 +39,12 @@ ten(abc): 123 456
 
 -- Negation after a function result (componentwise over the vector).
 <D'
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- Prime attaches after the complete function token group, including its options.
+<T:3:'
 transformer_error_all
 ten(abc): 123 456
 =
@@ -123,6 +129,24 @@ ten(abc): (111 222)(333)
 
 -- Whitespace is stripped before parsing; same as <a+b.
 < a  +  b
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- Whitespace inside a numeral is stripped too: this is rotation by 34, not 3 then 4.
+<^3 4
+transformer_error_all
+ten(abc): 123 456 789 987 654
+=
+
+-- Nontrapping fraction division: 1/0 is +infinity, then collapsed by the min operator.
+<1/0&5
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- A chain operator requires a nonempty component on each side.
+<\D
 transformer_error_all
 ten(abc): 123 456
 =

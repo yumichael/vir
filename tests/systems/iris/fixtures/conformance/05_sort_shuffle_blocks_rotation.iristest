@@ -2,7 +2,7 @@ iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 04: Sort keys, key-run segmentation, reverse, shuffle,
+-- 05: Sort keys, key-run segmentation, reverse, shuffle,
 --     blocking, striding, interblock variants, rotation.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
@@ -35,6 +35,18 @@ ten(abc): 191 812 555
 <!{a+b}
 transformer_error_all
 ten(abc): 123 456 789
+=
+
+-- The key's internal reorder is discarded: dense values recontextualize positionally.
+<!{@b}
+transformer_error_all
+ten(abc): 111 132 121
+=
+
+-- Infinite keys are valid (unlike nan): all tie, stable identity.
+<!{1/0}
+transformer_error_all
+ten(abc): 123 456
 =
 
 -- Stability: equal keys preserve pre-existing order and form one tie segment.
@@ -79,6 +91,12 @@ transformer_allow_all
 ten(abc): {111 222} {001 002}
 =
 
+-- A sort key may not contain an empty atom.
+<!a
+transformer_error_all
+ten(abc): {} {111}
+=
+
 -- A vector-valued key is invalid.
 <!I
 transformer_error_all
@@ -91,10 +109,22 @@ generator_error_all
 call: length=3
 =
 
+-- Sorting is provenance-preserving: a valid permuter.
+<!a
+permuter_error_all
+ten(abc): 311 122 233
+=
+
 -- Key-run segmentation: reset, then segment into equal-key runs without reordering.
 <#!a
 transformer_error_all
 ten(abc): 112 123 231 232 111
+=
+
+-- The key-run reset erases prior boundaries: one run spans the old segment edge.
+<#!a
+transformer_error_all
+ten(abc): (111 222)(222 333)
 =
 
 -- Reverse the default one-entry atoms.
@@ -145,6 +175,18 @@ transformer_error_all
 ten(abc): 111 222 333 444
 =
 
+-- Blocks, then per-segment reverse: backslash keeps the block segmentation.
+<#2\@
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- Double backslash resets the block segmentation before the reverse.
+<#2\\@
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
 -- #/n divides the partition atom count: 6/2 gives blocks of 3.
 <#/2
 transformer_error_all
@@ -155,6 +197,12 @@ ten(abc): 111 222 333 444 555 666
 <$2
 transformer_error_all
 ten(abc): 111 222 333 444 555 666
+=
+
+-- Striding moves whole ragged atoms.
+<$2
+transformer_error_all
+ten(abc): {111 222} {333} {444 555} {666}
 =
 
 -- $/n: stride with k = 6/2 = 3.
@@ -181,6 +229,12 @@ transformer_error_all
 ten(abc): 111 222
 =
 
+-- A dynamic block size of zero fails at runtime.
+<#{b}
+transformer_error_all
+ten(abc): 101 101
+=
+
 -- Dynamic block size read at partition level from a uniform coord.
 <#{a}
 transformer_error_all
@@ -191,6 +245,12 @@ ten(abc): 211 222 233 244
 <#{C\H}
 transformer_error_all
 ten(abc): 111 222 333 444
+=
+
+-- Wrap-name tokenization beats coord parsing: the block size is sten's a digit (2).
+<#sten<a>
+transformer_error_all
+ten(abc): 032 032 032 032
 =
 
 -- Block reverse: form pairs, reverse the block order.
@@ -217,6 +277,12 @@ permuter_error_all
 ten(abc): 111 222 333 444
 =
 
+-- Stride-block shuffle: both strided-block orders acceptable.
+<$~2
+permuter_error_all
+ten(abc): 111 222 333 444
+=
+
 -- Rotate left by one atom.
 <^1
 transformer_error_all
@@ -227,6 +293,12 @@ ten(abc): 123 456 789
 <^1'
 transformer_error_all
 ten(abc): 123 456 789
+=
+
+-- Prime on a fraction rotation amount reverses direction: right by N/4.
+<^1/4'
+transformer_error_all
+ten(abc): 111 222 333 444
 =
 
 -- Adjacent digits form one integer literal: rotate by 34 mod 3.
@@ -247,8 +319,20 @@ transformer_error_all
 ten(abc): 111 222 333 444
 =
 
+-- Fraction rotation uses exact N*m/n arithmetic: 9*2/6 = 3 exactly.
+<^2/6
+transformer_error_all
+ten(abc): 111 222 333 444 555 666 777 888 999
+=
+
 -- Grouped literal is a nonliteral primary: partition-read and interpreted as a ratio.
 <^{1/4}
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
+-- A dynamic ratio outside [-1, 1] wraps repeatedly: 1.5*4 mod 4.
+<^{3/2}
 transformer_error_all
 ten(abc): 111 222 333 444
 =
@@ -259,10 +343,22 @@ transformer_error_all
 ten(abc): 123 456 789
 =
 
+-- Rotation of a single atom is the identity for any integer amount.
+<^5
+transformer_error_all
+ten(abc): 222
+=
+
 -- Rotation by zero is the identity.
 <^0
 transformer_error_all
 ten(abc): 123 456
+=
+
+-- Rotation moves whole ragged atoms.
+<^1
+transformer_error_all
+ten(abc): {111 222} {333}
 =
 
 -- Rotation ignores segment boundaries and resets segmentation.

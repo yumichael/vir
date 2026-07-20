@@ -6,17 +6,26 @@ acceptable result lines are to be filled in by hand.
 
 | File | Coverage |
 | ---- | -------- |
-| `01_literals_negation_scaling.iristest` | Number-literal forms, malformed literals, postfix `'` chains, value vs scaling roles, `\` vs `\\` literal-role selection |
-| `02_wraps_coords_assignment.iristest` | Root/closed/open wraps, empty-name wraps, name tokenization, cross-space conversion, coord extractors, input lineage, constructor and updater coord assignment |
-| `03_functions_sampling.iristest` | The full Test function registry, semantic-option forms and read levels, sampling/extent third rows, aggregators, empty sampling units, segmentation effects of functions vs binaries |
-| `04_ordering_blocking_rotation.iristest` | Sort keys and ties, key-run segmentation, reverse, shuffle (forced-deterministic), blocking, striding, interblock variants, rotation forms |
-| `05_groupings_piecewise_division.iristest` | `{}` `[]` `()` `[()]` division behavior, piecewise markers and slots, empty division units, atom-layout joins |
-| `06_resequence.iristest` | Point indices, complements, slices, dynamic terms, `*`/`+` random terms (pool-constrained), per-grouping variants, entry-count and bijection rules |
-| `07_helpers_binary_operators.iristest` | Bound/unbound binary operators, precedence ladder, implicit-input reference, helper values, helper functions, options, level parameters, custom operators |
-| `08_modes_policies_random.iristest` | Generator/transformer/permuter mode rules, NaN-output policy, inexact-index policy, representative-read policy, rng_key plumbing, settings overrides |
-| `09_feature_gaps.iristest` | Structural prime semantics, input-space nuances, assignment corners, empty atoms, count-relative `#/`, grouping transparency contrasts, helper edge rules, unprofiled settings |
-| `10_interactions_complex.iristest` | Multi-feature pipelines: sort+piecewise, blocks+sort, cross-space sorts, generator+structural chains, aggregates as keys/options, permuter compositions |
+| `01_lexical_literals_negation.iristest` | Whitespace stripping, number-literal forms and malformed clusters, postfix `'` chains, value vs scaling literal roles, `\`/`\\` role selection, nontrapping fraction division |
+| `02_wraps_vector_spaces.iristest` | Root/closed/open wraps, empty-name input-space wraps, name tokenization and case sensitivity, conversion boundaries, scalar non-mapping, output-tail rules |
+| `03_coords_assignment.iristest` | Coord extractors (base and `pqr`), scalar input lineage, constructor and updater blocks, `_` versions, cross-system targets, layout/segmentation effects of assignment |
+| `04_functions_options_sampling.iristest` | The full Test function registry, semantic-option forms, read levels and recontextualization, sampling/extent third rows, aggregators, option-contract errors |
+| `05_sort_shuffle_blocks_rotation.iristest` | Sort keys, ties, key recontextualization, key-run segmentation, reverse, shuffle (forced-deterministic), blocking, striding, interblock variants, all rotation forms |
+| `06_groupings_piecewise_empty.iristest` | `{}` `[]` `()` `[()]` division behavior, piecewise markers and slots, nested piecewise, empty units and atoms, atom-layout joins |
+| `07_resequence.iristest` | Point indices, complements and their exact formula, slices, dynamic terms, `*`/`+` pool rules, per-grouping variants, entry-count and bijection rules |
+| `08_helpers_operators_precedence.iristest` | Bound/unbound binary operators, the precedence ladder, implicit-input omission rules, helper values/functions/operators, slot scoping, option and level parameters |
+| `09_modes_policies_rng.iristest` | Generator/transformer/permuter mode rules, NaN-output, inexact-index, and representative-read policy pairs, RNG stream identity, settings machinery |
+| `10_interactions_complex.iristest` | Multi-feature pipelines: sort+piecewise+blocks, cross-space sorts and slots, generator+structural chains, aggregates as keys/options, permuter compositions |
 
-Random-feature cases are constructed so the result is either forced (single-element
-pools, one-atom segments, identical values) or limited to two alternatives, keeping
-them fillable by hand. Comments above each case state the intended test goal.
+Conventions:
+
+- Random-feature cases are constructed so the result is either forced (single-element
+  pools, one-atom segments, identical values, repeated explicit stream identities) or
+  limited to a small set of alternatives, keeping them fillable by hand.
+- Policy behavior is tested in error/allow pairs that differ by exactly one per-case
+  setting override, so each pair isolates one policy.
+- Intentionally invalid programs say so in their comment; fill those with
+  `compile_error:`/`runtime_error:` codes (both lines when the diagnosis point is
+  implementation-dependent).
+- Comments above each case state the intended test goal; if a hand trace disagrees
+  with a comment's framing, treat it as a spec-ambiguity signal worth recording.

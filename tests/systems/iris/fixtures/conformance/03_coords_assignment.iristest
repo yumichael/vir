@@ -2,100 +2,10 @@ iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 02: Vector-space wraps (root/closed/open, tokenization),
---     coord extractors, input lineage, and coord assignment.
+-- 03: Coord extractors, input lineage, and coord assignment
+--     (constructor and updater, base and alternate systems).
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
-
--- Named root wrap converts the input into sten; open root determines output space.
-sten<I
-transformer_error_all
-ten(abc): 123 456
-=
-
--- Empty closed wrap performs a semantic round trip through sten.
-<sten<>
-transformer_error_all
-ten(abc): 123
-=
-
--- Open wrap with empty body: output is the input converted to sten.
-<sten<
-transformer_error_all
-ten(abc): 123 456
-=
-
--- Open wrap with a body: reverse happens in sten; output tagged sten.
-<sten<@
-transformer_error_all
-ten(abc): 123 456
-=
-
--- Named root on a sten input maps the input into ten on entry.
-ten<I
-transformer_error_all
-sten(abc): 861
-=
-
--- Empty-name root on a sten input: output space is same_as_input.
-<I
-transformer_error_all
-sten(abc): 861
-=
-
--- Closed wrap: convert to sten, apply D there, convert back to ten.
-<sten<D>
-transformer_error_all
-ten(abc): 123
-=
-
--- Backslash separates D from the empty-name wrap: apply D, then round trip through the input space.
-<D\<>
-transformer_error_all
-ten(abc): 123
-=
-
--- Without the backslash, the '<' claims the letter D as a vector-space name.
-<D<>
-transformer_error_all
-ten(abc): 123
-=
-
--- The maximal letter run "asten" is claimed as one space name.
-<asten<>
-transformer_error_all
-ten(abc): 123
-=
-
--- A scalar entering a closed wrap is not mapped; the round trip leaves it unchanged.
-<a\sten<>
-transformer_error_all
-ten(abc): 123 456
-=
-
--- Generators reject every empty-name wrap.
-ten<<>
-generator_error_all
-call: length=3
-=
-
--- An open wrap cannot be a binary operand.
-<a+sten<b
-transformer_error_all
-ten(abc): 123 456
-=
-
--- An open wrap cannot appear inside a closed grouping.
-<{sten<D}
-transformer_error_all
-ten(abc): 123 456
-=
-
--- Nested closed wraps: double round trip is value identity.
-<sten<ten<>>
-transformer_error_all
-ten(abc): 123
-=
 
 -- Alternate-system coord read: q = (a+b) mod 10.
 <q
@@ -115,14 +25,14 @@ transformer_error_all
 ten(abc): 123 456
 =
 
--- Extract a coord inside a closed sten wrap; the scalar is not mapped back on exit.
-<sten<a>
-transformer_error_all
-ten(abc): 123
-=
-
 -- Coord extraction on a scalar follows lineage to the nearest vector layer: b of the input.
 <ab
+transformer_error_all
+ten(abc): 123 456
+=
+
+-- Scalar lineage plus a cross-system read: q of the input via the scalar a.
+<aq
 transformer_error_all
 ten(abc): 123 456
 =
@@ -137,6 +47,12 @@ ten(abc): 123 456
 <5b
 transformer_error_all
 ten(abc): 123 456
+=
+
+-- z is not a coord in any registered coord system.
+<z
+transformer_error_all
+ten(abc): 123
 =
 
 -- Constructor: all three coords assigned from literals.
@@ -187,6 +103,18 @@ transformer_error_all
 ten(abc): 987
 =
 
+-- The partial constructor vector cannot be mapped for cross-system extraction.
+<{a=1,b=p}
+transformer_error_all
+ten(abc): 123
+=
+
+-- An explicit vector helper may be mapped for cross-system reads in a constructor.
+<{.v=,a=.vq,b=0,c=0}
+transformer_error_all
+ten(abc): 123 456
+=
+
 -- Constructor leaving c unassigned produces nan base coords; NaN-output policy is error.
 <{a=1,b=2}
 transformer_error_all
@@ -217,6 +145,12 @@ transformer_error_all
 ten(abc): 987
 =
 
+-- One RHS mixing a completed version and an original snapshot coord.
+<{a_=b,b_=a_+c}
+transformer_error_all
+ten(abc): 123 456
+=
+
 -- Updater: RHS built from the coord's own original value.
 <{a_=aD}
 transformer_error_all
@@ -235,10 +169,28 @@ transformer_error_all
 ten(abc): 123 456
 =
 
+-- Helper definitions may precede the assignments inside the block.
+<{.x=b,a_=.x}
+transformer_error_all
+ten(abc): 123 456
+=
+
 -- Updater in the pqr system: q is replaced, p and r retained, then mapped back.
 <{q_=0}
 transformer_error_all
 ten(abc): 123
+=
+
+-- Full alternate-system overwrite through an updater.
+<{p_=1,q_=2,r_=3}
+transformer_error_all
+ten(abc): 987 654
+=
+
+-- Updater targets from different coord tuples cannot mix either.
+<{a_=1,p_=2}
+transformer_error_all
+ten(abc): 987
 =
 
 -- Updater versions: a_ then a__; the longest completed version wins.
@@ -257,6 +209,12 @@ ten(abc): 987
 <{a_=1,b=2}
 transformer_error_all
 ten(abc): 987
+=
+
+-- Coord assignment resets segmentation on exit.
+<{a_=1}
+transformer_error_all
+ten(abc): (111 222)(333)
 =
 
 -- After the block exits, ordinary extraction reads the completed result.

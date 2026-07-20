@@ -2,7 +2,7 @@ iristest: 1
 settings: count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 05: Grouping operators, piecewise bodies, division effects,
+-- 06: Grouping operators, piecewise bodies, division effects,
 --     empty units, and atom-layout joins.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
@@ -17,6 +17,12 @@ ten(abc): 123 456
 <{D}
 transformer_error_all
 ten(abc): 123
+=
+
+-- {} also passes structural segmentation created inside straight through.
+<{#2}
+transformer_error_all
+ten(abc): 111 222 333 444
 =
 
 -- [] forgets segmentation: one spanning segment on exit.
@@ -35,6 +41,18 @@ ten(abc): (111 222)(333)
 <[()]
 transformer_error_all
 ten(abc): (111 222)(333)
+=
+
+-- () keeps refinements made inside as result segmentation: one segment per atom.
+<(#1)
+transformer_error_all
+ten(abc): 111 222 333
+=
+
+-- [] discards the same internal segmentation on exit.
+<[#1]
+transformer_error_all
+ten(abc): 111 222 333
 =
 
 -- [] over empty segments: segmentation reset leaves one empty spanning segment.
@@ -73,16 +91,34 @@ transformer_error_all
 ten(abc): (111 222)(333 444)
 =
 
+-- (C): the aggregator's partition extent becomes per-segment after promotion.
+<(C)
+transformer_error_all
+ten(abc): (111 222)(333)
+=
+
 -- [(K)]: each segment becomes one atom, so K gives one value per segment.
 <[(K)]
 transformer_error_all
 ten(abc): (111 222)(333 444)
 =
 
+-- An empty segment becomes an empty atom, counts for the ramp, and is restored.
+<[(K)]
+transformer_error_all
+ten(abc): ()(111)
+=
+
 -- Reverse the segment order; ragged carried structures follow their atoms.
 <[(@)]
 transformer_error_all
 ten(abc): (111 222)(333)
+=
+
+-- Atomized segments carry nested multi-entry atom structure through a reverse.
+<[(@)]
+transformer_error_all
+ten(abc): ({111 222} {333})({444})
 =
 
 -- Rotate segments as atoms.
@@ -101,6 +137,12 @@ ten(abc): (212 222)(101 111)
 <[(D)]
 transformer_error_all
 ten(abc): (111 222)(333)
+=
+
+-- Congruent join inside [()]: equal-shaped reversed and original segment-atoms.
+<[(@+I)]
+transformer_error_all
+ten(abc): (111 222)(333 444)
 =
 
 -- Piecewise: reverse the first two atoms, leave the rest.
@@ -133,6 +175,12 @@ transformer_error_all
 ten(abc): 111 222 333 444 555
 =
 
+-- Complemented ratio marker: one quarter from the end of four atoms.
+<[;1/4';@]
+transformer_error_all
+ten(abc): 111 222 333 444
+=
+
 -- Two function slots.
 <[D;2;Y]
 transformer_error_all
@@ -145,10 +193,22 @@ transformer_error_all
 ten(abc): 111 222 333 444
 =
 
+-- All-scalar slots produce a scalar piecewise result, broadcast at output.
+<[a;1/2;b]
+transformer_error_all
+ten(abc): 123 456 654 321
+=
+
 -- Equal adjacent markers make the middle slot empty; net effect is identity values.
 <[;2;D;2;]
 transformer_error_all
 ten(abc): 111 222 333 444
+=
+
+-- Zero-valued markers create distinct empty child slices, kept as empty segments.
+<[;0;;0;@]
+transformer_error_all
+ten(abc): 111 222
 =
 
 -- Decreasing markers are unconditionally invalid.
@@ -185,6 +245,24 @@ ten(abc): 111 222 333 444
 <[K;2;]
 transformer_error_all
 ten(abc): 123 456 654 321
+=
+
+-- Slot-internal tie segmentation is discarded; only child slices become segments.
+<[!a;2;]
+transformer_error_all
+ten(abc): 211 111 333 444
+=
+
+-- Nested piecewise inside a slot; the outer exit discards the inner segments.
+<[[;1;@];3;]
+transformer_error_all
+ten(abc): 111 222 333 444 555 666
+=
+
+-- Coord-assignment bodies may occupy piecewise slots directly.
+<[a_=5;2;b_=5]
+transformer_error_all
+ten(abc): 111 222 333 444
 =
 
 -- Piecewise inside (): applied independently within each segment.
@@ -235,6 +313,18 @@ transformer_error_all
 ten(abc): {111 111} {222 222}
 =
 
+-- An empty atom counts toward ramp length and position.
+<K
+transformer_error_all
+ten(abc): {} {111}
+=
+
+-- An empty atom counts structurally for C.
+<C
+transformer_error_all
+ten(abc): {} {111}
+=
+
 -- Ramp skips the empty partition and restarts in the populated one.
 <K
 transformer_error_all
@@ -245,6 +335,12 @@ ten(abc): [] [111 222]
 <C
 transformer_error_all
 ten(abc): [] [111]
+=
+
+-- The dynamic block-size read is skipped for an empty partition.
+<#{a}
+transformer_error_all
+ten(abc): [] [212 232]
 =
 
 -- A grouping body cannot mix coord assignment with an ordinary expression.
