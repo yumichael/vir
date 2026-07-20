@@ -14,6 +14,8 @@ acceptable result lines are to be filled in by hand.
 | `06_resequence.iristest` | Point indices, complements, slices, dynamic terms, `*`/`+` random terms (pool-constrained), per-grouping variants, entry-count and bijection rules |
 | `07_helpers_binary_operators.iristest` | Bound/unbound binary operators, precedence ladder, implicit-input reference, helper values, helper functions, options, level parameters, custom operators |
 | `08_modes_policies_random.iristest` | Generator/transformer/permuter mode rules, NaN-output policy, inexact-index policy, representative-read policy, rng_key plumbing, settings overrides |
+| `09_feature_gaps.iristest` | Structural prime semantics, input-space nuances, assignment corners, empty atoms, count-relative `#/`, grouping transparency contrasts, helper edge rules, unprofiled settings |
+| `10_interactions_complex.iristest` | Multi-feature pipelines: sort+piecewise, blocks+sort, cross-space sorts, generator+structural chains, aggregates as keys/options, permuter compositions |
 
 Random-feature cases are constructed so the result is either forced (single-element
 pools, one-atom segments, identical values) or limited to two alternatives, keeping
