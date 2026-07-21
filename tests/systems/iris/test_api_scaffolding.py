@@ -1,15 +1,14 @@
 import numpy as np
 import pytest
 
-from tori.systems.iris import CompileKind, CompileSettings, Division, StructuredVectorArray, VectorArray
-from tori.systems.iris import TestDomain as IrisTestDomain
+from tori.systems.iris import CompileKind, CompileSettings, DigitsDomain, Division, StructuredVectorArray, VectorArray
 
 
 def test_vector_array_accepts_noncontiguous_input():
     backing = np.arange(30, dtype=np.float64).reshape(10, 3)
     values = backing[::2]
 
-    array = VectorArray(values, IrisTestDomain.VectorSpace.TEN)
+    array = VectorArray(values, DigitsDomain.VectorSpace.TEN)
 
     assert len(array) == 5
     assert not array.values.flags.c_contiguous
@@ -18,7 +17,7 @@ def test_vector_array_accepts_noncontiguous_input():
 
 def test_vector_array_rejects_wrong_vector_dimension():
     with pytest.raises(ValueError, match="requires 3"):
-        VectorArray(np.empty((4, 2), dtype=np.float64), IrisTestDomain.VectorSpace.TEN)
+        VectorArray(np.empty((4, 2), dtype=np.float64), DigitsDomain.VectorSpace.TEN)
 
 
 def test_division_from_counts_preserves_empty_and_multi_entry_atoms():
@@ -53,7 +52,7 @@ def test_division_owns_readonly_offsets():
 
 
 def test_structured_vector_array_requires_matching_entry_count():
-    array = VectorArray(np.empty((2, 3), dtype=np.float64), IrisTestDomain.VectorSpace.TEN)
+    array = VectorArray(np.empty((2, 3), dtype=np.float64), DigitsDomain.VectorSpace.TEN)
 
     with pytest.raises(ValueError, match="division contains 3 entries"):
         StructuredVectorArray(array, Division.default(3))

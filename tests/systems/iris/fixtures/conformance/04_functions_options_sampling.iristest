@@ -2,7 +2,7 @@ iristest: 1
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 04: The Test-domain function registry, semantic options,
+-- 04: The Digits-domain function registry, semantic options,
 --     sampling levels, extent levels, and aggregators.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
@@ -115,7 +115,7 @@ transformer
 ten(abc): [111 222] [333 444 555]
 =
 
--- The Test ramp wraps mod 10 past ten sampling units.
+-- The Digits ramp wraps mod 10 past ten sampling units.
 ten<K
 generator
 call: length=12
@@ -277,7 +277,7 @@ transformer
 ten(abc): 123
 =
 
--- Q is not registered in the Test domain.
+-- Q is not registered in the Digits domain.
 <Q
 transformer
 ten(abc): 123

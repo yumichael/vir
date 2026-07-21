@@ -7,9 +7,9 @@ import numpy as np
 
 from tori.systems.iris import (
     CompileKind,
+    DigitsDomain,
     Division,
     StructuredVectorArray,
-    TestDomain,
     VectorArray,
     compile_generator,
     compile_permuter,
@@ -406,7 +406,9 @@ def _division_from_structure(
 def _parse_vector_array(line: _Line, settings: dict[str, str], path: Path) -> StructuredVectorArray:
     match = _TAGGED_ARRAY_RE.fullmatch(line.text)
     if match is None:
-        raise IrisTestSyntaxError(f"{path}:{line.number}: expected Test-domain vector array such as ten(abc): 123 456")
+        raise IrisTestSyntaxError(
+            f"{path}:{line.number}: expected Digits-domain vector array such as ten(abc): 123 456"
+        )
     space_name, structure = match.groups()
     entries, segments, atoms, atom_entries = _parse_structure(
         structure,
@@ -415,12 +417,12 @@ def _parse_vector_array(line: _Line, settings: dict[str, str], path: Path) -> St
     )
     for entry in entries:
         if re.fullmatch(r"\d{3}", entry) is None:
-            raise IrisTestSyntaxError(f"{path}:{line.number}: Test-domain vector {entry!r} must be three digits")
+            raise IrisTestSyntaxError(f"{path}:{line.number}: Digits-domain vector {entry!r} must be three digits")
 
     values = np.array([[int(digit) for digit in entry] for entry in entries], dtype=settings["value_dtype"])
     if not entries:
         values = np.empty((0, 3), dtype=settings["value_dtype"])
-    vector_space = TestDomain.VectorSpace.TEN if space_name == "ten" else TestDomain.VectorSpace.STEN
+    vector_space = DigitsDomain.VectorSpace.TEN if space_name == "ten" else DigitsDomain.VectorSpace.STEN
     division = _division_from_structure(
         segments,
         atoms,

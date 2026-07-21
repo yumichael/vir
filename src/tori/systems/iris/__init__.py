@@ -16,8 +16,8 @@ from tori.systems.iris.compilation import (
 from tori.systems.iris.domains import (
     ColorDomain,
     ColorVectorSpace,
-    TestDomain,
-    TestVectorSpace,
+    DigitsDomain,
+    DigitsVectorSpace,
     VectorSpaceTag,
 )
 
@@ -28,14 +28,14 @@ __all__ = [
     "CompileKind",
     "CompileSettings",
     "CountArray",
+    "DigitsDomain",
+    "DigitsVectorSpace",
     "Division",
     "GeneratorCompilationResult",
     "LengthAssessment",
     "PermuterCompilationResult",
     "Policy",
     "StructuredVectorArray",
-    "TestDomain",
-    "TestVectorSpace",
     "TransformerCompilationResult",
     "ValueArray",
     "VectorArray",

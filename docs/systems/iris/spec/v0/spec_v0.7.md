@@ -1414,13 +1414,13 @@ No transfer curve or gamut clipping is applied between `lin<>` and `ok<>`. The f
 
 The shared `l` coord is update-compatible between `lab` and `lch`: conversion between `(a,b)` and `(c,h)` is independent of `l`, so assigning only `l` produces the same base LAB vector apart from floating-point error. With registration order `lab`, `lch`, an `l`-only assignment selects `lab`.
 
-## Appendix: Test domain
+## Appendix: Digits domain
 
 ### Ten vector space `ten<>`
 
 A deterministic space designed for hand-traceable testing of every Iris feature.
 
-The Test domain is specified only for the exact integer coord values in `[0, 9]` used by its conformance tests. All Test-domain inputs and intermediate vectors in those tests stay in that set. Behavior for other coordinate values is outside the Test-domain contract and may be implementation-defined; core Iris performs no Test-specific validation.
+The Digits domain is specified only for the exact integer coord values in `[0, 9]` used by its conformance tests. All Digits-domain inputs and intermediate vectors in those tests stay in that set. Behavior for other coordinate values is outside the Digits-domain contract and may be implementation-defined; core Iris performs no Digits-specific validation.
 
 - Coord systems:
   - `abc` (base), three coords each in `[0, 9]`.
@@ -1437,7 +1437,7 @@ The Test domain is specified only for the exact integer coord values in `[0, 9]`
   This pair is a bijection on `[0, 9]^3`.
 
 - Vectors are stored internally as 3-tuples of floats. In all specified tests, however, the values per coordinate are integers in `[0, 9]`, so each vector is unambiguously displayed as a 3-digit integer `abc ∈ [000, 999]` (or `pqr ∈ [000, 999]`).
-- The Test domain binds only `+`, `-`, `*`, `&`, and `|`. They apply coordinate-wise after the core `nan`-propagation rules:
+- The Digits domain binds only `+`, `-`, `*`, `&`, and `|`. They apply coordinate-wise after the core `nan`-propagation rules:
 
   | Symbol | Semantics        |
   | ------ | ---------------- |
@@ -1449,10 +1449,10 @@ The Test domain is specified only for the exact integer coord values in `[0, 9]`
 
   The other reserved binary-operator symbols are unbound and produce a compile-time error if used.
 
-- The Test scaling binding applies `(x * factor) mod 10` to scalar subjects and componentwise to vector subjects. Like every scaling literal, it preserves division independently of the registered binary `*` segmentation effect.
-- The Test postfix-negation binding is `(10-x) mod 10`, like `Y`. Every configurable domain-supplied value operation is marked value-changing for permuter analysis.
-- The Test segmentation profile is the same as the Color profile: functions use `preserve_subject`, bound binary operators use `reset`, `\` uses `preserve_running`, and `\\` uses `reset`.
-- The Test registry assigns `K` the linear-ramp 0-ary producer category and scalar output kind; `C` and `P` the aggregator 1-ary category and componentwise coordinate behavior; `M` the pointwise 1-ary category, vector-native coordinate behavior, and vector-to-scalar kinds; and every other function below the pointwise 1-ary category and componentwise coordinate behavior. `T:y:` has default read level `0`.
+- The Digits scaling binding applies `(x * factor) mod 10` to scalar subjects and componentwise to vector subjects. Like every scaling literal, it preserves division independently of the registered binary `*` segmentation effect.
+- The Digits postfix-negation binding is `(10-x) mod 10`, like `Y`. Every configurable domain-supplied value operation is marked value-changing for permuter analysis.
+- The Digits segmentation profile is the same as the Color profile: functions use `preserve_subject`, bound binary operators use `reset`, `\` uses `preserve_running`, and `\\` uses `reset`.
+- The Digits registry assigns `K` the linear-ramp 0-ary producer category and scalar output kind; `C` and `P` the aggregator 1-ary category and componentwise coordinate behavior; `M` the pointwise 1-ary category, vector-native coordinate behavior, and vector-to-scalar kinds; and every other function below the pointwise 1-ary category and componentwise coordinate behavior. `T:y:` has default read level `0`.
 
 | Function               | Semantics                                                                                                                                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -12,8 +12,7 @@ from iristest import (
     run_iristest_case,
 )
 
-from tori.systems.iris import CompileKind
-from tori.systems.iris import TestDomain as IrisTestDomain
+from tori.systems.iris import CompileKind, DigitsDomain
 
 FIXTURE = Path(__file__).parent / "fixtures" / "smoke.iristest"
 
@@ -54,7 +53,7 @@ def test_arrays_and_expected_results_are_materialized():
     transformer, permuter, generator = load_iristest(FIXTURE)
 
     assert transformer.input_array is not None
-    assert transformer.input_array.vector_space is IrisTestDomain.VectorSpace.TEN
+    assert transformer.input_array.vector_space is DigitsDomain.VectorSpace.TEN
     assert np.array_equal(
         transformer.input_array.values,
         np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]], dtype=np.float64),

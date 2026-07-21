@@ -75,7 +75,7 @@ comments in a future format version if source locations prove insufficient.
 
 Iris source must occupy exactly one physical line. Whitespace within that line retains the ordinary Iris meaning of
 being semantically insignificant. The source contains only the program under test; `.iristest` examples do not use
-an environment-selection prelude. The harness supplies the Test-domain context separately.
+an environment-selection prelude. The harness supplies the Digits-domain context separately.
 
 ## Compilation modes and settings
 
@@ -156,9 +156,9 @@ no other call parameters may omit `call:` entirely. A generator must supply `len
 call: length=4
 ```
 
-## Test-domain arrays and division
+## Digits-domain arrays and division
 
-Version 1 array literals use the Test domain's base coord system:
+Version 1 array literals use the Digits domain's base coord system:
 
 ```text
 ten(abc): 123 456 789
@@ -311,7 +311,7 @@ ten(abc): 123 456 789
 =
 indices: 2 1 0
 
--- Generate a Test-domain ramp.
+-- Generate a Digits-domain ramp.
 ten<K
 generator
 call: length=3

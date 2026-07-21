@@ -91,25 +91,25 @@ transformer
 ten(abc): 133 456
 =
 
--- ** is unbound in the Test domain.
+-- ** is unbound in the Digits domain.
 <a**b
 transformer
 ten(abc): 123
 =
 
--- % is unbound in the Test domain.
+-- % is unbound in the Digits domain.
 <a%b
 transformer
 ten(abc): 123
 =
 
--- // is unbound in the Test domain.
+-- // is unbound in the Digits domain.
 <a//b
 transformer
 ten(abc): 123
 =
 
--- ./ is unbound in the Test domain.
+-- ./ is unbound in the Digits domain.
 <a./b
 transformer
 ten(abc): 123

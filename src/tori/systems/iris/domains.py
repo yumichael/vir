@@ -30,7 +30,7 @@ class ColorVectorSpace(_ThreeDimensionalVectorSpace):
     OKLAB = "ok"
 
 
-class TestVectorSpace(_ThreeDimensionalVectorSpace):
+class DigitsVectorSpace(_ThreeDimensionalVectorSpace):
     TEN = "ten"
     STEN = "sten"
 
@@ -39,5 +39,5 @@ class ColorDomain:
     VectorSpace = ColorVectorSpace
 
 
-class TestDomain:
-    VectorSpace = TestVectorSpace
+class DigitsDomain:
+    VectorSpace = DigitsVectorSpace
