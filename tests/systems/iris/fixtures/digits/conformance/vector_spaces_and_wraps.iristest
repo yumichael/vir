@@ -3,7 +3,7 @@ environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 02: Vector-space wraps: root/closed/open forms, name
+-- Vector-space wraps: root/closed/open forms, name
 --     tokenization, conversion boundaries, input-space name.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================

@@ -3,7 +3,7 @@ environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 09: Compilation modes (generator/transformer/permuter),
+-- Compilation modes (generator/transformer/permuter),
 --     NaN-output, inexact-index, and representative-read
 --     policies, RNG determinism, and settings machinery.
 -- Expected results intentionally left blank; fill by hand.

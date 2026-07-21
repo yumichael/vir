@@ -26,6 +26,24 @@ The file extension is `.iristest`.
 Pytest discovers `.iristest` files recursively under `tests/systems/iris/fixtures/`. Collected case IDs contain the
 fixture's relative path and Iris source line.
 
+Repository fixtures are organized by environment:
+
+```text
+fixtures/
+  digits/
+    smoke.iristest
+    conformance/
+      <topic>.iristest
+  color/
+    smoke.iristest
+    conformance/              # add when broader Color coverage is needed
+```
+
+`smoke.iristest` holds a small set of complete, end-to-end cases for an environment. `conformance/` holds broader
+topic-oriented coverage of specification behavior. Use descriptive topic names without numeric prefixes: filenames
+categorize cases but do not impose an execution or reading order. Add subdirectories beneath `conformance/` only when
+one environment's topic list becomes difficult to scan.
+
 ## Preamble
 
 The first non-comment block is the preamble:

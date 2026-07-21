@@ -3,7 +3,7 @@ environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 05: Sort keys, key-run segmentation, reverse, shuffle,
+-- Sort keys, key-run segmentation, reverse, shuffle,
 --     blocking, striding, interblock variants, rotation.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================

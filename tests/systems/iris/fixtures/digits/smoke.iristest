@@ -2,7 +2,7 @@ iristest: 1
 environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
--- The simplest value-preserving transformer.
+-- The simplest value-preserving Digits transformer.
 <I
 transformer
 ten(abc): 123 456 789

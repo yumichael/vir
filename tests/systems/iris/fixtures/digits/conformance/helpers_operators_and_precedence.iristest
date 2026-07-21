@@ -3,7 +3,7 @@ environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 08: Binary operators, precedence, implicit-input reference,
+-- Binary operators, precedence, implicit-input reference,
 --     helper values, helper functions, custom operators.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================

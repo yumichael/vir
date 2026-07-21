@@ -3,7 +3,7 @@ environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- 01: Lexical rules, number-literal forms, postfix negation,
+-- Lexical rules, number-literal forms, postfix negation,
 --     and literal-role selection (value vs scaling literal).
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
