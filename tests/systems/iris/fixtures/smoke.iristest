@@ -1,4 +1,5 @@
 iristest: 1
+environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- The simplest value-preserving transformer.

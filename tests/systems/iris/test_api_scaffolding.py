@@ -1,7 +1,15 @@
 import numpy as np
 import pytest
 
-from tori.systems.iris import CompileKind, CompileSettings, DigitsDomain, Division, StructuredVectorArray, VectorArray
+from tori.systems.iris import (
+    CompileKind,
+    CompileSettings,
+    DigitsDomain,
+    Division,
+    StructuredVectorArray,
+    VectorArray,
+    compile_transformer,
+)
 
 
 def test_vector_array_accepts_noncontiguous_input():
@@ -64,3 +72,11 @@ def test_compile_settings_use_mode_specific_defaults():
 
     assert transformer.nan_output_policy == "error"
     assert permuter.nan_output_policy is None
+
+
+def test_compile_entry_points_accept_separate_environment_identifiers():
+    with pytest.raises(NotImplementedError, match="transformer compilation is not implemented"):
+        compile_transformer("<I", environment="digits")
+
+    with pytest.raises(ValueError, match="without whitespace"):
+        compile_transformer("<I", environment=" digits ")

@@ -90,6 +90,7 @@ class CompileSettings:
 
 class CompilationResult(ABC):
     source: str
+    environment: str
     settings: CompileSettings
 
     @abstractmethod
@@ -149,9 +150,21 @@ def _validate_source(source: str) -> None:
         raise ValueError("source cannot be empty")
 
 
+def _validate_environment(environment: str | None) -> None:
+    if environment is None:
+        return
+    if not isinstance(environment, str):
+        raise TypeError("environment must be a string or None")
+    if not environment or environment != environment.strip() or any(character.isspace() for character in environment):
+        raise ValueError("environment must be a nonempty identifier without whitespace")
+    if ":" in environment:
+        raise ValueError("environment cannot contain ':'")
+
+
 def compile_generator(
     source: str,
     *,
+    environment: str | None = None,
     count_dtype: DTypeLike = np.int64,
     value_dtype: DTypeLike = np.float64,
     inexact_index_policy: Policy | str = Policy.ALLOW,
@@ -159,6 +172,7 @@ def compile_generator(
     nan_output_policy: Policy | str = Policy.ERROR,
 ) -> GeneratorCompilationResult:
     _validate_source(source)
+    _validate_environment(environment)
     CompileSettings.create(
         CompileKind.GENERATOR,
         count_dtype=count_dtype,
@@ -173,6 +187,7 @@ def compile_generator(
 def compile_transformer(
     source: str,
     *,
+    environment: str | None = None,
     count_dtype: DTypeLike = np.int64,
     value_dtype: DTypeLike = np.float64,
     inexact_index_policy: Policy | str = Policy.ALLOW,
@@ -180,6 +195,7 @@ def compile_transformer(
     nan_output_policy: Policy | str = Policy.ERROR,
 ) -> TransformerCompilationResult:
     _validate_source(source)
+    _validate_environment(environment)
     CompileSettings.create(
         CompileKind.TRANSFORMER,
         count_dtype=count_dtype,
@@ -194,12 +210,14 @@ def compile_transformer(
 def compile_permuter(
     source: str,
     *,
+    environment: str | None = None,
     count_dtype: DTypeLike = np.int64,
     value_dtype: DTypeLike = np.float64,
     inexact_index_policy: Policy | str = Policy.ALLOW,
     representative_read_policy: Policy | str = Policy.ERROR,
 ) -> PermuterCompilationResult:
     _validate_source(source)
+    _validate_environment(environment)
     CompileSettings.create(
         CompileKind.PERMUTER,
         count_dtype=count_dtype,
@@ -214,6 +232,7 @@ def compile_permuter(
 def classify_source(
     source: str,
     *,
+    environment: str | None = None,
     count_dtype: DTypeLike = np.int64,
     value_dtype: DTypeLike = np.float64,
     inexact_index_policy: Policy | str = Policy.ALLOW,
@@ -221,6 +240,7 @@ def classify_source(
     nan_output_policy: Policy | str = Policy.ERROR,
 ) -> frozenset[CompileKind]:
     _validate_source(source)
+    _validate_environment(environment)
     _normalize_dtype(count_dtype, _COUNT_DTYPES, "count_dtype")
     _normalize_dtype(value_dtype, _VALUE_DTYPES, "value_dtype")
     _normalize_policy(inexact_index_policy, "inexact_index_policy")

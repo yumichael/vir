@@ -32,10 +32,16 @@ The first non-comment block is the preamble:
 
 ```text
 iristest: 1
+environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 ```
 
 `iristest` is the fixture-format version. Version 1 requires it to be `1`.
+
+The required `environment` directive selects the registered Iris environment used as the compiler context and to
+interpret input and expected-output arrays. Version 1 supports `digits` and `color`. These lowercase values are
+environment registry identifiers; the corresponding proper domain names remain Digits and Color. A fixture file
+uses one environment for all its cases.
 
 The `settings` directive is optional. When present, it supplies a file-wide settings clause containing at most one
 preset and zero or more whitespace-separated `name=value` assignments. File-wide settings are intended for stable
@@ -74,8 +80,9 @@ identifies each case using the fixture path and Iris source line. A structured n
 comments in a future format version if source locations prove insufficient.
 
 Iris source must occupy exactly one physical line. Whitespace within that line retains the ordinary Iris meaning of
-being semantically insignificant. The source contains only the program under test; `.iristest` examples do not use
-an environment-selection prelude. The harness supplies the Digits-domain context separately.
+being semantically insignificant. The harness passes this line to the compiler verbatim and supplies the file's
+`environment` separately. It never synthesizes or prepends an Iris environment prefix. A source line may contain an
+explicit environment prefix when that syntax is itself under test.
 
 ## Compilation modes and settings
 
@@ -156,9 +163,20 @@ no other call parameters may omit `call:` entirely. A generator must supply `len
 call: length=4
 ```
 
-## Digits-domain arrays and division
+## Arrays and division
 
-Version 1 array literals use the Digits domain's base coord system:
+An array line begins with a vector-space name and an explicit coord-system name:
+
+```text
+space(coords): entries
+```
+
+The file environment determines the recognized vector spaces, coord systems, and entry syntax. Version 1 array lines
+use base coord systems: `ten(abc)` and `sten(abc)` in `digits`; `s(rgb)`, `lin(rgb)`, and `ok(lab)` in `color`.
+
+### Digits entries
+
+Digits arrays retain their compact three-digit entry syntax:
 
 ```text
 ten(abc): 123 456 789
@@ -167,6 +185,28 @@ sten(abc): 458 229 123
 
 The coord-system name is required and must be `abc`. Each vector is exactly three decimal digits, including leading
 zeros when necessary. The digits become the three floating-point base coords.
+
+### Float vector entries
+
+Color arrays use an angle-bracketed group of whitespace-separated floating-point coordinates for each entry:
+
+```text
+s(rgb): <0.5 1.0 -2.25> <inf nan 3e-09>
+```
+
+Everything between one matching `<` and `>` belongs to one vector entry. The coordinate count must equal the vector
+space's dimension count. In version 1 all built-in Color spaces have three coordinates.
+
+Numeric tokens use conventional Python floating-point spelling rather than Iris source-number syntax and are parsed
+with behavior equivalent to `float(token)`. Lowercase `inf` and `nan` are the canonical displayed forms. Python's
+`repr(float_value)` is the preferred spelling for finite values and special values in computer-generated fixtures.
+
+The division grammar composes around complete angle-bracketed entries in exactly the same way as around Digits
+entries. For example:
+
+```text
+s(rgb): [{<0.5 1.0 -2.25> <2.0 3.0 4.0>}{<4.0 5.0 6.0>}]
+```
 
 Division markers form a strict hierarchy:
 
@@ -240,6 +280,13 @@ Generator and transformer results repeat the tagged vector-array syntax:
 ten(abc): [({000} {111})] [({222})]
 ```
 
+Expected coordinates in both environments require the same vector-space tag, division, shape, and `value_dtype`, then
+use behavior equivalent to `numpy.testing.assert_allclose(..., rtol=0, atol=0, equal_nan=True)`. Coordinates are
+therefore exact in version 1 except that corresponding `nan` values compare equal. The harness keeps tolerances as an
+environment-level choice so Color may adopt nonzero tolerances later without weakening Digits comparisons.
+
+Infinities must have the same sign and location. Permutation indices and all division offsets are also exact.
+
 Permuter results use `indices:` followed by the same division grammar:
 
 ```text
@@ -295,6 +342,7 @@ or an error, so adding them requires syntax that associates a set of warnings wi
 
 ```text
 iristest: 1
+environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- Identity transformer.

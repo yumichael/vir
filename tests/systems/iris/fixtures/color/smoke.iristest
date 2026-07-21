@@ -1,0 +1,31 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- Preserve Color values and explicit atom structure.
+<I
+transformer
+s(rgb): [{<0.5 1.0 -2.25> <0.0 0.25 1.0>}{<4.0 5.0 6.0>}]
+=
+s(rgb): [{<0.5 1.0 -2.25> <0.0 0.25 1.0>}{<4.0 5.0 6.0>}]
+
+-- Preserve an OKLAB input in its base coord system.
+<I
+transformer
+ok(lab): <0.5 -0.1 0.2>
+=
+ok(lab): <0.5 -0.1 0.2>
+
+-- Reverse the default atoms of a linear-RGB input.
+<@
+permuter
+lin(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+indices: 1 0
+
+-- Generate a scalar ramp and broadcast it through sRGB base coordinates.
+s<K
+generator
+call: length=3
+=
+s(rgb): <0.0 0.0 0.0> <0.5 0.5 0.5> <1.0 1.0 1.0>

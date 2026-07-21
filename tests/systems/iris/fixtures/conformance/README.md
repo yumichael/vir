@@ -4,6 +4,8 @@ Hand-traceable `.iristest` cases against the Iris spec v0.7 Digits domain (`ten`
 Expected results are intentionally blank: each case ends at its `=` line, and the
 acceptable result lines are to be filled in by hand.
 
+Basic complete Color-environment cases live separately in `../color/smoke.iristest`.
+
 | File | Coverage |
 | ---- | -------- |
 | `01_lexical_literals_negation.iristest` | Whitespace stripping, number-literal forms and malformed clusters, postfix `'` chains, value vs scaling literal roles, `\`/`\\` role selection, nontrapping fraction division |

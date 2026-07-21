@@ -6,6 +6,7 @@ from typing import Literal
 import numpy as np
 
 from tori.systems.iris import (
+    ColorDomain,
     CompileKind,
     DigitsDomain,
     Division,
@@ -40,8 +41,24 @@ _SETTING_PRESETS = {
 }
 _COUNT_DTYPE_NAMES = frozenset(("int32", "int64"))
 _VALUE_DTYPE_NAMES = frozenset(("float32", "float64"))
-_TOKEN_RE = re.compile(r"\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
-_TAGGED_ARRAY_RE = re.compile(r"^(ten|sten)\(abc\):\s*(.*)$")
+_ENVIRONMENT_NAMES = frozenset(("color", "digits"))
+_ENVIRONMENT_VECTOR_SPACES = {
+    "color": {
+        "s": ("rgb", ColorDomain.VectorSpace.SRGB),
+        "lin": ("rgb", ColorDomain.VectorSpace.LINEAR_RGB),
+        "ok": ("lab", ColorDomain.VectorSpace.OKLAB),
+    },
+    "digits": {
+        "ten": ("abc", DigitsDomain.VectorSpace.TEN),
+        "sten": ("abc", DigitsDomain.VectorSpace.STEN),
+    },
+}
+_ENVIRONMENT_TOLERANCES = {
+    "color": (0.0, 0.0),
+    "digits": (0.0, 0.0),
+}
+_TOKEN_RE = re.compile(r"<[^<>]*>|\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
+_TAGGED_ARRAY_RE = re.compile(r"^([a-z]+)\(([a-z]+)\):\s*(.*)$")
 _ERROR_RE = re.compile(r"^(compile|runtime)_error(?::\s*([A-Z][A-Z0-9_]*))?$")
 
 
@@ -49,6 +66,12 @@ _ERROR_RE = re.compile(r"^(compile|runtime)_error(?::\s*([A-Z][A-Z0-9_]*))?$")
 class SettingsClause:
     preset: str | None = None
     assignments: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Preamble:
+    environment: str
+    settings: SettingsClause
 
 
 class IrisTestSyntaxError(ValueError):
@@ -78,6 +101,7 @@ type ExpectedResult = ExpectedVector | ExpectedPermutation | ExpectedError
 @dataclass(frozen=True, slots=True)
 class IrisTestCase:
     source: str
+    environment: str
     kind: CompileKind
     settings: tuple[tuple[str, str], ...]
     call: tuple[tuple[str, int], ...]
@@ -262,7 +286,7 @@ def _parse_settings_clause(text: str, *, path: Path, line_number: int) -> Settin
     return SettingsClause(preset, tuple(assignments.items()))
 
 
-def _parse_preamble(lines: list[_Line], path: Path) -> SettingsClause:
+def _parse_preamble(lines: list[_Line], path: Path) -> Preamble:
     directives: dict[str, _Line] = {}
     for line in lines:
         name, separator, value = line.text.partition(":")
@@ -273,7 +297,7 @@ def _parse_preamble(lines: list[_Line], path: Path) -> SettingsClause:
             raise IrisTestSyntaxError(f"{path}:{line.number}: duplicate preamble directive {name!r}")
         directives[name] = _Line(value.strip(), line.number)
 
-    unknown = set(directives) - {"iristest", "settings"}
+    unknown = set(directives) - {"environment", "iristest", "settings"}
     if unknown:
         raise IrisTestSyntaxError(
             f"{path}:{lines[0].number}: unknown preamble directives: {', '.join(sorted(unknown))}"
@@ -284,16 +308,27 @@ def _parse_preamble(lines: list[_Line], path: Path) -> SettingsClause:
         raise IrisTestSyntaxError(
             f"{path}:{directives['iristest'].number}: unsupported iristest version {directives['iristest'].text!r}"
         )
+    if "environment" not in directives:
+        raise IrisTestSyntaxError(f"{path}:{lines[0].number}: preamble requires environment")
+    environment = directives["environment"].text
+    if environment not in _ENVIRONMENT_NAMES:
+        raise IrisTestSyntaxError(
+            f"{path}:{directives['environment'].number}: unsupported environment {environment!r}; "
+            f"expected one of {', '.join(sorted(_ENVIRONMENT_NAMES))}"
+        )
     if "settings" not in directives:
-        return SettingsClause()
+        return Preamble(environment, SettingsClause())
     if not directives["settings"].text:
         raise IrisTestSyntaxError(
             f"{path}:{directives['settings'].number}: omit the settings directive when it has no assignments"
         )
-    return _parse_settings_clause(
-        directives["settings"].text,
-        path=path,
-        line_number=directives["settings"].number,
+    return Preamble(
+        environment,
+        _parse_settings_clause(
+            directives["settings"].text,
+            path=path,
+            line_number=directives["settings"].number,
+        ),
     )
 
 
@@ -403,26 +438,77 @@ def _division_from_structure(
     )
 
 
-def _parse_vector_array(line: _Line, settings: dict[str, str], path: Path) -> StructuredVectorArray:
+def _parse_digits_entry(entry: str, *, path: Path, line_number: int) -> list[float]:
+    if re.fullmatch(r"\d{3}", entry) is None:
+        raise IrisTestSyntaxError(f"{path}:{line_number}: Digits-domain vector {entry!r} must be three digits")
+    return [float(digit) for digit in entry]
+
+
+def _parse_float_entry(
+    entry: str,
+    dimension_count: int,
+    *,
+    path: Path,
+    line_number: int,
+) -> list[float]:
+    if not entry.startswith("<") or not entry.endswith(">"):
+        raise IrisTestSyntaxError(f"{path}:{line_number}: float vector entry {entry!r} must be enclosed in '<' and '>'")
+    tokens = entry[1:-1].split()
+    if len(tokens) != dimension_count:
+        raise IrisTestSyntaxError(
+            f"{path}:{line_number}: float vector entry {entry!r} has {len(tokens)} coordinates; "
+            f"expected {dimension_count}"
+        )
+    try:
+        return [float(token) for token in tokens]
+    except ValueError as error:
+        raise IrisTestSyntaxError(f"{path}:{line_number}: invalid float coordinate in {entry!r}") from error
+
+
+def _parse_vector_array(
+    line: _Line,
+    settings: dict[str, str],
+    environment: str,
+    path: Path,
+) -> StructuredVectorArray:
     match = _TAGGED_ARRAY_RE.fullmatch(line.text)
     if match is None:
         raise IrisTestSyntaxError(
-            f"{path}:{line.number}: expected Digits-domain vector array such as ten(abc): 123 456"
+            f"{path}:{line.number}: expected tagged vector array such as ten(abc): 123 or s(rgb): <0.1 0.2 0.3>"
         )
-    space_name, structure = match.groups()
+    space_name, coord_system, structure = match.groups()
+    spaces = _ENVIRONMENT_VECTOR_SPACES[environment]
+    if space_name not in spaces:
+        raise IrisTestSyntaxError(
+            f"{path}:{line.number}: vector space {space_name!r} is not registered in environment {environment!r}"
+        )
+    expected_coord_system, vector_space = spaces[space_name]
+    if coord_system != expected_coord_system:
+        raise IrisTestSyntaxError(
+            f"{path}:{line.number}: vector space {space_name!r} requires base coord system "
+            f"{expected_coord_system!r}, got {coord_system!r}"
+        )
     entries, segments, atoms, atom_entries = _parse_structure(
         structure,
         path=path,
         line_number=line.number,
     )
-    for entry in entries:
-        if re.fullmatch(r"\d{3}", entry) is None:
-            raise IrisTestSyntaxError(f"{path}:{line.number}: Digits-domain vector {entry!r} must be three digits")
+    if environment == "digits":
+        parsed_entries = [_parse_digits_entry(entry, path=path, line_number=line.number) for entry in entries]
+    else:
+        parsed_entries = [
+            _parse_float_entry(
+                entry,
+                vector_space.dimension_count,
+                path=path,
+                line_number=line.number,
+            )
+            for entry in entries
+        ]
 
-    values = np.array([[int(digit) for digit in entry] for entry in entries], dtype=settings["value_dtype"])
+    values = np.asarray(parsed_entries, dtype=settings["value_dtype"])
     if not entries:
-        values = np.empty((0, 3), dtype=settings["value_dtype"])
-    vector_space = DigitsDomain.VectorSpace.TEN if space_name == "ten" else DigitsDomain.VectorSpace.STEN
+        values = np.empty((0, vector_space.dimension_count), dtype=settings["value_dtype"])
     division = _division_from_structure(
         segments,
         atoms,
@@ -459,6 +545,7 @@ def _parse_expected_result(
     line: _Line,
     kind: CompileKind,
     settings: dict[str, str],
+    environment: str,
     path: Path,
 ) -> ExpectedResult:
     error_match = _ERROR_RE.fullmatch(line.text)
@@ -470,10 +557,10 @@ def _parse_expected_result(
         )
     if kind is CompileKind.PERMUTER:
         return _parse_permutation(line, settings, path)
-    return ExpectedVector(_parse_vector_array(line, settings, path))
+    return ExpectedVector(_parse_vector_array(line, settings, environment, path))
 
 
-def _parse_case(lines: list[_Line], file_settings: SettingsClause, path: Path) -> IrisTestCase:
+def _parse_case(lines: list[_Line], preamble: Preamble, path: Path) -> IrisTestCase:
     equals_positions = [i for i, line in enumerate(lines) if line.text == "="]
     if len(equals_positions) != 1:
         raise IrisTestSyntaxError(f"{path}:{lines[0].number}: case requires exactly one = line")
@@ -496,7 +583,7 @@ def _parse_case(lines: list[_Line], file_settings: SettingsClause, path: Path) -
         raise IrisTestSyntaxError(f"{path}:{mode_line.number}: omit the mode colon when it has no settings")
     case_settings = _parse_settings_clause(settings_text.strip(), path=path, line_number=mode_line.number)
     settings = _resolve_settings(
-        file_settings,
+        preamble.settings,
         kind,
         case_settings,
         path=path,
@@ -518,12 +605,13 @@ def _parse_case(lines: list[_Line], file_settings: SettingsClause, path: Path) -
     else:
         if len(before) != 1:
             raise IrisTestSyntaxError(f"{path}:{source_line.number}: transformer or permuter requires one input array")
-        input_array = _parse_vector_array(before[0], settings, path)
+        input_array = _parse_vector_array(before[0], settings, preamble.environment, path)
 
-    expected = tuple(_parse_expected_result(line, kind, settings, path) for line in after)
+    expected = tuple(_parse_expected_result(line, kind, settings, preamble.environment, path) for line in after)
 
     return IrisTestCase(
         source=source_line.text,
+        environment=preamble.environment,
         kind=kind,
         settings=tuple(sorted(settings.items())),
         call=tuple(sorted(call.items())),
@@ -538,8 +626,8 @@ def load_iristest(path: Path) -> list[IrisTestCase]:
     blocks = _blocks(path.read_text())
     if not blocks:
         raise IrisTestSyntaxError(f"{path}: file is empty")
-    file_settings = _parse_preamble(blocks[0], path)
-    cases = [_parse_case(block, file_settings, path) for block in blocks[1:]]
+    preamble = _parse_preamble(blocks[0], path)
+    cases = [_parse_case(block, preamble, path) for block in blocks[1:]]
     if not cases:
         raise IrisTestSyntaxError(f"{path}: file contains no test cases")
     return cases
@@ -566,13 +654,20 @@ def _accept_expected_error(
     return True
 
 
-def _assert_vector_matches(actual: StructuredVectorArray, expected: tuple[ExpectedResult, ...]) -> None:
+def _assert_vector_matches(
+    actual: StructuredVectorArray,
+    expected: tuple[ExpectedResult, ...],
+    environment: str,
+) -> None:
     alternatives = [item.value for item in expected if isinstance(item, ExpectedVector)]
+    rtol, atol = _ENVIRONMENT_TOLERANCES[environment]
     for alternative in alternatives:
         if (
             actual.vector_space == alternative.vector_space
             and actual.division == alternative.division
-            and np.array_equal(actual.values, alternative.values, equal_nan=True)
+            and actual.values.dtype == alternative.values.dtype
+            and actual.values.shape == alternative.values.shape
+            and np.allclose(actual.values, alternative.values, rtol=rtol, atol=atol, equal_nan=True)
         ):
             return
     raise AssertionError("vector result did not match any expected alternative")
@@ -596,6 +691,7 @@ def run_iristest_case(case: IrisTestCase) -> None:
 
     settings = case.settings_dict
     compile_kwargs = {
+        "environment": case.environment,
         "count_dtype": settings["count_dtype"],
         "value_dtype": settings["value_dtype"],
         "inexact_index_policy": settings["inexact_index_policy"],
@@ -640,4 +736,4 @@ def run_iristest_case(case: IrisTestCase) -> None:
     if case.kind is CompileKind.PERMUTER:
         _assert_permutation_matches(indices, division, case.expected)
     else:
-        _assert_vector_matches(actual, case.expected)
+        _assert_vector_matches(actual, case.expected, case.environment)

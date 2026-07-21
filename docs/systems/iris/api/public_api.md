@@ -6,6 +6,13 @@ This document records the detailed Python API decisions that are intentionally k
 specification. The language specification defines the semantic execution shapes; this note defines the richer object
 surface used by the implementation.
 
+## Environment selection
+
+Every compilation and source-classification entry point accepts a keyword-only `environment` argument. A string names
+a registered environment; `None` uses the implementation's configured default. This is compiler context, not an Iris
+compile setting. Supplying it does not rewrite the source string, and an explicit environment prefix already present
+in Iris source retains its language-defined meaning.
+
 ## Compilation results
 
 Compilation returns an ordinary Python runtime object, called a **compilation result**, rather than a bare Numba
@@ -20,6 +27,7 @@ to evolve without becoming part of a compilation-result object layout.
 Compilation-result metadata should be exposed through read-only attributes or properties. Depending on result kind,
 this includes such values as:
 
+- the resolved environment identifier;
 - `length_divisor` or `input_length_divisor`;
 - `accepted_input_vector_spaces`;
 - the resolved compile settings;
