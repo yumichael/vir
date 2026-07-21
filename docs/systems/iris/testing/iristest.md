@@ -176,11 +176,11 @@ Division markers form a strict hierarchy:
 { atom }
 ```
 
-Omitted levels receive these defaults:
+For division units containing at least one entry, omitted levels receive these defaults:
 
-- no `[…]` markers means one partition spanning the entire array;
-- within a partition, no `(…)` markers means one segment spanning that partition;
-- within a segment, no `{…}` markers means one single-entry atom per entry.
+- on a nonempty array, no `[…]` markers means one partition spanning the entire array;
+- within a nonempty partition, no `(…)` markers means one segment spanning that partition;
+- within a nonempty segment, no `{…}` markers means one single-entry atom per entry.
 
 If a level's markers appear within a parent, those markers must cover all contents at that level. Marked and unmarked
 siblings cannot be mixed.
@@ -198,12 +198,31 @@ Multi-entry and empty atoms are permitted:
 ten(abc): [{123 456}] [({})]
 ```
 
-Empty structure remains distinguishable:
+### Empty structure and semantic validity
+
+A zero-entry division unit exists only when its own markers are written. Omitting the next level inside a zero-entry
+parent means that the parent has zero children at that level; it does not create an implicit empty child. Each empty
+unit is independent, so multiple empty units at any level remain distinguishable:
 
 ```text
-ten(abc): [] []      -- Two empty partitions, each with its implicit empty segment.
-ten(abc): [() ()]    -- One partition containing two empty segments.
+ten(abc):             -- Zero partitions.
+ten(abc): []          -- One empty partition containing zero segments.
+ten(abc): [] []       -- Two empty partitions, each containing zero segments.
+ten(abc): [()]        -- One partition containing one empty segment and zero atoms.
+ten(abc): [() ()]     -- One partition containing two empty segments.
+ten(abc): [({})]      -- One partition containing one segment containing one empty atom.
+ten(abc): [({} {})]   -- One partition containing one segment containing two empty atoms.
 ```
+
+This is a property of the `.iristest` marker grammar, not a relaxation of the Iris specification. The grammar can
+describe a structurally well-formed hierarchy that the active Iris specification or public API rejects semantically.
+Under Iris v0.7, for example, a division must have at least one partition and every partition must have at least one
+segment. Consequently, `ten(abc):` and `ten(abc): []` are expressible by the test syntax but are not valid v0.7 Iris
+divisions. The canonical v0.7 empty division is written fully explicitly as `ten(abc): [()]`.
+
+Levels must remain properly nested even when units are empty. `[{}]` is syntactically invalid because it places an atom
+directly inside an empty partition, skipping the segment level; write `[({})]` instead. Semantic validation happens
+after this syntactic hierarchy validation.
 
 Within any array literal, markers describe structure only. Entries remain in their written dense order.
 
