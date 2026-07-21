@@ -1,5 +1,5 @@
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
 -- 05: Sort keys, key-run segmentation, reverse, shuffle,
@@ -9,378 +9,378 @@ settings: count_dtype=int64 value_dtype=float64
 
 -- Basic ascending sort by coord a; distinct keys give per-atom tie segments.
 <!a
-transformer_error_all
+transformer
 ten(abc): 311 122 233
 =
 
 -- Negated key: domain negation makes the sort effectively descending (keys 1..9).
 <!a'
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Sort by the third coord.
 <!c
-transformer_error_all
+transformer
 ten(abc): 312 121 233
 =
 
 -- Sort by an alternate-system coord: q = (a+b) mod 10; includes one key tie.
 <!q
-transformer_error_all
+transformer
 ten(abc): 191 812 555
 =
 
 -- Grouped key expression evaluated against the completed subject; mod-10 wrap reorders.
 <!{a+b}
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- The key's internal reorder is discarded: dense values recontextualize positionally.
 <!{@b}
-transformer_error_all
+transformer
 ten(abc): 111 132 121
 =
 
 -- Infinite keys are valid (unlike nan): all tie, stable identity.
 <!{1/0}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Stability: equal keys preserve pre-existing order and form one tie segment.
 <!a
-transformer_error_all
+transformer
 ten(abc): 211 112 121
 =
 
 -- Second sort refines the first sort's tie segments: overall (a, b) order.
 <!a!b
-transformer_error_all
+transformer
 ten(abc): 231 222 131 111
 =
 
 -- Backslash preserves the running tie segmentation; @ reverses within each tie segment.
 <!b\@
-transformer_error_all
+transformer
 ten(abc): 131 121 232 222
 =
 
 -- Double backslash resets segmentation; @ then reverses the whole partition.
 <!b\\@
-transformer_error_all
+transformer
 ten(abc): 131 121 232 222
 =
 
 -- Sorting moves whole multi-entry atoms; keys are uniform within each atom.
 <!a
-transformer_error_all
+transformer
 ten(abc): {211 222} {111 122}
 =
 
 -- Nonuniform key inside an atom: atom-level representative read fails under error.
 <!a
-transformer_error_all
+transformer
 ten(abc): {111 222} {001 002}
 =
 
 -- Same source under allow: the first entry of each atom supplies the key.
 <!a
-transformer_allow_all
+transformer: allow_all
 ten(abc): {111 222} {001 002}
 =
 
 -- A sort key may not contain an empty atom.
 <!a
-transformer_error_all
+transformer
 ten(abc): {} {111}
 =
 
 -- A vector-valued key is invalid.
 <!I
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Generator virtual input is all nan; a nan sort key is an unconditional error.
 ten<!a
-generator_error_all
+generator
 call: length=3
 =
 
 -- Sorting is provenance-preserving: a valid permuter.
 <!a
-permuter_error_all
+permuter
 ten(abc): 311 122 233
 =
 
 -- Key-run segmentation: reset, then segment into equal-key runs without reordering.
 <#!a
-transformer_error_all
+transformer
 ten(abc): 112 123 231 232 111
 =
 
 -- The key-run reset erases prior boundaries: one run spans the old segment edge.
 <#!a
-transformer_error_all
+transformer
 ten(abc): (111 222)(222 333)
 =
 
 -- Reverse the default one-entry atoms.
 <@
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Reverse acts independently within each segment.
 <@
-transformer_error_all
+transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- Reverse moves whole multi-entry atoms.
 <@
-transformer_error_all
+transformer
 ten(abc): {111 222} {333}
 =
 
 -- Reverse preserves existing empty segments.
 <@
-transformer_error_all
+transformer
 ten(abc): [() ()]
 =
 
 -- Shuffle within one-atom segments is forced to the identity.
 <~
-permuter_error_all
+permuter
 ten(abc): (111)(222)
 =
 
 -- Shuffle with an explicit call-site identity; still forced to the identity.
 <~:;1:
-permuter_error_all
+permuter
 ten(abc): (111)(222)
 =
 
 -- Two-atom shuffle: both orders are acceptable alternatives.
 <~
-permuter_error_all
+permuter
 ten(abc): 111 222
 =
 
 -- Blocking into consecutive pairs redefines segmentation.
 <#2
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Blocks, then per-segment reverse: backslash keeps the block segmentation.
 <#2\@
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Double backslash resets the block segmentation before the reverse.
 <#2\\@
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- #/n divides the partition atom count: 6/2 gives blocks of 3.
 <#/2
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444 555 666
 =
 
 -- Striding: atoms[0::2] then atoms[1::2].
 <$2
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444 555 666
 =
 
 -- Striding moves whole ragged atoms.
 <$2
-transformer_error_all
+transformer
 ten(abc): {111 222} {333} {444 555} {666}
 =
 
 -- $/n: stride with k = 6/2 = 3.
 <$/2
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444 555 666
 =
 
 -- Partition atom count not divisible by n.
 <#3
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Block size must be positive.
 <#0
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- Block size must be an exact integer.
 <#1/2
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- A dynamic block size of zero fails at runtime.
 <#{b}
-transformer_error_all
+transformer
 ten(abc): 101 101
 =
 
 -- Dynamic block size read at partition level from a uniform coord.
 <#{a}
-transformer_error_all
+transformer
 ten(abc): 211 222 233 244
 =
 
 -- Computed block size: count atoms, then halve.
 <#{C\H}
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Wrap-name tokenization beats coord parsing: the block size is sten's a digit (2).
 <#sten<a>
-transformer_error_all
+transformer
 ten(abc): 032 032 032 032
 =
 
 -- Block reverse: form pairs, reverse the block order.
 <#@2
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Stride-block reverse: form strided blocks, reverse their order.
 <$@2
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444 555 666
 =
 
 -- Block shuffle of two pair-blocks: both block orders acceptable.
 <#~2
-permuter_error_all
+permuter
 ten(abc): 111 222 333 444
 =
 
 -- Block shuffle with an explicit identity row.
 <#~:;1:2
-permuter_error_all
+permuter
 ten(abc): 111 222 333 444
 =
 
 -- Stride-block shuffle: both strided-block orders acceptable.
 <$~2
-permuter_error_all
+permuter
 ten(abc): 111 222 333 444
 =
 
 -- Rotate left by one atom.
 <^1
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Odd prime chain reverses the rotation direction.
 <^1'
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Prime on a fraction rotation amount reverses direction: right by N/4.
 <^1/4'
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Adjacent digits form one integer literal: rotate by 34 mod 3.
 <^34
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Fraction rotation amount: half the atom count.
 <^1/2
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Decimal spelling of the same ratio.
 <^.5
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Fraction rotation uses exact N*m/n arithmetic: 9*2/6 = 3 exactly.
 <^2/6
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444 555 666 777 888 999
 =
 
 -- Grouped literal is a nonliteral primary: partition-read and interpreted as a ratio.
 <^{1/4}
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- A dynamic ratio outside [-1, 1] wraps repeatedly: 1.5*4 mod 4.
 <^{3/2}
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Integer amount reduced modulo the atom count: 5 mod 3.
 <^5
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Rotation of a single atom is the identity for any integer amount.
 <^5
-transformer_error_all
+transformer
 ten(abc): 222
 =
 
 -- Rotation by zero is the identity.
 <^0
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Rotation moves whole ragged atoms.
 <^1
-transformer_error_all
+transformer
 ten(abc): {111 222} {333}
 =
 
 -- Rotation ignores segment boundaries and resets segmentation.
 <^2
-transformer_error_all
+transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- Per-segment rotation via the promoting grouping.
 <(^1)
-transformer_error_all
+transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- An empty partition is unchanged by rotation.
 <^1
-transformer_error_all
+transformer
 ten(abc): [] [111 222]
 =
 
 -- Rotate by 3, then scale by 4 (two literals need the chain operator).
 <^3\4
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =

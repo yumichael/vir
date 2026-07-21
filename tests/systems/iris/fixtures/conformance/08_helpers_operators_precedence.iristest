@@ -1,5 +1,5 @@
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
 -- 08: Binary operators, precedence, implicit-input reference,
@@ -9,330 +9,330 @@ settings: count_dtype=int64 value_dtype=float64
 
 -- Scalar + scalar, broadcast at output: (a+b) mod 10.
 <a+b
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Omitted left operand directly under the root wrap is the implicit input.
 <+3
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Omitted right operand inside a grouping: a plus the input vector.
 <{a+}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- A binary operator may omit at most one operand.
 <+
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Vector + vector, entrywise: D(x) + x.
 <D+I
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Subtraction mod 10.
 <a-b
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Multiplication mod 10.
 <a*b
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Elementwise minimum.
 <a&b
-transformer_error_all
+transformer
 ten(abc): 192 456
 =
 
 -- Elementwise maximum.
 <a|b
-transformer_error_all
+transformer
 ten(abc): 192 456
 =
 
 -- & binds tighter than |: max(a, min(b, c)).
 <a|b&c
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- * binds tighter than +.
 <a+b*c
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Grouping overrides precedence.
 <{a+b}*c
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Backslash binds tighter than binary operators: D(a) + D(b).
 <a\D+b\D
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Double backslash binds looser: D(a+b).
 <a+b\\D
-transformer_error_all
+transformer
 ten(abc): 133 456
 =
 
 -- ** is unbound in the Test domain.
 <a**b
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- % is unbound in the Test domain.
 <a%b
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- // is unbound in the Test domain.
 <a//b
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- ./ is unbound in the Test domain.
 <a./b
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Scalar operand broadcasts against the vector operand.
 <a+I
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Both operands branch from the same incoming input; the right one reverses first.
 <a+{@b}
-transformer_error_all
+transformer
 ten(abc): 193 476
 =
 
 -- Helper value frozen at definition, then used in the main expression.
 <{.x=a,.x+b}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Frozen helper is positional: the reverse does not reorder the earlier ramp.
 <{.x=K,@\.x}
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- A scalar helper reference uses the lineage at its reference site.
 <{.x=a,.xb}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Helper value scaled by a literal.
 <{.x=5,.x3}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Empty definition freezes the implicit input as a vector helper.
 <{.v=,.vb}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Capturing the ancestor input to combine it with a transformed stage: x + 2x.
 <{.v=,D\{.v+}}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- The top-level root-wrap body counts as a grouping slot for helper definitions.
 <.x=5,.xD
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Helper self-reference is invalid.
 <{.x=.x,.x}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Redefinition within one grouping is invalid.
 <{.x=1,.x=2,.x}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Shadowing a parent-scope helper is allowed.
 <{.x=1,{.x=2,.x}}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Referencing an undefined helper is invalid.
 <.x
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Multi-letter helper names do not exist.
 <{.ab=1,.ab}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Helper defined and used inside a piecewise slot.
 <[.x=5,.x;2;]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Helper scope is per slot: the second slot cannot see the first slot's helper.
 <[.x=1,.x;1/2;.x]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- The same name may be defined independently in each slot.
 <[.x=1,.x;1/2;.x=2,.x]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Implicit-subject helper function applied once.
 <{.F=D,.F}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Helper function reevaluated at each call site: D twice.
 <{.F=D,.F.F}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- A digit after a helper-function call is an ordinary scaling literal.
 <{.F=D,.F3}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Dotted capitals and built-in capitals are distinct: .D is Y, then built-in D.
 <{.D=Y,.DD}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- A helper-function body may reference an earlier helper function.
 <{.F=D,.G=.F.F,.G}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- An omitted operand is not allowed directly in a helper-definition body.
 <{.F=+1,.F}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Grouping inside the body restores the omitted-operand permission.
 <{.F={+1},.F}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Explicit-subject helper function applied to a coord.
 <{.x.F=.xD,a.F}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Implicit-subject helper with a semantic-option parameter.
 <{.F:.o=2:=T:.o:,.F:7:}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Helper semantic option using its declared default.
 <{.x.F:.o=3:=.xT:.o:,a.F}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Caller-supplied option value overrides the default.
 <{.x.F:.o=3:=.xT:.o:,a.F:5:}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Helper option defaults evaluate in the call site's ambient context.
 <{.x.F:.o=b:=.xT:.o:,a.F}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- An option name may not collide with the subject parameter.
 <{.x.F:.x=1:=.x,a.F}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Custom binary operator; dotted token invokes the helper.
 <{.l.+.r=.l|.r,a.+b}
-transformer_error_all
+transformer
 ten(abc): 192 456
 =
 
 -- Dotted operator inherits the precedence of its undotted symbol.
 <{.l.+.r=.l&.r,a.+b*c}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Helper-function body reads the call site's ambient segmentation.
 <{.F=@,!b\.F}
-transformer_error_all
+transformer
 ten(abc): 131 121 232 222
 =
 
 -- Juxtaposition equals the chain: (x!a).B without the recommended backslash.
 <{.B=D,!a.B}
-transformer_error_all
+transformer
 ten(abc): 311 122
 =
 
 -- Declared level parameter substituted into the body's sampling slot.
 <{.x.F:;;.s:=.xI:;;.s:,.F:;;1:}
-transformer_error_all
+transformer
 ten(abc): {111 222} {333 444}
 =
 
 -- Declared sampling and extent parameters forwarded into an aggregator call.
 <{.x.F:;;.s=1,.e=3:=.xP:;;.s,.e:,.F:;;0,2:}
-transformer_error_all
+transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- A helper without declared level parameters rejects a third-row call.
 <{.F=D,.F:;;1:}
-transformer_error_all
+transformer
 ten(abc): 123
 =

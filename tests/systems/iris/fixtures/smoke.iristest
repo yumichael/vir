@@ -1,23 +1,23 @@
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- The simplest value-preserving transformer.
 <I
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 ten(abc): 123 456 789
 
 -- Reverse the default one-entry atoms in the default segment.
 <@
-permuter_error_all
+permuter
 ten(abc): 123 456 789
 =
 indices: 2 1 0
 
 -- K counts sampling units from zero and broadcasts its scalar result.
 ten<K
-generator_error_all
+generator
 call: length=3
 =
 ten(abc): 000 111 222

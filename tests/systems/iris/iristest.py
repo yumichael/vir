@@ -26,6 +26,18 @@ _SETTING_NAMES = frozenset(
     )
 )
 _POLICY_NAMES = frozenset(("allow", "warn", "error"))
+_POLICY_SETTING_NAMES = frozenset(
+    (
+        "inexact_index_policy",
+        "representative_read_policy",
+        "nan_output_policy",
+    )
+)
+_SETTING_PRESETS = {
+    "allow_all": "allow",
+    "warn_all": "warn",
+    "error_all": "error",
+}
 _COUNT_DTYPE_NAMES = frozenset(("int32", "int64"))
 _VALUE_DTYPE_NAMES = frozenset(("float32", "float64"))
 _TOKEN_RE = re.compile(r"\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
@@ -34,32 +46,9 @@ _ERROR_RE = re.compile(r"^(compile|runtime)_error:\s*([A-Z][A-Z0-9_]*)$")
 
 
 @dataclass(frozen=True, slots=True)
-class CompileProfile:
-    kind: CompileKind
-    settings: tuple[tuple[str, str], ...]
-
-
-def _profile(kind: CompileKind, policy: str) -> CompileProfile:
-    settings = [
-        ("inexact_index_policy", policy),
-        ("representative_read_policy", policy),
-    ]
-    if kind is not CompileKind.PERMUTER:
-        settings.append(("nan_output_policy", policy))
-    return CompileProfile(kind, tuple(settings))
-
-
-COMPILE_PROFILES = {
-    kind.value: CompileProfile(kind, ())
-    for kind in (CompileKind.GENERATOR, CompileKind.TRANSFORMER, CompileKind.PERMUTER)
-}
-COMPILE_PROFILES.update(
-    {
-        f"{kind.value}_{policy}_all": _profile(kind, policy)
-        for kind in (CompileKind.GENERATOR, CompileKind.TRANSFORMER, CompileKind.PERMUTER)
-        for policy in ("allow", "warn", "error")
-    }
-)
+class SettingsClause:
+    preset: str | None = None
+    assignments: tuple[tuple[str, str], ...] = ()
 
 
 class IrisTestSyntaxError(ValueError):
@@ -100,6 +89,10 @@ class IrisTestCase:
     @property
     def pytest_id(self) -> str:
         return f"{self.path.stem}:{self.line_number}"
+
+    @property
+    def is_complete(self) -> bool:
+        return bool(self.expected)
 
     @property
     def settings_dict(self) -> dict[str, str]:
@@ -249,7 +242,27 @@ def _parse_assignments(text: str, *, path: Path, line_number: int) -> dict[str, 
     return assignments
 
 
-def _parse_preamble(lines: list[_Line], path: Path) -> dict[str, str]:
+def _parse_settings_clause(text: str, *, path: Path, line_number: int) -> SettingsClause:
+    preset = None
+    assignments: dict[str, str] = {}
+    for token in text.split():
+        if token in _SETTING_PRESETS:
+            if preset is not None:
+                raise IrisTestSyntaxError(f"{path}:{line_number}: a settings clause accepts at most one preset")
+            preset = token
+            continue
+        if token.count("=") != 1:
+            raise IrisTestSyntaxError(f"{path}:{line_number}: expected a settings preset or name=value, got {token!r}")
+        name, value = token.split("=", 1)
+        if not name or not value:
+            raise IrisTestSyntaxError(f"{path}:{line_number}: expected name=value, got {token!r}")
+        if name in assignments:
+            raise IrisTestSyntaxError(f"{path}:{line_number}: duplicate setting {name!r}")
+        assignments[name] = value
+    return SettingsClause(preset, tuple(assignments.items()))
+
+
+def _parse_preamble(lines: list[_Line], path: Path) -> SettingsClause:
     directives: dict[str, _Line] = {}
     for line in lines:
         name, separator, value = line.text.partition(":")
@@ -272,12 +285,12 @@ def _parse_preamble(lines: list[_Line], path: Path) -> dict[str, str]:
             f"{path}:{directives['iristest'].number}: unsupported iristest version {directives['iristest'].text!r}"
         )
     if "settings" not in directives:
-        return {}
+        return SettingsClause()
     if not directives["settings"].text:
         raise IrisTestSyntaxError(
             f"{path}:{directives['settings'].number}: omit the settings directive when it has no assignments"
         )
-    return _parse_assignments(
+    return _parse_settings_clause(
         directives["settings"].text,
         path=path,
         line_number=directives["settings"].number,
@@ -285,34 +298,40 @@ def _parse_preamble(lines: list[_Line], path: Path) -> dict[str, str]:
 
 
 def _resolve_settings(
-    file_settings: dict[str, str],
-    profile: CompileProfile,
-    overrides: dict[str, str],
+    file_settings: SettingsClause,
+    kind: CompileKind,
+    case_settings: SettingsClause,
     *,
     path: Path,
     line_number: int,
 ) -> dict[str, str]:
-    settings = dict(file_settings)
-    settings.update(profile.settings)
-    settings.update(overrides)
-
-    unknown = set(settings) - _SETTING_NAMES
-    if unknown:
-        raise IrisTestSyntaxError(f"{path}:{line_number}: unknown compile settings: {', '.join(sorted(unknown))}")
-
-    required = {
+    applicable = {
         "count_dtype",
         "value_dtype",
         "inexact_index_policy",
         "representative_read_policy",
     }
-    if profile.kind is CompileKind.PERMUTER:
-        if "nan_output_policy" in settings:
-            raise IrisTestSyntaxError(f"{path}:{line_number}: nan_output_policy does not apply to permuters")
-    else:
-        required.add("nan_output_policy")
+    if kind is not CompileKind.PERMUTER:
+        applicable.add("nan_output_policy")
 
-    missing = required - settings.keys()
+    settings: dict[str, str] = {}
+    for clause, ignore_inapplicable in ((file_settings, True), (case_settings, False)):
+        if clause.preset is not None:
+            policy = _SETTING_PRESETS[clause.preset]
+            settings.update(dict.fromkeys(_POLICY_SETTING_NAMES & applicable, policy))
+
+        assignments = dict(clause.assignments)
+        unknown = set(assignments) - _SETTING_NAMES
+        if unknown:
+            raise IrisTestSyntaxError(f"{path}:{line_number}: unknown compile settings: {', '.join(sorted(unknown))}")
+        inapplicable = set(assignments) - applicable
+        if inapplicable and not ignore_inapplicable:
+            raise IrisTestSyntaxError(
+                f"{path}:{line_number}: settings do not apply to {kind.value}: {', '.join(sorted(inapplicable))}"
+            )
+        settings.update((name, value) for name, value in assignments.items() if name in applicable)
+
+    missing = applicable - settings.keys()
     if missing:
         raise IrisTestSyntaxError(f"{path}:{line_number}: missing compile settings: {', '.join(sorted(missing))}")
     if settings["count_dtype"] not in _COUNT_DTYPE_NAMES:
@@ -452,49 +471,46 @@ def _parse_expected_result(
     return ExpectedVector(_parse_vector_array(line, settings, path))
 
 
-def _parse_case(lines: list[_Line], file_settings: dict[str, str], path: Path) -> IrisTestCase:
+def _parse_case(lines: list[_Line], file_settings: SettingsClause, path: Path) -> IrisTestCase:
     equals_positions = [i for i, line in enumerate(lines) if line.text == "="]
     if len(equals_positions) != 1:
         raise IrisTestSyntaxError(f"{path}:{lines[0].number}: case requires exactly one = line")
     equals_position = equals_positions[0]
     before = lines[:equals_position]
     after = lines[equals_position + 1 :]
-    if not after:
-        raise IrisTestSyntaxError(f"{path}:{lines[equals_position].number}: case requires an expected result")
 
     if len(before) < 2:
-        raise IrisTestSyntaxError(f"{path}:{lines[0].number}: case requires Iris source and compile profile")
+        raise IrisTestSyntaxError(f"{path}:{lines[0].number}: case requires Iris source and compile mode")
 
     source_line = before.pop(0)
-    profile_line = before.pop(0)
-    profile_name, separator, override_text = profile_line.text.partition(":")
-    profile_name = profile_name.strip()
-    if profile_name not in COMPILE_PROFILES:
-        raise IrisTestSyntaxError(f"{path}:{profile_line.number}: unknown compile profile {profile_name!r}")
-    if separator and not override_text.strip():
-        raise IrisTestSyntaxError(
-            f"{path}:{profile_line.number}: omit the profile colon when it has no setting assignments"
-        )
-    profile = COMPILE_PROFILES[profile_name]
-    overrides = _parse_assignments(override_text.strip(), path=path, line_number=profile_line.number)
+    mode_line = before.pop(0)
+    mode_name, separator, settings_text = mode_line.text.partition(":")
+    mode_name = mode_name.strip()
+    try:
+        kind = CompileKind(mode_name)
+    except ValueError as error:
+        raise IrisTestSyntaxError(f"{path}:{mode_line.number}: unknown compile mode {mode_name!r}") from error
+    if separator and not settings_text.strip():
+        raise IrisTestSyntaxError(f"{path}:{mode_line.number}: omit the mode colon when it has no settings")
+    case_settings = _parse_settings_clause(settings_text.strip(), path=path, line_number=mode_line.number)
     settings = _resolve_settings(
         file_settings,
-        profile,
-        overrides,
+        kind,
+        case_settings,
         path=path,
-        line_number=profile_line.number,
+        line_number=mode_line.number,
     )
 
     call_text = None
-    call_line_number = profile_line.number
+    call_line_number = mode_line.number
     if before and before[0].text.startswith("call:"):
         call_line = before.pop(0)
         call_text = call_line.text.removeprefix("call:").strip()
         call_line_number = call_line.number
-    call = _parse_call(call_text, profile.kind, path=path, line_number=call_line_number)
+    call = _parse_call(call_text, kind, path=path, line_number=call_line_number)
 
     input_array = None
-    if profile.kind is CompileKind.GENERATOR:
+    if kind is CompileKind.GENERATOR:
         if before:
             raise IrisTestSyntaxError(f"{path}:{before[0].number}: generators do not accept an input array")
     else:
@@ -502,11 +518,11 @@ def _parse_case(lines: list[_Line], file_settings: dict[str, str], path: Path) -
             raise IrisTestSyntaxError(f"{path}:{source_line.number}: transformer or permuter requires one input array")
         input_array = _parse_vector_array(before[0], settings, path)
 
-    expected = tuple(_parse_expected_result(line, profile.kind, settings, path) for line in after)
+    expected = tuple(_parse_expected_result(line, kind, settings, path) for line in after)
 
     return IrisTestCase(
         source=source_line.text,
-        kind=profile.kind,
+        kind=kind,
         settings=tuple(sorted(settings.items())),
         call=tuple(sorted(call.items())),
         input_array=input_array,
@@ -570,6 +586,9 @@ def _assert_permutation_matches(
 
 
 def run_iristest_case(case: IrisTestCase) -> None:
+    if not case.is_complete:
+        raise ValueError(f"{case.path}:{case.line_number}: cannot run a case without expected results")
+
     settings = case.settings_dict
     compile_kwargs = {
         "count_dtype": settings["count_dtype"],

@@ -1,5 +1,5 @@
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
 -- 10: Multi-feature interactions and realistic combined
@@ -9,210 +9,210 @@ settings: count_dtype=int64 value_dtype=float64
 
 -- Sort, then reverse only the second half of the sorted order.
 <!a\[;1/2;@]
-transformer_error_all
+transformer
 ten(abc): 311 122 233 444
 =
 
 -- A frozen helper referenced inside a slot selects by position, not reevaluation.
 <{.x=K,[;1/2;.x]}
-transformer_error_all
+transformer
 ten(abc): 123 456 654 321
 =
 
 -- Reordering before a frozen-key sort: keys stay attached to positions, not atoms.
 <{.x=b,@\!{.x}}
-transformer_error_all
+transformer
 ten(abc): 121 111 132
 =
 
 -- Pair atoms into blocks, then sort the blocks by their representative key.
 <#2[(!a)]
-transformer_error_all
+transformer
 ten(abc): 311 322 111 122
 =
 
 -- Sort, pair the sorted atoms, then swap the pairs.
 <!a\#2[(@)]
-transformer_error_all
+transformer
 ten(abc): 311 122 233 444
 =
 
 -- Update a coord, then sort by its new value.
 <{a_=b}!a
-transformer_error_all
+transformer
 ten(abc): 121 212 303
 =
 
 -- Sort inside sten: ordering follows the converted digits, then maps back.
 <sten<!a>
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- The same closed-wrap sort is provenance-preserving: a valid permuter.
 <sten<!a>
-permuter_error_all
+permuter
 ten(abc): 123 456
 =
 
 -- Cross-system updater on a cross-space input: set q inside sten's pqr.
 <{q_=5}
-transformer_error_all
+transformer
 sten(abc): 861
 =
 
 -- Piecewise slots evaluated in different vector spaces, recombined in ten.
 <[sten<D>;1/2;D]
-transformer_error_all
+transformer
 ten(abc): 123 456 654 321
 =
 
 -- Generator: construct a ramp coord, then stride the atoms.
 ten<{a=K,b=0,c=0}$2
-generator_error_all
+generator
 call: length=4
 =
 
 -- Generator: piecewise negation of the second half of a constructed ramp.
 ten<{a=K,b=K,c=K}[;1/2;Y]
-generator_error_all
+generator
 call: length=4
 =
 
 -- Generator: construct, then sort by the negated-ramp coord.
 ten<{a=K,b=K',c=0}!b
-generator_error_all
+generator
 call: length=4
 =
 
 -- Generator: constructor directly in a sten root.
 sten<{a=K,b=0,c=0}
-generator_error_all
+generator
 call: length=3
 =
 
 -- Generator: construct, block into pairs, swap the blocks.
 ten<{a=K,b=0,c=0}#2[(@)]
-generator_error_all
+generator
 call: length=4
 =
 
 -- Different sort keys applied to the two halves.
 <[!a;1/2;!b]
-transformer_error_all
+transformer
 ten(abc): 211 111 342 231
 =
 
 -- Sort within segments, then reverse the segment order.
 <(!a)\[(@)]
-transformer_error_all
+transformer
 ten(abc): (212 101)(444 333)
 =
 
 -- Block into pairs, then rotate within each pair-segment.
 <#2\(^1)
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Reverse within segments, then reverse segment order, as a permuter.
 <(@)\[(@)]
-permuter_error_all
+permuter
 ten(abc): (111 222)(333)
 =
 
 -- A structural pipeline permuter: sort, reset, pair-swap, rotate.
 <!a\\#2[(@)]\\^1
-permuter_error_all
+permuter
 ten(abc): 311 122 233 444
 =
 
 -- Per-segment entry sums via an aggregator inside the atomizing grouping.
 <[(P:;;0,1:)]
-transformer_error_all
+transformer
 ten(abc): (111 234)(555)
 =
 
 -- Explicit representative collapse of each segment to its first entry.
 <[(I:;;1:)]
-transformer_error_all
+transformer
 ten(abc): (111 222)(333)
 =
 
 -- Sort ragged atoms by an aggregate key: entrywise M summed per atom.
 <!{M\P:;;0,1:}
-transformer_error_all
+transformer
 ten(abc): {111 222} {001 001}
 =
 
 -- Aggregator extent follows piecewise child partitions: C counts per slot.
 <[C;1/2;C]
-transformer_error_all
+transformer
 ten(abc): 123 456 654 321
 =
 
 -- Function results combined through the min/max operator ladder.
 <A|D&Y
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- An aggregate expression inside a semantic option: translate by the atom count.
 <T:{C}:
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Root-level helper feeding a computed dynamic block size.
 <.x=C,#{.xH}
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- The recommended sort-then-helper-function chain: (x!a) then .B applied.
 <{.B=D,!a\.B}
-transformer_error_all
+transformer
 ten(abc): 311 122
 =
 
 -- Sort with ties, then reverse within the tie segments, as a permuter.
 <!a\@
-permuter_error_all
+permuter
 ten(abc): 211 112 121
 =
 
 -- Updater target fed by a cross-system read of the original snapshot.
 <{a_=q}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Multi-partition permuter: indices stay global original dense positions.
 <@
-permuter_error_all
+permuter
 ten(abc): [111 222] [333 444 555]
 =
 
 -- Both operands are the same deterministic ramp: their entrywise sum.
 <K+K
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Full overwrite through updater versions: every coord becomes the atom index.
 <{a_=K,b_=a_,c_=a_}
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Per-partition marker independence: each partition computes its own boundary.
 <[@;{a};]
-transformer_error_all
+transformer
 ten(abc): [011 022] [133 144]
 =
 
 -- Sort, reset segmentation, then reverse the first half and double the second.
 <!a\\[@;1/2;D]
-transformer_error_all
+transformer
 ten(abc): 311 122 233 444
 =

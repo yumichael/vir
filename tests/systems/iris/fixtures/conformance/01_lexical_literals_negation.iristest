@@ -1,5 +1,5 @@
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
 -- 01: Lexical rules, number-literal forms, postfix negation,
@@ -9,180 +9,180 @@ settings: count_dtype=int64 value_dtype=float64
 
 -- Value literal replaces every entry.
 <5
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Odd prime chain invokes the domain negation binding: (10-3) mod 10.
 <3'
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Even prime chain is identity.
 <3''
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Negation after a coord extractor.
 <a'
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Negation after a grouped expression.
 <{a}'
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Negation after a function result (componentwise over the vector).
 <D'
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Prime attaches after the complete function token group, including its options.
 <T:3:'
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Scaling literal: a number with an application predecessor scales the running value.
 <a3
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Negate the coord, then scale the negated value.
 <a'5
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Function result scaled by a literal.
 <D2
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Backslash keeps the same term, so the literal is a scaling literal.
 <a\5
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Double backslash starts a new unit expression, so the literal is a value literal.
 <a\\5
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- A value literal may be followed by application components; K ignores the current values.
 <5K
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Binary right operand is its own term: value literal 5 scaled by 2.
 <a+5\2
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Bare-decimal literal (no leading zero) as a value, scaled to an integer.
 <.5\2
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Leading-zero decimal spelling of the same value.
 <0.5\2
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Fraction literal is one numeric primary; scaled by 4.
 <1/2\4
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- A literal starting a grouping's body is a value literal (no application predecessor inside).
 <{5}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- The nested grouping starts its own term even after a backslash.
 <a\{5}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Scaling preserves division: input segmentation must survive.
 <I2
-transformer_error_all
+transformer
 ten(abc): (111 222)(333)
 =
 
 -- Whitespace is stripped before parsing; same as <a+b.
 < a  +  b
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Whitespace inside a numeral is stripped too: this is rotation by 34, not 3 then 4.
 <^3 4
-transformer_error_all
+transformer
 ten(abc): 123 456 789 987 654
 =
 
 -- Nontrapping fraction division: 1/0 is +infinity, then collapsed by the min operator.
 <1/0&5
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- A chain operator requires a nonempty component on each side.
 <\D
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Trailing dot is not a valid literal.
 <5.
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Decimal operand inside a fraction is invalid; the cluster is rejected whole.
 <1/2.5
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Malformed numeric cluster.
 <1.2.3
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Bare slashes do not chain fractions.
 <1/2/3
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Decimal numerator inside a fraction is invalid.
 <1.5/2
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Prime may not appear on an assignment target.
 <{a'=1}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =

@@ -1,5 +1,5 @@
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
 -- 07: Resequencing: point indices, complements, slices,
@@ -9,252 +9,252 @@ settings: count_dtype=int64 value_dtype=float64
 
 -- Explicit reverse by point indices.
 <[2,1,0]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- A three-cycle.
 <[1,2,0]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- A fraction point index: 1/3 of three atoms is atom 1.
 <[1/3,0,2]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Decimal ratio point mixed with a slice: .5 of four atoms is atom 2.
 <[.5,:.5,3]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Repetition is permitted for a transformer when entry count is preserved.
 <[0,0,0]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- The same source as a permuter fails the provenance bijection.
 <[0,0,0]
-permuter_error_all
+permuter
 ten(abc): 123 456 789
 =
 
 -- Provenance tracks occurrences, not values: swapping equal values still permutes.
 <[1,0]
-permuter_error_all
+permuter
 ten(abc): 111 111
 =
 
 -- Selecting one atom from three loses entries: entry count must be preserved.
 <[1,]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Single-element resequence needs the trailing comma; identity on one atom.
 <[0,]
-transformer_error_all
+transformer
 ten(abc): 111
 =
 
 -- One multi-entry atom: selecting it preserves all three entries.
 <[0,]
-transformer_error_all
+transformer
 ten(abc): {111 222 333}
 =
 
 -- Swapping ragged atoms is still an entry-occurrence bijection.
 <[1,0]
-permuter_error_all
+permuter
 ten(abc): {111 222} {333}
 =
 
 -- Complement point 1' is the last atom; slice 0:1' is everything before it.
 <[1',0:1']
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Rotate left by one via slices.
 <[1:,:1]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Fractional endpoints splitting at the midpoint: identity.
 <[:1/2,1/2:]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Swap the halves.
 <[1/2:,:1/2]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Decimal endpoint spelling of the same swap.
 <[.5:,:.5]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Slice endpoints clamp to [0, N]; the second slice is empty.
 <[:9,9:]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- start >= stop selects no atoms; the remaining slice restores the count.
 <[2:1,:]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Complement is N - compute(q*N), not compute((1-q)*N): 3 - 2 = 1, not 2.
 <[1/2':,:1/2']
-transformer_error_all: inexact_index_policy=allow
+transformer: inexact_index_policy=allow
 ten(abc): 123 456 789
 =
 
 -- Point indices are never clamped; 3 is out of range.
 <[3,0,1]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- 0' equals N, which is out of range as a point index.
 <[0',1,2]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Dynamic point index: a uniform coord read as a ratio of the atom count.
 <[{a},1:]
-transformer_error_all
+transformer
 ten(abc): 012 034 056
 =
 
 -- Dynamic slice endpoints from a grouped ratio literal: swap the halves.
 <[{1/2}:,:{1/2}]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Random index with replacement in one-atom partitions is forced to 0.
 <[*,]
-transformer_error_all
+transformer
 ten(abc): [111] [222]
 =
 
 -- Complementary pool excludes the explicit 0, forcing the identity.
 <[0,+]
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- Complementary pool excludes the explicit 1, forcing the swap.
 <[1,+]
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- Slice-selected indices also constrain the pool: the + is forced to 0.
 <[1:,+]
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 
 -- Two + draws: a random permutation with two acceptable results.
 <[+,+]
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- * does not constrain +: all four outcome pairs are acceptable.
 <[*,+]
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- Fixed first index, random remainder: two acceptable index arrays.
 <[1,+,+]
-permuter_error_all
+permuter
 ten(abc): 123 456 789
 =
 
 -- Nonrandom terms already cover the pool; the + draw has nothing left.
 <[0,1,+]
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- (reseq) selects independently within each segment; boundaries preserved.
 <(1,0)
-transformer_error_all
+transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- [(reseq)] selects whole segments as carried atoms.
 <[(1,0)]
-transformer_error_all
+transformer
 ten(abc): (111 222)(333)
 =
 
 -- Reversing ragged segments by resequence, as a permuter: indices plus division.
 <[(@)]
-permuter_error_all
+permuter
 ten(abc): (111 222)(333)
 =
 
 -- Duplicating a segment-atom preserves entry count here; valid as a transformer.
 <[(0,0)]
-transformer_error_all
+transformer
 ten(abc): (111)(222)
 =
 
 -- The same duplication is not a bijection for a permuter.
 <[(0,0)]
-permuter_error_all
+permuter
 ten(abc): (111)(222)
 =
 
 -- A resequence must be wrapped to occupy a piecewise slot.
 <[[1,0];2;]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- A bare resequence cannot be a piecewise slot body.
 <[1,0;2;]
-transformer_error_all
+transformer
 ten(abc): 111 222 333 444
 =
 
 -- Resequence with an explicit call-site identity row; result still forced.
 <[0,+]:;2:
-transformer_error_all
+transformer
 ten(abc): 111 222
 =
 
 -- A point index is invalid in an empty partition.
 <[0,]
-transformer_error_all
+transformer
 ten(abc): [] [111]
 =
 
 -- Slices clamp to nothing on an empty partition: legal, unlike point indices.
 <[:1,1:]
-transformer_error_all
+transformer
 ten(abc): [] [111 222]
 =
 
 -- Helper definitions are not allowed before a resequence body.
 <[.x=1,0,]
-transformer_error_all
+transformer
 ten(abc): 123
 =

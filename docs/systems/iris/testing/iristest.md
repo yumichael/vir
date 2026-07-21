@@ -23,44 +23,47 @@ Comments begin with `--` and continue to the end of the line. They may occupy a 
 
 The file extension is `.iristest`.
 
+Pytest discovers `.iristest` files recursively under `tests/systems/iris/fixtures/`. Collected case IDs contain the
+fixture's relative path and Iris source line.
+
 ## Preamble
 
 The first non-comment block is the preamble:
 
 ```text
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 ```
 
 `iristest` is the fixture-format version. Version 1 requires it to be `1`.
 
-The `settings` directive is optional. When present, it supplies file-wide compilation settings as whitespace-separated
-`name=value` tokens. File-wide settings are intended for stable blanket choices such as the two dtypes, and apply to
-every case in the file. An empty `settings:` directive is invalid; omit the line when there are no file-wide settings.
+The `settings` directive is optional. When present, it supplies a file-wide settings clause containing at most one
+preset and zero or more whitespace-separated `name=value` assignments. File-wide settings are intended for stable
+blanket choices such as policies and dtypes. An empty `settings:` directive is invalid; omit the line when there are
+no file-wide settings.
 
-Omitting the directive does not enable compiler defaults. After file settings, the compilation profile, and per-case
-settings are merged, each case must still resolve every applicable compilation setting explicitly.
+Omitting the directive does not enable compiler defaults. After file and per-case settings are merged, each case must
+still resolve every applicable compilation setting explicitly.
 
-Version 1 deliberately has no stateful mid-file setting sections. A case always names its compilation profile
-immediately beside its source, so a distant section heading cannot silently change its policy settings after
-scrolling out of view. Comments may still be used as visual section headings.
+Version 1 deliberately has no stateful mid-file setting sections. A case always names its compilation mode immediately
+beside its source. Comments may still be used as visual section headings.
 
 ## Test cases
 
 A test case has this order:
 
 1. exactly one line of Iris source;
-2. one compilation-profile line;
+2. one compilation-mode line;
 3. an optional `call:` line;
 4. one input-array line for transformers and permuters;
 5. a line containing only `=`;
-6. one or more alternative expected-result lines.
+6. zero or more alternative expected-result lines.
 
 For example:
 
 ```text
 <I
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 ten(abc): 123 456 789
@@ -74,44 +77,43 @@ Iris source must occupy exactly one physical line. Whitespace within that line r
 being semantically insignificant. The source contains only the program under test; `.iristest` examples do not use
 an environment-selection prelude. The harness supplies the Test-domain context separately.
 
-## Compilation profiles and settings
+## Compilation modes and settings
 
-The compilation-profile line has this syntax:
-
-```text
-profile_name
-profile_name: name=value [name=value ...]
-```
-
-The colon introduces per-case setting assignments. It is required when assignments follow and invalid when the
-profile has no assignments.
-
-The initial built-in profiles are:
+The compilation-mode line has this syntax:
 
 ```text
-generator_allow_all
-generator_warn_all
-generator_error_all
-transformer_allow_all
-transformer_warn_all
-transformer_error_all
-permuter_allow_all
-permuter_warn_all
-permuter_error_all
+mode
+mode: [preset] [name=value ...]
 ```
 
-`allow_all`, `warn_all`, and `error_all` set every policy-valued setting accepted by that compilation mode. They do
-not set dtypes. Generator and transformer profiles set `inexact_index_policy`, `representative_read_policy`, and
-`nan_output_policy`; permuter profiles set the first two.
+`mode` is `generator`, `transformer`, or `permuter`. The colon introduces a per-case settings clause. It is required
+when a preset or assignments follow and invalid when the mode has no local settings.
 
-The unprofiled names `generator`, `transformer`, and `permuter` are also accepted. They contribute no policy settings,
-so the file and case must explicitly provide all applicable settings.
+The settings presets are:
+
+```text
+allow_all
+warn_all
+error_all
+```
+
+Each preset sets every policy-valued setting applicable to the case's compilation mode. It does not set dtypes.
+Generator and transformer cases receive `inexact_index_policy`, `representative_read_policy`, and
+`nan_output_policy`; permuter cases receive the first two.
+
+A settings clause accepts at most one preset. Explicit assignments in the same clause override the preset, regardless
+of token order. For example:
+
+```text
+transformer: error_all inexact_index_policy=allow
+```
 
 Settings resolve in this order, with later values overriding earlier ones:
 
-1. file-wide `settings`;
-2. the named compilation profile;
-3. settings written after the profile's colon.
+1. the file-wide preset;
+2. file-wide assignments;
+3. the per-case preset;
+4. per-case assignments.
 
 After merging, every applicable setting must be present. Version 1 recognizes:
 
@@ -123,7 +125,10 @@ representative_read_policy=allow|warn|error
 nan_output_policy=allow|warn|error
 ```
 
-`nan_output_policy` is required for generators and transformers and rejected for permuters.
+`nan_output_policy` is required for generators and transformers and does not apply to permuters. A recognized
+file-wide setting that does not apply to a case's mode is ignored, allowing one blanket settings clause to serve a
+mixed-mode file. An inapplicable setting written on the case's own mode line is rejected as likely unintended.
+Unknown setting names are always rejected.
 
 ## Runtime call parameters
 
@@ -137,7 +142,7 @@ For a transformer or permuter, the optional `call:` line comes before the input-
 
 ```text
 <I
-transformer_error_all
+transformer
 call: rng_key=123
 ten(abc): 123 456 789
 =
@@ -204,6 +209,11 @@ Within any array literal, markers describe structure only. Entries remain in the
 
 ## Expected results
 
+A case may temporarily end immediately after `=` while its expected results are still being authored. The harness
+parses and collects such a case, and pytest reports it as skipped with a missing-results reason. This keeps incomplete
+cases visible without silently passing them or preventing the rest of the fixture suite from collecting. A case that
+omits the `=` line entirely remains a syntax error.
+
 Generator and transformer results repeat the tagged vector-array syntax:
 
 ```text
@@ -257,25 +267,25 @@ or an error, so adding them requires syntax that associates a set of warnings wi
 
 ```text
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- Identity transformer.
 <I
-transformer_error_all
+transformer
 ten(abc): 123 456 789
 =
 ten(abc): 123 456 789
 
 -- Reverse the default atoms.
 <@
-permuter_error_all
+permuter
 ten(abc): 123 456 789
 =
 indices: 2 1 0
 
 -- Generate a Test-domain ramp.
 ten<K
-generator_error_all
+generator
 call: length=3
 =
 ten(abc): 000 111 222

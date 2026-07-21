@@ -1,5 +1,5 @@
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
 -- 03: Coord extractors, input lineage, and coord assignment
@@ -9,234 +9,234 @@ settings: count_dtype=int64 value_dtype=float64
 
 -- Alternate-system coord read: q = (a+b) mod 10.
 <q
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Alternate-system coord read: p = a.
 <p
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Alternate-system coord read: r = (a+b+c) mod 10.
 <r
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Coord extraction on a scalar follows lineage to the nearest vector layer: b of the input.
 <ab
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Scalar lineage plus a cross-system read: q of the input via the scalar a.
 <aq
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- M produces a scalar; extraction follows its lineage back to the input vector.
 <Mb
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- A value literal's predecessor is its input; extraction reads b from the input.
 <5b
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- z is not a coord in any registered coord system.
 <z
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Constructor: all three coords assigned from literals.
 <{a=1,b=2,c=3}
-transformer_error_all
+transformer
 ten(abc): 987 654
 =
 
 -- Constructor: K is input-independent and legal in a constructor RHS.
 <{a=K,b=0,c=0}
-transformer_error_all
+transformer
 ten(abc): 999 999 999
 =
 
 -- Constructor: completed bare assignments are readable by later right-hand sides.
 <{a=1,b=a,c=b}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Constructor: reading a coord not yet assigned is invalid.
 <{a=b}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Constructor: duplicate exact target is invalid.
 <{a=1,a=2}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Constructor: the entering value is unavailable, so an empty RHS is invalid.
 <{a=}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Constructor in the alternate pqr system; result maps back through the inverse.
 <{p=1,q=2,r=3}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Target letters from different coord tuples cannot mix in one block.
 <{a=1,p=2}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- The partial constructor vector cannot be mapped for cross-system extraction.
 <{a=1,b=p}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- An explicit vector helper may be mapped for cross-system reads in a constructor.
 <{.v=,a=.vq,b=0,c=0}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Constructor leaving c unassigned produces nan base coords; NaN-output policy is error.
 <{a=1,b=2}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Updater: replace a with the original b.
 <{a_=b}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater: set a to a literal; b and c are retained.
 <{a_=5}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater: bare letters read the original snapshot, so this swaps a and b.
 <{a_=b,b_=a}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater: a completed suffixed version is readable by a later RHS.
 <{a_=1,b_=a_}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- One RHS mixing a completed version and an original snapshot coord.
 <{a_=b,b_=a_+c}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater: RHS built from the coord's own original value.
 <{a_=aD}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater: M applied to the snapshot is scalar-valued and a legal RHS.
 <{a_=M}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater: D applied to the vector snapshot is vector-valued; RHS must be scalar.
 <{a_=D}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Helper definitions may precede the assignments inside the block.
 <{.x=b,a_=.x}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater in the pqr system: q is replaced, p and r retained, then mapped back.
 <{q_=0}
-transformer_error_all
+transformer
 ten(abc): 123
 =
 
 -- Full alternate-system overwrite through an updater.
 <{p_=1,q_=2,r_=3}
-transformer_error_all
+transformer
 ten(abc): 987 654
 =
 
 -- Updater targets from different coord tuples cannot mix either.
 <{a_=1,p_=2}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Updater versions: a_ then a__; the longest completed version wins.
 <{a_=1,a__=a_D}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Updater versions must start at a_ without gaps.
 <{a__=1}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Constructor and updater targets cannot mix.
 <{a_=1,b=2}
-transformer_error_all
+transformer
 ten(abc): 987
 =
 
 -- Coord assignment resets segmentation on exit.
 <{a_=1}
-transformer_error_all
+transformer
 ten(abc): (111 222)(333)
 =
 
 -- After the block exits, ordinary extraction reads the completed result.
 <{a_=5}a
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Updater on a scalar subject: the scalar is broadcast to a vector first.
 <a{b_=3}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- Version lookup stops at the ordinary vector layer introduced by .v and fails there.
 <{.v=,a_=5,b_=.va_}
-transformer_error_all
+transformer
 ten(abc): 123 456
 =
 
 -- A suffixed coord name is not legal outside an updater block.
 <a_
-transformer_error_all
+transformer
 ten(abc): 123 456
 =

@@ -29,7 +29,7 @@ def test_load_iristest_smoke_cases():
     ]
 
 
-def test_file_settings_profiles_and_call_defaults_are_resolved():
+def test_file_settings_preset_and_call_defaults_are_resolved():
     transformer, permuter, generator = load_iristest(FIXTURE)
 
     assert transformer.settings_dict == {
@@ -70,10 +70,10 @@ def test_multi_entry_atoms_and_empty_segments_are_preserved(tmp_path):
     fixture.write_text(
         """\
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 <I
-transformer_error_all
+transformer
 ten(abc): [{123 456}] [() ()]
 =
 ten(abc): [{123 456}] [() ()]
@@ -92,10 +92,10 @@ def test_mixed_grouped_and_ungrouped_atoms_are_rejected(tmp_path):
     fixture.write_text(
         """\
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 <I
-transformer_error_all
+transformer
 ten(abc): {123} 456
 =
 ten(abc): 123 456
@@ -113,7 +113,7 @@ def test_file_settings_can_be_omitted(tmp_path):
 iristest: 1
 
 <I
-transformer_error_all: count_dtype=int64 value_dtype=float64
+transformer: error_all count_dtype=int64 value_dtype=float64
 ten(abc): 123
 =
 ten(abc): 123
@@ -125,7 +125,7 @@ ten(abc): 123
     assert case.settings_dict["value_dtype"] == "float64"
 
 
-def test_empty_settings_and_empty_profile_colons_are_rejected(tmp_path):
+def test_empty_settings_and_empty_mode_colons_are_rejected(tmp_path):
     empty_settings = tmp_path / "empty_settings.iristest"
     empty_settings.write_text(
         """\
@@ -133,7 +133,7 @@ iristest: 1
 settings:
 
 <I
-transformer_error_all: count_dtype=int64 value_dtype=float64
+transformer: error_all count_dtype=int64 value_dtype=float64
 ten(abc): 123
 =
 ten(abc): 123
@@ -142,21 +142,121 @@ ten(abc): 123
     with pytest.raises(IrisTestSyntaxError, match="omit the settings directive"):
         load_iristest(empty_settings)
 
-    empty_profile = tmp_path / "empty_profile.iristest"
-    empty_profile.write_text(
+    empty_mode = tmp_path / "empty_mode.iristest"
+    empty_mode.write_text(
         """\
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 <I
-transformer_error_all:
+transformer:
 ten(abc): 123
 =
 ten(abc): 123
 """
     )
-    with pytest.raises(IrisTestSyntaxError, match="omit the profile colon"):
-        load_iristest(empty_profile)
+    with pytest.raises(IrisTestSyntaxError, match="omit the mode colon"):
+        load_iristest(empty_mode)
+
+
+def test_presets_and_explicit_case_settings_have_defined_precedence(tmp_path):
+    fixture = tmp_path / "preset_precedence.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+settings: error_all count_dtype=int64 value_dtype=float64
+
+<I
+transformer: allow_all representative_read_policy=error
+ten(abc): 123
+=
+ten(abc): 123
+"""
+    )
+
+    case = load_iristest(fixture)[0]
+    assert case.settings_dict == {
+        "count_dtype": "int64",
+        "inexact_index_policy": "allow",
+        "nan_output_policy": "allow",
+        "representative_read_policy": "error",
+        "value_dtype": "float64",
+    }
+
+
+def test_file_settings_ignore_inapplicable_values_but_case_settings_reject_them(tmp_path):
+    blanket = tmp_path / "blanket.iristest"
+    blanket.write_text(
+        """\
+iristest: 1
+settings: error_all count_dtype=int64 value_dtype=float64 nan_output_policy=allow
+
+<I
+permuter
+ten(abc): 123
+=
+indices: 0
+"""
+    )
+
+    case = load_iristest(blanket)[0]
+    assert "nan_output_policy" not in case.settings_dict
+
+    local = tmp_path / "local.iristest"
+    local.write_text(
+        """\
+iristest: 1
+settings: error_all count_dtype=int64 value_dtype=float64
+
+<I
+permuter: nan_output_policy=allow
+ten(abc): 123
+=
+indices: 0
+"""
+    )
+    with pytest.raises(IrisTestSyntaxError, match="settings do not apply to permuter: nan_output_policy"):
+        load_iristest(local)
+
+
+def test_settings_clause_accepts_at_most_one_preset(tmp_path):
+    fixture = tmp_path / "conflicting_presets.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+settings: count_dtype=int64 value_dtype=float64
+
+<I
+transformer: error_all allow_all
+ten(abc): 123
+=
+ten(abc): 123
+"""
+    )
+
+    with pytest.raises(IrisTestSyntaxError, match="at most one preset"):
+        load_iristest(fixture)
+
+
+def test_case_without_results_is_parsed_as_incomplete(tmp_path):
+    fixture = tmp_path / "incomplete.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+settings: error_all count_dtype=int64 value_dtype=float64
+
+<I
+transformer
+ten(abc): 123
+=
+"""
+    )
+
+    case = load_iristest(fixture)[0]
+    assert not case.is_complete
+    assert case.expected == ()
+    with pytest.raises(ValueError, match="cannot run a case without expected results"):
+        run_iristest_case(case)
 
 
 def test_outputs_and_multiple_errors_are_independent_alternatives(tmp_path, monkeypatch):
@@ -164,10 +264,10 @@ def test_outputs_and_multiple_errors_are_independent_alternatives(tmp_path, monk
     fixture.write_text(
         """\
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 <I
-transformer_error_all
+transformer
 ten(abc): 123
 =
 compile_error: COMPILE_ONE
@@ -217,10 +317,10 @@ def test_error_result_accepts_exactly_one_code(tmp_path):
     fixture.write_text(
         """\
 iristest: 1
-settings: count_dtype=int64 value_dtype=float64
+settings: error_all count_dtype=int64 value_dtype=float64
 
 <I
-transformer_error_all
+transformer
 ten(abc): 123
 =
 compile_error: FIRST SECOND
