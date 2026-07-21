@@ -312,6 +312,42 @@ ten(abc): 123
     run_iristest_case(case)
 
 
+def test_bare_error_results_accept_any_error_at_their_stage(tmp_path, monkeypatch):
+    fixture = tmp_path / "any_errors.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+settings: error_all count_dtype=int64 value_dtype=float64
+
+<I
+transformer
+ten(abc): 123
+=
+compile_error
+runtime_error
+"""
+    )
+    case = load_iristest(fixture)[0]
+
+    assert [(item.stage, item.code) for item in case.expected if isinstance(item, ExpectedError)] == [
+        ("compile", None),
+        ("runtime", None),
+    ]
+
+    def raise_compile_error(source, **settings):
+        raise LookupError("any compile error is accepted")
+
+    class RuntimeErrorResult:
+        def apply_structured(self, input_array, *, rng_key):
+            raise ArithmeticError("any runtime error is accepted")
+
+    monkeypatch.setattr(iristest, "compile_transformer", raise_compile_error)
+    run_iristest_case(case)
+
+    monkeypatch.setattr(iristest, "compile_transformer", lambda source, **settings: RuntimeErrorResult())
+    run_iristest_case(case)
+
+
 def test_error_result_accepts_exactly_one_code(tmp_path):
     fixture = tmp_path / "multiple_codes.iristest"
     fixture.write_text(

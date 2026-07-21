@@ -232,7 +232,16 @@ Each result line after `=` is an acceptable alternative. Because an explicit or 
 randomness deterministic, alternatives should be rare and used only when the specification deliberately permits
 more than one result.
 
-Expected errors use stable diagnostic codes:
+Bare error directives accept any error raised at the named stage:
+
+```text
+=
+compile_error
+runtime_error
+```
+
+These are independent alternatives: the case accepts any compile-time error or any runtime error. To require a
+particular stable diagnostic code, add a colon and the code:
 
 ```text
 =
@@ -257,8 +266,8 @@ runtime_error: COUNT_OVERFLOW
 ten(abc): 123 456 789
 ```
 
-Each error line contains exactly one code. Writing several codes on one line does not express alternatives. Full
-exception messages are not part of the fixture contract.
+Each coded error line contains exactly one code. Writing several codes on one line does not express alternatives;
+write another result line instead. Full exception messages are not part of the fixture contract.
 
 Expected warnings are not representable in version 1. Unlike terminal results, warnings accompany a successful value
 or an error, so adding them requires syntax that associates a set of warnings with a particular allowed outcome.

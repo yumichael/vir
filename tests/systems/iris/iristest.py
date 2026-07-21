@@ -42,7 +42,7 @@ _COUNT_DTYPE_NAMES = frozenset(("int32", "int64"))
 _VALUE_DTYPE_NAMES = frozenset(("float32", "float64"))
 _TOKEN_RE = re.compile(r"\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
 _TAGGED_ARRAY_RE = re.compile(r"^(ten|sten)\(abc\):\s*(.*)$")
-_ERROR_RE = re.compile(r"^(compile|runtime)_error:\s*([A-Z][A-Z0-9_]*)$")
+_ERROR_RE = re.compile(r"^(compile|runtime)_error(?::\s*([A-Z][A-Z0-9_]*))?$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +69,7 @@ class ExpectedPermutation:
 @dataclass(frozen=True, slots=True)
 class ExpectedError:
     stage: Literal["compile", "runtime"]
-    code: str
+    code: str | None
 
 
 type ExpectedResult = ExpectedVector | ExpectedPermutation | ExpectedError
@@ -553,9 +553,12 @@ def _accept_expected_error(
     stage: Literal["compile", "runtime"],
     expected: tuple[ExpectedResult, ...],
 ) -> bool:
-    codes = {item.code for item in expected if isinstance(item, ExpectedError) and item.stage == stage}
-    if not codes:
+    alternatives = [item for item in expected if isinstance(item, ExpectedError) and item.stage == stage]
+    if not alternatives:
         return False
+    if any(item.code is None for item in alternatives):
+        return True
+    codes = {item.code for item in alternatives if item.code is not None}
     actual_code = _error_code(error)
     assert actual_code in codes, f"unexpected {stage} error code {actual_code!r}; expected one of {sorted(codes)}"
     return True
@@ -612,7 +615,9 @@ def run_iristest_case(case: IrisTestCase) -> None:
         raise
 
     if all(isinstance(item, ExpectedError) and item.stage == "compile" for item in case.expected):
-        codes = sorted(item.code for item in case.expected if isinstance(item, ExpectedError))
+        if any(item.code is None for item in case.expected if isinstance(item, ExpectedError)):
+            raise AssertionError("expected a compile error")
+        codes = sorted(item.code for item in case.expected if isinstance(item, ExpectedError) and item.code is not None)
         raise AssertionError(f"expected one of compile error codes {codes}")
 
     call = case.call_dict
