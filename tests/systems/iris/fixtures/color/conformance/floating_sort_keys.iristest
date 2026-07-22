@@ -1,0 +1,50 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Floating-point values flowing through Color sort-key paths.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Sort by finite negative, fractional, and integral red coords.
+<!r
+transformer
+s(rgb): <0.5 0.0 0.0> <-0.25 0.0 0.0> <1.0 0.0 0.0> <0.5 1.0 0.0>
+=
+
+-- Adding one quarter to every red key preserves their ordering and ties.
+<!{r+.25}
+transformer
+s(rgb): <0.5 0.0 0.0> <-0.25 0.0 0.0> <1.0 0.0 0.0> <0.5 1.0 0.0>
+=
+
+-- Scaling every red key by one half preserves their ordering and ties.
+<!{r\1/2}
+transformer
+s(rgb): <0.5 0.0 0.0> <-0.25 0.0 0.0> <1.0 0.0 0.0> <0.5 1.0 0.0>
+=
+
+-- A constant fractional key ties every atom and preserves their order.
+<!{1/2}
+transformer
+s(rgb): <0.5 0.0 0.0> <-0.25 0.0 0.0> <1.0 0.0 0.0>
+=
+
+-- Infinite keys are valid and all tie, giving a stable identity sort.
+<!{1/0}
+transformer
+s(rgb): <0.25 0.0 0.0> <0.5 0.0 0.0>
+=
+
+-- A nan sort key is an unconditional error.
+<!{0/0}
+transformer
+s(rgb): <0.25 0.0 0.0> <0.5 0.0 0.0>
+=
+
+-- Color postfix negation makes the red-key sort descending.
+<!r'
+transformer
+s(rgb): <0.5 0.0 0.0> <-0.25 0.0 0.0> <1.0 0.0 0.0>
+=

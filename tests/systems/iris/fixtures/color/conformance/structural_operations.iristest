@@ -1,0 +1,56 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Fractional, decimal, and multi-digit structural literals.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Block size must be an exact integer.
+<#1/2
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
+=
+
+-- Prime on a fraction rotation amount reverses direction: right by N/4.
+<^1/4'
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Adjacent digits form one integer literal: rotate by 34 mod 3.
+<^34
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6> <0.7 0.8 0.9>
+=
+
+-- Fraction rotation amount: half the atom count.
+<^1/2
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Decimal spelling of the same ratio.
+<^.5
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Fraction rotation uses exact N*m/n arithmetic: 9*2/6 = 3 exactly.
+<^2/6
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4> <0.5 0.5 0.5> <0.6 0.6 0.6> <0.7 0.7 0.7> <0.8 0.8 0.8> <0.9 0.9 0.9>
+=
+
+-- Grouped literal is a nonliteral primary: partition-read and interpreted as a ratio.
+<^{1/4}
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- A dynamic ratio outside [-1, 1] wraps repeatedly: 1.5*4 mod 4.
+<^{3/2}
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=

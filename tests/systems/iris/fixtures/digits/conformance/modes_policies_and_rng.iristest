@@ -45,12 +45,6 @@ generator
 call: length=2
 =
 
--- A provably all-nan literal output is rejected under error.
-<0/0
-transformer
-ten(abc): 123 456
-=
-
 -- Intermediate nan is harmless when the final output is clean.
 ten<D\\5
 generator
@@ -147,56 +141,56 @@ permuter
 ten(abc): 123 456 789 987
 =
 
--- Ratio rotation 3/2 is inexact; error policy fails at runtime.
-<^1/2
+-- An exact one-atom rotation under the file-wide error policies.
+<^1
 transformer
 ten(abc): 111 222 333
 =
 
--- Same rotation under allow: 1.5 rounds ties-to-even to 2.
-<^1/2
+-- An exact two-atom rotation also accepts an explicit allow policy.
+<^2
 transformer: inexact_index_policy=allow
 ten(abc): 111 222 333
 =
 
--- Ties-to-even rounds 0.5 down to 0: identity rotation.
-<^1/6
+-- A zero-atom rotation is the identity under allow.
+<^0
 transformer: inexact_index_policy=allow
 ten(abc): 111 222 333
 =
 
--- Inexact piecewise marker (4/3) under error.
-<[@;1/3;]
+-- An exact absolute piecewise marker under error.
+<[@;1;]
 transformer
 ten(abc): 111 222 333 444
 =
 
--- Same marker under allow rounds to 1; observable through the slice segments.
-<[@;1/3;]
+-- An exact absolute marker under allow is observable through the slice segments.
+<[@;2;]
 transformer: inexact_index_policy=allow
 ten(abc): 111 222 333 444
 =
 
--- Inexact slice endpoint under error.
-<[:1/3,1/3:]
+-- Exact integer slice endpoints under error.
+<[:1,1:]
 transformer
 ten(abc): 111 222 333 444
 =
 
--- Same endpoints under allow round to 1: identity selection.
-<[:1/3,1/3:]
+-- Exact integer slice endpoints under allow.
+<[:2,2:]
 transformer: inexact_index_policy=allow
 ten(abc): 111 222 333 444
 =
 
--- Inexact point index (2/3 of two atoms) under error.
-<[1/3,+]
+-- An exact point index under error.
+<[0,+]
 transformer
 ten(abc): 111 222
 =
 
--- Same point under allow rounds 0.667 to 1; the + is then forced to 0.
-<[1/3,+]
+-- An exact point index under allow; the + is then forced to the other atom.
+<[1,+]
 transformer: inexact_index_policy=allow
 ten(abc): 111 222
 =

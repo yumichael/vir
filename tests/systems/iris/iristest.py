@@ -60,6 +60,9 @@ _ENVIRONMENT_TOLERANCES = {
 _TOKEN_RE = re.compile(r"<[^<>]*>|\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
 _TAGGED_ARRAY_RE = re.compile(r"^([a-z]+)\(([a-z]+)\):\s*(.*)$")
 _ERROR_RE = re.compile(r"^(compile|runtime)_error(?::\s*([A-Z][A-Z0-9_]*))?$")
+_DIGITS_NON_SINGLE_DIGIT_NUMERIC_RE = re.compile(
+    r"\d{2,}|\d\.\d|(?<![A-Za-z0-9_])\.\d|\d\.(?![A-Za-z_/])|\d/(?!/)|(?<![#$/.\d])/\d"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -572,6 +575,12 @@ def _parse_case(lines: list[_Line], preamble: Preamble, path: Path) -> IrisTestC
         raise IrisTestSyntaxError(f"{path}:{lines[0].number}: case requires Iris source and compile mode")
 
     source_line = before.pop(0)
+    if preamble.environment == "digits":
+        compact_source = re.sub(r"\s+", "", source_line.text)
+        if _DIGITS_NON_SINGLE_DIGIT_NUMERIC_RE.search(compact_source) is not None:
+            raise IrisTestSyntaxError(
+                f"{path}:{source_line.number}: Digits Iris source violates the single-digit source convention"
+            )
     mode_line = before.pop(0)
     mode_name, separator, settings_text = mode_line.text.partition(":")
     mode_name = mode_name.strip()

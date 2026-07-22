@@ -206,14 +206,14 @@ transformer
 ten(abc): 111 222 333 444
 =
 
--- Helper scope is per slot: the second slot cannot see the first slot's helper.
-<[.x=1,.x;1/2;.x]
+-- Helper scope is per slot: after absolute boundary 2, the second slot cannot see the first slot's helper.
+<[.x=1,.x;2;.x]
 transformer
 ten(abc): 111 222 333 444
 =
 
--- The same name may be defined independently in each slot.
-<[.x=1,.x;1/2;.x=2,.x]
+-- The same name may be defined independently on either side of absolute boundary 2.
+<[.x=1,.x;2;.x=2,.x]
 transformer
 ten(abc): 111 222 333 444
 =

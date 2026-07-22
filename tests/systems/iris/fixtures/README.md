@@ -10,6 +10,7 @@ fixtures/
     conformance/
   color/
     smoke.iristest
+    conformance/
 ```
 
 An environment's `smoke.iristest` contains a small, complete vertical slice across
@@ -23,3 +24,6 @@ topic list grows too large to scan comfortably.
 
 Pytest discovers `.iristest` files recursively, so adding an environment, suite, or
 topic directory does not require collector changes.
+
+Digits cases follow the active specification's single-digit source convention. Tests
+of every other valid or malformed Iris numeric spelling belong under `color/`.

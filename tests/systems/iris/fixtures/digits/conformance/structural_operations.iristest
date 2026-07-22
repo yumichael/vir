@@ -44,12 +44,6 @@ transformer
 ten(abc): 111 132 121
 =
 
--- Infinite keys are valid (unlike nan): all tie, stable identity.
-<!{1/0}
-transformer
-ten(abc): 123 456
-=
-
 -- Stability: equal keys preserve pre-existing order and form one tie segment.
 <!a
 transformer
@@ -224,8 +218,8 @@ transformer
 ten(abc): 111 222
 =
 
--- Block size must be an exact integer.
-<#1/2
+-- A one-atom block size is exact and valid.
+<#1
 transformer
 ten(abc): 111 222
 =
@@ -296,44 +290,44 @@ transformer
 ten(abc): 123 456 789
 =
 
--- Prime on a fraction rotation amount reverses direction: right by N/4.
-<^1/4'
+-- Prime on an integer rotation amount reverses direction: right by one.
+<^1'
 transformer
 ten(abc): 111 222 333 444
 =
 
--- Adjacent digits form one integer literal: rotate by 34 mod 3.
-<^34
+-- A one-digit integer literal rotates left by one.
+<^1
 transformer
 ten(abc): 123 456 789
 =
 
--- Fraction rotation amount: half the atom count.
-<^1/2
+-- Integer rotation amount two rotates half of this four-atom partition.
+<^2
 transformer
 ten(abc): 111 222 333 444
 =
 
--- Decimal spelling of the same ratio.
-<^.5
+-- Integer rotation amount one rotates left by one.
+<^1
 transformer
 ten(abc): 111 222 333 444
 =
 
--- Fraction rotation uses exact N*m/n arithmetic: 9*2/6 = 3 exactly.
-<^2/6
+-- Integer rotation amount three rotates the nine-atom partition exactly.
+<^3
 transformer
 ten(abc): 111 222 333 444 555 666 777 888 999
 =
 
--- Grouped literal is a nonliteral primary: partition-read and interpreted as a ratio.
-<^{1/4}
+-- A grouped digit is a nonliteral primary, partition-read and interpreted as a ratio.
+<^{1}
 transformer
 ten(abc): 111 222 333 444
 =
 
--- A dynamic ratio outside [-1, 1] wraps repeatedly: 1.5*4 mod 4.
-<^{3/2}
+-- A grouped ratio value of two wraps repeatedly and returns to identity.
+<^{2}
 transformer
 ten(abc): 111 222 333 444
 =

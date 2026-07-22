@@ -158,14 +158,14 @@ transformer
 ten(abc): 111 222 333 444
 =
 
--- Ratio marker at half the atom count.
-<[;1/2;@]
+-- Absolute marker after two atoms.
+<[;2;@]
 transformer
 ten(abc): 111 222 333 444
 =
 
--- Decimal marker spelling of the same boundary.
-<[;.5;@]
+-- Absolute marker after one atom.
+<[;1;@]
 transformer
 ten(abc): 111 222 333 444
 =
@@ -176,8 +176,8 @@ transformer
 ten(abc): 111 222 333 444 555
 =
 
--- Complemented ratio marker: one quarter from the end of four atoms.
-<[;1/4';@]
+-- Complemented integer marker: one atom from the end.
+<[;1';@]
 transformer
 ten(abc): 111 222 333 444
 =
@@ -194,8 +194,8 @@ transformer
 ten(abc): 111 222 333 444
 =
 
--- All-scalar slots produce a scalar piecewise result, broadcast at output.
-<[a;1/2;b]
+-- Scalar slots split at absolute boundary 2 produce a scalar result, broadcast at output.
+<[a;2;b]
 transformer
 ten(abc): 123 456 654 321
 =
@@ -224,8 +224,8 @@ transformer
 ten(abc): 123 456 789
 =
 
--- A nonliteral marker is read as a ratio of the partition atom count.
-<[@;{1/2};]
+-- A grouped digit is a nonliteral marker and is read as a ratio of the partition atom count.
+<[@;{1};]
 transformer
 ten(abc): 111 222 333 444
 =

@@ -1,0 +1,20 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Helper scoping across fractionally divided piecewise slots.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Helper scope is per slot: the second slot cannot see the first slot's helper.
+<[.x=1,.x;1/2;.x]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- The same name may be defined independently in each slot.
+<[.x=1,.x;1/2;.x=2,.x]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=

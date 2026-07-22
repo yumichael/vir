@@ -1,0 +1,63 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Inexact-index policy behavior for proportional structural
+-- arguments.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Ratio rotation 3/2 is inexact; error policy fails at runtime.
+<^1/2
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3>
+=
+
+-- Same rotation under allow: 1.5 rounds ties-to-even to 2.
+<^1/2
+transformer: inexact_index_policy=allow
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3>
+=
+
+-- Ties-to-even rounds 0.5 down to 0: identity rotation.
+<^1/6
+transformer: inexact_index_policy=allow
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3>
+=
+
+-- Inexact piecewise marker (4/3) under error.
+<[@;1/3;]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Same marker under allow rounds to 1; observable through the slice segments.
+<[@;1/3;]
+transformer: inexact_index_policy=allow
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Inexact slice endpoint under error.
+<[:1/3,1/3:]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Same endpoints under allow round to 1: identity selection.
+<[:1/3,1/3:]
+transformer: inexact_index_policy=allow
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Inexact point index (2/3 of two atoms) under error.
+<[1/3,+]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
+=
+
+-- Same point under allow rounds 0.667 to 1; the + is then forced to 0.
+<[1/3,+]
+transformer: inexact_index_policy=allow
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
+=

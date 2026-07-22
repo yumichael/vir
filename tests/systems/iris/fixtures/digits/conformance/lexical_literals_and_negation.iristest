@@ -92,24 +92,6 @@ transformer
 ten(abc): 123 456
 =
 
--- Bare-decimal literal (no leading zero) as a value, scaled to an integer.
-<.5\2
-transformer
-ten(abc): 123 456
-=
-
--- Leading-zero decimal spelling of the same value.
-<0.5\2
-transformer
-ten(abc): 123 456
-=
-
--- Fraction literal is one numeric primary; scaled by 4.
-<1/2\4
-transformer
-ten(abc): 123 456
-=
-
 -- A literal starting a grouping's body is a value literal (no application predecessor inside).
 <{5}
 transformer
@@ -134,50 +116,14 @@ transformer
 ten(abc): 123 456
 =
 
--- Whitespace inside a numeral is stripped too: this is rotation by 34, not 3 then 4.
-<^3 4
+-- Whitespace around a one-digit rotation literal is stripped.
+<^ 3
 transformer
 ten(abc): 123 456 789 987 654
 =
 
--- Nontrapping fraction division: 1/0 is +infinity, then collapsed by the min operator.
-<1/0&5
-transformer
-ten(abc): 123 456
-=
-
 -- A chain operator requires a nonempty component on each side.
 <\D
-transformer
-ten(abc): 123 456
-=
-
--- Trailing dot is not a valid literal.
-<5.
-transformer
-ten(abc): 123 456
-=
-
--- Decimal operand inside a fraction is invalid; the cluster is rejected whole.
-<1/2.5
-transformer
-ten(abc): 123 456
-=
-
--- Malformed numeric cluster.
-<1.2.3
-transformer
-ten(abc): 123 456
-=
-
--- Bare slashes do not chain fractions.
-<1/2/3
-transformer
-ten(abc): 123 456
-=
-
--- Decimal numerator inside a fraction is invalid.
-<1.5/2
 transformer
 ten(abc): 123 456
 =

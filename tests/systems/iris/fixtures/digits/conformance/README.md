@@ -4,12 +4,12 @@ Hand-traceable `.iristest` cases against the Iris spec v0.7 Digits domain (`ten`
 Expected results are intentionally blank: each case ends at its `=` line, and the
 acceptable result lines are to be filled in by hand.
 
-Small, complete Digits cases live in `../smoke.iristest`. Basic Color cases live in
-`../../color/smoke.iristest`.
+Small, complete Digits cases live in `../smoke.iristest`. Color cases live under
+`../../color/`.
 
 | File | Coverage |
 | ---- | -------- |
-| `lexical_literals_and_negation.iristest` | Whitespace stripping, number-literal forms and malformed clusters, postfix `'` chains, value vs scaling literal roles, `\`/`\\` role selection, nontrapping fraction division |
+| `lexical_literals_and_negation.iristest` | Whitespace stripping, integer-literal forms, postfix `'` chains, value vs scaling literal roles, `\`/`\\` role selection |
 | `vector_spaces_and_wraps.iristest` | Root/closed/open wraps, empty-name input-space wraps, name tokenization and case sensitivity, conversion boundaries, scalar non-mapping, output-tail rules |
 | `coord_assignment.iristest` | Coord extractors (base and `pqr`), scalar input lineage, constructor and updater blocks, `_` versions, cross-system targets, layout/segmentation effects of assignment |
 | `functions_options_and_sampling.iristest` | The full Digits function registry, semantic-option forms, read levels and recontextualization, sampling/extent third rows, aggregators, option-contract errors |
@@ -22,6 +22,7 @@ Small, complete Digits cases live in `../smoke.iristest`. Basic Color cases live
 
 Conventions:
 
+- Every case follows the active specification's single-digit source convention.
 - Random-feature cases are constructed so the result is either forced (single-element
   pools, one-atom segments, identical values, repeated explicit stream identities) or
   limited to a small set of alternatives, keeping them fillable by hand.

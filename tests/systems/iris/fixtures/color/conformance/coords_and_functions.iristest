@@ -1,0 +1,99 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Basic floating coord paths and Color functions with small,
+-- hand-calculable inputs.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Read the red coord from arbitrary floating-point vectors.
+<r
+transformer
+s(rgb): <0.25 0.5 0.75> <-0.5 1.0 2.0>
+=
+
+-- Scale a coord by one half.
+<r\1/2
+transformer
+s(rgb): <0.5 0.0 0.0> <1.0 0.0 0.0>
+=
+
+-- Update one base coord to one quarter and retain the others.
+<{r_=1/4}
+transformer
+s(rgb): <0.0 0.5 1.0> <1.0 0.5 0.0>
+=
+
+-- Construct all three base coords from fractional literals.
+<{r=1/4,g=.5,b=3/4}
+transformer
+s(rgb): <0.0 0.0 0.0> <1.0 1.0 1.0>
+=
+
+-- Translate every coord by one quarter.
+<T:.25:
+transformer
+s(rgb): <0.0 0.25 0.5> <0.75 1.0 -0.25>
+=
+
+-- H maps negative one, zero, and one to zero, one half, and one.
+<H
+transformer
+s(rgb): <-1.0 0.0 1.0>
+=
+
+-- D maps zero, one half, and one to negative one, zero, and one.
+<D
+transformer
+s(rgb): <0.0 0.5 1.0>
+=
+
+-- V complements each coord around one.
+<V
+transformer
+s(rgb): <0.0 0.25 1.0>
+=
+
+-- A takes the componentwise absolute value.
+<A
+transformer
+s(rgb): <-1.0 -0.25 0.5>
+=
+
+-- G thresholds negative, zero, and positive values.
+<G
+transformer
+s(rgb): <-0.25 0.0 0.25>
+=
+
+-- The vector magnitude of a 3-4-0 vector is five.
+<M
+transformer
+s(rgb): <3.0 4.0 0.0>
+=
+
+-- Normalizing a 3-4-0 vector produces the familiar 3/5, 4/5, 0 result.
+<N
+transformer
+s(rgb): <3.0 4.0 0.0>
+=
+
+-- Sum two fractional vectors across the default partition extent.
+<P
+transformer
+s(rgb): <0.25 0.5 0.75> <0.5 0.25 0.25>
+=
+
+-- The right-open ramp produces quarters at length four.
+s<J
+generator
+call: length=4
+=
+
+-- The both-open ramp produces one quarter, one half, and three quarters.
+s<O
+generator
+call: length=3
+=

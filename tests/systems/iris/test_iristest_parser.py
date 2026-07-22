@@ -138,6 +138,45 @@ s(rgb): <0.0 0.0 0.0>
         load_iristest(unsupported)
 
 
+@pytest.mark.parametrize("source", ("<12", "<1 2", "<.5", "<0.5", "<1/2", "<1/", "</2", "<5."))
+def test_digits_source_rejects_non_single_digit_numeric_spellings(tmp_path, source):
+    fixture = tmp_path / "digits_numeric_spelling.iristest"
+    fixture.write_text(
+        f"""\
+iristest: 1
+environment: digits
+settings: error_all count_dtype=int64 value_dtype=float64
+
+{source}
+transformer
+ten(abc): 123
+=
+"""
+    )
+
+    with pytest.raises(IrisTestSyntaxError, match="violates the single-digit source convention"):
+        load_iristest(fixture)
+
+
+@pytest.mark.parametrize("source", ("<5", "<^3", "<[1,0,2]", "<1./2", "<1//2", "<#/4", "<5.F"))
+def test_digits_source_allows_single_digit_literals_around_other_syntax(tmp_path, source):
+    fixture = tmp_path / "digits_single_digit_literals.iristest"
+    fixture.write_text(
+        f"""\
+iristest: 1
+environment: digits
+settings: error_all count_dtype=int64 value_dtype=float64
+
+{source}
+transformer
+ten(abc): 123
+=
+"""
+    )
+
+    assert load_iristest(fixture)[0].source == source
+
+
 def test_environment_controls_vector_spaces_and_float_coordinate_count(tmp_path):
     wrong_space = tmp_path / "wrong_space.iristest"
     wrong_space.write_text(

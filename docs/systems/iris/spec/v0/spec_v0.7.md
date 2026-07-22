@@ -1422,6 +1422,10 @@ A deterministic space designed for hand-traceable testing of every Iris feature.
 
 The Digits domain is specified only for the exact integer coord values in `[0, 9]` used by its conformance tests. All Digits-domain inputs and intermediate vectors in those tests stay in that set. Behavior for other coordinate values is outside the Digits-domain contract and may be implementation-defined; core Iris performs no Digits-specific validation.
 
+The **single-digit source convention** assigns numeric-syntax tests between the conformance environments. Under this convention, every number literal in a Digits fixture's Iris source is exactly one integer digit (`0` through `9`), while tests of every other valid or malformed numeric spelling belong to Color. The convention applies only to a case's Iris source line, not to the surrounding `.iristest` syntax.
+
+All Digits conformance fixtures follow the single-digit source convention. This makes their source visually unambiguous and keeps every entry that reaches an ordinary Digits runtime value path an exact integer in `[0, 10)`.
+
 - Coord systems:
   - `abc` (base), three coords each in `[0, 9]`.
   - `pqr` (alternate) related to `abc` by the cumulative-sum transformation:

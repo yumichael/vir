@@ -1,0 +1,159 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Decimal and fraction literals flowing through ordinary Color
+-- value paths, plus basic floating-point operator behavior.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Bare-decimal literal as a produced value.
+<.5
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- Leading-zero spelling of the same produced value.
+<0.5
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- A fraction is one numeric primary in an ordinary value path.
+<1/2
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- Bare-decimal value scaled to one.
+<.5\2
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- Leading-zero decimal spelling of the same scaled value.
+<0.5\2
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- Fraction value scaled to two.
+<1/2\4
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- Color postfix negation changes one half to negative one half.
+<.5'
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- An even postfix-negation chain restores the original value.
+<.5''
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Addition of two fractional value terms.
+<1/4+.5
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Subtract one quarter from one.
+<1-.25
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Multiply one half by one half.
+<.5*.5
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Explicit floating division of one by four.
+<1./4
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Color binds floor division.
+<5//2
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Color binds remainder.
+<5%2
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Color binds real exponentiation.
+<2**3
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Positive infinity is a permitted final Color value.
+<1/0
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Postfix negation changes positive infinity to negative infinity.
+<1/0'
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Nontrapping fraction division produces infinity, then minimum selects five.
+<1/0&5
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- A provably all-nan literal output is rejected under error policy.
+<0/0
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- Whitespace inside a numeral is stripped: this is rotation by 34, not 3 then 4.
+<^3 4
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6> <0.7 0.8 0.9>
+=
+
+-- Trailing dot is not a valid decimal literal.
+<5.
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- A decimal denominator is invalid; the numeric-looking cluster is rejected whole.
+<1/2.5
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Repeated decimal points make the numeric-looking cluster invalid.
+<1.2.3
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Bare slashes do not chain fraction literals.
+<1/2/3
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- A decimal numerator is invalid in a fraction literal.
+<1.5/2
+transformer
+s(rgb): <0.1 0.2 0.3>
+=

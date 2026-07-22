@@ -1,0 +1,50 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Fractional piecewise markers composed with other features.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Sort, then reverse only the second half of the sorted order.
+<!r\[;1/2;@]
+transformer
+s(rgb): <0.3 0.1 0.1> <0.1 0.2 0.2> <0.2 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- A frozen helper referenced inside a slot selects by position, not reevaluation.
+<{.x=K,[;1/2;.x]}
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6> <0.6 0.5 0.4> <0.3 0.2 0.1>
+=
+
+-- Piecewise slots evaluated in different vector spaces, recombined in sRGB.
+<[lin<D>;1/2;D]
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6> <0.6 0.5 0.4> <0.3 0.2 0.1>
+=
+
+-- Generator: piecewise negation of the second half of a constructed ramp.
+s<{r=K,g=K,b=K}[;1/2;Y]
+generator
+call: length=4
+=
+
+-- Different sort keys applied to the two halves.
+<[!r;1/2;!g]
+transformer
+s(rgb): <0.2 0.1 0.1> <0.1 0.1 0.1> <0.3 0.4 0.2> <0.2 0.3 0.1>
+=
+
+-- Aggregator extent follows piecewise child partitions: C counts per slot.
+<[C;1/2;C]
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6> <0.6 0.5 0.4> <0.3 0.2 0.1>
+=
+
+-- Sort, reset segmentation, then reverse the first half and transform the second.
+<!r\\[@;1/2;D]
+transformer
+s(rgb): <0.3 0.1 0.1> <0.1 0.2 0.2> <0.2 0.3 0.3> <0.4 0.4 0.4>
+=

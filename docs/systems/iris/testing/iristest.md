@@ -36,7 +36,7 @@ fixtures/
       <topic>.iristest
   color/
     smoke.iristest
-    conformance/              # add when broader Color coverage is needed
+    conformance/
 ```
 
 `smoke.iristest` holds a small set of complete, end-to-end cases for an environment. `conformance/` holds broader
@@ -203,6 +203,9 @@ sten(abc): 458 229 123
 
 The coord-system name is required and must be `abc`. Each vector is exactly three decimal digits, including leading
 zeros when necessary. The digits become the three floating-point base coords.
+
+The harness enforces the active specification's single-digit source convention for Digits fixtures. The restriction
+is checked only on the Iris source line; use the Color environment for every other valid or malformed numeric spelling.
 
 ### Float vector entries
 
