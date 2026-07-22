@@ -1,0 +1,177 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Alternate Color coord systems, derived chroma, assignment
+--     system selection, and vector-space mappings.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Read HSV hue from the three encoded RGB primaries.
+<h
+transformer
+s(rgb): <1.0 0.0 0.0> <0.0 1.0 0.0> <0.0 0.0 1.0>
+=
+
+-- Read HSV saturation from a primary, gray, and black.
+<s
+transformer
+s(rgb): <1.0 0.0 0.0> <0.5 0.5 0.5> <0.0 0.0 0.0>
+=
+
+-- Read HSV value from simple encoded RGB vectors.
+<v
+transformer
+s(rgb): <1.0 0.0 0.0> <0.25 0.5 0.0> <0.0 0.0 0.0>
+=
+
+-- Read HSL saturation from a primary, gray, and black.
+<t
+transformer
+s(rgb): <1.0 0.0 0.0> <0.5 0.5 0.5> <0.0 0.0 0.0>
+=
+
+-- Read HSL lightness from black, red, gray, and white.
+<l
+transformer
+s(rgb): <0.0 0.0 0.0> <1.0 0.0 0.0> <0.5 0.5 0.5> <1.0 1.0 1.0>
+=
+
+-- Read the derived chroma coord.
+<c
+transformer
+s(rgb): <1.0 0.0 0.0> <0.25 0.75 0.5> <0.5 0.5 0.5>
+=
+
+-- Sort by derived chroma without grouping the single-coord key.
+<!c
+transformer
+s(rgb): <1.0 0.0 0.0> <0.5 0.5 0.5> <0.25 0.75 0.5>
+=
+
+-- Hue of an achromatic encoded RGB vector is nan under the file-wide error policy.
+<h
+transformer
+s(rgb): <0.5 0.5 0.5>
+=
+
+-- The same achromatic hue is a valid output when nan output is allowed.
+<h
+transformer: nan_output_policy=allow
+s(rgb): <0.5 0.5 0.5>
+=
+
+-- Construct encoded red through the HSV coord system.
+<{h=0,s=1,v=1}
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Construct encoded red through the HSL coord system.
+<{h=0,t=1,l=1/2}
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Zero HSV saturation produces gray without reading the nan hue.
+<{h=0/0,s=0,v=1/2}
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Zero HSL saturation also produces gray without reading the nan hue.
+<{h=0/0,t=0,l=1/2}
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- An h-only updater selects HSV first and rotates red to cyan.
+<{h_=1/2}
+transformer
+s(rgb): <1.0 0.0 0.0>
+=
+
+-- The t and l targets select HSL while retaining the original hue.
+<{t_=1,l_=1/2}
+transformer
+s(rgb): <1.0 0.0 0.0>
+=
+
+-- Encoded sRGB's derived chroma is readable but is not an assignment target.
+<{c_=1}
+transformer
+s(rgb): <1.0 0.0 0.0>
+=
+
+-- Read OKLCH chroma from a 3-4 LAB pair.
+<c
+transformer
+ok(lab): <0.5 3.0 4.0>
+=
+
+-- Read OKLCH hue on the positive a and positive b axes.
+<h
+transformer
+ok(lab): <0.5 1.0 0.0> <0.5 0.0 1.0>
+=
+
+-- Construct an OKLAB vector through the LCH coord system.
+<{l=1/2,c=1,h=0}
+transformer
+ok(lab): <0.0 0.0 0.0>
+=
+
+-- Zero OKLCH chroma produces zero a and b without reading the nan hue.
+<{l=1/2,c=0,h=0/0}
+transformer
+ok(lab): <0.0 0.0 0.0>
+=
+
+-- Update only OKLCH hue, rotating the positive a axis to positive b.
+<{h_=1/4}
+transformer
+ok(lab): <0.5 1.0 0.0>
+=
+
+-- An l-only updater selects base LAB before the alternate LCH system.
+<{l_=1/2}
+transformer
+ok(lab): <0.25 1.0 -1.0>
+=
+
+-- Map encoded black and white directly into linear RGB output.
+lin<I
+transformer
+s(rgb): <0.0 0.0 0.0> <1.0 1.0 1.0>
+=
+
+-- Map linear black and white directly into encoded RGB output.
+s<I
+transformer
+lin(rgb): <0.0 0.0 0.0> <1.0 1.0 1.0>
+=
+
+-- The fixed encoded-RGB to OKLAB path maps black to black.
+ok<I
+transformer
+s(rgb): <0.0 0.0 0.0>
+=
+
+-- The fixed OKLAB to encoded-RGB path maps black to black.
+s<I
+transformer
+ok(lab): <0.0 0.0 0.0>
+=
+
+-- A closed linear-RGB wrap round-trips encoded black and white.
+<lin<>
+transformer
+s(rgb): <0.0 0.0 0.0> <1.0 1.0 1.0>
+=
+
+-- A closed encoded-RGB wrap round-trips linear black and white.
+<s<>
+transformer
+lin(rgb): <0.0 0.0 0.0> <1.0 1.0 1.0>
+=

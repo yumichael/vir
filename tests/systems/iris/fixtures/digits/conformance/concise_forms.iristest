@@ -1,0 +1,124 @@
+iristest: 1
+environment: digits
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Concise application forms. These cases deliberately use
+--     juxtaposition and bare primary arguments whenever no
+--     grouping or chain operator is semantically required.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Reverse, then apply D to the running result by juxtaposition.
+<@D
+transformer
+ten(abc): 123 456 789
+=
+
+-- Sort by a, then apply D without an intervening chain operator.
+<!aD
+transformer
+ten(abc): 311 122 233
+=
+
+-- Form pairs, then reverse within each new segment.
+<#2@
+transformer
+ten(abc): 111 222 333 444
+=
+
+-- Rotate left once, then apply D.
+<^1D
+transformer
+ten(abc): 123 456 789
+=
+
+-- Segment contiguous a-key runs, then apply D.
+<#!aD
+transformer
+ten(abc): 211 222 111 122
+=
+
+-- Reverse first; the following sort key is evaluated on that completed subject.
+<@!a
+transformer
+ten(abc): 311 122 233
+=
+
+-- Sort first, then reverse within the tie segments introduced by the sort.
+<!a@
+transformer
+ten(abc): 211 112 121 222
+=
+
+-- A single coord extractor is already a complete dynamic block-size primary.
+<#a
+transformer
+ten(abc): 211 222 233 244
+=
+
+-- A single coord extractor is already a complete dynamic stride-size primary.
+<$a
+transformer
+ten(abc): 211 222 233 244 255 266
+=
+
+-- A bare dynamic rotation argument is interpreted as a ratio.
+<^a
+transformer
+ten(abc): 111 122 133 144
+=
+
+-- A bare coord expression may serve directly as a dynamic piecewise marker.
+<[;a;@]
+transformer
+ten(abc): 011 022 033
+=
+
+-- A bare coord expression may serve directly as a dynamic point index.
+<[a,0]
+transformer
+ten(abc): 012 034
+=
+
+-- Bare coord expressions may serve directly as dynamic slice endpoints.
+<[a:,:a]
+transformer
+ten(abc): 111 122 133 144
+=
+
+-- Juxtaposition is left-associative: block by a, then scale the result by five.
+<#a5
+transformer
+ten(abc): 111 122 133 144 155
+=
+
+-- Braces are necessary here because a5 is the entire compound block argument.
+<#{a5}
+transformer
+ten(abc): 111 122 133 144 155
+=
+
+-- Two pointwise functions apply left to right without a chain operator.
+<DH
+transformer
+ten(abc): 123 456 789
+=
+
+-- Function, scaling, and function components share left-associative juxtaposition.
+<D3H
+transformer
+ten(abc): 123 456 789
+=
+
+-- Blocking, per-segment reverse, and D form one concise running pipeline.
+<#2@D
+transformer
+ten(abc): 111 222 333 444
+=
+
+-- Sort, reverse each tie segment, and apply D in one running pipeline.
+<!a@D
+transformer
+ten(abc): 211 112 121 222
+=

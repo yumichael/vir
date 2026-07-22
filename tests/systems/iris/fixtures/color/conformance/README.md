@@ -14,6 +14,9 @@ suite. Expected results are intentionally blank for manual completion.
 | `modes_policies_and_rng.iristest` | Inexact-index policy behavior for proportional structural arguments |
 | `complex_interactions.iristest` | Fractional markers composed with sorting, helpers, mappings, generators, and aggregators |
 | `helpers_operators_and_precedence.iristest` | Helper scoping across fractionally divided piecewise slots |
+| `concise_structural_arguments.iristest` | Bare coord primaries used directly as dynamic block, stride, rotation, piecewise, and resequence arguments |
+| `coord_systems_and_mappings.iristest` | HSV, HSL, chroma, OKLCH, assignment-system selection, and mappings among encoded RGB, linear RGB, and OKLAB |
+| `functions_options_and_special_values.iristest` | Color pointwise functions and options, deterministic random edges, vector arithmetic, and IEEE special-value behavior |
 
 Cases should use small inputs and values whose results can be calculated by hand.
 Add more specialized Color topics as separate descriptively named files.

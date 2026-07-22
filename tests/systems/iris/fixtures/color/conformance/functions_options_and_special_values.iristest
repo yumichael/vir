@@ -1,0 +1,249 @@
+iristest: 1
+environment: color
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Color-only pointwise functions and options, deterministic
+--     random-producer edges, vector arithmetic, and IEEE values.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- S maps zero to zero and one quarter to one componentwise.
+<S
+transformer
+s(rgb): <0.0 0.25 0.0>
+=
+
+-- Q uses its default one-half duty cycle.
+<Q
+transformer
+s(rgb): <0.0 0.5 0.75>
+=
+
+-- Q accepts a one-quarter duty option.
+<Q:1/4:
+transformer
+s(rgb): <0.0 0.25 0.5>
+=
+
+-- Duty zero forces Q to its negative branch, including at integers.
+<Q:0:
+transformer
+s(rgb): <0.0 0.25 0.75>
+=
+
+-- Duty one forces Q to its positive branch throughout each period.
+<Q:1:
+transformer
+s(rgb): <0.0 0.25 0.75>
+=
+
+-- W uses its default centered one-half rise.
+<W
+transformer
+s(rgb): <0.0 0.125 0.25>
+=
+
+-- W accepts a one-quarter rise option.
+<W:1/4:
+transformer
+s(rgb): <0.0 0.0625 0.125>
+=
+
+-- W's zero-rise endpoint has a separately defined branch at zero.
+<W:0:
+transformer
+s(rgb): <0.0 0.25 -0.25>
+=
+
+-- W's full-rise endpoint includes its separately defined negative-half value.
+<W:1:
+transformer
+s(rgb): <-0.5 0.0 0.25>
+=
+
+-- E maps an all-zero vector to an all-one vector.
+<E
+transformer
+s(rgb): <0.0 0.0 0.0>
+=
+
+-- L maps an all-one vector to an all-zero vector.
+<L
+transformer
+s(rgb): <1.0 1.0 1.0>
+=
+
+-- Y negates every coordinate.
+<Y
+transformer
+s(rgb): <1.0 -0.5 0.0>
+=
+
+-- M with p=1 computes the taxicab magnitude.
+<M:1:
+transformer
+s(rgb): <3.0 4.0 0.0>
+=
+
+-- N with p=1 divides by the taxicab magnitude.
+<N:1:
+transformer
+s(rgb): <3.0 4.0 0.0>
+=
+
+-- M with p=inf computes the maximum absolute coordinate.
+<M:1/0:
+transformer
+s(rgb): <-3.0 4.0 0.0>
+=
+
+-- M rejects a nonpositive p option.
+<M:0:
+transformer
+s(rgb): <3.0 4.0 0.0>
+=
+
+-- N independently enforces the same positive-p option contract.
+<N:0:
+transformer
+s(rgb): <3.0 4.0 0.0>
+=
+
+-- Normalizing a zero vector produces nan coordinates under the error policy.
+<N
+transformer
+s(rgb): <0.0 0.0 0.0>
+=
+
+-- The real logarithm of a negative coordinate produces nan under the error policy.
+<L
+transformer
+s(rgb): <-1.0 1.0 1.0>
+=
+
+-- Bernoulli probability zero forces every generated coord to zero.
+s<B:0:
+generator
+call: length=3
+=
+
+-- Bernoulli probability one forces every generated coord to one.
+s<B:1:
+generator
+call: length=3
+=
+
+-- A zero-length uniform generator makes no random draw.
+s<R
+generator
+call: length=0
+=
+
+-- A zero-length signed-uniform generator makes no random draw.
+s<U
+generator
+call: length=0
+=
+
+-- A zero-length normal generator makes no random draw.
+s<Z
+generator
+call: length=0
+=
+
+-- X rejects a nonpositive octave count before constructing its random function.
+s<X:0:
+generator
+call: length=1
+=
+
+-- X rejects persistence outside the closed unit interval.
+s<X:1,2:
+generator
+call: length=1
+=
+
+-- F requires its alpha option.
+s<F
+generator
+call: length=1
+=
+
+-- F requires a finite alpha option.
+s<F:1/0:
+generator
+call: length=1
+=
+
+-- Bernoulli probability must lie in the closed unit interval.
+s<B:2:
+generator
+call: length=1
+=
+
+-- A scalar right operand broadcasts across a vector addition.
+<I+.5
+transformer
+s(rgb): <0.0 0.25 0.5>
+=
+
+-- Two vector operands combine coordinate by coordinate.
+<I+I
+transformer
+s(rgb): <0.0 0.25 0.5>
+=
+
+-- A scalar divisor broadcasts across floating vector division.
+<I./2
+transformer
+s(rgb): <1.0 2.0 3.0>
+=
+
+-- Elementwise minimum accepts a broadcast scalar operand.
+<I&.5
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Elementwise maximum accepts a broadcast scalar operand.
+<I|.5
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Floating division by zero produces positive infinity without trapping.
+<1./0
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Zero divided by zero produces nan under the file-wide error policy.
+<0./0
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Caller-supplied nan values may pass through when nan output is allowed.
+<I
+transformer: nan_output_policy=allow
+s(rgb): <nan 0.0 1.0>
+=
+
+-- Signed zeros tie as sort keys, so their original order is stable.
+<!r
+transformer
+s(rgb): <-0.0 1.0 0.0> <0.0 2.0 0.0> <-0.0 3.0 0.0>
+=
+
+-- Negative infinity, finite values, and positive infinity have total finite ordering.
+<!r
+transformer
+s(rgb): <inf 1.0 0.0> <0.0 2.0 0.0> <-inf 3.0 0.0>
+=
+
+-- A nan supplied at runtime is still an unconditional invalid sort key.
+<!r
+transformer
+s(rgb): <0.0 1.0 0.0> <nan 2.0 0.0>
+=

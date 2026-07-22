@@ -1,0 +1,68 @@
+iristest: 1
+environment: digits
+settings: error_all count_dtype=int64 value_dtype=float64
+
+-- ============================================================
+-- Small edge contracts not isolated elsewhere.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Multi-letter sort-key distribution is not shorthand for two sorts.
+<!ab
+transformer
+ten(abc): 321 123
+=
+
+-- An even prime chain cancels on an integer rotation amount.
+<^1''
+transformer
+ten(abc): 111 222 333
+=
+
+-- An even prime chain cancels on an absolute piecewise marker.
+<[;1'';@]
+transformer
+ten(abc): 111 222 333
+=
+
+-- An even prime chain cancels on a literal point index.
+<[1'',0]
+transformer
+ten(abc): 111 222
+=
+
+-- A one-atom unused pool forces the single-element + resequence.
+<[+,]
+permuter
+ten(abc): 123
+=
+
+-- An empty partition admits no * point index.
+<[*,]
+transformer
+ten(abc): [()]
+=
+
+-- An empty partition also admits no + point index.
+<[+,]
+transformer
+ten(abc): [()]
+=
+
+-- The complemented slice endpoint 0' is N, so this selects the whole partition.
+<[:0']
+transformer
+ten(abc): 111 222 333
+=
+
+-- Key-run segmentation of an empty partition produces its canonical empty segment.
+<#!a
+transformer
+ten(abc): [()]
+=
+
+-- Dynamic stride reads are skipped for the empty partition and performed for the populated one.
+<$a
+transformer
+ten(abc): [()] [212 232]
+=
