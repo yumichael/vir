@@ -28,6 +28,11 @@ source .venv/bin/activate
 - No docstrings required
 - `archives/` is excluded from all linting and formatting — treat as legacy, do not clean up
 
+## Specifications and design documents
+
+- When multiple rules filter on the same coherent set of cases, define that concept once with a precise boundary and refer to the concept by name. Avoid repeating purportedly exhaustive lists at each use because the copies can drift.
+- Use judgment when introducing such abstractions: name stable concepts that improve reasoning and maintenance, not arbitrary or one-off collections that are clearer inline.
+
 ## Tests
 
 Run tests via the poe tasks, not bare pytest — they set the right env vars:

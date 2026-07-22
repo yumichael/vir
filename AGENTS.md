@@ -36,6 +36,13 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 - `archives/` is legacy/reference code and is excluded from linting and formatting; avoid cleanup there unless explicitly requested.
 - `_vendor/` is excluded from Ruff; avoid editing vendored code unless the task specifically requires it.
 
+## Specifications And Design Documents
+
+- When multiple rules filter on the same coherent set of cases, define that concept once with a precise boundary and
+  refer to the concept by name. Avoid repeating purportedly exhaustive lists at each use because the copies can drift.
+- Use judgment when introducing such abstractions: name stable concepts that improve reasoning and maintenance, not
+  arbitrary or one-off collections that are clearer inline.
+
 ## Notebooks
 
 - `.ipynb` files are gitignored.
