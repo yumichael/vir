@@ -2,6 +2,9 @@
 
 Generative art toolkit. Core library in `src/tori/`, working notebooks in `studio/play/`.
 
+- When changing AI-agent instructions in either `AGENTS.md` or `CLAUDE.md`, review and update the other file in the
+  same change so their shared guidance stays synchronized.
+
 ## Tech stack
 
 - Python 3.12 via `uv`
@@ -32,6 +35,7 @@ source .venv/bin/activate
 
 - When multiple rules filter on the same coherent set of cases, define that concept once with a precise boundary and refer to the concept by name. Avoid repeating purportedly exhaustive lists at each use because the copies can drift.
 - Use judgment when introducing such abstractions: name stable concepts that improve reasoning and maintenance, not arbitrary or one-off collections that are clearer inline.
+- Describe the current design directly. When a superseded draft introduced a misconception that no longer appears in the maintained text, remove the stale framing instead of preserving rebuttals, compatibility disclaimers, or contrasts with that nonexistent version.
 
 ## Tests
 
