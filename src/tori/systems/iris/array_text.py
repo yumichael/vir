@@ -293,15 +293,7 @@ def parse_iris_float(text: str) -> float:
 
 
 def format_iris_float(value: float) -> str:
-    value = float(value)
-    if math.isnan(value):
-        return "0/0"
-    negative = math.copysign(1.0, value) < 0
-    if math.isinf(value):
-        magnitude = "1/0"
-    else:
-        magnitude = np.format_float_positional(abs(value), unique=True, trim="-")
-    return magnitude + ("'" if negative else "")
+    return str(float(value))
 
 
 def parse_float_vector_entry(text: str, *, dimension_count: int | None = None) -> tuple[float, ...]:

@@ -147,6 +147,21 @@ def test_array_text_preserves_distinct_empty_latent_atoms():
     assert format_array_structure(parsed.entries, parsed.division) == "[({{} {}})]"
 
 
+def test_empty_atom_and_explicit_empty_latent_depths_are_distinct():
+    current_only = parse_array_structure("[({})]")
+    first_latent = parse_array_structure("[({{}})]")
+    second_latent = parse_array_structure("[({{{}}})]")
+
+    assert current_only.division.atom_shapes == (AtomShape(0),)
+    assert first_latent.division.atom_shapes == (AtomShape(0, (AtomShape(0),)),)
+    assert second_latent.division.atom_shapes == (AtomShape(0, (AtomShape(0, (AtomShape(0),)),)),)
+    assert current_only.division != first_latent.division
+    assert current_only.division != second_latent.division
+    assert first_latent.division != second_latent.division
+    assert format_array_structure(first_latent.entries, first_latent.division) == "[({{}})]"
+    assert format_array_structure(second_latent.entries, second_latent.division) == "[({{{}}})]"
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -161,11 +176,13 @@ def test_array_text_parses_iris_float_notation(text, expected):
     assert parse_iris_float(text) == expected
 
 
-def test_array_text_parses_and_formats_nan_canonically():
+def test_array_text_formats_with_python_float_strings():
     assert math.isnan(parse_iris_float("0/0"))
-    assert format_iris_float(math.nan) == "0/0"
-    assert format_iris_float(math.inf) == "1/0"
-    assert format_iris_float(-math.inf) == "1/0'"
+    assert format_iris_float(math.nan) == "nan"
+    assert format_iris_float(math.inf) == "inf"
+    assert format_iris_float(-math.inf) == "-inf"
+    assert format_iris_float(3e-9) == "3e-09"
+    assert format_iris_float(1 / 3) == "0.3333333333333333"
     assert parse_iris_float(format_iris_float(3e-9)) == 3e-9
 
 
@@ -175,7 +192,8 @@ def test_general_float_vector_entry_uses_iris_numbers():
     assert parsed[0] == 1 / 3
     assert parsed[1] == math.inf
     assert math.isnan(parsed[2])
-    assert format_float_vector_entry((0.0, 0.5, 1.0)) == "<0 0.5 1>"
+    assert format_float_vector_entry((0.0, 0.5, 1.0)) == "<0.0 0.5 1.0>"
+    assert format_float_vector_entry((math.nan, math.inf, -math.inf)) == "<nan inf -inf>"
 
 
 def test_digits_question_mark_is_an_exact_nan_coordinate():

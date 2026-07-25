@@ -85,7 +85,7 @@ The dual role of number literals (as value literals and scaling literals) is cov
 
 `'` chains on every primary. An even-length negation chain is equivalent to identity and an odd-length chain invokes the active domain's postfix-negation binding once. The domain supplies scalar semantics; core lifts them componentwise over vectors in the active base coord system and preserves division and resolution.
 
-For every source-form distinction made by an argument contract, a number literal followed by any finite postfix-negation chain remains a **literal primary**. The chain changes its evaluated value but not its literal classification. Thus `4'` remains an integer-literal primary and `1/2'''` remains a fraction-literal primary, whereas `{4}'` is a grouped primary.
+For every source-form distinction made by an argument contract, a number literal followed by any finite postfix-negation chain remains a **literal primary**. The chain changes its evaluated value but not its literal classification. Thus `4'` remains an integer-literal primary and `1/2'''` remains a fraction-literal primary, whereas `{4}'` is a nonliteral grouped primary whose body happens to be a literal.
 
 Postfix negation has no syntax-carried structural meaning. A structural argument first evaluates as an ordinary domain value and its argument contract then consumes that value. Thus `4'` evaluates to `-4` in Color but to `6` in Digits before either result is interpreted as a rotation amount, index, piecewise marker, block size, or division level.
 
@@ -242,16 +242,16 @@ If the compiler can prove that every possible nonempty final base-coordinate out
 
 Every Iris **array value** carries a **division**. A division describes how the array's entries are organized into this ordered hierarchy of **division levels**:
 
-| Level | Division unit |
-| ----: | ------------- |
-| `+inf` | array |
-| `2` | partition |
-| `1` | segment |
-| `0` | current atom |
-| `-1` | first latent atom |
-| `-2` | second latent atom |
-| `…` | deeper latent atoms |
-| `-inf` | entry |
+|  Level | Division unit       |
+| -----: | ------------------- |
+| `+inf` | array               |
+|    `2` | partition           |
+|    `1` | segment             |
+|    `0` | current atom        |
+|   `-1` | first latent atom   |
+|   `-2` | second latent atom  |
+|    `…` | deeper latent atoms |
+| `-inf` | entry               |
 
 The Iris spellings of `+inf` and `-inf` are canonically `1/0` and `1/0'` in a domain whose negation is arithmetic. The negative integer rows are mathematical labels, not domain-independent interpretations of primed source. A supplied division-level argument is evaluated under the active domain like every other structural numeric argument. Consequently a domain such as Digits may be unable to produce a negative level directly; generalized parenthesis grouping remains the domain-independent way to descend the latent hierarchy.
 
@@ -292,31 +292,31 @@ When operations do not care about segmentation or atomization, prefer `{…}` by
 
 Partition and atom behavior are fixed by core Iris. Segmentation behavior is fixed for core structural operations and declared by the active domain for registered functions, registered binary operators, and the two chain operators.
 
-| Construct                                 | Effect on division                                                                                                             |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Default nonempty division                 | one segment spanning the partition; one atom per entry                                                                         |
-| Default empty division                    | one empty segment spanning the partition; zero atoms                                                                           |
-| `!k`                                      | stably sorts atoms within each segment and refines each segment into key-tie segments                                          |
-| `#!k`                                     | resets segmentation, then segments each partition into equal-key runs without reordering                                       |
-| `@`                                       | preserves segment boundaries and reverses atom order within each segment                                                       |
-| `~`                                       | preserves segment boundaries and randomly permutes atoms within each segment                                                   |
-| `#n`, `#/n`, `$n`, `$/n`                  | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment                               |
-| `#~n`, `#@n`, `$~n`, `$@n`                | forms the blocks, structurally atomizes them, and reorders the block atoms                                                     |
-| `^…`                                      | rotates atoms, then resets to one segment spanning each partition                                                              |
-| `{…}`                                     | lets division pass through                                                                                                     |
-| Piecewise inside `[…]`                    | markers add temporary child partitions; exit discards slot-internal segmentation and turns only the child slices into segments |
-| Piecewise inside `(…)`                    | promotes segments to partitions, adds marker partitions, then restores all resulting boundaries as segments                    |
+| Construct                                     | Effect on division                                                                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Default nonempty division                     | one segment spanning the partition; one atom per entry                                                                              |
+| Default empty division                        | one empty segment spanning the partition; zero atoms                                                                                |
+| `!k`                                          | stably sorts atoms within each segment and refines each segment into key-tie segments                                               |
+| `#!k`                                         | resets segmentation, then segments each partition into equal-key runs without reordering                                            |
+| `@`                                           | preserves segment boundaries and reverses atom order within each segment                                                            |
+| `~`                                           | preserves segment boundaries and randomly permutes atoms within each segment                                                        |
+| `#n`, `#/n`, `$n`, `$/n`                      | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment                                    |
+| `#~n`, `#@n`, `$~n`, `$@n`                    | forms the blocks, structurally atomizes them, and reorders the block atoms                                                          |
+| `^…`                                          | rotates atoms, then resets to one segment spanning each partition                                                                   |
+| `{…}`                                         | lets division pass through                                                                                                          |
+| Piecewise inside `[…]`                        | markers add temporary child partitions; exit discards slot-internal segmentation and turns only the child slices into segments      |
+| Piecewise inside `(…)`                        | promotes segments to partitions, adds marker partitions, then restores all resulting boundaries as segments                         |
 | Piecewise inside depth-`d` parentheses, `d≥2` | promotes level `2-d`, markers divide its exposed level-`1-d` atoms, and every resulting body segment re-encapsulates at level `2-d` |
-| Piecewise inside `[(…)]`                  | markers count the segment-atoms created on entry; exit restores each output atom's latent structure                            |
-| `[reseq]`                                 | selects atoms within each partition; output has one segment per partition                                                      |
-| `(reseq)`                                 | selects independently within each segment; segment boundaries preserved                                                        |
-| `[(reseq)]`                               | turns current segments into atoms, selects those atoms, then restores selected latent structures on exit                       |
-| Scaling literal; coord extractor          | division preserved                                                                                                             |
-| Registered chain `\` or `\\`              | domain declares `preserve_running` or `reset`                                                                                  |
-| Registered binary operator                | domain declares `preserve_input` or `reset`, subject to layout compatibility below                                             |
-| Registered built-in function              | domain declares `preserve_subject` or `reset`                                                                                  |
-| Helper function or helper binary operator | effect of its expanded body                                                                                                    |
-| Coord assignment                          | combines coords, then resets segmentation                                                                                      |
+| Piecewise inside `[(…)]`                      | markers count the segment-atoms created on entry; exit restores each output atom's latent structure                                 |
+| `[reseq]`                                     | selects atoms within each partition; output has one segment per partition                                                           |
+| `(reseq)`                                     | selects independently within each segment; segment boundaries preserved                                                             |
+| `[(reseq)]`                                   | turns current segments into atoms, selects those atoms, then restores selected latent structures on exit                            |
+| Scaling literal; coord extractor              | division preserved                                                                                                                  |
+| Registered chain `\` or `\\`                  | domain declares `preserve_running` or `reset`                                                                                       |
+| Registered binary operator                    | domain declares `preserve_input` or `reset`, subject to layout compatibility below                                                  |
+| Registered built-in function                  | domain declares `preserve_subject` or `reset`                                                                                       |
+| Helper function or helper binary operator     | effect of its expanded body                                                                                                         |
+| Coord assignment                              | combines coords, then resets segmentation                                                                                           |
 
 For a registered function, `preserve_subject` retains the subject's segmentation and `reset` creates one segment spanning each partition. For a registered chain operator, `preserve_running` passes the left side's output segmentation to the right side and `reset` first replaces it with one segment per partition.
 
@@ -369,7 +369,11 @@ The text after the final colon is the **array structure notation**. It contains 
 { atom }
 ```
 
-The general vector-entry form is one angle-bracketed, whitespace-separated coordinate vector. Thus `<0.0 0.5 1.0>` is one three-coordinate vector entry, not three entries. Its coordinate count must match the named coord system. Coordinates accept Iris number notation, including integers, decimals, fractions, and postfix arithmetic negation. `1/3`, `1/0`, `1/0'`, and `0/0` denote one third, positive infinity, negative infinity, and `nan`; the last three are their canonical special-value spellings. Parsers also accept ordinary finite Python float spellings such as `-2.25` and `3e-09`, plus `inf` and `nan`, for compatibility. Canonical printers use Iris spellings.
+The general vector-entry form is one angle-bracketed, whitespace-separated coordinate vector. Thus `<0.0 0.5 1.0>` is one three-coordinate vector entry, not three entries. Its coordinate count must match the named coord system.
+
+Coordinate tokens accept both Python float notation and Iris number notation. Python forms include signed decimal and scientific spellings such as `-2.25`, `3e-09`, and `1.7976931348623157e+308`, together with `inf`, `-inf`, and `nan`. Iris forms include integers, decimals, fractions, and postfix arithmetic negation; `1/3`, `1/0`, `1/0'`, and `0/0` denote one third, positive infinity, negative infinity, and `nan`.
+
+Standard structured-array output prints every float coordinate with Python's ordinary `str(float_value)`. This gives shortest round-trippable decimal or scientific notation for finite values and writes special values as `inf`, `-inf`, and `nan`. It does not search for a fractional spelling. Iris fractions and special-value spellings remain accepted input notation, but printing the resulting float does not recover that source spelling.
 
 The Digits environment additionally supplies a compact `abc` entry form containing exactly three decimal digits or `?` symbols. `123` is one vector whose ordered `abc` coords are `(1, 2, 3)`, so `123 456` is two vector entries, not six scalar entries. `?` denotes an exact `nan` coordinate rather than a wildcard; `1?3` and `???` are valid compact entries. The general angle-bracketed form remains available for Digits values that are not representable compactly.
 
@@ -416,7 +420,11 @@ ten(abc): [] []            two empty partitions
 ten(abc): [() ()]          one partition with two empty segments
 ten(abc): [({})]           one empty current atom
 ten(abc): [({} {})]        two empty current atoms
+ten(abc): [({{}})]         one empty current atom containing one explicit empty latent atom
+ten(abc): [({{{}}})]       one explicit empty atom at each of the first two latent levels
 ```
+
+`[({})]`, `[({{}})]`, `[({{{}}})]`, and further explicit depths are pairwise structurally distinct. There is no implicit empty atom below an empty atom: an omitted latent level beneath it contains zero atoms. Every additional pair of braces in these examples therefore writes a real empty latent atom.
 
 The notation parser may accept noncanonical spellings. A canonical printer writes explicit partition, segment, and current-atom markers, while shortening canonical implicit latent tails. Syntactic parsing is followed by the ordinary semantic validation of vector-space tags, coordinate counts, dtypes, and division invariants.
 
