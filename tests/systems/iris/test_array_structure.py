@@ -13,10 +13,14 @@ from tori.systems.iris import (
     UnbalancedGroupingError,
     format_array_structure,
     format_digits_entry,
+    format_float_vector_entry,
     format_iris_float,
+    format_tagged_array,
     parse_array_structure,
     parse_digits_entry,
+    parse_float_vector_entry,
     parse_iris_float,
+    parse_tagged_array,
     validate_grouping_ambiguity,
     validate_grouping_delimiters,
 )
@@ -78,6 +82,52 @@ def test_recursive_array_text_round_trips_ragged_latent_atomization():
     assert parse_array_structure(rendered) == parsed
 
 
+def test_tagged_array_text_accepts_optional_environment_prefix():
+    unprefixed = parse_tagged_array("ten(abc): [({123} {456})]")
+    prefixed = parse_tagged_array(":digits:ten(abc): [({123} {456})]")
+
+    assert unprefixed.environment is None
+    assert prefixed.environment == "digits"
+    assert prefixed.vector_space == "ten"
+    assert prefixed.coord_system == "abc"
+    assert prefixed.entries == ("123", "456")
+    assert prefixed.division == unprefixed.division
+    assert (
+        format_tagged_array(
+            prefixed.entries,
+            prefixed.division,
+            environment=prefixed.environment,
+            vector_space=prefixed.vector_space,
+            coord_system=prefixed.coord_system,
+        )
+        == ":digits:ten(abc): [({123} {456})]"
+    )
+
+
+def test_tagged_array_full_division_stack_spec_example_round_trips():
+    parsed = parse_tagged_array(
+        """:digits:ten(abc):
+        [({{123 456}} {{789 012}}) ({{345 678}})]
+        [({901} {{{234 567}}})]
+        """
+    )
+
+    assert parsed.entries == ("123", "456", "789", "012", "345", "678", "901", "234", "567")
+    assert parsed.division.partition_count == 2
+    assert parsed.division.segment_count == 3
+    assert parsed.division.atom_count == 5
+    assert (
+        format_tagged_array(
+            parsed.entries,
+            parsed.division,
+            environment=parsed.environment,
+            vector_space=parsed.vector_space,
+            coord_system=parsed.coord_system,
+        )
+        == ":digits:ten(abc): [({{123 456}} {{789 012}}) ({{345 678}})] [({901} {{{234 567}}})]"
+    )
+
+
 def test_array_text_normalizes_redundant_singleton_children():
     parsed = parse_array_structure("[({{123} {456}})]")
 
@@ -117,6 +167,15 @@ def test_array_text_parses_and_formats_nan_canonically():
     assert format_iris_float(math.inf) == "1/0"
     assert format_iris_float(-math.inf) == "1/0'"
     assert parse_iris_float(format_iris_float(3e-9)) == 3e-9
+
+
+def test_general_float_vector_entry_uses_iris_numbers():
+    parsed = parse_float_vector_entry("<1/3 1/0 0/0>", dimension_count=3)
+
+    assert parsed[0] == 1 / 3
+    assert parsed[1] == math.inf
+    assert math.isnan(parsed[2])
+    assert format_float_vector_entry((0.0, 0.5, 1.0)) == "<0 0.5 1>"
 
 
 def test_digits_question_mark_is_an_exact_nan_coordinate():

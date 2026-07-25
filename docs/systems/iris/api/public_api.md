@@ -150,12 +150,16 @@ Its `exit(...)` method re-encapsulates a resulting body division, optionally acc
 partitions belonging to each promoted unit. A projection with no promoted units has `body_division is None` and exits
 to its unchanged source division. This structure-only API is usable independently of the future compiler evaluator.
 
-## Array structure text
+## Tagged array and array structure text
 
-`parse_array_structure` and `format_array_structure` implement the v0.8 array structure display notation in production
-source. They support recursive latent braces and return or consume a `Division`; the `.iristest` harness delegates to
-this module instead of maintaining a test-only division parser. `parse_iris_float` and `format_iris_float` support Iris
-fractions and canonical special values, while the Digits entry helpers use `?` as an exact `nan` coordinate.
+`parse_array_structure` and `format_array_structure` implement the structure portion of the v0.8 array structure
+notation. They support recursive latent braces and return or consume a `Division`. `parse_tagged_array` and
+`format_tagged_array` add the vector-space and coord-system tag plus the optional leading `:environment:` prefix.
+
+`parse_iris_float` and `format_iris_float` support Iris fractions and canonical special values.
+`parse_float_vector_entry` and `format_float_vector_entry` handle general angle-bracketed coordinate vectors, while
+the Digits entry helpers implement its compact three-character form with `?` as an exact `nan` coordinate. The
+`.iristest` harness delegates to these production parsers instead of maintaining a test-only array language.
 
 ## Vector-space tags
 

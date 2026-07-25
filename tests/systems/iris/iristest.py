@@ -18,7 +18,8 @@ from tori.systems.iris import (
     compile_transformer,
     parse_array_structure,
     parse_digits_entry,
-    parse_iris_float,
+    parse_float_vector_entry,
+    parse_tagged_array,
 )
 
 _SETTING_NAMES = frozenset(
@@ -61,7 +62,6 @@ _ENVIRONMENT_TOLERANCES = {
     "color": (0.0, 0.0),
     "digits": (0.0, 0.0),
 }
-_TAGGED_ARRAY_RE = re.compile(r"^([a-z]+)\(([a-z]+)\):\s*(.*)$")
 _ERROR_RE = re.compile(r"^(compile|runtime)_error(?::\s*([A-Z][A-Z0-9_]*))?$")
 _DIGITS_NON_SINGLE_DIGIT_NUMERIC_RE = re.compile(
     r"\d{2,}|\d\.\d|(?<![A-Za-z0-9_])\.\d|\d\.(?![A-Za-z_/])|\d/(?!/)|(?<![#$/.\d])/\d"
@@ -343,18 +343,10 @@ def _parse_float_entry(
     path: Path,
     line_number: int,
 ) -> list[float]:
-    if not entry.startswith("<") or not entry.endswith(">"):
-        raise IrisTestSyntaxError(f"{path}:{line_number}: float vector entry {entry!r} must be enclosed in '<' and '>'")
-    tokens = entry[1:-1].split()
-    if len(tokens) != dimension_count:
-        raise IrisTestSyntaxError(
-            f"{path}:{line_number}: float vector entry {entry!r} has {len(tokens)} coordinates; "
-            f"expected {dimension_count}"
-        )
     try:
-        return [parse_iris_float(token) for token in tokens]
+        return list(parse_float_vector_entry(entry, dimension_count=dimension_count))
     except ValueError as error:
-        raise IrisTestSyntaxError(f"{path}:{line_number}: invalid float coordinate in {entry!r}") from error
+        raise IrisTestSyntaxError(f"{path}:{line_number}: {error}") from error
 
 
 def _parse_vector_array(
@@ -363,12 +355,22 @@ def _parse_vector_array(
     environment: str,
     path: Path,
 ) -> StructuredVectorArray:
-    match = _TAGGED_ARRAY_RE.fullmatch(line.text)
-    if match is None:
-        raise IrisTestSyntaxError(
-            f"{path}:{line.number}: expected tagged vector array such as ten(abc): 123 or s(rgb): <0.1 0.2 0.3>"
-        )
-    space_name, coord_system, structure = match.groups()
+    try:
+        tagged = parse_tagged_array(line.text, count_dtype=settings["count_dtype"])
+    except (ArrayTextSyntaxError, TypeError, ValueError) as error:
+        raise IrisTestSyntaxError(f"{path}:{line.number}: {error}") from error
+    if tagged.environment is not None:
+        if tagged.environment not in _ENVIRONMENT_NAMES:
+            raise IrisTestSyntaxError(
+                f"{path}:{line.number}: unsupported tagged-array environment {tagged.environment!r}"
+            )
+        if tagged.environment != environment:
+            raise IrisTestSyntaxError(
+                f"{path}:{line.number}: tagged-array environment {tagged.environment!r} does not match "
+                f"fixture environment {environment!r}"
+            )
+    space_name = tagged.vector_space
+    coord_system = tagged.coord_system
     spaces = _ENVIRONMENT_VECTOR_SPACES[environment]
     if space_name not in spaces:
         raise IrisTestSyntaxError(
@@ -380,30 +382,29 @@ def _parse_vector_array(
             f"{path}:{line.number}: vector space {space_name!r} requires base coord system "
             f"{expected_coord_system!r}, got {coord_system!r}"
         )
-    parsed_structure = _parse_structure(
-        structure,
-        count_dtype=settings["count_dtype"],
-        path=path,
-        line_number=line.number,
-    )
-    entries = parsed_structure.entries
-    if environment == "digits":
-        parsed_entries = [_parse_digits_entry(entry, path=path, line_number=line.number) for entry in entries]
-    else:
-        parsed_entries = [
-            _parse_float_entry(
-                entry,
-                vector_space.dimension_count,
-                path=path,
-                line_number=line.number,
+    entries = tagged.entries
+    parsed_entries = []
+    for entry in entries:
+        if entry.startswith("<"):
+            parsed_entries.append(
+                _parse_float_entry(
+                    entry,
+                    vector_space.dimension_count,
+                    path=path,
+                    line_number=line.number,
+                )
             )
-            for entry in entries
-        ]
+        elif environment == "digits":
+            parsed_entries.append(_parse_digits_entry(entry, path=path, line_number=line.number))
+        else:
+            raise IrisTestSyntaxError(
+                f"{path}:{line.number}: float vector entry {entry!r} must be enclosed in '<' and '>'"
+            )
 
     values = np.asarray(parsed_entries, dtype=settings["value_dtype"])
     if not entries:
         values = np.empty((0, vector_space.dimension_count), dtype=settings["value_dtype"])
-    return StructuredVectorArray(VectorArray(values, vector_space), parsed_structure.division)
+    return StructuredVectorArray(VectorArray(values, vector_space), tagged.division)
 
 
 def _parse_permutation(line: _Line, settings: dict[str, str], path: Path) -> ExpectedPermutation:

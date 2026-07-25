@@ -85,6 +85,8 @@ The dual role of number literals (as value literals and scaling literals) is cov
 
 `'` chains on every primary. An even-length negation chain is equivalent to identity and an odd-length chain invokes the active domain's postfix-negation binding once. The domain supplies scalar semantics; core lifts them componentwise over vectors in the active base coord system and preserves division and resolution.
 
+For every source-form distinction made by an argument contract, a number literal followed by any finite postfix-negation chain remains a **literal primary**. The chain changes its evaluated value but not its literal classification. Thus `4'` remains an integer-literal primary and `1/2'''` remains a fraction-literal primary, whereas `{4}'` is a grouped primary.
+
 Postfix negation has no syntax-carried structural meaning. A structural argument first evaluates as an ordinary domain value and its argument contract then consumes that value. Thus `4'` evaluates to `-4` in Color but to `6` in Digits before either result is interpreted as a rotation amount, index, piecewise marker, block size, or division level.
 
 There is no unary `-` operator. `-` is strictly binary.
@@ -342,9 +344,24 @@ Coord assignment is a multiway join under the same rules. Every completed assign
 
 With the default division, atoms contain one entry and have implicit singleton tails, so these rules reduce to ordinary dense positional combination. Caller-supplied multi-entry, empty, or explicitly nested atoms use the same layout rules everywhere. Generalized parenthesis grouping may change an atom layout; all later joins apply these rules to the resulting layout without special cases for grouping depth.
 
-### Array structure display notation
+### Tagged array and array structure notation
 
-The specification uses a non-Iris **array structure display notation** for examples, diagnostics, tests, and human-readable printing of structured arrays. Entries appear in dense order and division markers nest around them:
+The specification defines a parseable, non-Iris **tagged array notation** for examples, diagnostics, tests, API interchange, and human-readable printing of structured vector arrays. Its complete form is:
+
+```text
+[:environment:]space(coords): structure
+```
+
+The leading `:environment:` is optional. When omitted, the surrounding API, fixture, or diagnostic context supplies the environment. When present, it selects the bound environment used to resolve the vector space, coord system, and environment-specific entry forms. For example, `:color:` selects an environment using the Color domain, so both of these may denote the same array when the surrounding context is already Color:
+
+```text
+s(rgb): <0.0 0.5 1.0>
+:color:s(rgb): <0.0 0.5 1.0>
+```
+
+Environment identifiers are nonempty and contain neither whitespace nor `:`. Their registry and version interpretation are outside this notation; the presently specified examples use `color` for Color and `digits` for Digits. `space` is a registered vector-space name and `coords` is an explicit ordered coord-system name for that space.
+
+The text after the final colon is the **array structure notation**. It contains vector-entry tokens in dense order, nested within division markers where structure is explicit:
 
 ```text
 [ partition ]
@@ -352,20 +369,56 @@ The specification uses a non-Iris **array structure display notation** for examp
 { atom }
 ```
 
-Omitted partition and segment markers mean one spanning unit. Omitted current-atom markers mean one atom per entry. When markers at one level are present, they cover all siblings at that level. Empty units remain explicit and distinct.
+The general vector-entry form is one angle-bracketed, whitespace-separated coordinate vector. Thus `<0.0 0.5 1.0>` is one three-coordinate vector entry, not three entries. Its coordinate count must match the named coord system. Coordinates accept Iris number notation, including integers, decimals, fractions, and postfix arithmetic negation. `1/3`, `1/0`, `1/0'`, and `0/0` denote one third, positive infinity, negative infinity, and `nan`; the last three are their canonical special-value spellings. Parsers also accept ordinary finite Python float spellings such as `-2.25` and `3e-09`, plus `inf` and `nan`, for compatibility. Canonical printers use Iris spellings.
 
-Braces nest recursively to display latent atomization. An atom body contains either entries or child atoms, never both:
+The Digits environment additionally supplies a compact `abc` entry form containing exactly three decimal digits or `?` symbols. `123` is one vector whose ordered `abc` coords are `(1, 2, 3)`, so `123 456` is two vector entries, not six scalar entries. `?` denotes an exact `nan` coordinate rather than a wildcard; `1?3` and `???` are valid compact entries. The general angle-bracketed form remains available for Digits values that are not representable compactly.
+
+Here is a full division stack containing two partitions, three segments, five current atoms, and explicit latent atomization at different depths:
 
 ```text
-{123 456}                  one current atom; latent tail implicit
-{{123 456}}                one explicit unary, two-entry latent atom
-{{{123 456}} {789}}        ragged explicit latent atomization
-{{} {}}                    two distinct empty latent atoms
+:digits:ten(abc):
+  [({{123 456}} {{789 012}}) ({{345 678}})]
+  [({901} {{{234 567}}})]
 ```
 
-Parent entries are obtained by flattening descendant entries in written order. Canonical explicit singleton suffixes may print in their shorter implicit form.
+The first partition has two segments. Its first segment has two current atoms and its second has one. The second partition has one segment and two current atoms. `{{123 456}}` is a current atom containing one explicit two-entry latent atom; `{{{234 567}}}` carries two explicit unary latent levels above its two entries.
 
-Float coordinates in this notation accept Iris number notation, including `1/3`, `1/0`, `1/0'`, and `0/0`; the last three are the canonical displays of positive infinity, negative infinity, and `nan`. In Digits examples, each vector remains three characters and `?` denotes an exact `nan` coordinate, not a wildcard: `1?3` and `???` are valid displayed vectors.
+For division units containing entries, omitted marker levels have these defaults:
+
+- no partition markers means one partition spanning the array;
+- no segment markers within a partition means one segment spanning it;
+- no current-atom markers within a segment means one single-entry atom per entry.
+
+When markers at one level appear within a parent, they must cover all siblings at that level. Entries always retain their written dense order. These forms therefore denote equivalent divisions:
+
+```text
+ten(abc): 123 456 789
+ten(abc): [({123} {456} {789})]
+```
+
+Braces nest recursively to represent latent atomization. At every atom level, a body contains either entries or child atoms, never both:
+
+```text
+ten(abc): [({123 456})]                  one two-entry current atom; latent tail implicit
+ten(abc): [({{123 456}})]                one explicit unary, two-entry latent atom
+ten(abc): [({{{123 456}} {789}})]        ragged explicit latent atomization
+ten(abc): [({{} {}})]                    two distinct empty latent atoms
+```
+
+A parent atom's entries are the dense flattening of its written descendants. Missing latent structure has the implicit infinite singleton-tail meaning defined above. An explicit suffix equal to that canonical tail may normalize away; explicit unary multi-entry layers and explicit empty children remain significant.
+
+An empty division unit exists when its marker is written. Omission supplies the ordinary top-level partition and segment defaults but does not invent atoms or latent children beneath an empty unit. Multiple empty siblings remain distinct:
+
+```text
+ten(abc):                  default empty division
+ten(abc): []               one explicit empty partition; equivalent after default completion
+ten(abc): [] []            two empty partitions
+ten(abc): [() ()]          one partition with two empty segments
+ten(abc): [({})]           one empty current atom
+ten(abc): [({} {})]        two empty current atoms
+```
+
+The notation parser may accept noncanonical spellings. A canonical printer writes explicit partition, segment, and current-atom markers, while shortening canonical implicit latent tails. Syntactic parsing is followed by the ordinary semantic validation of vector-space tags, coordinate counts, dtypes, and division invariants.
 
 ## Values, resolution, uniformity, and reads
 
@@ -824,34 +877,39 @@ Body evaluation is ordinary evaluation at the projected division. Structural ope
 
 Exit **re-encapsulates**; it does not roll values or structure back. For `d=1`, the temporary partitioning is removed and all body partition and segment refinements become result segmentation, as before. For `d≥2`, every resulting body segment becomes one replacement atom at promoted level `2-d`; the segment's current body atoms, in their resulting order and with their resulting deeper shapes, become that replacement atom's level-`1-d` latent atomization. The ordered replacement atoms replace the original promoted unit, and unchanged ancestors are rebuilt around them. Child partitions created by piecewise contribute their segments in child order. Empty body segments therefore become explicit empty replacement atoms. Each original promoted unit's total entry count remains fixed, but its atom count, entry-span subdivision, and restoration shape may change.
 
-For example, suppose one current atom `A` contains entries `[10,11,12]` and has first latent atoms `a=[10,11]` and `b=[12]`:
+For example, this input has one current atom containing two first-latent atoms, each of which contains two entries:
 
 ```text
-outside: current atoms  [ A=[10,11,12] ]
-         A latent       [ a=[10,11], b=[12] ]
+input:
+ten(abc): [({{123 456} {789 012}})]
 
-inside ((…)): partition A
-              current atoms [ a=[10,11], b=[12] ]
+on entry to ((…)):
+ten(abc): [({123 456} {789 012})]
 ```
 
-Inside `((@))`, `@` produces `[b,a]`. Exit makes one replacement current atom because the body still has one segment:
+The promoted current atom is now a body partition and its two first-latent atoms are the body's current atoms. Inside `((@))`, `@` reverses those atoms. Exit makes one replacement current atom because the body still has one segment:
 
 ```text
-outside result: current atoms  [ A*=[12,10,11] ]
-                A* latent      [ b=[12], a=[10,11] ]
+after @ in the body:
+ten(abc): [({789 012} {123 456})]
+
+after exit:
+ten(abc): [({{789 012} {123 456}})]
 ```
 
-Inside `((#1))`, `#1` instead produces the two body segments `[a]` and `[b]`. Exit therefore replaces `A` with two current atoms:
+Inside `((#1))`, `#1` instead makes one body segment around each exposed atom. Exit therefore makes two replacement current atoms:
 
 ```text
-outside result: current atoms  [ A1=[10,11], A2=[12] ]
-                A1 latent      [ a=[10,11] ]
-                A2 latent      [ b=[12] ]
+body after #1:
+ten(abc): [({123 456}) ({789 012})]
+
+after exit:
+ten(abc): [({{123 456}} {{789 012}})]
 ```
 
-The result is not congruent with the one-current-atom input. That is intentional: “undo on exit” means undo the temporary level projection, not restore the incoming layout.
+The `((#1))` result is not congruent with the one-current-atom input. That is intentional: “undo on exit” means undo the temporary level projection, not restore the incoming layout.
 
-Piecewise behaves the same way. If `A` instead has latent atoms `a=[10]`, `b=[20]`, and `c=[30]`, then `((;1;@))` forms child slices `[a]` and `[b,c]`, reverses the second to `[c,b]`, and exits as current atoms `[A1=[10], A2=[30,20]]` with latent shapes `[a]` and `[c,b]` respectively.
+Piecewise behaves the same way. On input `ten(abc): [({{123 234} {345 456} {567 678}})]`, `((;1;@))` makes the first latent atom one child slice and reverses the other two in a second child slice. It exits as `ten(abc): [({{123 234}} {{567 678} {345 456}})]`: two current atoms whose latent atomizations correspond to the two child slices.
 
 Generalized parenthesis depths compose by
 
@@ -1523,7 +1581,7 @@ The **single-digit source convention** assigns numeric-syntax tests between the 
 
 All Digits conformance fixtures follow the single-digit source convention. This makes their source visually unambiguous and keeps every non-`nan` entry that reaches an ordinary Digits runtime value path an exact integer in `[0,10)`.
 
-Digits operations apply ordinary core `nan` propagation before their modular or integer logic. A componentwise operation whose determining coordinate input is `nan` produces `nan` for that coordinate. `P` produces `nan` for an output coordinate if any sampled representative determining that coordinate is `nan`; `M` produces `nan` if any input coord is `nan`. `C` counts structural sampling units and therefore does not read or propagate their coordinate values. A function with a non-`nan` numeric precondition, such as `L`, propagates `nan` before validating its remaining non-`nan` inputs. Coord-system mappings propagate according to formula dependency. Because the packed three-digit integer used by `ten<> ↔ sten<>` is undefined when any digit is `nan`, either conversion maps any vector containing `nan` to an all-`nan` vector. Array structure display notation writes each `nan` coordinate as `?`.
+Digits operations apply ordinary core `nan` propagation before their modular or integer logic. A componentwise operation whose determining coordinate input is `nan` produces `nan` for that coordinate. `P` produces `nan` for an output coordinate if any sampled representative determining that coordinate is `nan`; `M` produces `nan` if any input coord is `nan`. `C` counts structural sampling units and therefore does not read or propagate their coordinate values. A function with a non-`nan` numeric precondition, such as `L`, propagates `nan` before validating its remaining non-`nan` inputs. Coord-system mappings propagate according to formula dependency. Because the packed three-digit integer used by `ten<> ↔ sten<>` is undefined when any digit is `nan`, either conversion maps any vector containing `nan` to an all-`nan` vector. Compact Digits entries in array structure notation write each `nan` coordinate as `?`.
 
 - Coord systems:
   - `abc` (base), three coords each in `[0, 9]`.

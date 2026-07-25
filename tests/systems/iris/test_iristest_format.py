@@ -45,9 +45,9 @@ settings: allow_all count_dtype=int64 value_dtype=float64
 
 <I
 transformer
-s(rgb): <1/3 1/0 1/0'> <0/0 .5' 00>
+:color:s(rgb): <1/3 1/0 1/0'> <0/0 .5' 00>
 =
-s(rgb): <1/3 1/0 1/0'> <0/0 .5' 00>
+:color:s(rgb): <1/3 1/0 1/0'> <0/0 .5' 00>
 """
     )
 
@@ -60,6 +60,47 @@ s(rgb): <1/3 1/0 1/0'> <0/0 .5' 00>
     assert math.isnan(case.input_array.values[1, 0])
     assert case.input_array.values[1, 1] == -0.5
     assert case.input_array.values[1, 2] == 0
+
+
+def test_iristest_accepts_tagged_environment_and_general_float_entries_in_digits(tmp_path):
+    fixture = tmp_path / "tagged_environment.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+environment: digits
+settings: allow_all count_dtype=int64 value_dtype=float64
+
+<I
+transformer
+:digits:ten(abc): <0.0 0.5 1.0> 123
+=
+:digits:ten(abc): <0.0 0.5 1.0> 123
+"""
+    )
+
+    case = load_iristest(fixture)[0]
+
+    assert case.input_array is not None
+    assert np.array_equal(case.input_array.values, np.array([[0.0, 0.5, 1.0], [1.0, 2.0, 3.0]]))
+
+
+def test_iristest_rejects_mismatched_tagged_environment(tmp_path):
+    fixture = tmp_path / "mismatched_environment.iristest"
+    fixture.write_text(
+        """\
+iristest: 1
+environment: digits
+settings: allow_all count_dtype=int64 value_dtype=float64
+
+<I
+transformer
+:color:ten(abc): 123
+=
+"""
+    )
+
+    with pytest.raises(IrisTestSyntaxError, match="does not match fixture environment"):
+        load_iristest(fixture)
 
 
 def test_iristest_rejects_unknown_version(tmp_path):

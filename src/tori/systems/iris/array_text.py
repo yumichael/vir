@@ -12,6 +12,14 @@ from tori.systems.iris.arrays import AtomShape, Division
 
 _TOKEN_RE = re.compile(r"<[^<>]*>|\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
 _IRIS_NUMBER_RE = re.compile(r"(?P<number>(?:\d+(?:\.\d+)?|\.\d+|\d+/\d+))(?P<primes>'*)")
+_TAGGED_ARRAY_RE = re.compile(
+    r"^(?::(?P<environment>[^:\s]+):)?"
+    r"(?P<vector_space>[A-Za-z]+)\((?P<coord_system>[a-z]+)\):"
+    r"(?P<structure>[\s\S]*)$"
+)
+_ENVIRONMENT_RE = re.compile(r"[^:\s]+")
+_VECTOR_SPACE_RE = re.compile(r"[A-Za-z]+")
+_COORD_SYSTEM_RE = re.compile(r"[a-z]+")
 
 
 class ArrayTextSyntaxError(ValueError):
@@ -20,6 +28,15 @@ class ArrayTextSyntaxError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class ParsedArrayStructure:
+    entries: tuple[str, ...]
+    division: Division
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedTaggedArray:
+    environment: str | None
+    vector_space: str
+    coord_system: str
     entries: tuple[str, ...]
     division: Division
 
@@ -177,6 +194,22 @@ def parse_array_structure(text: str, *, count_dtype: DTypeLike = np.int64) -> Pa
     return ParsedArrayStructure(tuple(entries), division)
 
 
+def parse_tagged_array(text: str, *, count_dtype: DTypeLike = np.int64) -> ParsedTaggedArray:
+    if not isinstance(text, str):
+        raise TypeError("text must be a string")
+    match = _TAGGED_ARRAY_RE.fullmatch(text.strip())
+    if match is None:
+        raise ArrayTextSyntaxError("expected tagged array such as 'ten(abc): 123' or ':color:s(rgb): <0.1 0.2 0.3>'")
+    structure = parse_array_structure(match.group("structure").strip(), count_dtype=count_dtype)
+    return ParsedTaggedArray(
+        match.group("environment"),
+        match.group("vector_space"),
+        match.group("coord_system"),
+        structure.entries,
+        structure.division,
+    )
+
+
 def _format_atom(entries: Sequence[str], shape: AtomShape, start: int) -> tuple[str, int]:
     stop = start + shape.entry_count
     if shape.latent_atoms is None:
@@ -217,6 +250,24 @@ def format_array_structure(entries: Sequence[str], division: Division) -> str:
     return " ".join(partitions)
 
 
+def format_tagged_array(
+    entries: Sequence[str],
+    division: Division,
+    *,
+    vector_space: str,
+    coord_system: str,
+    environment: str | None = None,
+) -> str:
+    if _VECTOR_SPACE_RE.fullmatch(vector_space) is None:
+        raise ValueError("vector_space must be a nonempty sequence of ASCII letters")
+    if _COORD_SYSTEM_RE.fullmatch(coord_system) is None:
+        raise ValueError("coord_system must be a nonempty sequence of lowercase ASCII letters")
+    if environment is not None and _ENVIRONMENT_RE.fullmatch(environment) is None:
+        raise ValueError("environment must be nonempty and contain neither whitespace nor ':'")
+    prefix = "" if environment is None else f":{environment}:"
+    return f"{prefix}{vector_space}({coord_system}): {format_array_structure(entries, division)}"
+
+
 def parse_iris_float(text: str) -> float:
     if not isinstance(text, str):
         raise TypeError("text must be a string")
@@ -251,6 +302,24 @@ def format_iris_float(value: float) -> str:
     else:
         magnitude = np.format_float_positional(abs(value), unique=True, trim="-")
     return magnitude + ("'" if negative else "")
+
+
+def parse_float_vector_entry(text: str, *, dimension_count: int | None = None) -> tuple[float, ...]:
+    if not isinstance(text, str):
+        raise TypeError("text must be a string")
+    if not text.startswith("<") or not text.endswith(">"):
+        raise ValueError(f"float vector entry {text!r} must be enclosed in '<' and '>'")
+    tokens = text[1:-1].split()
+    if dimension_count is not None and len(tokens) != dimension_count:
+        raise ValueError(f"float vector entry {text!r} has {len(tokens)} coordinates; expected {dimension_count}")
+    try:
+        return tuple(parse_iris_float(token) for token in tokens)
+    except ValueError as error:
+        raise ValueError(f"invalid float coordinate in {text!r}") from error
+
+
+def format_float_vector_entry(values: Sequence[float]) -> str:
+    return "<" + " ".join(format_iris_float(value) for value in values) + ">"
 
 
 def parse_digits_entry(text: str) -> tuple[float, float, float]:

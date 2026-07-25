@@ -183,128 +183,24 @@ no other call parameters may omit `call:` entirely. A generator must supply `len
 call: length=4
 ```
 
-## Arrays and division
+## Tagged arrays and division
 
-An array line begins with a vector-space name and an explicit coord-system name:
-
-```text
-space(coords): entries
-```
-
-The file environment determines the recognized vector spaces, coord systems, and entry syntax. Version 1 array lines
-use base coord systems: `ten(abc)` and `sten(abc)` in `digits`; `s(rgb)`, `lin(rgb)`, and `ok(lab)` in `color`.
-
-### Digits entries
-
-Digits arrays retain their compact three-digit entry syntax:
+Transformer and permuter inputs and vector-valued expected results use the tagged array notation defined by the active
+Iris specification. The fixture's `environment` directive supplies the notation's environment when its optional
+leading `:environment:` is omitted. When the prefix is written, it must name that same environment:
 
 ```text
 ten(abc): 123 456 789
-sten(abc): 458 229 123
+:digits:ten(abc): 123 456 789
 ```
 
-The coord-system name is required and must be `abc`. Each vector is exactly three characters. A decimal digit denotes
-that floating-point base coord, including leading zeros when necessary. `?` denotes an exact `nan` coordinate rather
-than a wildcard, so `1?3` and `???` are valid entries.
+The file environment determines the registered vector spaces and coord systems. Version 1 fixtures use the base forms
+`ten(abc)` and `sten(abc)` in `digits`, and `s(rgb)`, `lin(rgb)`, and `ok(lab)` in `color`. The general angle-bracketed
+float-vector entry form is accepted in either environment; Digits additionally accepts its compact three-character
+form.
 
-The harness enforces the active specification's single-digit source convention for Digits fixtures. The restriction
-is checked only on the Iris source line; use the Color environment for every other valid or malformed numeric spelling.
-
-### Float vector entries
-
-Color arrays use an angle-bracketed group of whitespace-separated floating-point coordinates for each entry:
-
-```text
-s(rgb): <0.5 1.0 -2.25> <inf nan 3e-09>
-```
-
-Everything between one matching `<` and `>` belongs to one vector entry. The coordinate count must equal the vector
-space's dimension count. All built-in Color spaces currently have three coordinates.
-
-Numeric tokens accept Iris number notation, including integers, decimals, fractions, and postfix arithmetic negation.
-Thus `1/3`, `1/0`, `1/0'`, and `0/0` denote one third, positive infinity, negative infinity, and `nan`. The canonical
-special-value spellings are `1/0`, `1/0'`, and `0/0`. Legacy Python floating-point spellings such as `-2.25`, `inf`,
-`nan`, and `3e-09` remain accepted so existing array text remains a subset of version 1.
-
-The division grammar composes around complete angle-bracketed entries in exactly the same way as around Digits
-entries. For example:
-
-```text
-s(rgb): [{<0.5 1.0 -2.25> <2.0 3.0 4.0>}{<4.0 5.0 6.0>}]
-```
-
-Division markers form a strict hierarchy:
-
-```text
-[ partition ]
-( segment )
-{ atom }
-```
-
-Braces may nest recursively inside an atom to describe explicit **latent atomization**. At any atom level, its body
-contains either entry tokens or child atoms, never both:
-
-```text
-ten(abc): [({123 456})]                  -- One two-entry atom; deeper atomization is implicit.
-ten(abc): [({{123 456}})]                -- One explicit two-entry latent atom.
-ten(abc): [({{{123 456}} {789}})]        -- Ragged explicit latent structure.
-ten(abc): [({{} {}})]                    -- Two distinct empty latent atoms.
-```
-
-The parent atom's entries are the dense flattening of its written descendants. Missing latent structure denotes the
-implicit infinite singleton tail: a nonempty atom has one latent child per entry, each one-entry atom has one
-same-entry child indefinitely, and an empty atom has no implicit children. An explicit suffix equal to that canonical
-tail may normalize away; explicit unary multi-entry layers and explicit empty children remain significant.
-
-For division units containing at least one entry, omitted levels receive these defaults:
-
-- on a nonempty array, no `[…]` markers means one partition spanning the entire array;
-- within a nonempty partition, no `(…)` markers means one segment spanning that partition;
-- within a nonempty segment, no `{…}` markers means one single-entry atom per entry.
-
-If a level's markers appear within a parent, those markers must cover all contents at that level. Marked and unmarked
-siblings cannot be mixed.
-
-These are equivalent:
-
-```text
-ten(abc): 123 456 789
-ten(abc): [({123} {456} {789})]
-```
-
-Multi-entry and empty atoms are permitted:
-
-```text
-ten(abc): [{123 456}] [({})]
-```
-
-### Empty structure and semantic validity
-
-A zero-entry division unit exists only when its own markers are written. Omitting the next level inside a zero-entry
-parent means that the parent has zero children at that level; it does not create an implicit empty child. Each empty
-unit is independent, so multiple empty units at any level remain distinguishable:
-
-```text
-ten(abc):             -- Canonical empty division.
-ten(abc): []          -- Also normalized to the canonical empty division.
-ten(abc): [] []       -- Two empty partitions, each normalized to one empty segment.
-ten(abc): [()]        -- One partition containing one empty segment and zero atoms.
-ten(abc): [() ()]     -- One partition containing two empty segments.
-ten(abc): [({})]      -- One partition containing one segment containing one empty atom.
-ten(abc): [({} {})]   -- One partition containing one segment containing two empty atoms.
-```
-
-This is a property of the `.iristest` marker grammar, not a relaxation of the Iris specification. The grammar can
-describe a structurally well-formed hierarchy that the active Iris specification or public API rejects semantically.
-Under Iris v0.8, for example, a division must have at least one partition and every partition must have at least one
-segment. Consequently, `ten(abc):` and `ten(abc): []` are expressible by the test syntax but are not valid v0.8 Iris
-divisions. The canonical v0.8 empty division is written fully explicitly as `ten(abc): [()]`.
-
-Levels must remain properly nested even when units are empty. `[{}]` is syntactically invalid because it places an atom
-directly inside an empty partition, skipping the segment level; write `[({})]` instead. Semantic validation happens
-after this syntactic hierarchy validation.
-
-Within any array literal, markers describe structure only. Entries remain in their written dense order.
+The harness enforces the active specification's single-digit source convention for Digits fixtures. That restriction
+applies only to the case's Iris source line, not to tagged input or expected-result arrays.
 
 ## Expected results
 
@@ -313,7 +209,7 @@ parses and collects such a case, and pytest reports it as skipped with a missing
 cases visible without silently passing them or preventing the rest of the fixture suite from collecting. A case that
 omits the `=` line entirely remains a syntax error.
 
-Generator and transformer results repeat the tagged vector-array syntax:
+Generator and transformer results repeat the specification's tagged array notation:
 
 ```text
 =
@@ -327,7 +223,8 @@ environment-level choice so Color may adopt nonzero tolerances later without wea
 
 Infinities must have the same sign and location. Permutation indices and all division offsets are also exact.
 
-Permuter results use `indices:` followed by the same division grammar:
+Permuter results use `indices:` followed by the array structure notation's division markers around nonnegative integer
+entries:
 
 ```text
 =
