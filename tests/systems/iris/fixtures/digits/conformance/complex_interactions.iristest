@@ -128,19 +128,19 @@ permuter
 ten(abc): 311 122 233 444
 =
 
--- Per-segment entry sums via an aggregator inside the atomizing grouping.
+-- Per-segment exposed-atom sums via an aggregator inside the atomizing grouping.
 <[(P:;;0,1:)]
 transformer
 ten(abc): (111 234)(555)
 =
 
 -- Explicit representative collapse of each segment to its first entry.
-<[(I:;;1:)]
+<[(I:;;0:)]
 transformer
 ten(abc): (111 222)(333)
 =
 
--- Sort ragged atoms by an aggregate key: entrywise M summed per atom.
+-- Sort ragged atoms by an aggregate key: exposed-atom M representatives summed per segment.
 <!{M\P:;;0,1:}
 transformer
 ten(abc): {111 222} {001 001}

@@ -70,7 +70,7 @@ public array class.
 
 ## Division
 
-`Division` is an immutable dataclass with three nested offset arrays:
+`Division` is an immutable dataclass with three nested offset arrays and one recursive atom-shape tuple:
 
 ```python
 @dataclass(frozen=True, slots=True)
@@ -78,6 +78,7 @@ class Division:
     partition_segment_offsets: count_array
     segment_atom_offsets: count_array
     atom_entry_offsets: count_array
+    atom_shapes: tuple[AtomShape, ...] | None = None
 ```
 
 Each offset array indexes units at the next finer division level:
@@ -85,6 +86,12 @@ Each offset array indexes units at the next finer division level:
 ```text
 partitions -> segments -> atoms -> entries
 ```
+
+`AtomShape(entry_count, latent_atoms=None)` recursively describes one current or latent atom's restoration shape.
+`latent_atoms=None` denotes the implicit infinite singleton tail from Iris v0.8. An explicit tuple must partition the
+parent's entries exactly. Canonical explicit singleton suffixes normalize to `None`; explicit unary multi-entry layers
+and explicit empty child atoms remain represented. `Division` materializes one default `AtomShape` per current atom
+when `atom_shapes` is omitted.
 
 If the arrays are abbreviated as `ps`, `sa`, and `ae`, they satisfy:
 
@@ -97,6 +104,7 @@ If the arrays are abbreviated as `ps`, `sa`, and `ae`, they satisfy:
 - `ae[-1]` is the dense entry count and must match the associated `VectorArray` length;
 - segments and atoms may be empty, so adjacent differences in `sa` and `ae` may be zero;
 - atoms may contain any number of contiguous entries, not only one.
+- `atom_shapes` contains exactly one matching shape per current atom.
 
 The default division of `N` entries is:
 
@@ -121,6 +129,7 @@ Division.from_counts(
     atoms_per_segment,
     entries_per_atom,
     *,
+    atom_shapes=None,
     count_dtype=np.int64,
 )
 ```
@@ -130,9 +139,23 @@ partition count, every partition's segment count to be positive, the sum of `seg
 `len(atoms_per_segment)`, and the sum of `atoms_per_segment` to equal `len(entries_per_atom)`. Atom and entry counts
 may be zero.
 
-The initial convenience API should also expose the read-only properties `partition_count`, `segment_count`,
-`atom_count`, `entry_count`, and `count_dtype`. Equality compares offset contents with `numpy.array_equal`; it does
-not use dataclass-generated NumPy-array equality.
+The convenience API also exposes the read-only properties `partition_count`, `segment_count`, `atom_count`,
+`entry_count`, and `count_dtype`; entry-span views for partitions, segments, current atoms, and requested latent
+depths; and `atom_layout_congruent(other)`. `EntrySpan(start, stop)` is the public immutable half-open dense-position
+interval used by these views. Full division equality compares offsets and normalized atom shapes; atom-layout
+congruence ignores segmentation while comparing complete restoration shapes per partition.
+
+`ParenthesisGroupingFrame.enter(division, depth)` exposes the body division for a generalized parenthesis grouping.
+Its `exit(...)` method re-encapsulates a resulting body division, optionally accepting the number of piecewise child
+partitions belonging to each promoted unit. A projection with no promoted units has `body_division is None` and exits
+to its unchanged source division. This structure-only API is usable independently of the future compiler evaluator.
+
+## Array structure text
+
+`parse_array_structure` and `format_array_structure` implement the v0.8 array structure display notation in production
+source. They support recursive latent braces and return or consume a `Division`; the `.iristest` harness delegates to
+this module instead of maintaining a test-only division parser. `parse_iris_float` and `format_iris_float` support Iris
+fractions and canonical special values, while the Digits entry helpers use `?` as an exact `nan` coordinate.
 
 ## Vector-space tags
 
@@ -230,9 +253,3 @@ their required length, but may write only:
 ```text
 call: length=4
 ```
-
-## Remaining open decisions
-
-Also decide and document:
-
-- additional convenience constructors and inspection views for `Division`.

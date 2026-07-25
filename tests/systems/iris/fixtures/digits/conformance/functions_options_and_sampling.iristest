@@ -122,86 +122,86 @@ generator
 call: length=12
 =
 
--- Explicit third row: entry sampling with segment extent.
-<K:;;0,2:
+-- Explicit third row: current-atom sampling with segment extent (entry-equivalent here).
+<K:;;0,1:
 transformer
 ten(abc): (111 222)(333 444 555)
 =
 
 -- Atom sampling with segment extent, over ragged atoms.
-<K:;;1,2:
+<K:;;0,1:
 transformer
 ten(abc): ({111 222} {333})({444} {555})
 =
 
 -- Segment-level sampling: one ramp value per segment, extent still partition.
-<K:;;2:
+<K:;;1:
 transformer
 ten(abc): (111 222)(333)
 =
 
 -- Sampling equals extent: every extent holds one unit, so the ramp restarts at 0.
-<K:;;2,2:
+<K:;;1,1:
 transformer
 ten(abc): (111 222)(333)
 =
 
 -- Count segments within the partition.
-<C:;;2:
+<C:;;1:
 transformer
 ten(abc): (111)(222 333)
 =
 
 -- Count atoms within each segment.
-<C:;;1,2:
+<C:;;0,1:
 transformer
 ten(abc): (111 222 333)(444)
 =
 
--- Count entries within each segment; result broadcast per segment.
-<C:;;0,2:
+-- Count one-entry current atoms within each segment; result broadcast per segment.
+<C:;;0,1:
 transformer
 ten(abc): (111)(222 333)
 =
 
--- Sum entries within each segment.
-<P:;;0,2:
+-- Sum one-entry current-atom representatives within each segment.
+<P:;;0,1:
 transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- Explicit atom-level identity collapses each atom to its representative.
-<I:;;1:
+<I:;;0:
 transformer
 ten(abc): {111 222} {333 444}
 =
 
 -- Explicit partition-level sampling bypasses the representative-read policy.
-<I:;;3:
+<I:;;2:
 transformer
 ten(abc): 123 456
 =
 
 -- Pointwise function at atom sampling: representative doubled, then broadcast.
-<D:;;1:
+<D:;;0:
 transformer
 ten(abc): {111 222} {333}
 =
 
 -- Pointwise function at segment sampling: one representative per segment.
-<D:;;2:
+<D:;;1:
 transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- Option read level is coarsened to the call's sampling level; uniform within atoms.
-<T:a;;1:
+<T:a;;0:
 transformer
 ten(abc): {111 111} {333 333}
 =
 
 -- Same call, but the option value is nonuniform inside an atom; policy is error.
-<T:a;;1:
+<T:a;;0:
 transformer
 ten(abc): {111 222} {333}
 =
@@ -225,13 +225,13 @@ ten(abc): {111 222} {333}
 =
 
 -- Empty sampling units count structurally for C.
-<C:;;2:
+<C:;;1:
 transformer
 ten(abc): (111)()(222)
 =
 
 -- Empty sampling units contribute 0 to the sum-like aggregator.
-<P:;;2:
+<P:;;1:
 transformer
 ten(abc): (111)()(222)
 =
@@ -267,13 +267,19 @@ ten(abc): 123
 =
 
 -- Sampling must not exceed extent.
-<K:;;3,1:
+<K:;;2,1:
 transformer
 ten(abc): 123
 =
 
--- Sampling level literal must be 0..3.
+-- Sampling levels stop at partition 2.
 <I:;;4:
+transformer
+ten(abc): 123
+=
+
+-- Structural levels use ordinary Digits negation: 4' evaluates to invalid level 6, not latent level -4.
+<I:;;4':
 transformer
 ten(abc): 123
 =

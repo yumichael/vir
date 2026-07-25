@@ -321,19 +321,19 @@ ten(abc): 311 122
 =
 
 -- Declared level parameter substituted into the body's sampling slot.
-<{.x.F:;;.s:=.xI:;;.s:,.F:;;1:}
+<{.x.F:;;.s:=.xI:;;.s:,.F:;;0:}
 transformer
 ten(abc): {111 222} {333 444}
 =
 
 -- Declared sampling and extent parameters forwarded into an aggregator call.
-<{.x.F:;;.s=1,.e=3:=.xP:;;.s,.e:,.F:;;0,2:}
+<{.x.F:;;.s=0,.e=2:=.xP:;;.s,.e:,.F:;;0,1:}
 transformer
 ten(abc): (111 222)(333 444)
 =
 
 -- A helper without declared level parameters rejects a third-row call.
-<{.F=D,.F:;;1:}
+<{.F=D,.F:;;0:}
 transformer
 ten(abc): 123
 =

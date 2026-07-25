@@ -3,7 +3,7 @@ environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- Resequencing: point indices, complements, slices,
+-- Resequencing: signed point indices, slices,
 --     dynamic terms, random terms, and grouping variants.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
@@ -74,7 +74,7 @@ permuter
 ten(abc): {111 222} {333}
 =
 
--- Complement point 1' is the last atom; slice 0:1' is everything before it.
+-- Digits 1' evaluates to 9 in both structural slots; the point is out of range.
 <[1',0:1']
 transformer
 ten(abc): 111 222 333 444
@@ -116,7 +116,7 @@ transformer
 ten(abc): 123 456 789
 =
 
--- Complemented integer endpoint 2 in a three-atom partition resolves to position 1.
+-- Digits 2' evaluates to 8; slice endpoints then clamp it to the partition end.
 <[2':,:2']
 transformer
 ten(abc): 123 456 789
@@ -128,7 +128,7 @@ transformer
 ten(abc): 123 456 789
 =
 
--- 0' equals N, which is out of range as a point index.
+-- Digits 0' evaluates to 0, so this duplicates point 0 and omits the final point.
 <[0',1,2]
 transformer
 ten(abc): 123 456 789

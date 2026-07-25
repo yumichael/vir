@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any, ClassVar
 
 import numpy as np
@@ -50,6 +53,74 @@ def _counts_to_offsets(counts: Sequence[int], dtype: np.dtype[Any], name: str) -
     return offsets
 
 
+@dataclass(frozen=True, slots=True, order=True)
+class EntrySpan:
+    start: int
+    stop: int
+
+    def __post_init__(self) -> None:
+        start = _validate_nonnegative_int(self.start, "start")
+        stop = _validate_nonnegative_int(self.stop, "stop")
+        if stop < start:
+            raise ValueError("entry span stop must not precede start")
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "stop", stop)
+
+    def __len__(self) -> int:
+        return self.stop - self.start
+
+
+@dataclass(frozen=True, slots=True)
+class AtomShape:
+    entry_count: int
+    latent_atoms: tuple[AtomShape, ...] | None = None
+
+    def __post_init__(self) -> None:
+        entry_count = _validate_nonnegative_int(self.entry_count, "entry_count")
+        object.__setattr__(self, "entry_count", entry_count)
+        if self.latent_atoms is None:
+            return
+
+        latent_atoms = tuple(self.latent_atoms)
+        if any(not isinstance(atom, AtomShape) for atom in latent_atoms):
+            raise TypeError("latent_atoms must contain only AtomShape values")
+        if sum(atom.entry_count for atom in latent_atoms) != entry_count:
+            raise ValueError("latent atom entry counts must sum to their parent atom entry count")
+
+        is_canonical = len(latent_atoms) == entry_count and all(
+            atom.entry_count == 1 and atom.latent_atoms is None for atom in latent_atoms
+        )
+        object.__setattr__(self, "latent_atoms", None if is_canonical else latent_atoms)
+
+    @property
+    def has_explicit_latent_atomization(self) -> bool:
+        return self.latent_atoms is not None
+
+    def atoms_at_depth(self, depth: int) -> tuple[AtomShape, ...]:
+        depth = _validate_nonnegative_int(depth, "depth")
+        if depth == 0:
+            return (self,)
+        return tuple(
+            descendant for atom in self.effective_latent_atoms for descendant in atom.atoms_at_depth(depth - 1)
+        )
+
+    def entry_spans(self, depth: int, *, start: int = 0) -> tuple[EntrySpan, ...]:
+        start = _validate_nonnegative_int(start, "start")
+        atoms = self.atoms_at_depth(depth)
+        spans = []
+        position = start
+        for atom in atoms:
+            spans.append(EntrySpan(position, position + atom.entry_count))
+            position += atom.entry_count
+        return tuple(spans)
+
+    @property
+    def effective_latent_atoms(self) -> tuple[AtomShape, ...]:
+        if self.latent_atoms is not None:
+            return self.latent_atoms
+        return () if self.entry_count == 0 else tuple(AtomShape(1) for _ in range(self.entry_count))
+
+
 @dataclass(frozen=True, slots=True)
 class VectorArray:
     values: ValueArray
@@ -79,6 +150,7 @@ class Division:
     partition_segment_offsets: CountArray
     segment_atom_offsets: CountArray
     atom_entry_offsets: CountArray
+    atom_shapes: tuple[AtomShape, ...] | None = None
 
     __hash__: ClassVar[None] = None
 
@@ -124,8 +196,21 @@ class Division:
         object.__setattr__(self, "segment_atom_offsets", owned_arrays[1])
         object.__setattr__(self, "atom_entry_offsets", owned_arrays[2])
 
+        if self.atom_shapes is None:
+            atom_shapes = tuple(AtomShape(int(stop - start)) for start, stop in pairwise(ae))
+        else:
+            atom_shapes = tuple(self.atom_shapes)
+            if any(not isinstance(atom, AtomShape) for atom in atom_shapes):
+                raise TypeError("atom_shapes must contain only AtomShape values")
+            if len(atom_shapes) != len(ae) - 1:
+                raise ValueError("atom_shapes must contain one shape per current atom")
+            for i, (shape, start, stop) in enumerate(zip(atom_shapes, ae[:-1], ae[1:], strict=True)):
+                if shape.entry_count != int(stop - start):
+                    raise ValueError(f"atom_shapes[{i}] does not match atom_entry_offsets")
+        object.__setattr__(self, "atom_shapes", atom_shapes)
+
     @classmethod
-    def default(cls, entry_count: int, *, count_dtype: DTypeLike = np.int64) -> "Division":
+    def default(cls, entry_count: int, *, count_dtype: DTypeLike = np.int64) -> Division:
         entry_count = _validate_nonnegative_int(entry_count, "entry_count")
         dtype = _normalize_count_dtype(count_dtype)
         if entry_count > int(np.iinfo(dtype).max):
@@ -143,8 +228,9 @@ class Division:
         atoms_per_segment: Sequence[int],
         entries_per_atom: Sequence[int],
         *,
+        atom_shapes: Sequence[AtomShape] | None = None,
         count_dtype: DTypeLike = np.int64,
-    ) -> "Division":
+    ) -> Division:
         if len(segments_per_partition) == 0:
             raise ValueError("segments_per_partition must contain at least one partition")
         dtype = _normalize_count_dtype(count_dtype)
@@ -157,7 +243,7 @@ class Division:
             raise ValueError("segments_per_partition does not match atoms_per_segment")
         if int(sa[-1]) != len(entries_per_atom):
             raise ValueError("atoms_per_segment does not match entries_per_atom")
-        return cls(ps, sa, ae)
+        return cls(ps, sa, ae, None if atom_shapes is None else tuple(atom_shapes))
 
     @property
     def partition_count(self) -> int:
@@ -179,6 +265,67 @@ class Division:
     def count_dtype(self) -> np.dtype[Any]:
         return self.partition_segment_offsets.dtype
 
+    @property
+    def partition_entry_spans(self) -> tuple[EntrySpan, ...]:
+        return tuple(
+            EntrySpan(
+                int(self.atom_entry_offsets[self.segment_atom_offsets[start]]),
+                int(self.atom_entry_offsets[self.segment_atom_offsets[stop]]),
+            )
+            for start, stop in zip(
+                self.partition_segment_offsets[:-1],
+                self.partition_segment_offsets[1:],
+                strict=True,
+            )
+        )
+
+    @property
+    def segment_entry_spans(self) -> tuple[EntrySpan, ...]:
+        return tuple(
+            EntrySpan(int(self.atom_entry_offsets[start]), int(self.atom_entry_offsets[stop]))
+            for start, stop in zip(self.segment_atom_offsets[:-1], self.segment_atom_offsets[1:], strict=True)
+        )
+
+    @property
+    def atom_entry_spans(self) -> tuple[EntrySpan, ...]:
+        return tuple(
+            EntrySpan(int(start), int(stop))
+            for start, stop in zip(self.atom_entry_offsets[:-1], self.atom_entry_offsets[1:], strict=True)
+        )
+
+    def latent_atom_entry_spans(self, depth: int) -> tuple[EntrySpan, ...]:
+        depth = _validate_nonnegative_int(depth, "depth")
+        spans = []
+        for shape, atom_span in zip(self.atom_shapes, self.atom_entry_spans, strict=True):
+            spans.extend(shape.entry_spans(depth, start=atom_span.start))
+        return tuple(spans)
+
+    def atom_layout_congruent(self, other: Division) -> bool:
+        if not isinstance(other, Division) or self.partition_count != other.partition_count:
+            return False
+        if self.partition_entry_spans != other.partition_entry_spans:
+            return False
+        for self_partition, other_partition in zip(
+            self._partition_atom_shapes(),
+            other._partition_atom_shapes(),
+            strict=True,
+        ):
+            if self_partition != other_partition:
+                return False
+        return True
+
+    def _partition_atom_shapes(self) -> tuple[tuple[AtomShape, ...], ...]:
+        result = []
+        for segment_start, segment_stop in zip(
+            self.partition_segment_offsets[:-1],
+            self.partition_segment_offsets[1:],
+            strict=True,
+        ):
+            atom_start = int(self.segment_atom_offsets[segment_start])
+            atom_stop = int(self.segment_atom_offsets[segment_stop])
+            result.append(self.atom_shapes[atom_start:atom_stop])
+        return tuple(result)
+
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Division):
             return NotImplemented
@@ -186,6 +333,7 @@ class Division:
             np.array_equal(self.partition_segment_offsets, other.partition_segment_offsets)
             and np.array_equal(self.segment_atom_offsets, other.segment_atom_offsets)
             and np.array_equal(self.atom_entry_offsets, other.atom_entry_offsets)
+            and self.atom_shapes == other.atom_shapes
         )
 
 

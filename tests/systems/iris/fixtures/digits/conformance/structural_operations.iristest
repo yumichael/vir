@@ -284,13 +284,13 @@ transformer
 ten(abc): 123 456 789
 =
 
--- Odd prime chain reverses the rotation direction.
+-- Digits negation evaluates 1' to 9 before rotation.
 <^1'
 transformer
 ten(abc): 123 456 789
 =
 
--- Prime on an integer rotation amount reverses direction: right by one.
+-- The same 1' amount rotates left by 9, equivalent here to left by one.
 <^1'
 transformer
 ten(abc): 111 222 333 444

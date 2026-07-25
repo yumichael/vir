@@ -37,7 +37,7 @@ transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
 =
 
--- Complement is N - compute(q*N), not compute((1-q)*N): 3 - 2 = 1, not 2.
+-- With q=-1/2, use N + compute(q*N), not compute((1+q)*N): 3 + (-2) = 1, not 2.
 <[1/2':,:1/2']
 transformer: inexact_index_policy=allow
 s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6> <0.7 0.8 0.9>

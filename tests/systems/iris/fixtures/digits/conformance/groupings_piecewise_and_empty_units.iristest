@@ -50,6 +50,42 @@ transformer
 ten(abc): 111 222 333
 =
 
+-- ((@)) exposes the first latent atomization and reverses it inside each current atom.
+<((@))
+transformer
+ten(abc): [({{111 222} {333}})]
+=
+
+-- Exit re-encapsulates rather than rolling back: #1 can split one current atom into two.
+<((#1))
+transformer
+ten(abc): [({{111 222} {333}})]
+=
+
+-- Piecewise markers count the exposed latent atoms independently inside each promoted current atom.
+<((;1;@))
+transformer
+ten(abc): [({{111} {222} {333}})]
+=
+
+-- Arbitrary depth continues through the implicit singleton tail.
+<((((I))))
+transformer
+ten(abc): [{111 222}]
+=
+
+-- Nested depths compose: the E branch is effectively one level shallower than its visual depth suggests.
+<((((E))+I))
+transformer
+ten(abc): [({{111} {222}})]
+=
+
+-- This prefix is valid because the square body has content outside either depth-two grouping.
+<[((A))+((B))]
+transformer
+ten(abc): 123 456
+=
+
 -- [] discards the same internal segmentation on exit.
 <[#1]
 transformer
@@ -170,13 +206,13 @@ transformer
 ten(abc): 111 222 333 444
 =
 
--- Complemented marker: 2' means two atoms from the end.
+-- Domain negation is evaluated first: 2' is 8, then the marker clamps to the partition end.
 <[@;2';]
 transformer
 ten(abc): 111 222 333 444 555
 =
 
--- Complemented integer marker: one atom from the end.
+-- Domain negation is evaluated first: 1' is 9, then the marker clamps to the partition end.
 <[;1';@]
 transformer
 ten(abc): 111 222 333 444

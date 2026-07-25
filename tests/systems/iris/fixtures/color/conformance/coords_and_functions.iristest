@@ -97,3 +97,15 @@ s<O
 generator
 call: length=3
 =
+
+-- Entry-level sampling uses the canonical negative-infinity level spelling.
+<I:;;1/0':
+transformer
+s(rgb): {<0.1 0.2 0.3> <0.4 0.5 0.6>}
+=
+
+-- Sampling and extent range from entries through partitions without changing structure themselves.
+<C:;;1/0',0:
+transformer
+s(rgb): {<0.1 0.2 0.3> <0.4 0.5 0.6>}
+=

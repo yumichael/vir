@@ -8,6 +8,7 @@ from numpy.typing import DTypeLike
 
 from tori.systems.iris.arrays import CountArray, Division, StructuredVectorArray, VectorArray
 from tori.systems.iris.domains import VectorSpaceTag
+from tori.systems.iris.syntax import validate_grouping_ambiguity, validate_grouping_delimiters
 
 _COUNT_DTYPES = frozenset((np.dtype(np.int32), np.dtype(np.int64)))
 _VALUE_DTYPES = frozenset((np.dtype(np.float32), np.dtype(np.float64)))
@@ -148,6 +149,8 @@ def _validate_source(source: str) -> None:
         raise TypeError("source must be a string")
     if not source.strip():
         raise ValueError("source cannot be empty")
+    validate_grouping_delimiters(source)
+    validate_grouping_ambiguity(source)
 
 
 def _validate_environment(environment: str | None) -> None:

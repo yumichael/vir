@@ -15,7 +15,7 @@ Small, complete Digits cases live in `../smoke.iristest`. Color cases live under
 | `functions_options_and_sampling.iristest` | The full Digits function registry, semantic-option forms, read levels and recontextualization, sampling/extent third rows, aggregators, option-contract errors |
 | `structural_operations.iristest` | Sort keys, ties, key recontextualization, key-run segmentation, reverse, shuffle (forced-deterministic), blocking, striding, interblock variants, all rotation forms |
 | `groupings_piecewise_and_empty_units.iristest` | `{}` `[]` `()` `[()]` division behavior, piecewise markers and slots, nested piecewise, empty units and atoms, atom-layout joins |
-| `resequencing.iristest` | Point indices, complements and their exact formula, slices, dynamic terms, `*`/`+` pool rules, per-grouping variants, entry-count and bijection rules |
+| `resequencing.iristest` | Domain-evaluated signed point indices, slices, dynamic terms, `*`/`+` pool rules, per-grouping variants, entry-count and bijection rules |
 | `helpers_operators_and_precedence.iristest` | Bound/unbound binary operators, the precedence ladder, implicit-input omission rules, helper values/functions/operators, slot scoping, option and level parameters |
 | `modes_policies_and_rng.iristest` | Generator/transformer/permuter mode rules, NaN-output, inexact-index, and representative-read policy pairs, RNG stream identity, settings machinery |
 | `complex_interactions.iristest` | Multi-feature pipelines: sort+piecewise+blocks, cross-space sorts and slots, generator+structural chains, aggregates as keys/options, permuter compositions |

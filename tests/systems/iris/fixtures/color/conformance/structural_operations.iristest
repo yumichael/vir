@@ -13,7 +13,7 @@ transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
 =
 
--- Prime on a fraction rotation amount reverses direction: right by N/4.
+-- Color negation makes the fraction -1/4, which rotates right by N/4.
 <^1/4'
 transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>

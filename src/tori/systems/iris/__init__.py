@@ -1,4 +1,22 @@
-from tori.systems.iris.arrays import CountArray, Division, StructuredVectorArray, ValueArray, VectorArray
+from tori.systems.iris.array_text import (
+    ArrayTextSyntaxError,
+    ParsedArrayStructure,
+    format_array_structure,
+    format_digits_entry,
+    format_iris_float,
+    parse_array_structure,
+    parse_digits_entry,
+    parse_iris_float,
+)
+from tori.systems.iris.arrays import (
+    AtomShape,
+    CountArray,
+    Division,
+    EntrySpan,
+    StructuredVectorArray,
+    ValueArray,
+    VectorArray,
+)
 from tori.systems.iris.compilation import (
     CompilationResult,
     CompileKind,
@@ -20,8 +38,18 @@ from tori.systems.iris.domains import (
     DigitsVectorSpace,
     VectorSpaceTag,
 )
+from tori.systems.iris.grouping import ParenthesisGroupingFrame
+from tori.systems.iris.syntax import (
+    AmbiguousGroupingError,
+    UnbalancedGroupingError,
+    validate_grouping_ambiguity,
+    validate_grouping_delimiters,
+)
 
 __all__ = [
+    "AmbiguousGroupingError",
+    "ArrayTextSyntaxError",
+    "AtomShape",
     "ColorDomain",
     "ColorVectorSpace",
     "CompilationResult",
@@ -31,12 +59,16 @@ __all__ = [
     "DigitsDomain",
     "DigitsVectorSpace",
     "Division",
+    "EntrySpan",
     "GeneratorCompilationResult",
     "LengthAssessment",
+    "ParenthesisGroupingFrame",
+    "ParsedArrayStructure",
     "PermuterCompilationResult",
     "Policy",
     "StructuredVectorArray",
     "TransformerCompilationResult",
+    "UnbalancedGroupingError",
     "ValueArray",
     "VectorArray",
     "VectorSpaceTag",
@@ -44,4 +76,12 @@ __all__ = [
     "compile_generator",
     "compile_permuter",
     "compile_transformer",
+    "format_array_structure",
+    "format_digits_entry",
+    "format_iris_float",
+    "parse_array_structure",
+    "parse_digits_entry",
+    "parse_iris_float",
+    "validate_grouping_ambiguity",
+    "validate_grouping_delimiters",
 ]

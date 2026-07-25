@@ -6,6 +6,7 @@ from typing import Literal
 import numpy as np
 
 from tori.systems.iris import (
+    ArrayTextSyntaxError,
     ColorDomain,
     CompileKind,
     DigitsDomain,
@@ -15,6 +16,9 @@ from tori.systems.iris import (
     compile_generator,
     compile_permuter,
     compile_transformer,
+    parse_array_structure,
+    parse_digits_entry,
+    parse_iris_float,
 )
 
 _SETTING_NAMES = frozenset(
@@ -57,7 +61,6 @@ _ENVIRONMENT_TOLERANCES = {
     "color": (0.0, 0.0),
     "digits": (0.0, 0.0),
 }
-_TOKEN_RE = re.compile(r"<[^<>]*>|\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
 _TAGGED_ARRAY_RE = re.compile(r"^([a-z]+)\(([a-z]+)\):\s*(.*)$")
 _ERROR_RE = re.compile(r"^(compile|runtime)_error(?::\s*([A-Z][A-Z0-9_]*))?$")
 _DIGITS_NON_SINGLE_DIGIT_NUMERIC_RE = re.compile(
@@ -134,97 +137,6 @@ class IrisTestCase:
 class _Line:
     text: str
     number: int
-
-
-class _DivisionParser:
-    def __init__(self, text: str, *, path: Path, line_number: int):
-        self.tokens = _TOKEN_RE.findall(text)
-        self.position = 0
-        self.path = path
-        self.line_number = line_number
-
-    def parse(self) -> list[list[list[list[str]]]]:
-        if self._peek() == "[":
-            partitions = []
-            while self._peek() is not None:
-                if self._peek() != "[":
-                    self._fail("partition markers must cover the entire array")
-                partitions.append(self._parse_partition())
-            return partitions
-        return [self._parse_partition_body(None)]
-
-    def _parse_partition(self) -> list[list[list[str]]]:
-        self._take("[")
-        result = self._parse_partition_body("]")
-        self._take("]")
-        return result
-
-    def _parse_partition_body(self, closing: str | None) -> list[list[list[str]]]:
-        if self._peek() == closing or self._peek() is None:
-            return [[]]
-        if self._peek() == "(":
-            segments = []
-            while self._peek() != closing:
-                if self._peek() != "(":
-                    self._fail("segment markers must cover their entire partition")
-                segments.append(self._parse_segment())
-            return segments
-        return [self._parse_segment_body(closing)]
-
-    def _parse_segment(self) -> list[list[str]]:
-        self._take("(")
-        result = self._parse_segment_body(")")
-        self._take(")")
-        return result
-
-    def _parse_segment_body(self, closing: str | None) -> list[list[str]]:
-        if self._peek() == closing or self._peek() is None:
-            return []
-        if self._peek() == "{":
-            atoms = []
-            while self._peek() != closing:
-                if self._peek() != "{":
-                    self._fail("atom markers must cover their entire segment")
-                atoms.append(self._parse_atom())
-            return atoms
-
-        atoms = []
-        while self._peek() != closing and self._peek() is not None:
-            token = self._peek()
-            if token in "[](){}":
-                self._fail(f"unexpected grouping marker {token!r}")
-            atoms.append([self._take()])
-        return atoms
-
-    def _parse_atom(self) -> list[str]:
-        self._take("{")
-        entries = []
-        while self._peek() != "}":
-            token = self._peek()
-            if token is None:
-                self._fail("unterminated atom")
-            if token in "[](){}":
-                self._fail(f"unexpected grouping marker {token!r} inside atom")
-            entries.append(self._take())
-        self._take("}")
-        return entries
-
-    def _peek(self) -> str | None:
-        if self.position == len(self.tokens):
-            return None
-        return self.tokens[self.position]
-
-    def _take(self, expected: str | None = None) -> str:
-        token = self._peek()
-        if token is None:
-            self._fail(f"expected {expected!r}, found end of array")
-        if expected is not None and token != expected:
-            self._fail(f"expected {expected!r}, found {token!r}")
-        self.position += 1
-        return token
-
-    def _fail(self, message: str) -> None:
-        raise IrisTestSyntaxError(f"{self.path}:{self.line_number}: {message}")
 
 
 def _strip_comment(line: str) -> str:
@@ -410,41 +322,18 @@ def _parse_call(
     return result
 
 
-def _parse_structure(text: str, *, path: Path, line_number: int) -> tuple[list[str], list[int], list[int], list[int]]:
-    partitions = _DivisionParser(text, path=path, line_number=line_number).parse()
-    entries = []
-    segments_per_partition = []
-    atoms_per_segment = []
-    entries_per_atom = []
-    for partition in partitions:
-        segments_per_partition.append(len(partition))
-        for segment in partition:
-            atoms_per_segment.append(len(segment))
-            for atom in segment:
-                entries_per_atom.append(len(atom))
-                entries.extend(atom)
-    return entries, segments_per_partition, atoms_per_segment, entries_per_atom
-
-
-def _division_from_structure(
-    segments_per_partition: list[int],
-    atoms_per_segment: list[int],
-    entries_per_atom: list[int],
-    *,
-    count_dtype: str,
-) -> Division:
-    return Division.from_counts(
-        segments_per_partition,
-        atoms_per_segment,
-        entries_per_atom,
-        count_dtype=count_dtype,
-    )
+def _parse_structure(text: str, *, count_dtype: str, path: Path, line_number: int):
+    try:
+        return parse_array_structure(text, count_dtype=count_dtype)
+    except (ArrayTextSyntaxError, TypeError, ValueError) as error:
+        raise IrisTestSyntaxError(f"{path}:{line_number}: {error}") from error
 
 
 def _parse_digits_entry(entry: str, *, path: Path, line_number: int) -> list[float]:
-    if re.fullmatch(r"\d{3}", entry) is None:
-        raise IrisTestSyntaxError(f"{path}:{line_number}: Digits-domain vector {entry!r} must be three digits")
-    return [float(digit) for digit in entry]
+    try:
+        return list(parse_digits_entry(entry))
+    except ValueError as error:
+        raise IrisTestSyntaxError(f"{path}:{line_number}: {error}") from error
 
 
 def _parse_float_entry(
@@ -463,7 +352,7 @@ def _parse_float_entry(
             f"expected {dimension_count}"
         )
     try:
-        return [float(token) for token in tokens]
+        return [parse_iris_float(token) for token in tokens]
     except ValueError as error:
         raise IrisTestSyntaxError(f"{path}:{line_number}: invalid float coordinate in {entry!r}") from error
 
@@ -491,11 +380,13 @@ def _parse_vector_array(
             f"{path}:{line.number}: vector space {space_name!r} requires base coord system "
             f"{expected_coord_system!r}, got {coord_system!r}"
         )
-    entries, segments, atoms, atom_entries = _parse_structure(
+    parsed_structure = _parse_structure(
         structure,
+        count_dtype=settings["count_dtype"],
         path=path,
         line_number=line.number,
     )
+    entries = parsed_structure.entries
     if environment == "digits":
         parsed_entries = [_parse_digits_entry(entry, path=path, line_number=line.number) for entry in entries]
     else:
@@ -512,36 +403,25 @@ def _parse_vector_array(
     values = np.asarray(parsed_entries, dtype=settings["value_dtype"])
     if not entries:
         values = np.empty((0, vector_space.dimension_count), dtype=settings["value_dtype"])
-    division = _division_from_structure(
-        segments,
-        atoms,
-        atom_entries,
-        count_dtype=settings["count_dtype"],
-    )
-    return StructuredVectorArray(VectorArray(values, vector_space), division)
+    return StructuredVectorArray(VectorArray(values, vector_space), parsed_structure.division)
 
 
 def _parse_permutation(line: _Line, settings: dict[str, str], path: Path) -> ExpectedPermutation:
     prefix, separator, structure = line.text.partition(":")
     if not separator or prefix.strip() != "indices":
         raise IrisTestSyntaxError(f"{path}:{line.number}: expected indices: result")
-    entries, segments, atoms, atom_entries = _parse_structure(
+    parsed_structure = _parse_structure(
         structure.strip(),
+        count_dtype=settings["count_dtype"],
         path=path,
         line_number=line.number,
     )
     indices = []
-    for entry in entries:
+    for entry in parsed_structure.entries:
         if re.fullmatch(r"\d+", entry) is None:
             raise IrisTestSyntaxError(f"{path}:{line.number}: permutation index {entry!r} must be nonnegative")
         indices.append(int(entry))
-    division = _division_from_structure(
-        segments,
-        atoms,
-        atom_entries,
-        count_dtype=settings["count_dtype"],
-    )
-    return ExpectedPermutation(np.asarray(indices, dtype=settings["count_dtype"]), division)
+    return ExpectedPermutation(np.asarray(indices, dtype=settings["count_dtype"]), parsed_structure.division)
 
 
 def _parse_expected_result(

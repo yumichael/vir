@@ -8,7 +8,7 @@ suite. Expected results are intentionally blank for manual completion.
 | `numeric_literals_and_operators.iristest` | Valid and malformed decimal and fraction literals, scaling, postfix negation, arithmetic, `nan`, and infinity |
 | `coords_and_functions.iristest` | Floating coord reads and writes, Color pointwise functions, aggregators, and fractional ramps |
 | `floating_sort_keys.iristest` | Finite fractional, infinite, and `nan` sort-key paths |
-| `groupings_piecewise_and_empty_units.iristest` | Fractional and decimal piecewise markers, including complemented and dynamically evaluated forms |
+| `groupings_piecewise_and_empty_units.iristest` | Fractional and decimal piecewise markers, including negative and dynamically evaluated forms |
 | `resequencing.iristest` | Fractional and decimal point indices and slice endpoints |
 | `structural_operations.iristest` | Fractional block sizes, proportional rotations, and multi-digit structural literals |
 | `modes_policies_and_rng.iristest` | Inexact-index policy behavior for proportional structural arguments |

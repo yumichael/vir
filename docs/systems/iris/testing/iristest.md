@@ -1,6 +1,6 @@
 # `.iristest` fixture format
 
-Status: initial harness format, version 1.
+Status: fixture format, version 1.
 
 An `.iristest` file is a plain-text collection of Iris conformance cases. It is intentionally compact enough for
 large, hand-written suites while retaining explicit compilation settings, runtime inputs, output division, and stable
@@ -54,7 +54,9 @@ environment: digits
 settings: error_all count_dtype=int64 value_dtype=float64
 ```
 
-`iristest` is the fixture-format version. Version 1 requires it to be `1`.
+`iristest` is the fixture-format version. The current and only supported version is `1`. Because Iris and this fixture
+format are not yet in production, additions to the format continue to evolve version 1 in place rather than retaining
+superseded implementations.
 
 The required `environment` directive selects the registered Iris environment used as the compiler context and to
 interpret input and expected-output arrays. Version 1 supports `digits` and `color`. These lowercase values are
@@ -69,7 +71,7 @@ no file-wide settings.
 Omitting the directive does not enable compiler defaults. After file and per-case settings are merged, each case must
 still resolve every applicable compilation setting explicitly.
 
-Version 1 deliberately has no stateful mid-file setting sections. A case always names its compilation mode immediately
+Version 1 has no stateful mid-file setting sections. A case always names its compilation mode immediately
 beside its source. Comments may still be used as visual section headings.
 
 ## Test cases
@@ -201,8 +203,9 @@ ten(abc): 123 456 789
 sten(abc): 458 229 123
 ```
 
-The coord-system name is required and must be `abc`. Each vector is exactly three decimal digits, including leading
-zeros when necessary. The digits become the three floating-point base coords.
+The coord-system name is required and must be `abc`. Each vector is exactly three characters. A decimal digit denotes
+that floating-point base coord, including leading zeros when necessary. `?` denotes an exact `nan` coordinate rather
+than a wildcard, so `1?3` and `???` are valid entries.
 
 The harness enforces the active specification's single-digit source convention for Digits fixtures. The restriction
 is checked only on the Iris source line; use the Color environment for every other valid or malformed numeric spelling.
@@ -216,11 +219,12 @@ s(rgb): <0.5 1.0 -2.25> <inf nan 3e-09>
 ```
 
 Everything between one matching `<` and `>` belongs to one vector entry. The coordinate count must equal the vector
-space's dimension count. In version 1 all built-in Color spaces have three coordinates.
+space's dimension count. All built-in Color spaces currently have three coordinates.
 
-Numeric tokens use conventional Python floating-point spelling rather than Iris source-number syntax and are parsed
-with behavior equivalent to `float(token)`. Lowercase `inf` and `nan` are the canonical displayed forms. Python's
-`repr(float_value)` is the preferred spelling for finite values and special values in computer-generated fixtures.
+Numeric tokens accept Iris number notation, including integers, decimals, fractions, and postfix arithmetic negation.
+Thus `1/3`, `1/0`, `1/0'`, and `0/0` denote one third, positive infinity, negative infinity, and `nan`. The canonical
+special-value spellings are `1/0`, `1/0'`, and `0/0`. Legacy Python floating-point spellings such as `-2.25`, `inf`,
+`nan`, and `3e-09` remain accepted so existing array text remains a subset of version 1.
 
 The division grammar composes around complete angle-bracketed entries in exactly the same way as around Digits
 entries. For example:
@@ -236,6 +240,21 @@ Division markers form a strict hierarchy:
 ( segment )
 { atom }
 ```
+
+Braces may nest recursively inside an atom to describe explicit **latent atomization**. At any atom level, its body
+contains either entry tokens or child atoms, never both:
+
+```text
+ten(abc): [({123 456})]                  -- One two-entry atom; deeper atomization is implicit.
+ten(abc): [({{123 456}})]                -- One explicit two-entry latent atom.
+ten(abc): [({{{123 456}} {789}})]        -- Ragged explicit latent structure.
+ten(abc): [({{} {}})]                    -- Two distinct empty latent atoms.
+```
+
+The parent atom's entries are the dense flattening of its written descendants. Missing latent structure denotes the
+implicit infinite singleton tail: a nonempty atom has one latent child per entry, each one-entry atom has one
+same-entry child indefinitely, and an empty atom has no implicit children. An explicit suffix equal to that canonical
+tail may normalize away; explicit unary multi-entry layers and explicit empty children remain significant.
 
 For division units containing at least one entry, omitted levels receive these defaults:
 
@@ -266,9 +285,9 @@ parent means that the parent has zero children at that level; it does not create
 unit is independent, so multiple empty units at any level remain distinguishable:
 
 ```text
-ten(abc):             -- Zero partitions.
-ten(abc): []          -- One empty partition containing zero segments.
-ten(abc): [] []       -- Two empty partitions, each containing zero segments.
+ten(abc):             -- Canonical empty division.
+ten(abc): []          -- Also normalized to the canonical empty division.
+ten(abc): [] []       -- Two empty partitions, each normalized to one empty segment.
 ten(abc): [()]        -- One partition containing one empty segment and zero atoms.
 ten(abc): [() ()]     -- One partition containing two empty segments.
 ten(abc): [({})]      -- One partition containing one segment containing one empty atom.
@@ -277,9 +296,9 @@ ten(abc): [({} {})]   -- One partition containing one segment containing two emp
 
 This is a property of the `.iristest` marker grammar, not a relaxation of the Iris specification. The grammar can
 describe a structurally well-formed hierarchy that the active Iris specification or public API rejects semantically.
-Under Iris v0.7, for example, a division must have at least one partition and every partition must have at least one
-segment. Consequently, `ten(abc):` and `ten(abc): []` are expressible by the test syntax but are not valid v0.7 Iris
-divisions. The canonical v0.7 empty division is written fully explicitly as `ten(abc): [()]`.
+Under Iris v0.8, for example, a division must have at least one partition and every partition must have at least one
+segment. Consequently, `ten(abc):` and `ten(abc): []` are expressible by the test syntax but are not valid v0.8 Iris
+divisions. The canonical v0.8 empty division is written fully explicitly as `ten(abc): [()]`.
 
 Levels must remain properly nested even when units are empty. `[{}]` is syntactically invalid because it places an atom
 directly inside an empty partition, skipping the segment level; write `[({})]` instead. Semantic validation happens

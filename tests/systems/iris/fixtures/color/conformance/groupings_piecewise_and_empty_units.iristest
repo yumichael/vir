@@ -19,7 +19,7 @@ transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
 =
 
--- Complemented ratio marker: one quarter from the end of four atoms.
+-- Color negation makes the marker -1/4, the signed ratio one quarter from the end.
 <[;1/4';@]
 transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
@@ -35,4 +35,36 @@ s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6> <0.6 0.5 0.4> <0.3 0.2 0.1>
 <[@;{1/2};]
 transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Exact square-around-depth-two parentheses has two complete parses and is banned.
+s<[((I))]
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+compile_error: AMBIGUOUS_GROUPING
+
+-- The deeper exact form is banned by the same rule.
+s<[(((I)))]
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+compile_error: AMBIGUOUS_GROUPING
+
+-- Content outside the generalized parenthesis operands makes this ordinary square grouping unambiguous.
+s<[((I))+((I))]
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Braces explicitly select ordinary square grouping around depth-two parentheses.
+s<[{((I))}]
+transformer
+s(rgb): <0.1 0.2 0.3>
+=
+
+-- Braces explicitly select atomizing grouping containing depth-one parentheses.
+s<[({(I)})]
+transformer
+s(rgb): <0.1 0.2 0.3>
 =
