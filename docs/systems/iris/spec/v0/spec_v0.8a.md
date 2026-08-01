@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
 version: 0.8a
-status: draft
+status: stable
 ---
 
 # Iris Language Specification
@@ -303,7 +303,7 @@ Partition and atom behavior are fixed by core Iris. Segmentation behavior is fix
 | `!k`                                        | requires nonempty atoms, stably sorts them within each segment, and refines each segment into key-tie segments                                                          |
 | `#!k`                                       | requires nonempty atoms, resets segmentation, then segments each partition into equal-key runs without reordering                                                       |
 | `@`                                         | preserves segment boundaries and reverses atom order within each segment                                                                                                |
-| `~`                                         | preserves segment boundaries and uniformly permutes atoms independently within each segment                                                                              |
+| `~`                                         | preserves segment boundaries and uniformly permutes atoms independently within each segment                                                                             |
 | `#n`, `#/n`, `$n`, `$/n`                    | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment                                                                        |
 | `#~n`, `#@n`, `$~n`, `$@n`                  | forms the blocks, atomizes and reorders them, then restores the reordered blocks as segments                                                                            |
 | `^…`                                        | rotates atoms, then resets to one segment spanning each partition                                                                                                       |
