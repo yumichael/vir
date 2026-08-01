@@ -360,13 +360,13 @@ With the default division, atoms contain one entry and have implicit singleton t
 
 The specification defines a parseable, non-Iris **tagged array notation** for examples, diagnostics, tests, API interchange, and human-readable printing of structured vector arrays. Its complete form is:
 
-```text
+```
 [:environment:]space(coords): structure
 ```
 
 The leading `:environment:` is optional. When omitted, the surrounding API, fixture, or diagnostic context supplies the environment. When present, it selects the bound environment used to resolve the vector space, coord system, and environment-specific entry forms. For example, `:color:` selects an environment using the Color domain, so both of these may denote the same array when the surrounding context is already Color:
 
-```text
+```
 s(rgb): <0.0 0.5 1.0>
 :color:s(rgb): <0.0 0.5 1.0>
 ```
@@ -375,7 +375,7 @@ Environment identifiers are nonempty strings of printable ASCII containing neith
 
 The text after the final colon is the **array structure notation**. It contains vector-entry tokens in dense order, nested within division markers where structure is explicit:
 
-```text
+```
 [ partition ]
 ( segment )
 { atom }
@@ -391,7 +391,7 @@ The Digits environment additionally supplies a compact three-character entry for
 
 Here is a full division stack containing two partitions, three segments, five current atoms, and explicit latent atomization at different depths:
 
-```text
+```
 :digits:ten(abc):
   [({{123 456}} {{789 012}}) ({{345 678}})]
   [({901} {{{234 567}}})]
@@ -407,14 +407,14 @@ For division units containing entries, omitted marker levels have these defaults
 
 When markers at one level appear within a parent, they must cover all siblings at that level. Entries always retain their written dense order. These forms therefore denote equivalent divisions:
 
-```text
+```
 ten(abc): 123 456 789
 ten(abc): [({123} {456} {789})]
 ```
 
 Braces nest recursively to represent latent atomization. At every atom level, a body contains either entries or child atoms, never both:
 
-```text
+```
 ten(abc): [({123 456})]                  one two-entry current atom; latent tail implicit
 ten(abc): [({{123 456}})]                one explicit unary, two-entry latent atom
 ten(abc): [({{{123 456}} {789}})]        ragged explicit latent atomization
@@ -425,7 +425,7 @@ A parent atom's entries are the dense flattening of its written descendants. Mis
 
 An empty division unit exists when its marker is written. Omission supplies the ordinary top-level partition and segment defaults but does not invent atoms or latent children beneath an empty unit. Multiple empty siblings remain distinct:
 
-```text
+```
 ten(abc):                  default empty division
 ten(abc): []               one explicit empty partition; equivalent after default completion
 ten(abc): [] []            two empty partitions
@@ -908,7 +908,7 @@ Exit **re-encapsulates**; it does not roll values or structure back. For `d=1`, 
 
 For example, this input has one current atom containing two first-latent atoms, each of which contains two entries:
 
-```text
+```
 input:
 ten(abc): [({{123 456} {789 012}})]
 
@@ -918,7 +918,7 @@ ten(abc): [({123 456} {789 012})]
 
 The promoted current atom is now a body partition and its two first-latent atoms are the body's current atoms. Inside `((@))`, `@` reverses those atoms. Exit makes one replacement current atom because the body still has one segment:
 
-```text
+```
 after @ in the body:
 ten(abc): [({789 012} {123 456})]
 
@@ -928,7 +928,7 @@ ten(abc): [({{789 012} {123 456}})]
 
 Inside `((#1))`, `#1` instead makes one body segment around each exposed atom. Exit therefore makes two replacement current atoms:
 
-```text
+```
 body after #1:
 ten(abc): [({123 456}) ({789 012})]
 
