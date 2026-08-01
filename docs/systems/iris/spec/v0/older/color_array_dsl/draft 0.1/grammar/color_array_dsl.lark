@@ -1,0 +1,566 @@
+// ============================================================================
+// color_array_dsl.lark
+// ============================================================================
+//
+// Lark grammar for the color array DSL, draft 0.1.
+// Intended parser: Lark with the Earley algorithm and `ambiguity='resolve'`
+// (use `explicit` during development to inspect forests).
+//
+// The DSL is deeply context-sensitive. This grammar is deliberately permissive
+// in places — it accepts all valid programs but may admit some ill-formed ones
+// that a post-parse semantic analyzer must reject. Known deferred-to-semantics
+// cases are flagged with `// DEFER:` comments.
+//
+// See grammar_notes.md in this folder for the reading guide.
+//
+// Conventions in this file
+// ------------------------
+//   * ALL_CAPS               — tokens (terminals)
+//   * lower_snake_case       — rules (non-terminals)
+//   * `!` before a rule name — Lark directive to keep literal tokens in the tree
+//   * -> alt_name            — gives the alternative a labeled transform name
+//   * Comments:  //, /*...*/ — Lark does NOT support nested block comments
+//
+// Whitespace handling
+// -------------------
+// Spec: whitespace stripped before parsing. We still tell Lark to ignore WS in
+// case the caller forgets.
+//
+// Parse entry: `start`
+// ============================================================================
+
+%ignore WS
+WS: /[ \t\r\n]+/
+
+// ============================================================================
+// TOP LEVEL
+// ============================================================================
+
+// A program is an optional prelude followed by a top-level expression.
+// Per J2 pending: top-level wrapping may be required or optional. Grammar
+// allows either; semantic layer enforces the chosen rule.
+start: prelude? top_expression
+
+// ----------------------------------------------------------------------------
+// PRELUDE
+// ----------------------------------------------------------------------------
+//
+// `?<...>` — leading, at most one.
+// Body is a comma-separated list of custom function / operator definitions.
+//
+// Per pending M1 recommendation, this marker may change to `%<...>`. Parser
+// accepts `?<` here; swap the literal when M1 is decided.
+
+prelude: "?<" prelude_body ">"
+
+prelude_body: prelude_def ("," prelude_def)*
+
+prelude_def: prelude_func_def
+           | prelude_op_def
+
+// Two forms for function defs per current handwritten spec:
+//   .F=operation_expr     — 1-ary (acts on input)
+//   .F?=value_expr        — 0-ary (produces a value from nothing)
+// See questionnaire v2 L2 for alternative syntaxes under discussion.
+
+prelude_func_def: DOT FUNC_LETTER EQ operation_expression          -> prelude_func_1ary
+                | DOT FUNC_LETTER QEQ value_expression             -> prelude_func_0ary
+
+// Custom binary operator definition:
+//   .l.+.r = value_expr
+// Operator symbol is any existing binary op (`+`, `-`, `*`, `/`, `//`, `%`,
+// `&`, `|`, `**`, `_`) prefixed with `.` for the custom form.
+// DEFER: `**` and `_` custom extension may be disallowed per E3 B. Semantics
+// enforce.
+
+prelude_op_def: DOT VAR_LETTER CUSTOM_BINARY_OP DOT VAR_LETTER EQ value_expression -> prelude_op_def
+
+CUSTOM_BINARY_OP: "." BINARY_OP_BASE
+BINARY_OP_BASE: "**" | "//" | "+" | "-" | "*" | "/" | "%" | "&" | "|" | "_"
+
+// ============================================================================
+// TOP EXPRESSION
+// ============================================================================
+//
+// A top expression is a color-level expression. Colorspace wrappers are
+// allowed as subexpressions anywhere (including as the entire top expression).
+
+top_expression: color_expression
+
+// ============================================================================
+// COLOR-LEVEL (VALUE-BASED) EXPRESSIONS
+// ============================================================================
+//
+// Shape:
+//   expression   := unit_expr  (\\ unit_expr)*          // `\\` chains unit-exprs
+//   unit_expr    := term       (binary_op term)*         // binary ops between terms
+//   term         := unit       (\ op_unit)*              // `\` chains units
+//   unit         := function_prefix? value operators*   // one "atomic unit"
+//
+// Operator precedence (from lowest to highest binding):
+//     _  (concat)
+//     |  (max)
+//     &  (min)
+//     +  -
+//     *  /  //  %
+//     ** (right-associative)
+//
+// Custom operators `.foo` inherit precedence of their base; parsed as tokens
+// of the same class.
+
+color_expression: color_unit_expr (DSLASH color_unit_expr)*
+
+// Binary operator precedence layers, lowest to highest.
+// Each layer is left-associative except pow (right-associative).
+
+color_unit_expr: concat_level
+
+concat_level: max_level  (CONCAT_OP max_level)*
+max_level:    min_level  (MAX_OP    min_level)*
+min_level:    add_level  (MIN_OP    add_level)*
+add_level:    mul_level  (ADD_OP    mul_level)*
+mul_level:    pow_level  (MUL_OP    pow_level)*
+pow_level:    color_term (POW_OP    pow_level)?       // right assoc via recursion
+
+// A color_term is one or more units chained by `\`.
+// The slot after `\` is an operation unit (operation-level semantics) applied
+// as a function on the left side's value.
+
+color_term: color_unit (SLASH op_unit)*
+
+// A color_unit: optional leading 1-ary function chain, then a value, then
+// postfix operators (which may themselves include generation sub-ops).
+// The function chain applies right-to-left onto the value.
+
+color_unit: function_chain? color_value postfix_op*
+
+// ----------------------------------------------------------------------------
+// Color values
+// ----------------------------------------------------------------------------
+
+color_value: literal                          -> cv_literal
+           | zero_ary_func                    -> cv_zero_ary
+           | colorspace_value                 -> cv_colorspace
+           | brace_value                      -> cv_brace
+           | helper_var_ref                   -> cv_helper
+           | transform_input_ref              -> cv_qref
+           | interval_literal                 -> cv_interval
+
+// `{...}` — heavily overloaded. We parse permissively; semantic layer picks
+// the right interpretation:
+//   (1) coord set          e.g. {h=expr, s=expr, v=expr}
+//   (2) helper+value block e.g. {.x=expr, .y=f(.x), body_expr}
+//   (3) transform body     e.g. (on postfix) input{body}  — body here is the
+//                          contents including `?` references
+//   (4) concat segment     e.g. {valueexpr;length}
+//   (5) grouping           e.g. {any color expression}
+//
+// The `brace_value` rule below is used when `{...}` stands as a value
+// (standalone, not as a postfix). A `postfix_transform` rule covers the
+// transform-body use.
+
+brace_value: LBRACE brace_inner RBRACE
+
+// Branches of `brace_inner`. Earley will try all; semantic layer disambiguates.
+brace_inner: coord_assignments          -> bi_coord_set
+           | helper_block               -> bi_helper_block
+           | concat_segment             -> bi_concat_segment
+           | color_expression           -> bi_group
+
+// (1) Coordinate set: one or more assignments of lowercase-coord letters.
+// Letters on the LHS may carry `_` suffix for transform coord redefinition.
+coord_assignments: coord_assign ("," coord_assign)*
+coord_assign: COORD_LHS EQ coord_value_expression
+
+// Coord-redef LHS: a coord letter possibly followed by `_` suffix.
+COORD_LHS: LOWER_LETTER UNDERSCORES?
+UNDERSCORES: /_+/
+
+// (2) Helper block: dot-var assignments followed by a final color expression.
+// Helper assignments can define coord-level or color-level values; we parse
+// them uniformly as color_expression and let the semantic layer check.
+helper_block: helper_assign ("," helper_assign)* ("," color_expression)?
+helper_assign: DOT VAR_LETTER EQ color_expression
+
+// (4) Concatenation segment: {valueexpr ; length}.
+concat_segment: color_expression SEMI length_spec
+
+// Length specification inside a concat segment: integer, fraction, decimal,
+// or `'`-prefixed complement integer.
+length_spec: length_integer
+           | length_fraction
+           | length_decimal
+           | length_complement
+
+length_integer:    INT_LITERAL
+length_fraction:   FRACTION_LITERAL
+length_decimal:    DECIMAL_LITERAL
+length_complement: APOS INT_LITERAL
+
+// ----------------------------------------------------------------------------
+// Colorspace wrapping
+// ----------------------------------------------------------------------------
+//
+// `name<...>` or `<...>` (default colorspace). Inside, coord letters change
+// meaning and colorspace conversions are applied.
+
+colorspace_value: COLORSPACE_NAME? LANGLE color_expression RANGLE
+
+COLORSPACE_NAME: LOWER_LETTER (LOWER_LETTER | DIGIT)*
+
+// ----------------------------------------------------------------------------
+// Helper and transform-input references
+// ----------------------------------------------------------------------------
+
+helper_var_ref: DOT VAR_LETTER
+
+// `?`, `??`, `???`, ... or (pending K3 approval) `?1`, `?2`, ...
+transform_input_ref: DOUBLE_QQ           -> qref_double  // `?`, `??`, `???`, ...
+                   | INDEXED_Q           -> qref_indexed // `?N` (N >= 1)
+
+DOUBLE_QQ: /\?+/
+INDEXED_Q: "?" /[1-9][0-9]*/
+
+// ----------------------------------------------------------------------------
+// Zero-arity functions
+// ----------------------------------------------------------------------------
+
+zero_ary_func: (DOT)? FUNC_LETTER zero_ary_options?
+zero_ary_options: COLON option_content? COLON
+option_content: option_row (SEMI option_row)*
+option_row: option_scalar (COMMA option_scalar)*
+option_scalar: signed_number_literal
+
+// ----------------------------------------------------------------------------
+// Function prefix chain (1-ary)
+// ----------------------------------------------------------------------------
+//
+// Any number of 1-ary function applications, left-to-right of the input.
+// Each item is either a builtin letter (possibly with options) or a number
+// literal acting as scaling, or a custom prelude function `.F`.
+
+function_chain: function_application+
+function_application: APOS? (DOT? FUNC_LETTER zero_ary_options?) -> fa_letter
+                    | APOS? signed_number_literal                -> fa_scaling
+
+// ----------------------------------------------------------------------------
+// Postfix operators
+// ----------------------------------------------------------------------------
+//
+// A postfix op modifies the value on its left. The reordering and generation
+// sublanguages both produce postfix ops.
+
+postfix_op: sort_key_op
+          | linear_comb_sort
+          | blocking_op
+          | stride_op
+          | intergroup_op
+          | rotation_op
+          | sequencing_op
+          | piecewise_op
+          | trivial_bracket_op
+          | transform_body_op
+          | per_segment_op
+
+// --- Sort-key ops (reorder sublanguage) ---
+
+// `!` followed by one or more keys. Each key is a lowercase letter or
+// apostrophe-prefixed lowercase letter or apostrophe-prefixed dot-var
+// (DEFER: dot-var as key pending J8).
+sort_key_op: BANG sort_key+
+sort_key: APOS? LOWER_LETTER                 -> sk_letter
+        | APOS? DOT VAR_LETTER               -> sk_dotvar
+        | SELF_SORT                          -> sk_self
+
+SELF_SORT: "1"      // per K2 pending; `!1` currently means sort-by-self
+                    // but may become `!.` (see M3). Parser can be updated.
+
+// Special sort ops `@` and `~` (no `!` prefix)
+special_sort: AT                             -> ss_at
+            | TILDE tilde_opts?              -> ss_tilde
+tilde_opts: COLON option_content? COLON      // `~:id:` form
+
+// `@` and `~` are listed separately in postfix_op alternatives below.
+
+// --- Linear combination sort key: `!{...}` ---
+//
+// Body parses as any coord-level expression (per B7 answer). Semantic layer
+// validates that it evaluates to a 1D float array.
+linear_comb_sort: BANG LBRACE coord_value_expression RBRACE
+
+// --- Blocking / stride ops ---
+
+blocking_op:  HASH       block_spec        // `#n` or `#/n`
+stride_op:    DOLLAR     block_spec        // `$n` or `$/n`
+
+block_spec: INT_LITERAL                    -> bs_n
+          | SLASH INT_LITERAL              -> bs_slash_n
+
+// --- Intergroup ops (shuffle / reverse of block sequence) ---
+//
+// Forms: `#~n`, `#~/n`, `#@n`, `#@/n`, `$~n`, `$~/n`, `$@n`, `$@/n`.
+// We factor out the inner marker.
+
+intergroup_op: HASH intergroup_marker block_spec
+             | DOLLAR intergroup_marker block_spec
+
+intergroup_marker: TILDE tilde_opts?        -> ig_shuffle
+                 | AT                       -> ig_reverse
+
+// --- Rotation ---
+
+rotation_op: CARET APOS? rotation_amount
+rotation_amount: INT_LITERAL                    -> rot_int
+               | INT_LITERAL SLASH INT_LITERAL  -> rot_fraction
+               | DECIMAL_LITERAL                -> rot_decimal
+               | DOT INT_LITERAL                -> rot_leading_dot  // .5 form
+
+// --- Sequencing ---
+//
+// Three delimiter kinds:
+//   [items]       — individual element subsequencing on whole subarray
+//   (items)       — subsequencing per segment
+//   [(items)]     — segment-level subsequencing on whole subarray
+//
+// Items are comma-separated permutation/slice/random specs. Content-based
+// ambiguity with piecewise and grouping is handled at the parser by the
+// distinct inner shape (commas vs semicolons vs general expressions).
+
+sequencing_op: LBRACK seq_items RBRACK              -> seq_elem
+             | LPAREN seq_items RPAREN              -> seq_per_segment
+             | LBRACK LPAREN seq_items RPAREN RBRACK -> seq_segment
+
+seq_items: seq_item (COMMA seq_item)*
+seq_item: seq_index_expr
+        | seq_slice
+        | STAR                          -> seq_random_with_replacement
+        | PLUS                          -> seq_random_without_replacement
+
+// A seq_index_expr is a (possibly negative) integer, decimal, or fraction
+// resolving to an element index.
+seq_index_expr: signed_index
+signed_index: INT_LITERAL                          -> idx_int
+            | APOS INT_LITERAL                     -> idx_neg_int
+            | DECIMAL_LITERAL                      -> idx_decimal
+            | INT_LITERAL SLASH INT_LITERAL        -> idx_fraction
+
+// Slice: like python a:b (both optional)
+seq_slice: signed_index? COLON signed_index?
+
+// --- Piecewise segmentation operator ---
+//
+// Forms:
+//   outer[ inner_0 ; n_1 ; inner_1 ; n_2 ; ... ; n_k ; inner_k ]
+//   outer( inner_0 ; n_1 ; inner_1 ; ...                       )  // sugar form
+//
+// Each inner may be empty (meaning "original order" for that slot).
+// The ns are fractions / decimals in (0,1), or integers (absolute indices).
+//
+// Per your note, `(...)` with `;`s is a special case of `[...]` piecewise
+// with one "outer per-segment" wrapper. Grammar treats them uniformly.
+
+piecewise_op: LBRACK piecewise_body RBRACK       -> pw_bracket
+            | LPAREN piecewise_body RPAREN       -> pw_paren
+
+piecewise_body: piecewise_inner (SEMI boundary SEMI piecewise_inner)*
+
+piecewise_inner: color_expression?
+
+boundary: INT_LITERAL                          -> bd_int
+        | FRACTION_LITERAL                     -> bd_fraction
+        | DECIMAL_LITERAL                      -> bd_decimal
+        | DOT INT_LITERAL                      -> bd_leading_dot
+
+// --- Trivial bracket op (piecewise with single segment) ---
+//
+// `[inner]` applies inner to whole subarray as one segment. Already subsumed
+// by piecewise_op above where piecewise_body has zero separators. Kept here
+// for clarity.
+trivial_bracket_op: LBRACK color_expression RBRACK
+
+// --- Transform body (postfix generation) ---
+//
+// `input{body}` — body uses `?` to refer to input. Body may also be a coord
+// redefinition form `{h_=expr}`.
+transform_body_op: LBRACE transform_body RBRACE
+
+transform_body: coord_redef_list             -> tb_coord_redef
+              | color_expression             -> tb_expr
+              | piecewise_transform_body     -> tb_piecewise
+
+// Coord redefinition: h_=expr, h__=expr, ...
+coord_redef_list: coord_redef ("," coord_redef)*
+coord_redef: LOWER_LETTER UNDERSCORES EQ color_expression
+
+// Piecewise transform body is structurally identical to piecewise segmentation
+// body but with each segment being a value expression.
+piecewise_transform_body: color_expression? (SEMI boundary SEMI color_expression?)+
+
+// --- Per-segment application of any postfix op ---
+//
+// Covered by `(...)` grouping around an op. This is subsumed by `pw_paren`
+// with a single segment and no ';'. Handled by sequencing/piecewise
+// disambiguation.
+per_segment_op: LPAREN color_expression RPAREN
+
+// ----------------------------------------------------------------------------
+// Operation-level units (for `\` RHS and operation-based contexts)
+// ----------------------------------------------------------------------------
+//
+// The operation-based unified syntax is like the color/value one but without
+// a leading value — starts directly with functions or operators.
+
+op_unit: function_chain postfix_op*
+       | postfix_op+
+
+// ============================================================================
+// COORDINATE-LEVEL EXPRESSIONS
+// ============================================================================
+//
+// Coord-level expressions evaluate to 1D float arrays. They appear:
+//   * on the RHS of `coord_letter = ...` inside a coord set
+//   * on the RHS of a helper assign `.x = ...` when the helper is coord-level
+//   * inside `!{...}` linear combinations (extended per B7 to arbitrary
+//     coord expressions)
+//   * inside a boundary / length slot as scalars (via literal-only subset)
+//
+// Structurally very similar to color expressions; we reuse precedence layers
+// but restrict what values are permitted.
+
+coord_value_expression: coord_unit_expr (DSLASH coord_unit_expr)*
+
+coord_unit_expr: coord_concat_level
+coord_concat_level: coord_max_level  (CONCAT_OP coord_max_level)*
+coord_max_level:    coord_min_level  (MAX_OP    coord_min_level)*
+coord_min_level:    coord_add_level  (MIN_OP    coord_add_level)*
+coord_add_level:    coord_mul_level  (ADD_OP    coord_mul_level)*
+coord_mul_level:    coord_pow_level  (MUL_OP    coord_pow_level)*
+coord_pow_level:    coord_term       (POW_OP    coord_pow_level)?
+
+coord_term: coord_unit (SLASH op_unit)*
+
+coord_unit: function_chain? coord_atom postfix_op*
+
+coord_atom: literal                       -> ca_literal
+          | zero_ary_func                 -> ca_zero_ary
+          | COORD_REF                     -> ca_coord_ref
+          | helper_var_ref                -> ca_helper
+          | LBRACE coord_value_expression RBRACE  -> ca_group
+
+// A coord ref at coord level is a single lowercase letter referring to a
+// peer coord in the enclosing coord set.
+COORD_REF: LOWER_LETTER
+
+// ============================================================================
+// INTERVAL LITERALS
+// ============================================================================
+//
+// Per G1 answer, we parse these for future-proofing but the emitter currently
+// maps them to the 0-ary function equivalents (I, J, O) or errors.
+
+interval_literal: lbrack_endpt signed_number_literal "::" signed_number_literal rbrack_endpt
+lbrack_endpt: LBRACK  -> endpt_closed_left
+            | LPAREN  -> endpt_open_left
+rbrack_endpt: RBRACK  -> endpt_closed_right
+            | RPAREN  -> endpt_open_right
+
+// ============================================================================
+// LITERALS
+// ============================================================================
+//
+// Numbers come in integer, decimal, fraction forms. `'` prefix means negation
+// and binds tightly — treated as part of the token, not as an operator.
+
+literal: signed_number_literal
+
+signed_number_literal: APOS? number_literal
+number_literal: FRACTION_LITERAL         -> num_fraction
+              | DECIMAL_LITERAL          -> num_decimal
+              | INT_LITERAL              -> num_int
+
+// Tokens for literal kinds.
+//   * INT_LITERAL matches unsigned integer.
+//   * FRACTION_LITERAL matches "m/n" where both are unsigned integers, with
+//     tighter precedence than `/` division (the lexer sees the whole token).
+//   * DECIMAL_LITERAL allows "0.5" or ".5" but NOT "1.".
+//     The handwritten spec L-172 forbids trailing-dot; we encode that here
+//     by requiring a digit after the dot.
+//
+// Lexer precedence (Lark uses terminal priority when ambiguous): FRACTION
+// wins over INT / INT SLASH INT because fractions are a single token.
+
+FRACTION_LITERAL.3: /[0-9]+\/[0-9]+/
+DECIMAL_LITERAL.2: /(?:[0-9]+\.[0-9]+|\.[0-9]+)/
+INT_LITERAL.1: /[0-9]+/
+
+// ============================================================================
+// TOKEN DEFINITIONS (single-char / keyword terminals)
+// ============================================================================
+
+APOS:    "'"
+DOT:     "."
+EQ:      "="
+QEQ:     "?="
+BANG:    "!"
+AT:      "@"
+TILDE:   "~"
+HASH:    "#"
+DOLLAR:  "$"
+CARET:   "^"
+COMMA:   ","
+SEMI:    ";"
+COLON:   ":"
+LPAREN:  "("
+RPAREN:  ")"
+LBRACK:  "["
+RBRACK:  "]"
+LBRACE:  "{"
+RBRACE:  "}"
+LANGLE:  "<"
+RANGLE:  ">"
+SLASH:   "\\"
+DSLASH:  "\\\\"
+
+// Binary operator tokens (as tokens so we can tune precedence).
+POW_OP:    "**"
+MUL_OP:    "//" | "*" | "/" | "%"
+ADD_OP:    "+" | "-"
+MIN_OP:    "&"
+MAX_OP:    "|"
+CONCAT_OP: "_"
+STAR:      "*"
+PLUS:      "+"
+
+// Letter classes.
+FUNC_LETTER: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K"
+           | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V"
+           | "W" | "X" | "Y" | "Z"
+
+LOWER_LETTER: "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k"
+            | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v"
+            | "w" | "x" | "y" | "z"
+
+VAR_LETTER: LOWER_LETTER
+
+DIGIT: "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+
+// ============================================================================
+// RULES USED AS SYNONYMS / HELPERS
+// ============================================================================
+
+// Used inside function_chain definitions to allow stacked 1-ary applications.
+// No explicit separator — adjacency denotes function composition.
+
+// Value-level expression alias — `value_expression` is synonymous with
+// `color_expression` at the top parse layer, but we keep a separate name in
+// case we want to branch in the future.
+value_expression: color_expression
+
+// Operation-level expression alias — `operation_expression` describes an
+// operation taking an implicit input. Structurally we can accept it via a
+// color_expression too for now; semantic layer enforces operation-only.
+operation_expression: color_expression
+
+// ============================================================================
+// END OF GRAMMAR
+// ============================================================================
