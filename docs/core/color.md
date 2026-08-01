@@ -54,6 +54,13 @@ map through linear sRGB. The linear-sRGB and OKLab edge uses the 2021 updated di
 cube roots. Cylindrical hues use turns, and their inverse conversions bypass an undefined hue when saturation or
 chroma is exactly zero.
 
+The large-test suite applies conservative warmed-JIT regression targets to sRGB-to-HSV and sRGB-to-OKLCH conversion,
+covering the native replacements for the existing Matplotlib and Colour Science paths. A 256-color `float32` palette
+must convert in at most 250 microseconds, and a 512-by-512 `float32` image must convert at least 5 million colors per
+second. The first JIT compilation is excluded. These are performance floors rather than claims about typical speed;
+they are intended to catch loss of acceleration or a major regression without making the suite sensitive to small
+timing variation.
+
 ## Derived color properties
 
 A **color property** is a scalar quantity derived from a color but not necessarily stored as a coordinate in any

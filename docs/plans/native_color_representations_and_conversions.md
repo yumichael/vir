@@ -31,7 +31,7 @@ color definitions and kernels.
 - [x] Define derived color-property identities and canonical sRGB-chroma extraction.
 - [x] Implement the native conversion graph and the public `convert_colors` dispatcher.
 - [x] Make property extraction accept every supported input representation through that graph.
-- [ ] Establish correctness, edge-case, round-trip, dtype, and warmed-up performance coverage.
+- [x] Establish correctness, edge-case, round-trip, dtype, and warmed-up performance coverage.
 - [ ] Migrate Rainbow Smoke, color utilities, studio code, and remaining production consumers.
 - [ ] Bind the Iris Color domain to the core representations and conversion kernels.
 - [ ] Remove duplicated conversion logic and third-party runtime conversion dependencies.

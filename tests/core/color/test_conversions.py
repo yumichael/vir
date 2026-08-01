@@ -1,3 +1,5 @@
+import colorsys
+
 import numpy as np
 import pytest
 
@@ -59,6 +61,24 @@ def test_srgb_to_cylindrical_representations_uses_turns_and_nan_achromatic_hue(r
     np.testing.assert_allclose(converted.values, expected, atol=1e-15, equal_nan=True)
 
 
+def test_srgb_cylindrical_conversions_match_python_standard_library():
+    rgb = np.random.default_rng(2357).random((64, 3))
+    colors = ColorArray(rgb, ColorRepresentation.SRGB)
+    expected_hsv = np.array([colorsys.rgb_to_hsv(*color) for color in rgb])
+    hls = [colorsys.rgb_to_hls(*color) for color in rgb]
+    expected_hsl = np.array([[hue, saturation, lightness] for hue, lightness, saturation in hls])
+
+    for representation, expected in (
+        (ColorRepresentation.SRGB_HSV, expected_hsv),
+        (ColorRepresentation.SRGB_HSL, expected_hsl),
+    ):
+        converted = convert_colors(colors, representation)
+        restored = convert_colors(ColorArray(expected, representation), ColorRepresentation.SRGB)
+
+        np.testing.assert_allclose(converted.values, expected, rtol=1e-14, atol=1e-14)
+        np.testing.assert_allclose(restored.values, rgb, rtol=1e-14, atol=1e-14)
+
+
 @pytest.mark.parametrize("representation", [ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB_HSL])
 def test_achromatic_cylindrical_inverse_does_not_read_nan_hue(representation):
     cylindrical = ColorArray(
@@ -69,6 +89,30 @@ def test_achromatic_cylindrical_inverse_does_not_read_nan_hue(representation):
     converted = convert_colors(cylindrical, ColorRepresentation.SRGB)
 
     np.testing.assert_array_equal(converted.values, [[0.25, 0.25, 0.25], [0.75, 0.75, 0.75]])
+
+
+@pytest.mark.parametrize("representation", [ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB_HSL])
+def test_cylindrical_inverse_wraps_finite_hue_and_rejects_nonfinite_active_hue(representation):
+    cylindrical = ColorArray(
+        np.array(
+            [
+                [-1.0 / 6.0, 1.0, 0.7],
+                [5.0 / 6.0, 1.0, 0.7],
+                [7.0 / 6.0, 1.0, 0.7],
+                [1.0 / 6.0, 1.0, 0.7],
+                [np.nan, 1.0, 0.7],
+                [np.inf, 1.0, 0.7],
+            ],
+            dtype=np.float64,
+        ),
+        representation,
+    )
+
+    converted = convert_colors(cylindrical, ColorRepresentation.SRGB)
+
+    np.testing.assert_allclose(converted.values[0], converted.values[1], rtol=1e-15, atol=1e-15)
+    np.testing.assert_allclose(converted.values[2], converted.values[3], rtol=1e-15, atol=1e-15)
+    assert np.all(np.isnan(converted.values[4:]))
 
 
 def test_srgb_transfer_conversion_uses_iris_branches_without_clamping():
@@ -112,6 +156,28 @@ def test_linear_srgb_to_oklab_matches_updated_reference_primaries():
     np.testing.assert_allclose(oklab.values, expected, rtol=1e-10, atol=1e-10)
 
 
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_linear_srgb_oklab_round_trip_preserves_negative_and_extended_values(dtype):
+    values = np.array(
+        [
+            [-0.5, 0.2, 1.4],
+            [1.2, -0.25, 0.4],
+            [-1.0, -0.5, -0.1],
+            [2.0, 1.5, 0.75],
+        ],
+        dtype=dtype,
+    )
+    linear = ColorArray(values, ColorRepresentation.LINEAR_SRGB)
+
+    oklab = convert_colors(linear, ColorRepresentation.OKLAB)
+    restored = convert_colors(oklab, ColorRepresentation.LINEAR_SRGB)
+
+    tolerance = 2e-5 if dtype is np.float32 else 2e-6
+    np.testing.assert_allclose(restored.values, values, rtol=tolerance, atol=tolerance)
+    assert oklab.values.dtype == np.dtype(dtype)
+    assert restored.values.dtype == np.dtype(dtype)
+
+
 def test_oklab_to_oklch_uses_turns_and_zero_chroma_bypass():
     lab = ColorArray(
         np.array([[0.7, 0.3, 0.4], [0.2, 0.0, 0.0]], dtype=np.float64),
@@ -142,7 +208,10 @@ def test_conversion_graph_connects_every_supported_representation(dtype):
     for source_colors in expected_by_representation.values():
         for target_representation, expected in expected_by_representation.items():
             converted = convert_colors(source_colors, target_representation)
+            restored = convert_colors(converted, source_colors.representation)
+
             np.testing.assert_allclose(converted.values, expected.values, rtol=2e-5, atol=2e-6)
+            np.testing.assert_allclose(restored.values, source_colors.values, rtol=4e-5, atol=4e-6)
             assert converted.representation is target_representation
             assert converted.values.dtype == np.dtype(dtype)
             assert converted.color_shape == source.color_shape
