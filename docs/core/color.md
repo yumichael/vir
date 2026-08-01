@@ -62,9 +62,8 @@ space because the same common name can denote different computations in differen
 
 `ColorProperty.SRGB_CHROMA` is defined on encoded sRGB as `max(r, g, b) - min(r, g, b)`. It is distinct from both
 linear-sRGB RGB range and OKLab chroma `sqrt(a**2 + b**2)`. `get_color_property` returns a scalar NumPy array with the
-input color shape and dtype. It currently requires the property's canonical representation; once the conversion graph
-is integrated with property extraction, the dispatcher will convert any supported input representation to that
-canonical representation internally.
+input color shape and dtype. The dispatcher converts any supported input representation to the property's canonical
+representation internally.
 
 The Iris Color domain binds its read-only derived `c` coordinate in `s<>` to the same sRGB-chroma implementation.
 Derived properties are not assignment targets and do not become metadata on `ColorArray`.

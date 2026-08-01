@@ -6,6 +6,7 @@ from tori.core.color import (
     ColorProperty,
     ColorRepresentation,
     ColorVectorSpace,
+    convert_colors,
     get_color_property,
 )
 
@@ -70,13 +71,33 @@ def test_get_srgb_chroma_accepts_one_color_and_empty_arrays():
     assert empty_chroma.shape == (2, 0)
 
 
-def test_get_color_property_requires_typed_inputs_and_canonical_representation():
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_get_srgb_chroma_accepts_every_supported_input_representation(dtype):
+    source = ColorArray(
+        np.array(
+            [
+                [[0.1, 0.3, 0.8], [0.9, 0.2, 0.4]],
+                [[0.7, 0.6, 0.2], [0.3, 0.8, 0.5]],
+            ],
+            dtype=dtype,
+        ),
+        ColorRepresentation.SRGB,
+    )
+    expected = np.max(source.values, axis=-1) - np.min(source.values, axis=-1)
+
+    for representation in ColorRepresentation:
+        represented = convert_colors(source, representation)
+        chroma = get_color_property(represented, ColorProperty.SRGB_CHROMA)
+
+        np.testing.assert_allclose(chroma, expected, rtol=2e-5, atol=2e-6)
+        assert chroma.shape == source.color_shape
+        assert chroma.dtype == np.dtype(dtype)
+
+
+def test_get_color_property_requires_typed_inputs():
     colors = ColorArray(np.zeros((2, 3), dtype=np.float64), ColorRepresentation.SRGB)
-    hsv_colors = ColorArray(np.zeros((2, 3), dtype=np.float64), ColorRepresentation.SRGB_HSV)
 
     with pytest.raises(TypeError, match="ColorArray"):
         get_color_property(colors.values, ColorProperty.SRGB_CHROMA)
     with pytest.raises(TypeError, match="ColorProperty"):
         get_color_property(colors, "srgb_chroma")
-    with pytest.raises(ValueError, match="requires srgb input, got srgb_hsv"):
-        get_color_property(hsv_colors, ColorProperty.SRGB_CHROMA)

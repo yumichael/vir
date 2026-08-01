@@ -6,6 +6,7 @@ from numba import njit
 from numpy.typing import NDArray
 
 from tori.core.color.arrays import ColorArray
+from tori.core.color.conversions import convert_colors
 from tori.core.color.representations import ColorRepresentation, ColorVectorSpace
 
 type ColorPropertyValues = NDArray[np.floating[Any]]
@@ -49,12 +50,14 @@ def get_color_property(colors: ColorArray, color_property: ColorProperty) -> Col
         raise TypeError("colors must be a ColorArray")
     if not isinstance(color_property, ColorProperty):
         raise TypeError("color_property must be a ColorProperty")
-    if colors.representation is not color_property.canonical_representation:
-        raise ValueError(
-            f"{color_property} requires {color_property.canonical_representation} input, got {colors.representation}"
-        )
 
-    values = np.ascontiguousarray(colors.values).reshape((-1, colors.representation.dimension_count))
+    canonical_colors = colors
+    if colors.representation is not color_property.canonical_representation:
+        canonical_colors = convert_colors(colors, color_property.canonical_representation)
+
+    values = np.ascontiguousarray(canonical_colors.values).reshape(
+        (-1, color_property.canonical_representation.dimension_count)
+    )
     output = np.empty(colors.color_count, dtype=colors.dtype)
 
     if color_property is ColorProperty.SRGB_CHROMA:
