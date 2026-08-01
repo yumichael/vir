@@ -48,6 +48,8 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 - Describe the current design directly. When a superseded draft introduced a misconception that no longer appears in
   the maintained text, remove the stale framing instead of preserving rebuttals, compatibility disclaimers, or
   contrasts with that nonexistent version.
+- In Iris specifications and related design writing, refer to the postfix-negation symbol as `'`, not as a "prime";
+  use phrases such as "trailing `'`" or "a `'` chain" when prose needs a name.
 
 ## Notebooks
 
