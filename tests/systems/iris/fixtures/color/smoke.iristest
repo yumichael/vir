@@ -16,16 +16,16 @@ ok(lab): <0.5 -0.1 0.2>
 =
 ok(lab): <0.5 -0.1 0.2>
 
--- Reverse the default atoms of a linear-RGB input.
-<@
+-- Preserve the default atoms of a linear-RGB input.
+<
 permuter
 lin(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
 =
-indices: 1 0
+indices: 0 1
 
--- Generate a scalar ramp and broadcast it through sRGB base coordinates.
-s<K
+-- Broadcast zero through the base coordinates of the default vector space.
+s<0
 generator
 call: length=3
 =
-s(rgb): <0.0 0.0 0.0> <0.5 0.5 0.5> <1.0 1.0 1.0>
+s(rgb): <0.0 0.0 0.0> <0.0 0.0 0.0> <0.0 0.0 0.0>

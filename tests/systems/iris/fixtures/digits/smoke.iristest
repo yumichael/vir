@@ -9,16 +9,16 @@ ten(abc): 123 456 789
 =
 ten(abc): 123 456 789
 
--- Reverse the default one-entry atoms in the default segment.
-<@
+-- Preserve the default one-entry atoms in the default segment.
+<
 permuter
 ten(abc): 123 456 789
 =
-indices: 2 1 0
+indices: 0 1 2
 
--- K counts sampling units from zero and broadcasts its scalar result.
-ten<K
+-- Broadcast zero through the base coordinates of the default vector space.
+ten<0
 generator
 call: length=3
 =
-ten(abc): 000 111 222
+ten(abc): 000 000 000

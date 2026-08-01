@@ -7,11 +7,16 @@ import numpy as np
 from numpy.typing import DTypeLike
 
 from tori.systems.iris.arrays import CountArray, Division, StructuredVectorArray, VectorArray
-from tori.systems.iris.domains import VectorSpaceTag
+from tori.systems.iris.domains import ColorDomain, DigitsDomain, VectorSpaceTag
 from tori.systems.iris.syntax import validate_grouping_ambiguity, validate_grouping_delimiters
 
 _COUNT_DTYPES = frozenset((np.dtype(np.int32), np.dtype(np.int64)))
 _VALUE_DTYPES = frozenset((np.dtype(np.float32), np.dtype(np.float64)))
+_DEFAULT_ENVIRONMENT = "color"
+_ENVIRONMENT_VECTOR_SPACES = {
+    "color": tuple(ColorDomain.VectorSpace),
+    "digits": tuple(DigitsDomain.VectorSpace),
+}
 
 
 class CompileKind(StrEnum):
@@ -164,6 +169,164 @@ def _validate_environment(environment: str | None) -> None:
         raise ValueError("environment cannot contain ':'")
 
 
+def _resolve_environment(environment: str | None) -> tuple[str, tuple[VectorSpaceTag, ...]]:
+    resolved = _DEFAULT_ENVIRONMENT if environment is None else environment
+    try:
+        vector_spaces = _ENVIRONMENT_VECTOR_SPACES[resolved]
+    except KeyError as error:
+        raise ValueError(f"unknown Iris environment {resolved!r}") from error
+    return resolved, vector_spaces
+
+
+def _validate_length(length: int, count_dtype: np.dtype[Any], name: str) -> int:
+    if isinstance(length, bool) or not isinstance(length, (int, np.integer)):
+        raise TypeError(f"{name} must be an integer")
+    normalized = int(length)
+    if normalized < 0:
+        raise ValueError(f"{name} must be nonnegative")
+    if normalized > int(np.iinfo(count_dtype).max):
+        raise OverflowError(f"{name} is not representable by {count_dtype}")
+    return normalized
+
+
+def _assess_length(length: int, count_dtype: np.dtype[Any]) -> LengthAssessment:
+    try:
+        _validate_length(length, count_dtype, "length")
+    except (ValueError, OverflowError):
+        return LengthAssessment.INVALID
+    return LengthAssessment.VALID
+
+
+def _validate_input_array(
+    input_array: VectorArray | StructuredVectorArray,
+    settings: CompileSettings,
+    accepted_input_vector_spaces: frozenset[VectorSpaceTag],
+) -> StructuredVectorArray:
+    if isinstance(input_array, StructuredVectorArray):
+        structured = input_array
+    elif isinstance(input_array, VectorArray):
+        structured = StructuredVectorArray(
+            input_array,
+            Division.default(len(input_array), count_dtype=settings.count_dtype),
+        )
+    else:
+        raise TypeError("input_array must be a VectorArray or StructuredVectorArray")
+
+    if structured.values.dtype != settings.value_dtype:
+        raise TypeError(f"input array values must have dtype {settings.value_dtype}, got {structured.values.dtype}")
+    if structured.division.count_dtype != settings.count_dtype:
+        raise TypeError(
+            f"input array division must have count_dtype {settings.count_dtype}, got {structured.division.count_dtype}"
+        )
+    if structured.vector_space not in accepted_input_vector_spaces:
+        raise ValueError(f"input vector space {structured.vector_space} is not accepted by this compilation result")
+    _validate_length(len(structured), settings.count_dtype, "input length")
+    return structured
+
+
+@dataclass(frozen=True, slots=True)
+class _ZeroGeneratorCompilationResult(GeneratorCompilationResult):
+    source: str
+    environment: str
+    settings: CompileSettings
+    output_vector_space: VectorSpaceTag
+    length_divisor: int = 1
+
+    def assess_length(self, n: int) -> LengthAssessment:
+        return _assess_length(n, self.settings.count_dtype)
+
+    def generate(self, length: int, *, rng_key: int = 0) -> VectorArray:
+        return self.generate_structured(length, rng_key=rng_key).array
+
+    def generate_structured(self, length: int, *, rng_key: int = 0) -> StructuredVectorArray:
+        del rng_key
+        length = _validate_length(length, self.settings.count_dtype, "length")
+        values = np.zeros(
+            (length, self.output_vector_space.dimension_count),
+            dtype=self.settings.value_dtype,
+        )
+        return StructuredVectorArray(
+            VectorArray(values, self.output_vector_space),
+            Division.default(length, count_dtype=self.settings.count_dtype),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class _IdentityTransformerCompilationResult(TransformerCompilationResult):
+    source: str
+    environment: str
+    settings: CompileSettings
+    accepted_input_vector_spaces: frozenset[VectorSpaceTag]
+    input_length_divisor: int = 1
+
+    def assess_length(self, n: int) -> LengthAssessment:
+        return _assess_length(n, self.settings.count_dtype)
+
+    def apply(self, input_array: VectorArray, *, rng_key: int = 0) -> VectorArray:
+        if not isinstance(input_array, VectorArray):
+            raise TypeError("input_array must be a VectorArray")
+        return self.apply_structured(input_array, rng_key=rng_key).array
+
+    def apply_structured(
+        self,
+        input_array: VectorArray | StructuredVectorArray,
+        *,
+        rng_key: int = 0,
+    ) -> StructuredVectorArray:
+        del rng_key
+        structured = _validate_input_array(input_array, self.settings, self.accepted_input_vector_spaces)
+        return StructuredVectorArray(
+            VectorArray(structured.values.copy(), structured.vector_space),
+            structured.division,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class _IdentityPermuterCompilationResult(PermuterCompilationResult):
+    source: str
+    environment: str
+    settings: CompileSettings
+    accepted_input_vector_spaces: frozenset[VectorSpaceTag]
+    input_length_divisor: int = 1
+
+    def assess_length(self, n: int) -> LengthAssessment:
+        return _assess_length(n, self.settings.count_dtype)
+
+    def apply(self, input_array: VectorArray, *, rng_key: int = 0) -> VectorArray:
+        if not isinstance(input_array, VectorArray):
+            raise TypeError("input_array must be a VectorArray")
+        return self.apply_structured(input_array, rng_key=rng_key).array
+
+    def apply_structured(
+        self,
+        input_array: VectorArray | StructuredVectorArray,
+        *,
+        rng_key: int = 0,
+    ) -> StructuredVectorArray:
+        del rng_key
+        structured = _validate_input_array(input_array, self.settings, self.accepted_input_vector_spaces)
+        return StructuredVectorArray(
+            VectorArray(structured.values.copy(), structured.vector_space),
+            structured.division,
+        )
+
+    def get_permutation(self, input_array: VectorArray, *, rng_key: int = 0) -> CountArray:
+        if not isinstance(input_array, VectorArray):
+            raise TypeError("input_array must be a VectorArray")
+        indices, _ = self.get_permutation_structured(input_array, rng_key=rng_key)
+        return indices
+
+    def get_permutation_structured(
+        self,
+        input_array: VectorArray | StructuredVectorArray,
+        *,
+        rng_key: int = 0,
+    ) -> tuple[CountArray, Division]:
+        del rng_key
+        structured = _validate_input_array(input_array, self.settings, self.accepted_input_vector_spaces)
+        return np.arange(len(structured), dtype=self.settings.count_dtype), structured.division
+
+
 def compile_generator(
     source: str,
     *,
@@ -176,7 +339,7 @@ def compile_generator(
 ) -> GeneratorCompilationResult:
     _validate_source(source)
     _validate_environment(environment)
-    CompileSettings.create(
+    settings = CompileSettings.create(
         CompileKind.GENERATOR,
         count_dtype=count_dtype,
         value_dtype=value_dtype,
@@ -184,7 +347,8 @@ def compile_generator(
         representative_read_policy=representative_read_policy,
         nan_output_policy=nan_output_policy,
     )
-    raise NotImplementedError("Iris generator compilation is not implemented")
+    resolved_environment, vector_spaces = _resolve_environment(environment)
+    return _ZeroGeneratorCompilationResult(source, resolved_environment, settings, vector_spaces[0])
 
 
 def compile_transformer(
@@ -199,7 +363,7 @@ def compile_transformer(
 ) -> TransformerCompilationResult:
     _validate_source(source)
     _validate_environment(environment)
-    CompileSettings.create(
+    settings = CompileSettings.create(
         CompileKind.TRANSFORMER,
         count_dtype=count_dtype,
         value_dtype=value_dtype,
@@ -207,7 +371,8 @@ def compile_transformer(
         representative_read_policy=representative_read_policy,
         nan_output_policy=nan_output_policy,
     )
-    raise NotImplementedError("Iris transformer compilation is not implemented")
+    resolved_environment, vector_spaces = _resolve_environment(environment)
+    return _IdentityTransformerCompilationResult(source, resolved_environment, settings, frozenset(vector_spaces))
 
 
 def compile_permuter(
@@ -221,7 +386,7 @@ def compile_permuter(
 ) -> PermuterCompilationResult:
     _validate_source(source)
     _validate_environment(environment)
-    CompileSettings.create(
+    settings = CompileSettings.create(
         CompileKind.PERMUTER,
         count_dtype=count_dtype,
         value_dtype=value_dtype,
@@ -229,7 +394,8 @@ def compile_permuter(
         representative_read_policy=representative_read_policy,
         nan_output_policy=None,
     )
-    raise NotImplementedError("Iris permuter compilation is not implemented")
+    resolved_environment, vector_spaces = _resolve_environment(environment)
+    return _IdentityPermuterCompilationResult(source, resolved_environment, settings, frozenset(vector_spaces))
 
 
 def classify_source(

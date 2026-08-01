@@ -75,8 +75,11 @@ def test_compile_settings_use_mode_specific_defaults():
 
 
 def test_compile_entry_points_accept_separate_environment_identifiers():
-    with pytest.raises(NotImplementedError, match="transformer compilation is not implemented"):
-        compile_transformer("<I", environment="digits")
+    result = compile_transformer("<I", environment="digits")
+
+    assert result.source == "<I"
+    assert result.environment == "digits"
+    assert result.accepted_input_vector_spaces == frozenset(DigitsDomain.VectorSpace)
 
     with pytest.raises(ValueError, match="without whitespace"):
         compile_transformer("<I", environment=" digits ")

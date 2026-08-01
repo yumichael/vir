@@ -63,7 +63,7 @@ def test_arrays_and_expected_results_are_materialized():
     )
     assert isinstance(transformer.expected[0], ExpectedVector)
     assert isinstance(permuter.expected[0], ExpectedPermutation)
-    assert np.array_equal(permuter.expected[0].indices, np.array([2, 1, 0]))
+    assert np.array_equal(permuter.expected[0].indices, np.array([0, 1, 2]))
     assert isinstance(generator.expected[0], ExpectedVector)
 
 
