@@ -1,0 +1,23 @@
+# Implementation plans
+
+Implementation plans coordinate multi-step repository changes. They record intended outcomes, major decisions, and
+checkable milestones, but they are not normative specifications. Stable API and language contracts belong in the
+relevant system documentation; a plan should link to those documents when they exist.
+
+## Plan index
+
+| Plan | Status | Outcome |
+| --- | --- | --- |
+| [Native color representations and conversions](native_color_representations_and_conversions.md) | Planned | Replace third-party runtime color conversion with tagged color arrays and native Numba kernels. |
+
+## Convention
+
+- Keep plans directly in `docs/plans/` with stable, descriptive, `snake_case` filenames. Add subject subdirectories only
+  if the flat directory becomes difficult to scan.
+- Give every plan one lifecycle status: `Planned`, `In progress`, `Completed`, or `Superseded`.
+- Use the common sections `Outcome`, `Decisions`, `Milestones`, and `Completion criteria`. Add other sections only when
+  they materially help execution.
+- Keep milestones large enough to represent meaningful integration points. Detailed task tracking belongs in the
+  working task or pull request rather than the plan.
+- Update the plan and index when its status changes. Retain completed plans as implementation history; a superseded
+  plan should link to its replacement.
