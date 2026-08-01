@@ -8,7 +8,7 @@ relevant system documentation; a plan should link to those documents when they e
 
 | Plan | Status | Outcome |
 | --- | --- | --- |
-| [Native color representations and conversions](native_color_representations_and_conversions.md) | Planned | Replace third-party runtime color conversion with tagged color arrays and native Numba kernels. |
+| [Native color representations and conversions](native_color_representations_and_conversions.md) | In progress | Replace third-party runtime color conversion with tagged color arrays and native Numba kernels. |
 
 ## Convention
 

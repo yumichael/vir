@@ -1,6 +1,6 @@
 # Native color representations and conversions
 
-Status: Planned
+Status: In progress
 
 Created: 2026-08-01
 
@@ -25,7 +25,7 @@ color definitions and kernels.
 
 ## Milestones
 
-- [ ] Define `ColorRepresentation`, `ColorArray`, and the numeric conventions for every supported representation.
+- [x] Define `ColorRepresentation`, `ColorArray`, and the numeric conventions for every supported representation.
 - [ ] Implement the native conversion graph and the public `convert_colors` dispatcher.
 - [ ] Establish correctness, edge-case, round-trip, dtype, and warmed-up performance coverage.
 - [ ] Migrate Rainbow Smoke, color utilities, studio code, and remaining production consumers.
