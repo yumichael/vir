@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
 version: 0.8b
-status: draft
+status: stable
 ---
 
 # Iris Language Specification
@@ -302,33 +302,33 @@ When operations do not care about segmentation or atomization, prefer `{…}` by
 
 Partition and atom behavior are fixed by core Iris. Segmentation behavior is fixed for core structural operations and declared by the active domain for registered functions, registered binary operators, and the two chain operators.
 
-| Construct                                   | Effect on division                                                                                                                                                      |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default nonempty division                   | one segment spanning the partition; one atom per entry                                                                                                                  |
-| Default empty division                      | one empty segment spanning the partition; zero atoms                                                                                                                    |
-| `!k`                                        | requires nonempty atoms, stably sorts them within each segment, and refines each segment into key-tie segments                                                          |
-| `#!k`                                       | requires nonempty atoms, resets segmentation, then segments each partition into equal-key runs without reordering                                                       |
-| `@`                                         | preserves segment boundaries and reverses atom order within each segment                                                                                                |
-| `~`                                         | preserves segment boundaries and uniformly permutes atoms independently within each segment                                                                              |
-| `#n`, `#/n`, `$n`, `$/n`                    | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment                                                                        |
-| `#~n`, `#@n`, `$~n`, `$@n`                  | forms the blocks, atomizes and reorders them, then restores the reordered blocks as segments                                                                            |
-| `^…`                                        | rotates atoms, then resets to one segment spanning each partition                                                                                                       |
-| `{…}`                                       | lets division pass through                                                                                                                                              |
-| `[…]` piecewise body                        | resets segmentation; markers divide each partition's atoms into child partitions; exit discards slot-internal segments and makes each child partition a result segment  |
-| `(…)` piecewise body                        | promotes each segment to a body partition; markers divide its atoms into child partitions; exit restores child partitions and slot-internal segments as result segments |
-| Depth-`d` parenthesis piecewise body, `d≥2` | promotes units at level `2-d`; markers divide their exposed level-`1-d` atoms; each body segment re-encapsulates at level `2-d`                                         |
-| `[(…)]` piecewise body                      | turns segments into atoms; markers divide them into child partitions; exit restores each output atom as a segment                                                       |
-| `[reseq]`                                   | selects atoms within each partition; output has one segment per partition                                                                                               |
-| `(reseq)`                                   | selects independently within each segment; segment boundaries preserved                                                                                                 |
-| Depth-`d` parenthesis resequence, `d≥2`     | selects exposed level-`1-d` atoms within each promoted level-`2-d` unit and re-encapsulates one replacement unit                                                        |
-| `[(reseq)]`                                 | turns current segments into atoms, selects those atoms, then restores selected latent structures on exit                                                                |
-| Value literal; scaling literal; coord extractor; postfix negation | division preserved                                                                                                                                          |
-| Vector-space-wrap entry/exit or coord-system mapping | each conversion boundary preserves the division it receives; wrap-body operations retain their own effects                                                 |
-| Registered chain `\` or `\\`                | domain declares `preserve_running` or `reset`                                                                                                                           |
-| Registered binary operator                  | domain declares `preserve_input` or `reset`, subject to layout compatibility below                                                                                      |
-| Registered built-in function                | domain declares `preserve_subject` or `reset`                                                                                                                           |
-| Helper function or helper binary operator   | effect of its expanded body                                                                                                                                             |
-| Coord assignment                            | combines coords, then resets segmentation                                                                                                                               |
+| Construct                                                         | Effect on division                                                                                                                                                      |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default nonempty division                                         | one segment spanning the partition; one atom per entry                                                                                                                  |
+| Default empty division                                            | one empty segment spanning the partition; zero atoms                                                                                                                    |
+| `!k`                                                              | requires nonempty atoms, stably sorts them within each segment, and refines each segment into key-tie segments                                                          |
+| `#!k`                                                             | requires nonempty atoms, resets segmentation, then segments each partition into equal-key runs without reordering                                                       |
+| `@`                                                               | preserves segment boundaries and reverses atom order within each segment                                                                                                |
+| `~`                                                               | preserves segment boundaries and uniformly permutes atoms independently within each segment                                                                             |
+| `#n`, `#/n`, `$n`, `$/n`                                          | redefines segmentation to the resulting atom blocks; an empty partition yields one empty segment                                                                        |
+| `#~n`, `#@n`, `$~n`, `$@n`                                        | forms the blocks, atomizes and reorders them, then restores the reordered blocks as segments                                                                            |
+| `^…`                                                              | rotates atoms, then resets to one segment spanning each partition                                                                                                       |
+| `{…}`                                                             | lets division pass through                                                                                                                                              |
+| `[…]` piecewise body                                              | resets segmentation; markers divide each partition's atoms into child partitions; exit discards slot-internal segments and makes each child partition a result segment  |
+| `(…)` piecewise body                                              | promotes each segment to a body partition; markers divide its atoms into child partitions; exit restores child partitions and slot-internal segments as result segments |
+| Depth-`d` parenthesis piecewise body, `d≥2`                       | promotes units at level `2-d`; markers divide their exposed level-`1-d` atoms; each body segment re-encapsulates at level `2-d`                                         |
+| `[(…)]` piecewise body                                            | turns segments into atoms; markers divide them into child partitions; exit restores each output atom as a segment                                                       |
+| `[reseq]`                                                         | selects atoms within each partition; output has one segment per partition                                                                                               |
+| `(reseq)`                                                         | selects independently within each segment; segment boundaries preserved                                                                                                 |
+| Depth-`d` parenthesis resequence, `d≥2`                           | selects exposed level-`1-d` atoms within each promoted level-`2-d` unit and re-encapsulates one replacement unit                                                        |
+| `[(reseq)]`                                                       | turns current segments into atoms, selects those atoms, then restores selected latent structures on exit                                                                |
+| Value literal; scaling literal; coord extractor; postfix negation | division preserved                                                                                                                                                      |
+| Vector-space-wrap entry/exit or coord-system mapping              | each conversion boundary preserves the division it receives; wrap-body operations retain their own effects                                                              |
+| Registered chain `\` or `\\`                                      | domain declares `preserve_running` or `reset`                                                                                                                           |
+| Registered binary operator                                        | domain declares `preserve_input` or `reset`, subject to layout compatibility below                                                                                      |
+| Registered built-in function                                      | domain declares `preserve_subject` or `reset`                                                                                                                           |
+| Helper function or helper binary operator                         | effect of its expanded body                                                                                                                                             |
+| Coord assignment                                                  | combines coords, then resets segmentation                                                                                                                               |
 
 For a registered function, `preserve_subject` retains the subject's segmentation and `reset` creates one segment spanning each partition. For a registered chain operator, `preserve_running` passes the left side's output segmentation to the right side and `reset` first replaces it with one segment per partition.
 
@@ -1242,11 +1242,11 @@ The classification result may include accepted input-space specialization metada
 
 ### Length summary
 
-| API         | Input and output length | Static constraints                     | Caller-facing metadata |
-| ----------- | ----------------------- | -------------------------------------- | ---------------------- |
-| Generator   | caller's `length`       | dense-length divisibility LCM          | `length_divisor`       |
-| Transformer | input-array length      | division-independent dense-length LCM  | `input_length_divisor` |
-| Permuter    | input-array length      | division-independent dense-length LCM  | `input_length_divisor` |
+| API         | Input and output length | Static constraints                    | Caller-facing metadata |
+| ----------- | ----------------------- | ------------------------------------- | ---------------------- |
+| Generator   | caller's `length`       | dense-length divisibility LCM         | `length_divisor`       |
+| Transformer | input-array length      | division-independent dense-length LCM | `input_length_divisor` |
+| Permuter    | input-array length      | division-independent dense-length LCM | `input_length_divisor` |
 
 Every compilation result also exposes `assess_length(n)`, returning one of `invalid`, `indeterminate`, or `valid`. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither. Transformer and permuter assessment is based on dense length alone and quantifies over every well-formed attached division of that length: a constraint that succeeds for some such divisions and fails for others makes the assessment `indeterminate`. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`.
 
