@@ -41,6 +41,9 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 
 ## Specifications And Design Documents
 
+- Use `snake_case` filenames for new active repository-authored Markdown. Keep conventional fixed names such as
+  `README.md`, `AGENTS.md`, and `CLAUDE.md`, and leave existing historical, vendored, or throwaway files unchanged
+  unless renaming them serves a purpose beyond stylistic consistency.
 - When multiple rules filter on the same coherent set of cases, define that concept once with a precise boundary and
   refer to the concept by name. Avoid repeating purportedly exhaustive lists at each use because the copies can drift.
 - Use judgment when introducing such abstractions: name stable concepts that improve reasoning and maintenance, not
