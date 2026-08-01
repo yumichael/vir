@@ -1,6 +1,6 @@
 # Core color model
 
-Status: core model; conversion implementation pending.
+Status: core model.
 
 ## Representation model
 
@@ -36,6 +36,24 @@ Construction retains caller-owned storage without copying or normalizing its str
 field reassignment but does not make the underlying NumPy array immutable. Public conversion is initially
 out-of-place: converted numerical storage will be fresh and will not alias its input.
 
+## Conversions
+
+`convert_colors(colors, representation)` converts a `ColorArray` to a requested `ColorRepresentation`. Conversion is
+always out-of-place, including when the requested representation already matches the input. It preserves the color
+shape and `float32` or `float64` dtype and does not clamp values.
+
+The deterministic conversion graph has these reversible direct edges:
+
+- `SRGB` with `SRGB_HSV` and `SRGB_HSL`;
+- `SRGB` with `LINEAR_SRGB`;
+- `LINEAR_SRGB` with `OKLAB`;
+- `OKLAB` with `OKLCH`.
+
+Every other supported conversion follows the shortest route through those edges. In particular, sRGB and OKLab always
+map through linear sRGB. The linear-sRGB and OKLab edge uses the 2021 updated direct matrices with sign-preserving real
+cube roots. Cylindrical hues use turns, and their inverse conversions bypass an undefined hue when saturation or
+chroma is exactly zero.
+
 ## Derived color properties
 
 A **color property** is a scalar quantity derived from a color but not necessarily stored as a coordinate in any
@@ -45,8 +63,8 @@ space because the same common name can denote different computations in differen
 `ColorProperty.SRGB_CHROMA` is defined on encoded sRGB as `max(r, g, b) - min(r, g, b)`. It is distinct from both
 linear-sRGB RGB range and OKLab chroma `sqrt(a**2 + b**2)`. `get_color_property` returns a scalar NumPy array with the
 input color shape and dtype. It currently requires the property's canonical representation; once the conversion graph
-is implemented, the dispatcher will convert any supported input representation to that canonical representation
-internally.
+is integrated with property extraction, the dispatcher will convert any supported input representation to that
+canonical representation internally.
 
 The Iris Color domain binds its read-only derived `c` coordinate in `s<>` to the same sRGB-chroma implementation.
 Derived properties are not assignment targets and do not become metadata on `ColorArray`.

@@ -1,0 +1,161 @@
+import numpy as np
+import pytest
+
+from tori.core.color import ColorArray, ColorRepresentation, convert_colors
+
+
+def test_convert_colors_is_out_of_place_for_same_representation_and_noncontiguous_input():
+    backing = np.arange(72, dtype=np.float32).reshape(4, 6, 3)
+    colors = ColorArray(backing[:, ::2], ColorRepresentation.SRGB)
+
+    converted = convert_colors(colors, ColorRepresentation.SRGB)
+
+    np.testing.assert_array_equal(converted.values, colors.values)
+    assert converted.representation is ColorRepresentation.SRGB
+    assert converted.values.dtype == colors.values.dtype
+    assert not np.shares_memory(converted.values, colors.values)
+
+
+@pytest.mark.parametrize(
+    ("representation", "expected"),
+    [
+        (
+            ColorRepresentation.SRGB_HSV,
+            [
+                [0.0, 1.0, 1.0],
+                [1.0 / 3.0, 1.0, 1.0],
+                [2.0 / 3.0, 1.0, 1.0],
+                [np.nan, 0.0, 1.0],
+                [np.nan, 0.0, 0.25],
+            ],
+        ),
+        (
+            ColorRepresentation.SRGB_HSL,
+            [
+                [0.0, 1.0, 0.5],
+                [1.0 / 3.0, 1.0, 0.5],
+                [2.0 / 3.0, 1.0, 0.5],
+                [np.nan, 0.0, 1.0],
+                [np.nan, 0.0, 0.25],
+            ],
+        ),
+    ],
+)
+def test_srgb_to_cylindrical_representations_uses_turns_and_nan_achromatic_hue(representation, expected):
+    values = np.array(
+        [
+            [1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.0, 0.0, 1.0],
+            [1.0, 1.0, 1.0],
+            [0.25, 0.25, 0.25],
+        ],
+        dtype=np.float64,
+    )
+    colors = ColorArray(values, ColorRepresentation.SRGB)
+
+    converted = convert_colors(colors, representation)
+
+    np.testing.assert_allclose(converted.values, expected, atol=1e-15, equal_nan=True)
+
+
+@pytest.mark.parametrize("representation", [ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB_HSL])
+def test_achromatic_cylindrical_inverse_does_not_read_nan_hue(representation):
+    cylindrical = ColorArray(
+        np.array([[np.nan, 0.0, 0.25], [np.inf, 0.0, 0.75]], dtype=np.float64),
+        representation,
+    )
+
+    converted = convert_colors(cylindrical, ColorRepresentation.SRGB)
+
+    np.testing.assert_array_equal(converted.values, [[0.25, 0.25, 0.25], [0.75, 0.75, 0.75]])
+
+
+def test_srgb_transfer_conversion_uses_iris_branches_without_clamping():
+    encoded_values = np.array(
+        [
+            [-0.5, 0.0, 0.04045],
+            [0.25, 0.5, 1.5],
+        ],
+        dtype=np.float64,
+    )
+    encoded = ColorArray(encoded_values, ColorRepresentation.SRGB)
+
+    linear = convert_colors(encoded, ColorRepresentation.LINEAR_SRGB)
+
+    expected = np.empty_like(encoded_values)
+    linear_branch = encoded_values <= 0.04045
+    expected[linear_branch] = encoded_values[linear_branch] / 12.92
+    expected[~linear_branch] = ((encoded_values[~linear_branch] + 0.055) / 1.055) ** 2.4
+    np.testing.assert_allclose(linear.values, expected, rtol=1e-15, atol=1e-15)
+
+    restored = convert_colors(linear, ColorRepresentation.SRGB)
+    restored_expected = np.empty_like(expected)
+    encoded_branch = expected <= 0.0031308
+    restored_expected[encoded_branch] = 12.92 * expected[encoded_branch]
+    restored_expected[~encoded_branch] = 1.055 * expected[~encoded_branch] ** (1.0 / 2.4) - 0.055
+    np.testing.assert_allclose(restored.values, restored_expected, rtol=1e-15, atol=1e-15)
+
+
+def test_linear_srgb_to_oklab_matches_updated_reference_primaries():
+    linear = ColorArray(np.eye(3, dtype=np.float64), ColorRepresentation.LINEAR_SRGB)
+
+    oklab = convert_colors(linear, ColorRepresentation.OKLAB)
+
+    expected = np.array(
+        [
+            [0.6279553606, 0.2248630611, 0.1258462985],
+            [0.8664396115, -0.2338875742, 0.1794984799],
+            [0.4520137184, -0.0324569842, -0.3115281477],
+        ]
+    )
+    np.testing.assert_allclose(oklab.values, expected, rtol=1e-10, atol=1e-10)
+
+
+def test_oklab_to_oklch_uses_turns_and_zero_chroma_bypass():
+    lab = ColorArray(
+        np.array([[0.7, 0.3, 0.4], [0.2, 0.0, 0.0]], dtype=np.float64),
+        ColorRepresentation.OKLAB,
+    )
+
+    lch = convert_colors(lab, ColorRepresentation.OKLCH)
+    restored = convert_colors(lch, ColorRepresentation.OKLAB)
+
+    expected_hue = np.arctan2(0.4, 0.3) / (2.0 * np.pi)
+    np.testing.assert_allclose(lch.values[0], [0.7, 0.5, expected_hue], rtol=1e-15, atol=1e-15)
+    assert lch.values[1, 0] == 0.2
+    assert lch.values[1, 1] == 0.0
+    assert np.isnan(lch.values[1, 2])
+    np.testing.assert_allclose(restored.values, lab.values, rtol=1e-15, atol=1e-15)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_conversion_graph_connects_every_supported_representation(dtype):
+    source = ColorArray(
+        np.array([[0.1, 0.3, 0.8], [0.9, 0.2, 0.4]], dtype=dtype),
+        ColorRepresentation.SRGB,
+    )
+    expected_by_representation = {
+        representation: convert_colors(source, representation) for representation in ColorRepresentation
+    }
+
+    for source_colors in expected_by_representation.values():
+        for target_representation, expected in expected_by_representation.items():
+            converted = convert_colors(source_colors, target_representation)
+            np.testing.assert_allclose(converted.values, expected.values, rtol=2e-5, atol=2e-6)
+            assert converted.representation is target_representation
+            assert converted.values.dtype == np.dtype(dtype)
+            assert converted.color_shape == source.color_shape
+
+
+def test_convert_colors_accepts_empty_arrays_and_requires_typed_inputs():
+    empty = ColorArray(np.empty((2, 0, 3), dtype=np.float64), ColorRepresentation.SRGB_HSL)
+
+    converted = convert_colors(empty, ColorRepresentation.OKLCH)
+
+    assert converted.values.shape == (2, 0, 3)
+    assert converted.representation is ColorRepresentation.OKLCH
+    with pytest.raises(TypeError, match="ColorArray"):
+        convert_colors(empty.values, ColorRepresentation.SRGB)
+    with pytest.raises(TypeError, match="ColorRepresentation"):
+        convert_colors(empty, "oklab")

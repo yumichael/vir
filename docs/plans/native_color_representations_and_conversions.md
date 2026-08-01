@@ -29,7 +29,7 @@ color definitions and kernels.
 
 - [x] Define `ColorRepresentation`, `ColorArray`, and the numeric conventions for every supported representation.
 - [x] Define derived color-property identities and canonical sRGB-chroma extraction.
-- [ ] Implement the native conversion graph and the public `convert_colors` dispatcher.
+- [x] Implement the native conversion graph and the public `convert_colors` dispatcher.
 - [ ] Make property extraction accept every supported input representation through that graph.
 - [ ] Establish correctness, edge-case, round-trip, dtype, and warmed-up performance coverage.
 - [ ] Migrate Rainbow Smoke, color utilities, studio code, and remaining production consumers.
