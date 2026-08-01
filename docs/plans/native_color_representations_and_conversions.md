@@ -16,6 +16,8 @@ color definitions and kernels.
   Iris depends on this layer; core color code does not depend on Iris.
 - A `ColorRepresentation` identifies the complete stored representation, avoiding invalid or ambiguous independent
   space and coordinate tags.
+- A `ColorProperty` identifies a space-qualified scalar derivation that is not necessarily part of a complete coord
+  system. Property extraction reuses the conversion graph and low-level kernels but returns an ordinary scalar array.
 - `ColorArray` accepts arbitrary `(..., 3)` float arrays so palettes and images share one public abstraction.
 - Public objects remain ordinary Python objects. Numba kernels operate on raw NumPy arrays behind the public dispatch
   API.
@@ -26,7 +28,9 @@ color definitions and kernels.
 ## Milestones
 
 - [x] Define `ColorRepresentation`, `ColorArray`, and the numeric conventions for every supported representation.
+- [x] Define derived color-property identities and canonical sRGB-chroma extraction.
 - [ ] Implement the native conversion graph and the public `convert_colors` dispatcher.
+- [ ] Make property extraction accept every supported input representation through that graph.
 - [ ] Establish correctness, edge-case, round-trip, dtype, and warmed-up performance coverage.
 - [ ] Migrate Rainbow Smoke, color utilities, studio code, and remaining production consumers.
 - [ ] Bind the Iris Color domain to the core representations and conversion kernels.
@@ -38,4 +42,5 @@ color definitions and kernels.
 - Production color conversion uses only Tori-owned kernels; third-party implementations may remain only as test
   oracles if still useful.
 - Native conversions meet the accepted correctness conventions and performance targets for both palettes and images.
+- Derived color properties have explicit vector-space semantics and reuse the same native kernels in core and Iris.
 - Iris and non-Iris callers use the same representation definitions and numerical conversion implementations.

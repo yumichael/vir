@@ -35,3 +35,18 @@ dimensions are allowed. Alpha is not part of a color representation and is handl
 Construction retains caller-owned storage without copying or normalizing its strides. The frozen wrapper prevents
 field reassignment but does not make the underlying NumPy array immutable. Public conversion is initially
 out-of-place: converted numerical storage will be fresh and will not alias its input.
+
+## Derived color properties
+
+A **color property** is a scalar quantity derived from a color but not necessarily stored as a coordinate in any
+complete representation. Properties are identified separately from representations and are qualified by vector
+space because the same common name can denote different computations in different spaces.
+
+`ColorProperty.SRGB_CHROMA` is defined on encoded sRGB as `max(r, g, b) - min(r, g, b)`. It is distinct from both
+linear-sRGB RGB range and OKLab chroma `sqrt(a**2 + b**2)`. `get_color_property` returns a scalar NumPy array with the
+input color shape and dtype. It currently requires the property's canonical representation; once the conversion graph
+is implemented, the dispatcher will convert any supported input representation to that canonical representation
+internally.
+
+The Iris Color domain binds its read-only derived `c` coordinate in `s<>` to the same sRGB-chroma implementation.
+Derived properties are not assignment targets and do not become metadata on `ColorArray`.
