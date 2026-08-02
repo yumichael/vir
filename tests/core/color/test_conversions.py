@@ -3,7 +3,21 @@ import colorsys
 import numpy as np
 import pytest
 
-from tori.core.color import ColorArray, ColorRepresentation, convert_colors
+import tori.core.color.conversions as conversion_module
+from tori.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
+
+_DIRECT_CONVERSION_EDGES = (
+    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSV),
+    (ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB),
+    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSL),
+    (ColorRepresentation.SRGB_HSL, ColorRepresentation.SRGB),
+    (ColorRepresentation.SRGB, ColorRepresentation.LINEAR_SRGB),
+    (ColorRepresentation.LINEAR_SRGB, ColorRepresentation.SRGB),
+    (ColorRepresentation.LINEAR_SRGB, ColorRepresentation.OKLAB),
+    (ColorRepresentation.OKLAB, ColorRepresentation.LINEAR_SRGB),
+    (ColorRepresentation.OKLAB, ColorRepresentation.OKLCH),
+    (ColorRepresentation.OKLCH, ColorRepresentation.OKLAB),
+)
 
 
 def test_convert_colors_is_out_of_place_for_same_representation_and_noncontiguous_input():
@@ -228,3 +242,71 @@ def test_convert_colors_accepts_empty_arrays_and_requires_typed_inputs():
         convert_colors(empty.values, ColorRepresentation.SRGB)
     with pytest.raises(TypeError, match="ColorRepresentation"):
         convert_colors(empty, "oklab")
+    with pytest.raises(TypeError, match="ColorConversionSettings"):
+        convert_colors(empty, ColorRepresentation.SRGB, settings="parallel")
+
+
+def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_threshold(monkeypatch):
+    edge = (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSV)
+    selected = []
+
+    def serial(values, output):
+        selected.append("serial")
+        output[:] = values
+
+    def parallel(values, output):
+        selected.append("parallel")
+        output[:] = values
+
+    monkeypatch.setitem(
+        conversion_module._DIRECT_CONVERSIONS,
+        edge,
+        conversion_module._ConversionKernels(serial=serial, parallel=parallel),
+    )
+    colors = ColorArray(np.zeros((3, 3), dtype=np.float64), ColorRepresentation.SRGB)
+
+    convert_colors(
+        colors,
+        ColorRepresentation.SRGB_HSV,
+        settings=ColorConversionSettings(parallel_min_color_count=None),
+    )
+    convert_colors(
+        colors,
+        ColorRepresentation.SRGB_HSV,
+        settings=ColorConversionSettings(parallel_min_color_count=4),
+    )
+    convert_colors(
+        colors,
+        ColorRepresentation.SRGB_HSV,
+        settings=ColorConversionSettings(parallel_min_color_count=3),
+    )
+    monkeypatch.setattr(
+        conversion_module,
+        "get_color_conversion_settings",
+        lambda: ColorConversionSettings(parallel_min_color_count=1),
+    )
+    convert_colors(colors, ColorRepresentation.SRGB_HSV)
+
+    assert selected == ["serial", "serial", "parallel", "parallel"]
+
+
+@pytest.mark.parametrize(("source_representation", "target_representation"), _DIRECT_CONVERSION_EDGES)
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_parallel_direct_conversions_match_serial(source_representation, target_representation, dtype):
+    values = np.random.default_rng(2357).random((257, 3), dtype=dtype)
+    values[0] = 0.0
+    values[1] = np.nan
+    colors = ColorArray(values, source_representation)
+
+    serial = convert_colors(
+        colors,
+        target_representation,
+        settings=ColorConversionSettings(parallel_min_color_count=None),
+    )
+    parallel = convert_colors(
+        colors,
+        target_representation,
+        settings=ColorConversionSettings(parallel_min_color_count=1),
+    )
+
+    np.testing.assert_allclose(parallel.values, serial.values, rtol=0.0, atol=0.0, equal_nan=True)

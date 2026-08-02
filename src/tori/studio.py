@@ -22,7 +22,15 @@ from tori.core.algorithms.array import (
 from tori.core.algorithms.spacefill import generate_moore_colors_walk
 from tori.core.base.math import is_power_of_two, prod_njit, tau
 from tori.core.base.misc import get_human_readable_time_delta, set_seed
-from tori.core.color import ColorArray, ColorRepresentation, convert_colors
+from tori.core.color import (
+    ColorArray,
+    ColorConversionSettings,
+    ColorRepresentation,
+    configure_color_conversion,
+    convert_colors,
+    get_color_conversion_settings,
+    reset_color_conversion_settings,
+)
 from tori.core.color.color_utilities import (
     create_full_colorspace_cycle_color_walks,
     format_image,

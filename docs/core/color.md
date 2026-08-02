@@ -60,6 +60,15 @@ map through linear sRGB. The linear-sRGB and OKLab edge uses the 2021 updated di
 cube roots. Cylindrical hues use turns, and their inverse conversions bypass an undefined hue when saturation or
 chroma is exactly zero.
 
+Every direct edge has lazy serial and Numba-parallel implementations generated from the same formula. The Python
+dispatcher selects one implementation for the complete route from the flattened color count. By default, conversions
+of at least 65,536 colors use parallel loops; smaller conversions remain serial to avoid thread-launch overhead.
+`ColorConversionSettings.parallel_min_color_count` controls the cutoff: `None` disables parallel conversion, while `1`
+forces it for every nonempty converted array. An explicit settings object may be passed to `convert_colors`; otherwise
+the process setting returned by `get_color_conversion_settings` is used. Interactive callers can set that default with
+`configure_color_conversion` and restore the library default with `reset_color_conversion_settings`. Selection occurs
+outside Numba so a changed process setting applies without recompiling an already-specialized kernel.
+
 The large-test suite applies conservative warmed-JIT regression targets to sRGB-to-HSV and sRGB-to-OKLCH conversion,
 covering the native replacements for the former Matplotlib and Colour Science paths. A 256-color `float32` palette
 must convert in at most 250 microseconds, and a 512-by-512 `float32` image must convert at least 5 million colors per

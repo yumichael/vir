@@ -1,12 +1,28 @@
 from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
-from numba import njit
+from numba import njit, prange
 
 from tori.core.color.arrays import ColorArray
 from tori.core.color.representations import ColorRepresentation
+from tori.core.color.settings import ColorConversionSettings, get_color_conversion_settings
 
 _TAU = 2.0 * np.pi
+
+
+@dataclass(frozen=True, slots=True)
+class _ConversionKernels:
+    serial: Callable
+    parallel: Callable
+
+
+def _compile_conversion_kernels(function: Callable) -> _ConversionKernels:
+    return _ConversionKernels(
+        serial=njit(error_model="numpy")(function),
+        parallel=njit(parallel=True, error_model="numpy")(function),
+    )
 
 
 @njit(inline="always", error_model="numpy")
@@ -43,9 +59,8 @@ def _hue_sector_to_rgb(hue, chroma, offset):
     return r + offset, g + offset, b + offset
 
 
-@njit(error_model="numpy")
-def _srgb_to_hsv(rgb, hsv):
-    for i in range(len(rgb)):
+def _srgb_to_hsv_impl(rgb, hsv):
+    for i in prange(len(rgb)):
         r, g, b = rgb[i]
         if np.isnan(r) or np.isnan(g) or np.isnan(b):
             hsv[i] = np.nan
@@ -61,9 +76,11 @@ def _srgb_to_hsv(rgb, hsv):
         hsv[i, 2] = maximum
 
 
-@njit(error_model="numpy")
-def _hsv_to_srgb(hsv, rgb):
-    for i in range(len(hsv)):
+_SRGB_TO_HSV = _compile_conversion_kernels(_srgb_to_hsv_impl)
+
+
+def _hsv_to_srgb_impl(hsv, rgb):
+    for i in prange(len(hsv)):
         hue, saturation, value = hsv[i]
         if saturation == 0.0:
             rgb[i, 0] = value
@@ -79,9 +96,11 @@ def _hsv_to_srgb(hsv, rgb):
         rgb[i] = _hue_sector_to_rgb(hue, chroma, offset)
 
 
-@njit(error_model="numpy")
-def _srgb_to_hsl(rgb, hsl):
-    for i in range(len(rgb)):
+_HSV_TO_SRGB = _compile_conversion_kernels(_hsv_to_srgb_impl)
+
+
+def _srgb_to_hsl_impl(rgb, hsl):
+    for i in prange(len(rgb)):
         r, g, b = rgb[i]
         if np.isnan(r) or np.isnan(g) or np.isnan(b):
             hsl[i] = np.nan
@@ -98,9 +117,11 @@ def _srgb_to_hsl(rgb, hsl):
         hsl[i, 2] = lightness
 
 
-@njit(error_model="numpy")
-def _hsl_to_srgb(hsl, rgb):
-    for i in range(len(hsl)):
+_SRGB_TO_HSL = _compile_conversion_kernels(_srgb_to_hsl_impl)
+
+
+def _hsl_to_srgb_impl(hsl, rgb):
+    for i in prange(len(hsl)):
         hue, saturation, lightness = hsl[i]
         if saturation == 0.0:
             rgb[i, 0] = lightness
@@ -116,9 +137,11 @@ def _hsl_to_srgb(hsl, rgb):
         rgb[i] = _hue_sector_to_rgb(hue, chroma, offset)
 
 
-@njit(error_model="numpy")
-def _srgb_to_linear_srgb(encoded, linear):
-    for i in range(len(encoded)):
+_HSL_TO_SRGB = _compile_conversion_kernels(_hsl_to_srgb_impl)
+
+
+def _srgb_to_linear_srgb_impl(encoded, linear):
+    for i in prange(len(encoded)):
         for channel in range(3):
             value = encoded[i, channel]
             if value <= 0.04045:
@@ -127,9 +150,11 @@ def _srgb_to_linear_srgb(encoded, linear):
                 linear[i, channel] = ((value + 0.055) / 1.055) ** 2.4
 
 
-@njit(error_model="numpy")
-def _linear_srgb_to_srgb(linear, encoded):
-    for i in range(len(linear)):
+_SRGB_TO_LINEAR_SRGB = _compile_conversion_kernels(_srgb_to_linear_srgb_impl)
+
+
+def _linear_srgb_to_srgb_impl(linear, encoded):
+    for i in prange(len(linear)):
         for channel in range(3):
             value = linear[i, channel]
             if value <= 0.0031308:
@@ -138,9 +163,11 @@ def _linear_srgb_to_srgb(linear, encoded):
                 encoded[i, channel] = 1.055 * value ** (1.0 / 2.4) - 0.055
 
 
-@njit(error_model="numpy")
-def _linear_srgb_to_oklab(rgb, lab):
-    for i in range(len(rgb)):
+_LINEAR_SRGB_TO_SRGB = _compile_conversion_kernels(_linear_srgb_to_srgb_impl)
+
+
+def _linear_srgb_to_oklab_impl(rgb, lab):
+    for i in prange(len(rgb)):
         r, g, b = rgb[i]
         u = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
         v = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
@@ -155,9 +182,11 @@ def _linear_srgb_to_oklab(rgb, lab):
         lab[i, 2] = 0.0259040371 * u_ + 0.7827717662 * v_ - 0.8086757660 * w_
 
 
-@njit(error_model="numpy")
-def _oklab_to_linear_srgb(lab, rgb):
-    for i in range(len(lab)):
+_LINEAR_SRGB_TO_OKLAB = _compile_conversion_kernels(_linear_srgb_to_oklab_impl)
+
+
+def _oklab_to_linear_srgb_impl(lab, rgb):
+    for i in prange(len(lab)):
         l, a, b = lab[i]
         u_ = l + 0.3963377774 * a + 0.2158037573 * b
         v_ = l - 0.1055613458 * a - 0.0638541728 * b
@@ -172,9 +201,11 @@ def _oklab_to_linear_srgb(lab, rgb):
         rgb[i, 2] = -0.0041960863 * u - 0.7034186147 * v + 1.7076147010 * w
 
 
-@njit(error_model="numpy")
-def _oklab_to_oklch(lab, lch):
-    for i in range(len(lab)):
+_OKLAB_TO_LINEAR_SRGB = _compile_conversion_kernels(_oklab_to_linear_srgb_impl)
+
+
+def _oklab_to_oklch_impl(lab, lch):
+    for i in prange(len(lab)):
         lightness, a, b = lab[i]
         chroma = np.hypot(a, b)
         hue = np.nan if chroma == 0.0 else (np.arctan2(b, a) / _TAU) % 1.0
@@ -183,9 +214,11 @@ def _oklab_to_oklch(lab, lch):
         lch[i, 2] = hue
 
 
-@njit(error_model="numpy")
-def _oklch_to_oklab(lch, lab):
-    for i in range(len(lch)):
+_OKLAB_TO_OKLCH = _compile_conversion_kernels(_oklab_to_oklch_impl)
+
+
+def _oklch_to_oklab_impl(lch, lab):
+    for i in prange(len(lch)):
         lightness, chroma, hue = lch[i]
         lab[i, 0] = lightness
         if chroma == 0.0:
@@ -196,17 +229,20 @@ def _oklch_to_oklab(lch, lab):
             lab[i, 2] = chroma * np.sin(_TAU * hue)
 
 
+_OKLCH_TO_OKLAB = _compile_conversion_kernels(_oklch_to_oklab_impl)
+
+
 _DIRECT_CONVERSIONS = {
-    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSV): _srgb_to_hsv,
-    (ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB): _hsv_to_srgb,
-    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSL): _srgb_to_hsl,
-    (ColorRepresentation.SRGB_HSL, ColorRepresentation.SRGB): _hsl_to_srgb,
-    (ColorRepresentation.SRGB, ColorRepresentation.LINEAR_SRGB): _srgb_to_linear_srgb,
-    (ColorRepresentation.LINEAR_SRGB, ColorRepresentation.SRGB): _linear_srgb_to_srgb,
-    (ColorRepresentation.LINEAR_SRGB, ColorRepresentation.OKLAB): _linear_srgb_to_oklab,
-    (ColorRepresentation.OKLAB, ColorRepresentation.LINEAR_SRGB): _oklab_to_linear_srgb,
-    (ColorRepresentation.OKLAB, ColorRepresentation.OKLCH): _oklab_to_oklch,
-    (ColorRepresentation.OKLCH, ColorRepresentation.OKLAB): _oklch_to_oklab,
+    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSV): _SRGB_TO_HSV,
+    (ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB): _HSV_TO_SRGB,
+    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSL): _SRGB_TO_HSL,
+    (ColorRepresentation.SRGB_HSL, ColorRepresentation.SRGB): _HSL_TO_SRGB,
+    (ColorRepresentation.SRGB, ColorRepresentation.LINEAR_SRGB): _SRGB_TO_LINEAR_SRGB,
+    (ColorRepresentation.LINEAR_SRGB, ColorRepresentation.SRGB): _LINEAR_SRGB_TO_SRGB,
+    (ColorRepresentation.LINEAR_SRGB, ColorRepresentation.OKLAB): _LINEAR_SRGB_TO_OKLAB,
+    (ColorRepresentation.OKLAB, ColorRepresentation.LINEAR_SRGB): _OKLAB_TO_LINEAR_SRGB,
+    (ColorRepresentation.OKLAB, ColorRepresentation.OKLCH): _OKLAB_TO_OKLCH,
+    (ColorRepresentation.OKLCH, ColorRepresentation.OKLAB): _OKLCH_TO_OKLAB,
 }
 
 
@@ -234,19 +270,32 @@ def _build_conversion_routes():
 _CONVERSION_ROUTES = _build_conversion_routes()
 
 
-def convert_colors(colors: ColorArray, representation: ColorRepresentation) -> ColorArray:
+def convert_colors(
+    colors: ColorArray,
+    representation: ColorRepresentation,
+    *,
+    settings: ColorConversionSettings | None = None,
+) -> ColorArray:
     if not isinstance(colors, ColorArray):
         raise TypeError("colors must be a ColorArray")
     if not isinstance(representation, ColorRepresentation):
         raise TypeError("representation must be a ColorRepresentation")
+    if settings is None:
+        settings = get_color_conversion_settings()
+    elif not isinstance(settings, ColorConversionSettings):
+        raise TypeError("settings must be a ColorConversionSettings or None")
 
     if colors.representation is representation:
         return ColorArray(colors.values.copy(), representation)
 
+    parallel_threshold = settings.parallel_min_color_count
+    use_parallel = parallel_threshold is not None and colors.color_count >= parallel_threshold
     values = np.ascontiguousarray(colors.values).reshape((-1, colors.representation.dimension_count))
     for edge in _CONVERSION_ROUTES[colors.representation, representation]:
         output = np.empty_like(values)
-        _DIRECT_CONVERSIONS[edge](values, output)
+        kernels = _DIRECT_CONVERSIONS[edge]
+        kernel = kernels.parallel if use_parallel else kernels.serial
+        kernel(values, output)
         values = output
 
     converted_shape = (*colors.color_shape, representation.dimension_count)
