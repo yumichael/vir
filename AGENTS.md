@@ -41,6 +41,7 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 
 ## Specifications And Design Documents
 
+- Keep each ordinary Markdown paragraph on one source line and rely on editor soft wrapping rather than arbitrary hard wrapping.
 - Use `snake_case` filenames for new active repository-authored Markdown. Keep conventional fixed names such as
   `README.md`, `AGENTS.md`, and `CLAUDE.md`, and leave existing historical, vendored, or throwaway files unchanged
   unless renaming them serves a purpose beyond stylistic consistency.
