@@ -49,9 +49,8 @@ _VALUE_DTYPE_NAMES = frozenset(("float32", "float64"))
 _ENVIRONMENT_NAMES = frozenset(("color", "digits"))
 _ENVIRONMENT_VECTOR_SPACES = {
     "color": {
-        "s": ("rgb", ColorDomain.VectorSpace.SRGB),
-        "lin": ("rgb", ColorDomain.VectorSpace.LINEAR_RGB),
-        "ok": ("lab", ColorDomain.VectorSpace.OKLAB),
+        vector_space.source_name: (ColorDomain.base_coordinate_system_name(vector_space), vector_space)
+        for vector_space in ColorDomain.VectorSpace
     },
     "digits": {
         "ten": ("abc", DigitsDomain.VectorSpace.TEN),

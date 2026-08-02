@@ -79,4 +79,6 @@ input color shape and dtype. The dispatcher converts any supported input represe
 representation internally.
 
 The Iris Color domain binds its read-only derived `c` coordinate in `s<>` to the same sRGB-chroma implementation.
-Derived properties are not assignment targets and do not become metadata on `ColorArray`.
+It likewise binds all core color representations to the corresponding Iris coord systems and maps `ColorArray` to
+Iris `VectorArray` through each Iris vector space's base representation. Derived properties are not assignment targets
+and do not become metadata on `ColorArray`.

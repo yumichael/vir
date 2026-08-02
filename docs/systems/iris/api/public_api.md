@@ -68,6 +68,20 @@ compilation result's `count_dtype`.
 A `count_array` is a one-dimensional NumPy array whose dtype is exactly `count_dtype`. It is not wrapped in a separate
 public array class.
 
+### Color-array boundary
+
+The bound `ColorDomain` owns conversion between core `ColorArray` and Iris `VectorArray`; neither generic Iris arrays
+nor core color objects depend on the other subsystem. `ColorDomain.to_vector_array` accepts a two-dimensional color
+array, converts alternate coordinates to the corresponding Iris vector space's base coordinates, and attaches the
+Iris vector-space tag. `ColorDomain.to_color_array` maps an Iris Color-domain vector array back to the matching core
+base representation. Base-coordinate wrappers may retain the same numerical storage; an actual representation
+conversion remains out-of-place.
+
+The boundary mapping is `s` to core `SRGB`, `lin` to `LINEAR_SRGB`, and `ok` to `OKLAB`. The binding also maps Iris
+`hsv`, `htl`, and `lch` to core `SRGB_HSV`, `SRGB_HSL`, and `OKLCH`, respectively. Its derived `c` coordinate delegates
+to core `ColorProperty.SRGB_CHROMA`. Images and higher-rank color arrays are rejected at this boundary because a
+two-dimensional `VectorArray` cannot retain their original leading shape implicitly.
+
 ## Division
 
 `Division` is an immutable dataclass with three nested offset arrays and one recursive atom-shape tuple:
