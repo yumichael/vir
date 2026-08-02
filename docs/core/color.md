@@ -36,6 +36,12 @@ Construction retains caller-owned storage without copying or normalizing its str
 field reassignment but does not make the underlying NumPy array immutable. Public conversion is initially
 out-of-place: converted numerical storage will be fresh and will not alias its input.
 
+Production components retain `ColorArray` through representation caches and across ordinary Python boundaries. A
+Numba algorithm that already has a representation-specific contract unwraps `.values` once at its compiled entry
+point; it does not replace the owning `ColorArray` at surrounding component boundaries. Packed `uint8` output pixels,
+alpha, and scalar or grayscale arrays remain separate NumPy data because they are not floating three-coordinate color
+representations.
+
 ## Conversions
 
 `convert_colors(colors, representation)` converts a `ColorArray` to a requested `ColorRepresentation`. Conversion is

@@ -44,9 +44,6 @@ Big breaking changes TODOs:
 from tori.studio import *
 
 # %%
-import colour
-
-# %%
 output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
 
 # %%
@@ -564,9 +561,11 @@ for seed in seeds:
     cycle_moore_image = copy_colors_using_walk(colors_moore_walk[cycle_skip_indexing], cycle_shape, cycle_walk)
     cycle_moore_images.append(cycle_moore_image)
 cycle_moore_image = sum(cycle_moore_images) / len(cycle_moore_images)
-cycle_moore_image_oklch = colour.convert(cycle_moore_image, 'sRGB', 'OKLCH')
-cycle_moore_image_oklch[..., 1] *= chroma_scaling
-cycle_moore_image = colour.convert(cycle_moore_image_oklch, 'OKLCH', 'sRGB')
+cycle_moore_image_oklch = convert_colors(
+    ColorArray(cycle_moore_image, ColorRepresentation.SRGB), ColorRepresentation.OKLCH
+)
+cycle_moore_image_oklch.values[..., 1] *= chroma_scaling
+cycle_moore_image = convert_colors(cycle_moore_image_oklch, ColorRepresentation.SRGB).values
 
 artifact_name = 'cycle_moore'
 tag = f'{play['tree_shape'][0]}x{play['tree_shape'][1]}'
@@ -589,13 +588,15 @@ chroma_scaling = 2.0
 for seed in seeds:
     colors_moore_walk = generate_moore_colors_walk(seed, moore_bits)
     cycle_moore_image = copy_colors_using_walk(colors_moore_walk[cycle_skip_indexing], cycle_shape, cycle_walk)
-    cycle_moore_image_ok = colour.convert(cycle_moore_image, 'sRGB', 'OKLAB')
-    cycle_moore_images_ok.append(cycle_moore_image_ok)
-cycle_moore_image_ok = sum(cycle_moore_images_ok) / len(cycle_moore_images_ok)
-cycle_moore_image_oklch = colour.convert(cycle_moore_image_ok, 'OKLAB', 'OKLCH')
-cycle_moore_image_oklch[..., 1] *= chroma_scaling
-cycle_moore_image_ok = colour.convert(cycle_moore_image_oklch, 'OKLCH', 'OKLAB')
-cycle_moore_image = colour.convert(cycle_moore_image_ok, 'OKLAB', 'sRGB')
+    cycle_moore_image_ok = convert_colors(
+        ColorArray(cycle_moore_image, ColorRepresentation.SRGB), ColorRepresentation.OKLAB
+    )
+    cycle_moore_images_ok.append(cycle_moore_image_ok.values)
+cycle_moore_image_ok = ColorArray(sum(cycle_moore_images_ok) / len(cycle_moore_images_ok), ColorRepresentation.OKLAB)
+cycle_moore_image_oklch = convert_colors(cycle_moore_image_ok, ColorRepresentation.OKLCH)
+cycle_moore_image_oklch.values[..., 1] *= chroma_scaling
+cycle_moore_image_ok = convert_colors(cycle_moore_image_oklch, ColorRepresentation.OKLAB)
+cycle_moore_image = convert_colors(cycle_moore_image_ok, ColorRepresentation.SRGB).values
 
 artifact_name = 'cycle_moore'
 tag = f'{play['tree_shape'][0]}x{play['tree_shape'][1]}'

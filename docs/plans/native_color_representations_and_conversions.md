@@ -32,7 +32,7 @@ color definitions and kernels.
 - [x] Implement the native conversion graph and the public `convert_colors` dispatcher.
 - [x] Make property extraction accept every supported input representation through that graph.
 - [x] Establish correctness, edge-case, round-trip, dtype, and warmed-up performance coverage.
-- [ ] Migrate Rainbow Smoke, color utilities, studio code, and remaining production consumers.
+- [x] Migrate Rainbow Smoke, color utilities, studio code, and remaining production consumers.
 - [ ] Bind the Iris Color domain to the core representations and conversion kernels.
 - [ ] Remove duplicated conversion logic and third-party runtime conversion dependencies.
 

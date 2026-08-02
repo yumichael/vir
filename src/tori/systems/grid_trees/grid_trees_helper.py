@@ -12,6 +12,7 @@ from tori.core.algorithms.spacefill import (
     generate_moore_colors_walk,
 )
 from tori.core.base.math import is_power_of_two
+from tori.core.color import ColorArray, ColorRepresentation
 from tori.core.color.color_utilities import format_image, format_image_with_cmap
 from tori.core.structures.graph.graph_helper import get_hamiltonian_cycle_walk
 from tori.core.vector.vector_2d import mulscalar_2d
@@ -63,7 +64,9 @@ def generate_tree_grid_artifacts(
     if colorspace_cycle_walks:
         assert generate_cycle
         for cs_cycle_walk in colorspace_cycle_walks.values():
-            assert len(cs_cycle_walk) == prod(tree_shape) * 4
+            assert isinstance(cs_cycle_walk, ColorArray)
+            assert cs_cycle_walk.representation is ColorRepresentation.SRGB
+            assert len(cs_cycle_walk.values) == prod(tree_shape) * 4
 
     search, tree, cycle, *_ = create_grid_tree_using_zoom_priority(
         tree_shape=tree_shape,
@@ -96,7 +99,7 @@ def generate_tree_grid_artifacts(
         cs_cycle_walks_output = {}
         for cs_cycle_walk_name, cs_cycle_walk in colorspace_cycle_walks.items():
             cs_image_name = 'cycle_' + cs_cycle_walk_name + '_image'
-            cs_cycle_walks_output[cs_image_name] = copy_colors_using_walk(cs_cycle_walk, cycle_shape, cycle_walk)
+            cs_cycle_walks_output[cs_image_name] = copy_colors_using_walk(cs_cycle_walk.values, cycle_shape, cycle_walk)
 
     return (
         dict(locals())

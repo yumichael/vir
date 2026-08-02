@@ -1,31 +1,60 @@
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
-import colour
-import matplotlib as mpl
 import numpy as np
 from numba import njit
+from numpy.typing import NDArray
 
 from tori.core.algorithms.array import flatten_indices
 from tori.core.algorithms.spacefill import get_hilbert_walk, transform_hilbert_curve
 from tori.core.base.math import invert_permutation
+from tori.core.color import (
+    ColorArray,
+    ColorProperty,
+    ColorRepresentation,
+    convert_colors,
+    get_color_property,
+)
 from tori.core.color.color_utilities import flatten_rgb
-from tori.core.color.colorspace import rgb_to_csl
 
 
 @dataclass
 class ColorTranslations:
-    rgb_uint8 = None
-    rgb = None
-    hsv = None
-    ctl = None
-    xyz = None
-    oklab = None
-    oklch = None
-    use = None
+    rgb_uint8: NDArray[np.uint8]
+    srgb: ColorArray
+    _representations: dict[ColorRepresentation, ColorArray] = field(init=False, repr=False)
+    _ctl: NDArray[np.floating[Any]] | None = field(default=None, init=False, repr=False)
+
+    def __post_init__(self):
+        if not isinstance(self.rgb_uint8, np.ndarray) or self.rgb_uint8.dtype != np.dtype(np.uint8):
+            raise TypeError("rgb_uint8 must be a uint8 NumPy array")
+        if self.srgb.representation is not ColorRepresentation.SRGB:
+            raise ValueError("srgb must use the sRGB representation")
+        if self.rgb_uint8.shape != self.srgb.values.shape:
+            raise ValueError("rgb_uint8 and srgb must have the same shape")
+        self._representations = {ColorRepresentation.SRGB: self.srgb}
+
+    def get(self, representation: ColorRepresentation) -> ColorArray:
+        colors = self._representations.get(representation)
+        if colors is None:
+            colors = convert_colors(self.srgb, representation)
+            self._representations[representation] = colors
+        return colors
+
+    def get_ctl(self) -> NDArray[np.floating[Any]]:
+        if self._ctl is None:
+            hsl = self.get(ColorRepresentation.SRGB_HSL)
+            self._ctl = np.empty_like(hsl.values)
+            self._ctl[..., 0] = get_color_property(self.srgb, ColorProperty.SRGB_CHROMA)
+            self._ctl[..., 1:] = hsl.values[..., 1:]
+        return self._ctl
 
 
-def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuffle, rng_gray_hues, hue_offset):
+def get_color_reorder(
+    color_order, *, color_translations: ColorTranslations, rng_color_shuffle, rng_gray_hues, hue_offset
+):
+    rgb = color_translations.get(ColorRepresentation.SRGB)
     if color_order.startswith('sf_') or color_order.startswith('sf~_'):
         has_shuffle_secondary_key = color_order.startswith('sf~_')
         color_order = color_order[color_order.index('_') + 1 :]
@@ -57,35 +86,32 @@ def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuff
         space_filling_walk = transform_hilbert_curve(
             canonical_hilbert_walk, *start_end, orientation_bit=int(orientation_str)
         )
-        original_colors_flattened = flatten_rgb(colors.rgb_uint8)
+        original_colors_flattened = flatten_rgb(color_translations.rgb_uint8)
         space_filling_walk_flattened = flatten_rgb(space_filling_walk)
         space_filling_walk_indices = invert_permutation(space_filling_walk_flattened)
         space_filling_key = space_filling_walk_indices[original_colors_flattened]
         color_keys = [space_filling_key]
         if has_shuffle_secondary_key:
-            color_keys.append(rng_color_shuffle.permutation(np.arange(len(colors.rgb))))
+            color_keys.append(rng_color_shuffle.permutation(np.arange(len(rgb.values))))
         color_reorder = np.lexsort(color_keys[::-1])
     elif color_order.startswith('ok_'):
         color_order = color_order[color_order.index('_') + 1 :]
         assert Counter(color_order) <= Counter('labLABlchLCH~')
         assert color_order not in ['h', 'H']
-        if not colors.oklab:
-            colors.xyz = colors.xyz or colour.sRGB_to_XYZ(colors.rgb)
-            colors.oklab = colors.oklab or colour.XYZ_to_Oklab(colors.xyz)
+        oklab = color_translations.get(ColorRepresentation.OKLAB)
         if any(ss in 'chCH' for ss in color_order):
-            colors.oklch = colors.oklch or colour.Oklab_to_Oklch(colors.oklab)
-            colors.oklch[..., 2] /= 360.0
-            gray_flags = (colors.rgb[..., 0] == colors.rgb[..., 1]) & (colors.rgb[..., 1] == colors.rgb[..., 2])
-            colors.oklch[..., 2][gray_flags] = rng_gray_hues.random(sum(gray_flags))
-            colors.oklch[..., 2] -= hue_offset
-            colors.oklch[..., 2] %= 1.0
-        shuffled_order = rng_color_shuffle.permutation(np.arange(len(colors.rgb)))
+            oklch = color_translations.get(ColorRepresentation.OKLCH)
+            gray_flags = get_color_property(rgb, ColorProperty.SRGB_CHROMA) == 0.0
+            oklch.values[..., 2][gray_flags] = rng_gray_hues.random(sum(gray_flags))
+            oklch.values[..., 2] -= hue_offset
+            oklch.values[..., 2] %= 1.0
+        shuffled_order = rng_color_shuffle.permutation(np.arange(len(rgb.values)))
 
         def get_sort_key(ss):
             if ss in 'labLAB':
-                k = colors.oklab[..., 'lab'.index(ss.lower())]
+                k = oklab.values[..., 'lab'.index(ss.lower())]
             elif ss in 'lchLCH':
-                k = colors.oklch[..., 'lch'.index(ss.lower())]
+                k = oklch.values[..., 'lch'.index(ss.lower())]
             elif ss == '~':
                 return shuffled_order
             else:
@@ -99,22 +125,21 @@ def get_color_reorder(color_order, *, colors: ColorTranslations, rng_color_shuff
         if len(color_order) < 3:
             assert color_order[-1] == '~'
         if any(ss in 'hsvHSV' for ss in color_order):
-            colors.hsv = colors.hsv or mpl.colors.rgb_to_hsv(colors.rgb)
-            gray_flags = (colors.rgb[..., 0] == colors.rgb[..., 1]) & (colors.rgb[..., 1] == colors.rgb[..., 2])
-            colors.hsv[..., 0][gray_flags] = rng_gray_hues.random(sum(gray_flags))
-            colors.hsv[..., 0] -= hue_offset
-            colors.hsv[..., 0] %= 1.0
-        if any(ss in 'ctlCTL' for ss in color_order):
-            colors.ctl = colors.ctl or rgb_to_csl(colors.rgb)
-        shuffled_order = rng_color_shuffle.permutation(np.arange(len(colors.rgb)))
+            hsv = color_translations.get(ColorRepresentation.SRGB_HSV)
+            gray_flags = get_color_property(rgb, ColorProperty.SRGB_CHROMA) == 0.0
+            hsv.values[..., 0][gray_flags] = rng_gray_hues.random(sum(gray_flags))
+            hsv.values[..., 0] -= hue_offset
+            hsv.values[..., 0] %= 1.0
+        ctl = color_translations.get_ctl() if any(ss in 'ctlCTL' for ss in color_order) else None
+        shuffled_order = rng_color_shuffle.permutation(np.arange(len(rgb.values)))
 
         def get_sort_key(ss):
             if ss in 'rgbRGB':
-                k = colors.rgb[..., 'rgb'.index(ss.lower())]
+                k = rgb.values[..., 'rgb'.index(ss.lower())]
             elif ss in 'hsvHSV':
-                k = colors.hsv[..., 'hsv'.index(ss.lower())]
+                k = hsv.values[..., 'hsv'.index(ss.lower())]
             elif ss in 'ctlCTL':
-                k = colors.ctl[..., 'ctl'.index(ss.lower())]
+                k = ctl[..., 'ctl'.index(ss.lower())]
             elif ss == '~':
                 return shuffled_order
             else:

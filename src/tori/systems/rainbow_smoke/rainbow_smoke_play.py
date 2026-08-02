@@ -1,11 +1,11 @@
 import time
 
-import colour
 import numpy as np
 from numba import njit
 
 from tori.core.algorithms.array import flatten_indices
 from tori.core.base.misc import set_seed
+from tori.core.color import ColorArray, ColorRepresentation
 from tori.core.color.color_utilities import get_all_rgb_colors
 from tori.core.structures.grid import create_connected_2d_grid, neighborhoods
 from tori.framework.parameterization.param_alias_helper import (
@@ -175,7 +175,6 @@ def rainbow_smoke(
         start_nodes = get_canvas_placements(start, canvas=canvas, rng=rng_start)
 
     debug('color_set', time.time() - t0)
-    colors = ColorTranslations()
     if color_set == 'allrgb':
         pixels_count = np.prod(canvas_shape)
         for color_bits in range(1, 9):
@@ -184,36 +183,36 @@ def rainbow_smoke(
         else:
             assert False, 'Canvas size wrong for all RGB'
         _original_colors = get_all_rgb_colors(color_bits) * (256 // 2**color_bits)
-        colors.rgb_uint8 = _original_colors.astype(np.uint8)
+        rgb_uint8 = _original_colors.astype(np.uint8)
     else:
         assert False
 
-    colors.rgb = colors.rgb_uint8.astype(float_type) / 255.0
+    color_translations = ColorTranslations(
+        rgb_uint8=rgb_uint8,
+        srgb=ColorArray(rgb_uint8.astype(float_type) / 255.0, ColorRepresentation.SRGB),
+    )
 
     debug('color_order', time.time() - t0)
     color_reorder = get_color_reorder(
         color_order,
-        colors=colors,
+        color_translations=color_translations,
         rng_color_shuffle=rng_color_shuffle,
         rng_gray_hues=rng_gray_hues,
         hue_offset=hue_offset,
     )
-    ordered_colors = ColorTranslations()
-    ordered_colors.rgb_uint8 = colors.rgb_uint8[color_reorder]
+    ordered_rgb_uint8 = color_translations.rgb_uint8[color_reorder]
 
     debug('colorspace', time.time() - t0)
     match colorspace:
         case 'rgb':
-            ordered_colors.use = colors.rgb[color_reorder]
+            representation = ColorRepresentation.SRGB
         case 'oklab':
-            if colors.oklab is None:
-                colors.xyz = colors.xyz or colour.sRGB_to_XYZ(colors.rgb)
-                colors.oklab = colors.oklab or colour.XYZ_to_Oklab(colors.xyz)
-            ordered_colors.use = colors.oklab[color_reorder]
+            representation = ColorRepresentation.OKLAB
         case _:
             assert False
 
-    ordered_colors.use += rng_color_jitter.random(ordered_colors.use.shape) * color_jitter
+    ordered_colors = ColorArray(color_translations.get(representation).values[color_reorder], representation)
+    ordered_colors.values[...] += rng_color_jitter.random(ordered_colors.values.shape) * color_jitter
 
     debug('rainbow_smoke_internal_factory', time.time() - t0)
     rainbow_smoke_internal = rainbow_smoke_internal_factory(
@@ -230,12 +229,12 @@ def rainbow_smoke(
         canvas=canvas,
         paint=paint,
         starts=start_nodes,
-        colors=ordered_colors.use,
+        colors=ordered_colors.values,
     )
     dt_internal = time.time() - t1
 
     debug('image', time.time() - t0)
-    image = make_image_from_paint(canvas_shape, paint, ordered_colors.rgb_uint8)
+    image = make_image_from_paint(canvas_shape, paint, ordered_rgb_uint8)
 
     debug('return', time.time() - t0)
     return dict(

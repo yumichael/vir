@@ -1,5 +1,6 @@
 import numpy as np
 
+from tori.core.color import ColorArray, ColorRepresentation
 from tori.systems.grid_trees import generate_tree_grid_artifacts
 
 
@@ -21,12 +22,20 @@ def test_tree_maker():
     )
 
     size = 8
+    colorspace_cycle_walks = {
+        "test": ColorArray(np.zeros((size * size * 4, 3), dtype=np.float32), ColorRepresentation.SRGB)
+    }
 
     test = generate_tree_grid_artifacts(
-        tree_shape=(size, size), generate_cycle=True, generate_corner=True, **test_params
+        tree_shape=(size, size),
+        generate_cycle=True,
+        generate_corner=True,
+        colorspace_cycle_walks=colorspace_cycle_walks,
+        **test_params,
     )
 
     assert test['search_grayscale_image'] is not None
     assert test['search_corner_image'] is not None
     assert test['cycle_grayscale_image'] is not None
     assert test['cycle_moore_image'] is not None
+    assert test['cycle_test_image'].shape == (size * 2, size * 2, 3)

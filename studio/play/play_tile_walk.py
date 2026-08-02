@@ -226,7 +226,7 @@ colorspace_cycle_walks = create_full_colorspace_cycle_color_walks(wraps)
 wrap = 1  # 3**9  # 1024 * 16
 colorspace_walk_name = f'okh{wrap if wrap > 1 else ''}'
 colorspace_cycle_walk = colorspace_cycle_walks[colorspace_walk_name]
-colorspace_cycle_image = copy_colors_using_unflattened_walk(colorspace_cycle_walk, mosaic_detailed_shape, walk)
+colorspace_cycle_image = copy_colors_using_unflattened_walk(colorspace_cycle_walk.values, mosaic_detailed_shape, walk)
 iio.imwrite(
     play_folder / f'{param_string}{colorspace_walk_name}.png',
     format_image(colorspace_cycle_image),
