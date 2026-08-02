@@ -1,74 +1,32 @@
 from collections import Counter
-from dataclasses import dataclass, field
-from typing import Any
 
 import numpy as np
 from numba import njit
-from numpy.typing import NDArray
 
 from tori.core.algorithms.array import flatten_indices
 from tori.core.algorithms.spacefill import get_hilbert_walk, transform_hilbert_curve
 from tori.core.base.math import invert_permutation
 from tori.core.color import (
-    ColorArray,
     ColorProperty,
     ColorRepresentation,
-    convert_colors,
+    ColorTranslations,
     get_color_property,
 )
-from tori.core.color.color_utilities import flatten_rgb, format_image_255
+from tori.core.color.color_utilities import flatten_rgb
 
 LEGACY_COLOR_ORDER_PREFIXES = ('sf_', 'sf~_', 'ok_', '_')
 
 
-@dataclass
-class ColorTranslations:
-    colors: ColorArray
-    rgb_uint8: NDArray[np.uint8] | None = None
-    _representations: dict[ColorRepresentation, ColorArray] = field(init=False, repr=False)
-    _ctl: NDArray[np.floating[Any]] | None = field(default=None, init=False, repr=False)
-
-    def __post_init__(self):
-        if not isinstance(self.colors, ColorArray):
-            raise TypeError("colors must be a ColorArray")
-        srgb = (
-            self.colors
-            if self.colors.representation is ColorRepresentation.SRGB
-            else convert_colors(self.colors, ColorRepresentation.SRGB)
-        )
-        if self.rgb_uint8 is None:
-            self.rgb_uint8 = format_image_255(srgb.values)
-        elif not isinstance(self.rgb_uint8, np.ndarray) or self.rgb_uint8.dtype != np.dtype(np.uint8):
-            raise TypeError("rgb_uint8 must be a uint8 NumPy array")
-        if self.rgb_uint8.shape != self.colors.values.shape:
-            raise ValueError("rgb_uint8 and colors must have the same shape")
-        self._representations = {
-            self.colors.representation: self.colors,
-            ColorRepresentation.SRGB: srgb,
-        }
-
-    @property
-    def srgb(self) -> ColorArray:
-        return self.get(ColorRepresentation.SRGB)
-
-    def get(self, representation: ColorRepresentation) -> ColorArray:
-        colors = self._representations.get(representation)
-        if colors is None:
-            colors = convert_colors(self.colors, representation)
-            self._representations[representation] = colors
-        return colors
-
-    def get_ctl(self) -> NDArray[np.floating[Any]]:
-        if self._ctl is None:
-            hsl = self.get(ColorRepresentation.SRGB_HSL)
-            self._ctl = np.empty_like(hsl.values)
-            self._ctl[..., 0] = get_color_property(self.srgb, ColorProperty.SRGB_CHROMA)
-            self._ctl[..., 1:] = hsl.values[..., 1:]
-        return self._ctl
-
-
 def is_legacy_color_order(color_order: str) -> bool:
     return color_order.startswith(LEGACY_COLOR_ORDER_PREFIXES)
+
+
+def _get_legacy_ctl(color_translations: ColorTranslations):
+    hsl = color_translations.get(ColorRepresentation.SRGB_HSL)
+    ctl = np.empty_like(hsl.values)
+    ctl[..., 0] = get_color_property(color_translations.srgb, ColorProperty.SRGB_CHROMA)
+    ctl[..., 1:] = hsl.values[..., 1:]
+    return ctl
 
 
 def get_color_reorder(
@@ -150,7 +108,7 @@ def get_color_reorder(
             hsv.values[..., 0][gray_flags] = rng_gray_hues.random(sum(gray_flags))
             hsv.values[..., 0] -= hue_offset
             hsv.values[..., 0] %= 1.0
-        ctl = color_translations.get_ctl() if any(ss in 'ctlCTL' for ss in color_order) else None
+        ctl = _get_legacy_ctl(color_translations) if any(ss in 'ctlCTL' for ss in color_order) else None
         shuffled_order = rng_color_shuffle.permutation(np.arange(len(rgb.values)))
 
         def get_sort_key(ss):

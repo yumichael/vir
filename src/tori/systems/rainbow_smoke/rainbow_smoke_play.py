@@ -5,7 +5,7 @@ from numba import njit
 
 from tori.core.algorithms.array import flatten_indices
 from tori.core.base.misc import set_seed
-from tori.core.color import ColorArray, ColorRepresentation
+from tori.core.color import ColorArray, ColorRepresentation, ColorTranslations
 from tori.core.color.color_utilities import get_all_rgb_colors
 from tori.core.structures.grid import create_connected_2d_grid, neighborhoods
 from tori.framework.parameterization.param_alias_helper import (
@@ -16,7 +16,6 @@ from tori.framework.parameterization.param_utilities import clean_param_string
 from tori.systems.iris import ColorDomain, Policy, compile_generator, compile_permuter
 from tori.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
 from tori.systems.rainbow_smoke.rainbow_smoke_helper import (
-    ColorTranslations,
     get_canvas_placements,
     get_color_reorder,
     is_legacy_color_order,

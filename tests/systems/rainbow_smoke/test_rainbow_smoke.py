@@ -1,9 +1,10 @@
 import numpy as np
 import pytest
 
+from tori.core.color import translations as color_translations_module
 from tori.core.color.color_utilities import format_image_255, get_all_rgb_colors
 from tori.systems.iris import ColorVectorSpace, Policy, VectorArray
-from tori.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_helper, rainbow_smoke_play
+from tori.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_play
 
 
 def _rainbow_smoke_kwargs():
@@ -114,7 +115,7 @@ def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypa
         raise AssertionError("allrgb must retain its original packed RGB array")
 
     monkeypatch.setattr(rainbow_smoke_play, "compile_permuter", compile_permuter)
-    monkeypatch.setattr(rainbow_smoke_helper, "format_image_255", reject_repacking)
+    monkeypatch.setattr(color_translations_module, "format_image_255", reject_repacking)
 
     result = rainbow_smoke(
         **_rainbow_smoke_kwargs()

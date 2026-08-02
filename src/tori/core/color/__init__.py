@@ -9,6 +9,7 @@ from tori.core.color.settings import (
     get_color_conversion_settings,
     reset_color_conversion_settings,
 )
+from tori.core.color.translations import ColorTranslations
 
 __all__ = [
     "DEFAULT_COLOR_CONVERSION_SETTINGS",
@@ -18,6 +19,7 @@ __all__ = [
     "ColorProperty",
     "ColorPropertyValues",
     "ColorRepresentation",
+    "ColorTranslations",
     "ColorValues",
     "ColorVectorSpace",
     "configure_color_conversion",

@@ -42,6 +42,18 @@ point; it does not replace the owning `ColorArray` at surrounding component boun
 alpha, and scalar or grayscale arrays remain separate NumPy data because they are not floating three-coordinate color
 representations.
 
+## Color translations
+
+`ColorTranslations` owns one source `ColorArray`, establishes its sRGB representation, lazily caches other conversions
+requested through `get(representation)`, and exposes the cached sRGB representation through `srgb`. Every missing
+representation is converted directly from the source colors, so requesting the source representation returns the
+original object and a native OKLab or linear sRGB source is not needlessly round-tripped through another space.
+
+The object also carries a separate packed `rgb_uint8` array for rendering. When supplied by the caller, that array is
+retained as the authoritative packed form after validating its `uint8` dtype and shape; its numerical correspondence
+with the floating colors is the caller's responsibility. When omitted, it is derived by converting the source to sRGB
+and applying `format_image_255`, which rounds and clips the nominal `[0, 1]` channels into `[0, 255]`.
+
 ## Conversions
 
 `convert_colors(colors, representation)` converts a `ColorArray` to a requested `ColorRepresentation`. Conversion is
