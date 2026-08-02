@@ -13,11 +13,13 @@ from tori.framework.parameterization.param_alias_helper import (
     ParamAliasHelper,
 )
 from tori.framework.parameterization.param_utilities import clean_param_string
+from tori.systems.iris import ColorDomain, Policy, compile_generator, compile_permuter
 from tori.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
 from tori.systems.rainbow_smoke.rainbow_smoke_helper import (
     ColorTranslations,
     get_canvas_placements,
     get_color_reorder,
+    is_legacy_color_order,
 )
 
 inf = np.inf
@@ -68,7 +70,13 @@ rainbow_smoke_specs = ParamAliasHelper(
             + tuple(neighborhoods.keys()),
             default='four',
         ),
-        color_set=dict(alias='c', values=('allrgb',), default='allrgb'),
+        color_generator=dict(
+            alias=('c', 'color_set'),
+            type=str,
+            allow=lambda color_generator: True,
+            values=('allrgb',),
+            default='allrgb',
+        ),
         frontier_choice_power=dict(
             alias='fcp',
             type=float,
@@ -76,7 +84,7 @@ rainbow_smoke_specs = ParamAliasHelper(
             values=AliasedValues((0.0, 0)),
             default=inf,
         ),
-        color_order=dict(alias=('o', 'co'), type=str, default='*'),
+        color_permuter=dict(alias=('o', 'co', 'color_order'), type=str | None, default=None),
         colorspace=dict(
             alias=('q', 'cs'),
             values=AliasedValues(('rgb', 0), ('oklab', 1)),
@@ -122,9 +130,9 @@ def rainbow_smoke(
     canvas_shape,
     algorithm,
     connectivity,
-    color_set,
+    color_generator,
     frontier_choice_power,
-    color_order,
+    color_permuter,
     colorspace,
     hue_offset,
     start,
@@ -137,9 +145,6 @@ def rainbow_smoke(
     t0 = time.time()
     debug('parameters', time.time() - t0)
     assert algorithm == 'minimum_neighbor_ordered_colors'
-
-    color_set = clean_param_string(color_set)
-    color_order = clean_param_string(color_order)
 
     if isinstance(hue_offset, int):
         hue_offset = hue_offset / 360.0
@@ -174,32 +179,51 @@ def rainbow_smoke(
         assert starts is None and starts_count is None
         start_nodes = get_canvas_placements(start, canvas=canvas, rng=rng_start)
 
-    debug('color_set', time.time() - t0)
-    if color_set == 'allrgb':
-        pixels_count = np.prod(canvas_shape)
+    debug('color_generator', time.time() - t0)
+    pixels_count = canvas.graph.nodes_count
+    iris_compile_settings = dict(
+        environment='color',
+        count_dtype=int_type,
+        value_dtype=float_type,
+        inexact_index_policy=Policy.ALLOW,
+        representative_read_policy=Policy.ALLOW,
+    )
+    if color_generator == 'allrgb':
         for color_bits in range(1, 9):
             if 2 ** (color_bits * 3) == pixels_count:
                 break
         else:
             assert False, 'Canvas size wrong for all RGB'
-        _original_colors = get_all_rgb_colors(color_bits) * (256 // 2**color_bits)
-        rgb_uint8 = _original_colors.astype(np.uint8)
+        rgb_uint8 = (get_all_rgb_colors(color_bits) * (256 // 2**color_bits)).astype(np.uint8)
+        source_colors = ColorArray(rgb_uint8.astype(float_type) / 255.0, ColorRepresentation.SRGB)
+        source_vectors = ColorDomain.to_vector_array(source_colors)
+        color_translations = ColorTranslations(colors=source_colors, rgb_uint8=rgb_uint8)
     else:
-        assert False
+        generator = compile_generator(
+            color_generator,
+            nan_output_policy=Policy.ERROR,
+            **iris_compile_settings,
+        )
+        source_vectors = generator.generate(pixels_count, rng_key=seed)
+        color_translations = ColorTranslations(colors=ColorDomain.to_color_array(source_vectors))
 
-    color_translations = ColorTranslations(
-        rgb_uint8=rgb_uint8,
-        srgb=ColorArray(rgb_uint8.astype(float_type) / 255.0, ColorRepresentation.SRGB),
-    )
-
-    debug('color_order', time.time() - t0)
-    color_reorder = get_color_reorder(
-        color_order,
-        color_translations=color_translations,
-        rng_color_shuffle=rng_color_shuffle,
-        rng_gray_hues=rng_gray_hues,
-        hue_offset=hue_offset,
-    )
+    debug('color_permuter', time.time() - t0)
+    if color_permuter is None:
+        color_reorder = np.arange(pixels_count, dtype=int_type)
+    elif is_legacy_color_order(color_permuter):
+        color_reorder = get_color_reorder(
+            clean_param_string(color_permuter),
+            color_translations=color_translations,
+            rng_color_shuffle=rng_color_shuffle,
+            rng_gray_hues=rng_gray_hues,
+            hue_offset=hue_offset,
+        )
+    else:
+        permuter = compile_permuter(
+            color_permuter,
+            **iris_compile_settings,
+        )
+        color_reorder = permuter.get_permutation(source_vectors, rng_key=seed)
     ordered_rgb_uint8 = color_translations.rgb_uint8[color_reorder]
 
     debug('colorspace', time.time() - t0)

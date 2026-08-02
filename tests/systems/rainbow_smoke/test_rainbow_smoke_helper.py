@@ -2,7 +2,12 @@ import numpy as np
 import pytest
 
 from tori.core.color import ColorArray, ColorProperty, ColorRepresentation, convert_colors, get_color_property
-from tori.systems.rainbow_smoke.rainbow_smoke_helper import ColorTranslations, get_color_reorder
+from tori.core.color.color_utilities import format_image_255
+from tori.systems.rainbow_smoke.rainbow_smoke_helper import (
+    ColorTranslations,
+    get_color_reorder,
+    is_legacy_color_order,
+)
 
 
 def _make_translations():
@@ -20,7 +25,7 @@ def _make_translations():
         dtype=np.uint8,
     )
     srgb = ColorArray(rgb_uint8.astype(np.float64) / 255.0, ColorRepresentation.SRGB)
-    return ColorTranslations(rgb_uint8=rgb_uint8, srgb=srgb)
+    return ColorTranslations(colors=srgb, rgb_uint8=rgb_uint8)
 
 
 def test_color_translations_caches_tagged_native_conversions_and_ctl_property():
@@ -35,6 +40,26 @@ def test_color_translations_caches_tagged_native_conversions_and_ctl_property():
     np.testing.assert_allclose(ctl[..., 0], get_color_property(colors.srgb, ColorProperty.SRGB_CHROMA))
     np.testing.assert_allclose(ctl[..., 1:], hsl.values[..., 1:])
     assert ctl.dtype == colors.srgb.dtype
+
+
+def test_color_translations_preserves_native_colors_and_derives_packed_srgb():
+    srgb = _make_translations().srgb
+    oklab = convert_colors(srgb, ColorRepresentation.OKLAB)
+
+    colors = ColorTranslations(colors=oklab)
+
+    assert colors.get(ColorRepresentation.OKLAB) is oklab
+    np.testing.assert_array_equal(colors.rgb_uint8, format_image_255(srgb.values))
+
+
+@pytest.mark.parametrize("color_order", ["sf_rk;0", "sf~_rk;0", "ok_lch", "_rgb", "_`R~"])
+def test_legacy_color_order_detection_accepts_only_the_defined_legacy_prefixes(color_order):
+    assert is_legacy_color_order(color_order)
+
+
+@pytest.mark.parametrize("color_order", ["<!h", ":color:<!h", "  <!h", "*", "rgb"])
+def test_legacy_color_order_detection_defers_every_other_string_to_iris(color_order):
+    assert not is_legacy_color_order(color_order)
 
 
 @pytest.mark.parametrize(
@@ -76,13 +101,13 @@ def test_get_color_reorder_builds_ctl_from_core_hsl_and_srgb_chroma():
     np.testing.assert_array_equal(reorder, expected)
 
 
-def test_color_translations_validates_packed_and_float_srgb_pair():
+def test_color_translations_validates_packed_and_float_color_pair():
     rgb_uint8 = np.zeros((2, 3), dtype=np.uint8)
     srgb = ColorArray(np.zeros((2, 3), dtype=np.float64), ColorRepresentation.SRGB)
 
     with pytest.raises(TypeError, match="uint8"):
-        ColorTranslations(rgb_uint8.astype(np.int64), srgb)
-    with pytest.raises(ValueError, match="sRGB representation"):
-        ColorTranslations(rgb_uint8, convert_colors(srgb, ColorRepresentation.OKLAB))
+        ColorTranslations(srgb, rgb_uint8.astype(np.int64))
+    with pytest.raises(TypeError, match="ColorArray"):
+        ColorTranslations(srgb.values, rgb_uint8)
     with pytest.raises(ValueError, match="same shape"):
-        ColorTranslations(rgb_uint8[:1], srgb)
+        ColorTranslations(srgb, rgb_uint8[:1])

@@ -16,29 +16,45 @@ from tori.core.color import (
     convert_colors,
     get_color_property,
 )
-from tori.core.color.color_utilities import flatten_rgb
+from tori.core.color.color_utilities import flatten_rgb, format_image_255
+
+LEGACY_COLOR_ORDER_PREFIXES = ('sf_', 'sf~_', 'ok_', '_')
 
 
 @dataclass
 class ColorTranslations:
-    rgb_uint8: NDArray[np.uint8]
-    srgb: ColorArray
+    colors: ColorArray
+    rgb_uint8: NDArray[np.uint8] | None = None
     _representations: dict[ColorRepresentation, ColorArray] = field(init=False, repr=False)
     _ctl: NDArray[np.floating[Any]] | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self):
-        if not isinstance(self.rgb_uint8, np.ndarray) or self.rgb_uint8.dtype != np.dtype(np.uint8):
+        if not isinstance(self.colors, ColorArray):
+            raise TypeError("colors must be a ColorArray")
+        srgb = (
+            self.colors
+            if self.colors.representation is ColorRepresentation.SRGB
+            else convert_colors(self.colors, ColorRepresentation.SRGB)
+        )
+        if self.rgb_uint8 is None:
+            self.rgb_uint8 = format_image_255(srgb.values)
+        elif not isinstance(self.rgb_uint8, np.ndarray) or self.rgb_uint8.dtype != np.dtype(np.uint8):
             raise TypeError("rgb_uint8 must be a uint8 NumPy array")
-        if self.srgb.representation is not ColorRepresentation.SRGB:
-            raise ValueError("srgb must use the sRGB representation")
-        if self.rgb_uint8.shape != self.srgb.values.shape:
-            raise ValueError("rgb_uint8 and srgb must have the same shape")
-        self._representations = {ColorRepresentation.SRGB: self.srgb}
+        if self.rgb_uint8.shape != self.colors.values.shape:
+            raise ValueError("rgb_uint8 and colors must have the same shape")
+        self._representations = {
+            self.colors.representation: self.colors,
+            ColorRepresentation.SRGB: srgb,
+        }
+
+    @property
+    def srgb(self) -> ColorArray:
+        return self.get(ColorRepresentation.SRGB)
 
     def get(self, representation: ColorRepresentation) -> ColorArray:
         colors = self._representations.get(representation)
         if colors is None:
-            colors = convert_colors(self.srgb, representation)
+            colors = convert_colors(self.colors, representation)
             self._representations[representation] = colors
         return colors
 
@@ -49,6 +65,10 @@ class ColorTranslations:
             self._ctl[..., 0] = get_color_property(self.srgb, ColorProperty.SRGB_CHROMA)
             self._ctl[..., 1:] = hsl.values[..., 1:]
         return self._ctl
+
+
+def is_legacy_color_order(color_order: str) -> bool:
+    return color_order.startswith(LEGACY_COLOR_ORDER_PREFIXES)
 
 
 def get_color_reorder(
