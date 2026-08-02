@@ -24,6 +24,9 @@ source .venv/bin/activate
 
 `.ipynb` files are gitignored. Only `.py` percent-format files are committed. Jupytext pairs them automatically. See README for editor-specific setup (VS Code or JupyterLab).
 
+After editing or formatting a Jupytext-paired `.py` file under `studio/`, run
+`uv run jupytext --sync <path.py>` as the final notebook step.
+
 ## Code style
 
 - Ruff format enforced by pre-commit hook and CI — fix with `uv run ruff format .`

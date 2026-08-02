@@ -58,6 +58,8 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 
 - `.ipynb` files are gitignored.
 - Commit only Jupytext paired `.py` percent-format files.
+- After editing or formatting a Jupytext-paired `.py` file under `studio/`, run
+  `uv run jupytext --sync <path.py>` as the final notebook step.
 - Notebook-style files in `studio/` intentionally use patterns such as `from tori.studio import *`, cell-separated imports, and bare display expressions.
 
 ## Tests
