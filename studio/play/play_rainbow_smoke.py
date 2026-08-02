@@ -5,9 +5,9 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.3
+#       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: tori
+#     display_name: tori (3.12.x)
 #     language: python
 #     name: python3
 # ---
@@ -27,7 +27,7 @@ from tori.studio import *
 output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
 
 # %%
-folder_name = '2026-04-18 new repo migration'
+folder_name = '2026-08-01 native color (breaking change)'
 
 # %%
 # 4096x4096 with 32 bits => 7m 39.3s
@@ -41,10 +41,10 @@ canvas_shape = (canvas_side, canvas_side)
 play = rainbow_smoke(
     canvas_shape=canvas_shape,
     algorithm='minimum_neighbor_ordered_colors',
-    color_order='_`T~',
+    color_order='_h~',
     # hue_offset=2 / 3,
     colorspace='rgb',
-    connectivity='target',
+    connectivity='eight',
     frontier_choice_power=np.inf,
     start='b_~trbl',
     # starts=[(0, 0)],

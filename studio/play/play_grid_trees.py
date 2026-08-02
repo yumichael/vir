@@ -7,7 +7,7 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: tori
+#     display_name: tori (3.12.x)
 #     language: python
 #     name: python3
 # ---
@@ -50,11 +50,11 @@ output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
 view_toy_grid_trees_result()
 
 # %%
-# colorspace_cycle_wraps = set(
-#     [1]  # list(range(1, 16)) + [2**i for i in range(1, 19 + 1)] + [3**i for i in range(1, 12 + 1)]
-# )  # + [5**i for i in range(1, 8 + 1)]
-# colorspace_cycle_walks = create_full_colorspace_cycle_color_walks(colorspace_cycle_wraps)
-colorspace_cycle_walks = None
+colorspace_cycle_wraps = set(
+    range(1, 1 + 1)  # list(range(1, 16)) + [2**i for i in range(1, 19 + 1)] + [3**i for i in range(1, 12 + 1)]
+)  # + [5**i for i in range(1, 8 + 1)]
+colorspace_cycle_walks = create_full_colorspace_cycle_color_walks(colorspace_cycle_wraps)
+# colorspace_cycle_walks = None
 
 # %% [markdown]
 # ### Now the game begins
@@ -247,7 +247,7 @@ play_params = dict(
     p='radial',
     spiral_function='log',
     spiral_factor=300_000.0,
-    previous_count=inf,  # 100 is only 5m 7.9s, 500 is 13m 18.7s, inf is 132m 40.6s
+    previous_count=100,  # 100 is only 5m 7.9s, 500 is 13m 18.7s, inf is 132m 40.6s
     origins=[(0, size // 5)],  # do int(size / 4.5) for look best probably
     seed=1,
 )
@@ -410,7 +410,7 @@ play_params = dict(
 
 # %%
 # play_folder = output_root / '2025-11-08 altered'
-play_folder = output_root / '2026-04-18 new repo migration'
+play_folder = output_root / '2026-08-01 native color (breaking change)'
 
 # %% [markdown]
 # ##### ok runs start here
@@ -439,7 +439,7 @@ play = generate_tree_grid_artifacts(
 
 # %%
 artifact_name = 'search_grayscale'
-cmap = 'afmhot'
+cmap = 'cubehelix'
 tag = f'{play['tree_shape'][0]}x{play['tree_shape'][1]}'
 wrap = 1  # 1024 * 4
 image = play[artifact_name + '_image'] * wrap % 1.0
