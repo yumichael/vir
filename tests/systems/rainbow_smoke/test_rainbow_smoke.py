@@ -47,6 +47,39 @@ def test_default_color_permuter_preserves_allrgb_uint8_order():
     np.testing.assert_array_equal(_colors_in_paint_order(result), expected)
 
 
+def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(monkeypatch):
+    output = []
+    monkeypatch.setattr(rainbow_smoke_play, '_print_progress', output.append)
+
+    result = rainbow_smoke(**_rainbow_smoke_kwargs())
+
+    phases = [
+        'validate_parameters',
+        'initialize_random',
+        'create_canvas',
+        'allocate_paint',
+        'choose_starts',
+        'generate_colors',
+        'permute_colors',
+        'prepare_colors',
+        'compile_algorithm',
+        'grow',
+        'render_image',
+    ]
+    assert output[0] == (
+        '[rainbow_smoke]  phase=-                    event=start  elapsed_s=        - total_s=    0.000'
+    )
+    assert output[-1].startswith(
+        '[rainbow_smoke]  phase=-                    event=done   elapsed_s=        - total_s='
+    )
+    assert [message.split()[1].removeprefix('phase=') for message in output[1:-1:2]] == phases
+    assert all('event=start' in message for message in output[1:-1:2])
+    assert all('event=done' in message for message in output[2:-1:2])
+    assert list(result['timings']) == phases
+    assert result['time_internal'] == result['timings']['grow']
+    assert result['time'] >= sum(result['timings'].values())
+
+
 def test_iris_generator_uses_requested_settings_and_preserves_generated_order(monkeypatch):
     values = np.array(
         [

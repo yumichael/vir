@@ -1,4 +1,4 @@
-import time
+import sys
 
 import numpy as np
 from numba import njit
@@ -13,6 +13,7 @@ from tori.framework.parameterization.param_alias_helper import (
     ParamAliasHelper,
 )
 from tori.framework.parameterization.param_utilities import clean_param_string
+from tori.framework.progress import ProgressReporter
 from tori.systems.iris import ColorDomain, Policy, compile_generator, compile_permuter
 from tori.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
 from tori.systems.rainbow_smoke.rainbow_smoke_helper import (
@@ -141,134 +142,133 @@ def rainbow_smoke(
     int_type,
     float_type,
 ):
-    t0 = time.time()
-    debug('parameters', time.time() - t0)
-    assert algorithm == 'minimum_neighbor_ordered_colors'
+    progress = ProgressReporter('rainbow_smoke', output=_print_progress)
+    with progress.phase('validate_parameters'):
+        assert algorithm == 'minimum_neighbor_ordered_colors'
 
-    if isinstance(hue_offset, int):
-        hue_offset = hue_offset / 360.0
+        if isinstance(hue_offset, int):
+            hue_offset = hue_offset / 360.0
 
-    debug('seed', time.time() - t0)
-    set_seed(seed)
-    ss = np.random.SeedSequence(seed)
-    child_seed_sequences = ss.spawn(5)
-    rng_growth = np.random.default_rng(child_seed_sequences[0])
-    rng_color_jitter = np.random.default_rng(child_seed_sequences[1])
-    rng_color_shuffle = np.random.default_rng(child_seed_sequences[2])
-    rng_gray_hues = np.random.default_rng(child_seed_sequences[3])
-    rng_start = np.random.default_rng(child_seed_sequences[4])
+    with progress.phase('initialize_random'):
+        set_seed(seed)
+        ss = np.random.SeedSequence(seed)
+        child_seed_sequences = ss.spawn(5)
+        rng_growth = np.random.default_rng(child_seed_sequences[0])
+        rng_color_jitter = np.random.default_rng(child_seed_sequences[1])
+        rng_color_shuffle = np.random.default_rng(child_seed_sequences[2])
+        rng_gray_hues = np.random.default_rng(child_seed_sequences[3])
+        rng_start = np.random.default_rng(child_seed_sequences[4])
 
-    debug('canvas', time.time() - t0)
-    canvas = create_connected_2d_grid(canvas_shape, connectivity)
+    with progress.phase('create_canvas'):
+        canvas = create_connected_2d_grid(canvas_shape, connectivity)
 
-    debug('paint', time.time() - t0)
-    paint = np.full(canvas.graph.nodes_count, -1, dtype=int_type)
+    with progress.phase('allocate_paint'):
+        paint = np.full(canvas.graph.nodes_count, -1, dtype=int_type)
 
-    debug('start', time.time() - t0)
-    if start == '':
-        if starts is not None:
-            assert starts_count is None
-            start_nodes = flatten_indices(starts, canvas, int_type)
-        elif starts_count is not None:
-            assert starts is None
-            start_nodes = rng_start.choice(canvas.graph.nodes_count, size=starts_count, replace=False)
+    with progress.phase('choose_starts'):
+        if start == '':
+            if starts is not None:
+                assert starts_count is None
+                start_nodes = flatten_indices(starts, canvas, int_type)
+            elif starts_count is not None:
+                assert starts is None
+                start_nodes = rng_start.choice(canvas.graph.nodes_count, size=starts_count, replace=False)
+            else:
+                assert False
         else:
-            assert False
-    else:
-        assert starts is None and starts_count is None
-        start_nodes = get_canvas_placements(start, canvas=canvas, rng=rng_start)
+            assert starts is None and starts_count is None
+            start_nodes = get_canvas_placements(start, canvas=canvas, rng=rng_start)
 
-    debug('color_generator', time.time() - t0)
-    pixels_count = canvas.graph.nodes_count
-    iris_compile_settings = dict(
-        environment='color',
-        count_dtype=int_type,
-        value_dtype=float_type,
-        inexact_index_policy=Policy.ALLOW,
-        representative_read_policy=Policy.ALLOW,
-    )
-    if color_generator == 'allrgb':
-        for color_bits in range(1, 9):
-            if 2 ** (color_bits * 3) == pixels_count:
-                break
+    with progress.phase('generate_colors'):
+        pixels_count = canvas.graph.nodes_count
+        iris_compile_settings = dict(
+            environment='color',
+            count_dtype=int_type,
+            value_dtype=float_type,
+            inexact_index_policy=Policy.ALLOW,
+            representative_read_policy=Policy.ALLOW,
+        )
+        if color_generator == 'allrgb':
+            for color_bits in range(1, 9):
+                if 2 ** (color_bits * 3) == pixels_count:
+                    break
+            else:
+                assert False, 'Canvas size wrong for all RGB'
+            rgb_uint8 = (get_all_rgb_colors(color_bits) * (256 // 2**color_bits)).astype(np.uint8)
+            source_colors = ColorArray(rgb_uint8.astype(float_type) / 255.0, ColorRepresentation.SRGB)
+            source_vectors = ColorDomain.to_vector_array(source_colors)
+            color_translations = ColorTranslations(colors=source_colors, rgb_uint8=rgb_uint8)
         else:
-            assert False, 'Canvas size wrong for all RGB'
-        rgb_uint8 = (get_all_rgb_colors(color_bits) * (256 // 2**color_bits)).astype(np.uint8)
-        source_colors = ColorArray(rgb_uint8.astype(float_type) / 255.0, ColorRepresentation.SRGB)
-        source_vectors = ColorDomain.to_vector_array(source_colors)
-        color_translations = ColorTranslations(colors=source_colors, rgb_uint8=rgb_uint8)
-    else:
-        generator = compile_generator(
-            color_generator,
-            nan_output_policy=Policy.ERROR,
-            **iris_compile_settings,
+            generator = compile_generator(
+                color_generator,
+                nan_output_policy=Policy.ERROR,
+                **iris_compile_settings,
+            )
+            source_vectors = generator.generate(pixels_count, rng_key=seed)
+            color_translations = ColorTranslations(colors=ColorDomain.to_color_array(source_vectors))
+
+    with progress.phase('permute_colors'):
+        if color_permuter is None:
+            color_reorder = np.arange(pixels_count, dtype=int_type)
+        elif is_legacy_color_order(color_permuter):
+            color_reorder = get_color_reorder(
+                clean_param_string(color_permuter),
+                color_translations=color_translations,
+                rng_color_shuffle=rng_color_shuffle,
+                rng_gray_hues=rng_gray_hues,
+                hue_offset=hue_offset,
+            )
+        else:
+            permuter = compile_permuter(
+                color_permuter,
+                **iris_compile_settings,
+            )
+            color_reorder = permuter.get_permutation(source_vectors, rng_key=seed)
+        ordered_rgb_uint8 = color_translations.rgb_uint8[color_reorder]
+
+    with progress.phase('prepare_colors'):
+        match colorspace:
+            case 'rgb':
+                representation = ColorRepresentation.SRGB
+            case 'oklab':
+                representation = ColorRepresentation.OKLAB
+            case _:
+                assert False
+
+        ordered_colors = ColorArray(color_translations.get(representation).values[color_reorder], representation)
+        ordered_colors.values[...] += rng_color_jitter.random(ordered_colors.values.shape) * color_jitter
+
+    with progress.phase('compile_algorithm'):
+        rainbow_smoke_internal = rainbow_smoke_internal_factory(
+            count_type=int_type,
+            color_channel_type=float_type,
+            algorithm_name=algorithm,
+            frontier_choice_power=frontier_choice_power,
         )
-        source_vectors = generator.generate(pixels_count, rng_key=seed)
-        color_translations = ColorTranslations(colors=ColorDomain.to_color_array(source_vectors))
 
-    debug('color_permuter', time.time() - t0)
-    if color_permuter is None:
-        color_reorder = np.arange(pixels_count, dtype=int_type)
-    elif is_legacy_color_order(color_permuter):
-        color_reorder = get_color_reorder(
-            clean_param_string(color_permuter),
-            color_translations=color_translations,
-            rng_color_shuffle=rng_color_shuffle,
-            rng_gray_hues=rng_gray_hues,
-            hue_offset=hue_offset,
+    with progress.phase('grow'):
+        rainbow_smoke_internal(
+            rng=rng_growth,
+            canvas=canvas,
+            paint=paint,
+            starts=start_nodes,
+            colors=ordered_colors.values,
         )
-    else:
-        permuter = compile_permuter(
-            color_permuter,
-            **iris_compile_settings,
-        )
-        color_reorder = permuter.get_permutation(source_vectors, rng_key=seed)
-    ordered_rgb_uint8 = color_translations.rgb_uint8[color_reorder]
 
-    debug('colorspace', time.time() - t0)
-    match colorspace:
-        case 'rgb':
-            representation = ColorRepresentation.SRGB
-        case 'oklab':
-            representation = ColorRepresentation.OKLAB
-        case _:
-            assert False
+    with progress.phase('render_image'):
+        image = make_image_from_paint(canvas_shape, paint, ordered_rgb_uint8)
 
-    ordered_colors = ColorArray(color_translations.get(representation).values[color_reorder], representation)
-    ordered_colors.values[...] += rng_color_jitter.random(ordered_colors.values.shape) * color_jitter
-
-    debug('rainbow_smoke_internal_factory', time.time() - t0)
-    rainbow_smoke_internal = rainbow_smoke_internal_factory(
-        count_type=int_type,
-        color_channel_type=float_type,
-        algorithm_name=algorithm,
-        frontier_choice_power=frontier_choice_power,
-    )
-
-    debug('rainbow_smoke_internal', time.time() - t0)
-    t1 = time.time()
-    rainbow_smoke_internal(
-        rng=rng_growth,
-        canvas=canvas,
-        paint=paint,
-        starts=start_nodes,
-        colors=ordered_colors.values,
-    )
-    dt_internal = time.time() - t1
-
-    debug('image', time.time() - t0)
-    image = make_image_from_paint(canvas_shape, paint, ordered_rgb_uint8)
-
-    debug('return', time.time() - t0)
+    total_time = progress.finish()
     return dict(
         params=parameters,
         params_aliased=rainbow_smoke_specs.convert_to_alias(**parameters),
         paint=paint,
         image=image,
-        time_internal=dt_internal,
-        time=time.time() - t0,
+        timings=dict(progress.timings),
+        time_internal=progress.timings['grow'],
+        time=total_time,
     )
 
 
-def debug(*a, **k):
-    print(*a, **k, flush=True)
+def _print_progress(message):
+    print(message, file=sys.stderr, flush=True)
