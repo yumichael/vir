@@ -8,6 +8,7 @@ relevant system documentation; a plan should link to those documents when they e
 
 | Plan | Status | Outcome |
 | --- | --- | --- |
+| [Custom random-number generation](custom_random_number_generation.md) | Planned | Introduce a versioned, Numba-compatible keyed RNG service, migrate Rainbow Smoke, and provide Iris's RNG foundation. |
 | [Native color representations and conversions](native_color_representations_and_conversions.md) | Completed | Replace third-party runtime color conversion with tagged color arrays and native Numba kernels. |
 
 ## Convention
