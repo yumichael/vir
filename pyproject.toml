@@ -13,7 +13,6 @@ dependencies = [
     "pillow>=11.0",
     "imageio>=2.37",
     "matplotlib>=3.10",
-    "colour-science>=0.4.6",
     "cmasher>=1.9",
 ]
 

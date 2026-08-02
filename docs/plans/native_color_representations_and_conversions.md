@@ -1,6 +1,6 @@
 # Native color representations and conversions
 
-Status: In progress
+Status: Completed
 
 Created: 2026-08-01
 
@@ -34,7 +34,7 @@ color definitions and kernels.
 - [x] Establish correctness, edge-case, round-trip, dtype, and warmed-up performance coverage.
 - [x] Migrate Rainbow Smoke, color utilities, studio code, and remaining production consumers.
 - [x] Bind the Iris Color domain to the core representations and conversion kernels.
-- [ ] Remove duplicated conversion logic and third-party runtime conversion dependencies.
+- [x] Remove duplicated conversion logic and third-party runtime conversion dependencies.
 
 ## Completion criteria
 
