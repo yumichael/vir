@@ -2,8 +2,7 @@
 
 Generative art toolkit. Core library in `src/tori/`, working notebooks in `studio/play/`.
 
-- When changing AI-agent instructions in either `AGENTS.md` or `CLAUDE.md`, review and update the other file in the
-  same change so their shared guidance stays synchronized.
+- When changing AI-agent instructions in either `AGENTS.md` or `CLAUDE.md`, review and update the other file in the same change so their shared guidance stays synchronized.
 
 ## Tech stack
 
@@ -24,8 +23,7 @@ source .venv/bin/activate
 
 `.ipynb` files are gitignored. Only `.py` percent-format files are committed. Jupytext pairs them automatically. See README for editor-specific setup (VS Code or JupyterLab).
 
-After editing or formatting a Jupytext-paired `.py` file under `studio/`, run
-`uv run jupytext --sync <path.py>` as the final notebook step.
+After editing or formatting a Jupytext-paired `.py` file under `studio/`, run `uv run jupytext --sync <path.py>` as the final notebook step.
 
 ## Code style
 

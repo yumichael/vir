@@ -1304,7 +1304,7 @@ These support sampling only and default to entry level.
 All operate entrywise after layout-compatible operand joining. When either operand is vector, scalar operands broadcast and vector operands are represented in the active space. Value arithmetic follows the non-trapping real rules.
 
 | Symbol | Semantics                                       |
-| ------ | ----------------------------------------------- | ------------------------------------- |
+| ------ | ----------------------------------------------- |
 | `**`   | real floating exponentiation; right-associative |
 | `*`    | multiplication                                  |
 | `/`    | floating division                               |
@@ -1313,7 +1313,7 @@ All operate entrywise after layout-compatible operand joining. When either opera
 | `+`    | addition                                        |
 | `-`    | subtraction                                     |
 | `&`    | elementwise minimum; `nan` propagates           |
-| `      | `                                               | elementwise maximum; `nan` propagates |
+| `\|`   | elementwise maximum; `nan` propagates           |
 
 ### OK color space `ok<>`
 

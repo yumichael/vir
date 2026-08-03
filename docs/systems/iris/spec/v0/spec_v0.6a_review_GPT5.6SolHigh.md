@@ -1170,16 +1170,12 @@ Centralize non-trapping real floating-point semantics.
 
 The revised language cleanly separates four independent questions:
 
-1. **What structural units move together?**
-   Controlled by grouping and especially structural `[(…)]`.
+1. **What structural units move together?** Controlled by grouping and especially structural `[(…)]`.
 
-2. **At what level are values sampled or generated?**
-   Controlled by the sampling-level function option.
+2. **At what level are values sampled or generated?** Controlled by the sampling-level function option.
 
-3. **Within what units are aggregates or sequences independently performed?**
-   Controlled by the extent-level function option.
+3. **Within what units are aggregates or sequences independently performed?** Controlled by the extent-level function option.
 
-4. **In what vector space is an expression evaluated and ultimately returned?**
-   Controlled by closed wraps and the restricted chain of open output-tail wraps.
+4. **In what vector space is an expression evaluated and ultimately returned?** Controlled by closed wraps and the restricted chain of open output-tail wraps.
 
 This separation removes the destructive and ambiguous behavior previously hidden inside `[(…)]`, preserves useful equal-sized-atom branching, supports explicit representative collapse, and gives runtime-polymorphic vector-space behavior a clear surface syntax and compilation model.

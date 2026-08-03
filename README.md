@@ -22,9 +22,7 @@ source .venv/bin/activate
 
 When this repo is open as a VS Code workspace, VS Code handles this automatically — it activates `.venv` in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`) and uses `.venv/bin/python` as the interpreter (configured in `.vscode/settings.json`).
 
-VS Code is optional. Shared text conventions live in [`.editorconfig`](.editorconfig), which most editors support
-directly or through a plugin. Ruff remains the source of truth for Python formatting and linting; configure your editor
-to use Ruff, or run it through `uv` before committing.
+VS Code is optional. Shared text conventions live in [`.editorconfig`](.editorconfig), which most editors support directly or through a plugin. Ruff remains the source of truth for Python formatting and linting; configure your editor to use Ruff, or run it through `uv` before committing.
 
 - **git diff --cached --check** — rejects whitespace errors in staged changes.
 - **ruff format --check** / **ruff check** — rejects commits with unformatted or unlinted Python files outside `archives/`.

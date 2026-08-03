@@ -2,8 +2,7 @@
 
 Guidance for Codex and other coding agents working in this repository.
 
-- When changing AI-agent instructions in either `AGENTS.md` or `CLAUDE.md`, review and update the other file in the
-  same change so their shared guidance stays synchronized.
+- When changing AI-agent instructions in either `AGENTS.md` or `CLAUDE.md`, review and update the other file in the same change so their shared guidance stays synchronized.
 
 ## Project Overview
 
@@ -42,25 +41,17 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 ## Specifications And Design Documents
 
 - Keep each ordinary Markdown paragraph on one source line and rely on editor soft wrapping rather than arbitrary hard wrapping.
-- Use `snake_case` filenames for new active repository-authored Markdown. Keep conventional fixed names such as
-  `README.md`, `AGENTS.md`, and `CLAUDE.md`, and leave existing historical, vendored, or throwaway files unchanged
-  unless renaming them serves a purpose beyond stylistic consistency.
-- When multiple rules filter on the same coherent set of cases, define that concept once with a precise boundary and
-  refer to the concept by name. Avoid repeating purportedly exhaustive lists at each use because the copies can drift.
-- Use judgment when introducing such abstractions: name stable concepts that improve reasoning and maintenance, not
-  arbitrary or one-off collections that are clearer inline.
-- Describe the current design directly. When a superseded draft introduced a misconception that no longer appears in
-  the maintained text, remove the stale framing instead of preserving rebuttals, compatibility disclaimers, or
-  contrasts with that nonexistent version.
-- In Iris specifications and related design writing, refer to the postfix-negation symbol as `'`, not as a "prime";
-  use phrases such as "trailing `'`" or "a `'` chain" when prose needs a name.
+- Use `snake_case` filenames for new active repository-authored Markdown. Keep conventional fixed names such as `README.md`, `AGENTS.md`, and `CLAUDE.md`, and leave existing historical, vendored, or throwaway files unchanged unless renaming them serves a purpose beyond stylistic consistency.
+- When multiple rules filter on the same coherent set of cases, define that concept once with a precise boundary and refer to the concept by name. Avoid repeating purportedly exhaustive lists at each use because the copies can drift.
+- Use judgment when introducing such abstractions: name stable concepts that improve reasoning and maintenance, not arbitrary or one-off collections that are clearer inline.
+- Describe the current design directly. When a superseded draft introduced a misconception that no longer appears in the maintained text, remove the stale framing instead of preserving rebuttals, compatibility disclaimers, or contrasts with that nonexistent version.
+- In Iris specifications and related design writing, refer to the postfix-negation symbol as `'`, not as a "prime"; use phrases such as "trailing `'`" or "a `'` chain" when prose needs a name.
 
 ## Notebooks
 
 - `.ipynb` files are gitignored.
 - Commit only Jupytext paired `.py` percent-format files.
-- After editing or formatting a Jupytext-paired `.py` file under `studio/`, run
-  `uv run jupytext --sync <path.py>` as the final notebook step.
+- After editing or formatting a Jupytext-paired `.py` file under `studio/`, run `uv run jupytext --sync <path.py>` as the final notebook step.
 - Notebook-style files in `studio/` intentionally use patterns such as `from tori.studio import *`, cell-separated imports, and bare display expressions.
 
 ## Tests

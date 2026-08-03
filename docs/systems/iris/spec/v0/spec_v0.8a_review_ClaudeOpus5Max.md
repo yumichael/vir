@@ -67,7 +67,7 @@ Line 734 requires every current subject atom to be nonempty. Recontextualization
 
 > Vectors are stored internally as 3-tuples of floats. In all specified tests, however, the values per coordinate are integers in `[0, 9]` …
 
-Line 1582 specifies Digits "for exact integer coord values in `[0,9]` **and for `nan`**"; line 1586 says the fixture convention keeps every **non-`nan`** entry an exact integer; line 1588 defines `nan` propagation throughout and the `?` spelling. And every Digits *generator* test necessarily starts from the all-`nan` virtual input (line 992). Line 1604 reads as leftover text from before `nan` was admitted. Suggest "every non-`nan` coordinate is an integer in `[0, 9]`, so each such vector is unambiguously displayed as a 3-digit integer".
+Line 1582 specifies Digits "for exact integer coord values in `[0,9]` **and for `nan`**"; line 1586 says the fixture convention keeps every **non-`nan`** entry an exact integer; line 1588 defines `nan` propagation throughout and the `?` spelling. And every Digits _generator_ test necessarily starts from the all-`nan` virtual input (line 992). Line 1604 reads as leftover text from before `nan` was admitted. Suggest "every non-`nan` coordinate is an integer in `[0, 9]`, so each such vector is unambiguously displayed as a 3-digit integer".
 
 ### 8. Overview attaches operation registries to vector spaces (line 11)
 
@@ -83,7 +83,7 @@ Grammatically the registries hang off "each of which" — i.e. each vector space
 
 ### 10. Canonical printing of Digits compact entries is unspecified (lines 381 vs. 383/1588)
 
-Line 381 says standard structured-array output prints every float coordinate with `str(float_value)`. Line 383 introduces the compact `abc` form (`123`) as a Digits *input* affordance, and 1588 says compact entries "write each `nan` coordinate as `?`" — describing writing, not reading. Line 434 describes the canonical printer's marker behavior but says nothing about entry form.
+Line 381 says standard structured-array output prints every float coordinate with `str(float_value)`. Line 383 introduces the compact `abc` form (`123`) as a Digits _input_ affordance, and 1588 says compact entries "write each `nan` coordinate as `?`" — describing writing, not reading. Line 434 describes the canonical printer's marker behavior but says nothing about entry form.
 
 Taken literally, a Digits array prints as `<1.0 2.0 3.0>`, which would make the whole compact notation write-only and the fixtures unreadable. State whether the canonical printer uses the compact form when the environment supplies one (and what it does for a coordinate outside the compact form's range).
 
@@ -100,14 +100,14 @@ The permission is stated in prose at 167 ("in sequential application or chaining
 The table presents itself as the normative summary of division effects but omits:
 
 - **value literal** — division-preserving per line 669. Its omission is conspicuous given that line 319 lists "Scaling literal; coord extractor".
-- **postfix negation `'`** — division- and resolution-preserving per line 88; note the resolution table at 517 *does* list negation, so the two tables are asymmetric.
+- **postfix negation `'`** — division- and resolution-preserving per line 88; note the resolution table at 517 _does_ list negation, so the two tables are asymmetric.
 - **vector-space wrap entry/exit and coord-system mapping** — nothing anywhere states that these preserve division. Line 517 gives resolution; division is left to inference.
 
 ### 13. `signed-literal position` has no case for a non-integral integer literal (line 467)
 
 > An integer-literal primary producing the exact integer `n` gives `n` when `n >= 0` and `N+n` when `n < 0`. A fraction- or decimal-literal primary producing `q` uses the signed-ratio position for `(q, N)`.
 
-The classification is by *source form* (line 90), but the value comes from domain evaluation. Neither Color nor Digits can make an integer literal evaluate to a non-integer, but nothing in the core forbids a domain whose postfix-negation binding does. Add the fallback (presumably: fall through to the signed-ratio position, or reject).
+The classification is by _source form_ (line 90), but the value comes from domain evaluation. Neither Color nor Digits can make an integer literal evaluate to a non-integer, but nothing in the core forbids a domain whose postfix-negation binding does. Add the fallback (presumably: fall through to the signed-ratio position, or reject).
 
 ### 14. Blank slots in the third row (line 599)
 
@@ -125,7 +125,7 @@ Lines 280, 720, 869, 978, 1110, 1312 each re-spell the set, and 736 (item 5) has
 
 > … controlling proportional rotation amounts, piecewise markers, resequence point indices, and resequence slice endpoints …
 
-The policy in fact applies at exactly one place: step 2 of `offset(q, N)` (line 460). Every listed case reaches it through the count-relative offset (rotation 781, markers 803, point indices 829, slice endpoints 830), and the integer-literal cases that bypass it are already carved out at 467 and 781. The enumeration adds nothing and can drift as contracts are added. Replace with a reference to _Ratio-to-count conversion_, keeping the second sentence (what the policy does *not* govern) as-is, since that one is genuinely additional information.
+The policy in fact applies at exactly one place: step 2 of `offset(q, N)` (line 460). Every listed case reaches it through the count-relative offset (rotation 781, markers 803, point indices 829, slice endpoints 830), and the integer-literal cases that bypass it are already carved out at 467 and 781. The enumeration adds nothing and can drift as contracts are added. Replace with a reference to _Ratio-to-count conversion_, keeping the second sentence (what the policy does _not_ govern) as-is, since that one is genuinely additional information.
 
 ### 17. Reserved binary-operator symbols listed twice (lines 1119, 1299)
 
