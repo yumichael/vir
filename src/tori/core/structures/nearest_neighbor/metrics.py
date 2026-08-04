@@ -71,6 +71,13 @@ def axis_gap_measure(axis_diff, metric_code, p):
     return gap
 
 
+# Unmeasured optimization available to METRIC_LP callers of aabb_distance_measure. Box bounds are where most of a
+# query's pow calls go, since the AABB tree evaluates one bound per child on top of one point distance per visited
+# node. Because ``max_d e_d <= ||e||_p``, the pow-free L-infinity measure is a valid lower bound on the Lp one, and it
+# sits within a factor of ``dim ** (1 / p)`` of it, so it would reject most boxes before any pow runs and leave the
+# exact measure for the few survivors. It compares against a radius rather than a p-th power, which costs one root per
+# improvement to the best distance rather than one per node. That radius must be rounded up: underestimating it would
+# prune a subtree that could hold a tied point with a smaller label, whereas overestimating it only costs extra visits.
 @njit(inline='always')
 def aabb_distance_measure(reference_point, bounds, dim, metric_code, p):
     """Distance from ``reference_point`` to an axis-aligned bounding box, in the metric's measure space.
