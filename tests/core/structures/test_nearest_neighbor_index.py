@@ -8,7 +8,6 @@ PYTEST_DONT_REWRITE
 # numba's nopython backend can't compile. PYTEST_DONT_REWRITE leaves the
 # source untouched so compilation still actually exercises the asserts.
 
-import math
 import sys
 import time
 from functools import cache
@@ -21,7 +20,11 @@ from numba.experimental import jitclass
 from numpy.typing import NDArray
 
 from tori.core.base.misc import set_seed
-from tori.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
+from tori.core.structures.nearest_neighbor import (
+    get_kd_tree_with_labeled_points_aabb_pruning_jitclass,
+    get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
+    get_nearest_neighbor_index_jitclass,
+)
 
 # ==============================================================================
 # 1. Random Sampling Data Structure for Labels
@@ -130,18 +133,89 @@ def get_label_sampler_jitclass(label_type):
 
 
 # ==============================================================================
-# 2. Testing & Benchmarking Module
+# 2. Metrics Exercised By Every Nearest Query
+# ==============================================================================
+
+# Each nearest query is checked under all of these. The oracle mirrors the index's arithmetic exactly: it compares in
+# the same measure space (no roots) and accumulates coordinates in the same order, so measures agree bit for bit and
+# the tie sets the two derive are identical. Comparing rooted distances instead would risk two distinct measures
+# rounding to one distance, inflating the oracle's tie set and failing the smallest-label check spuriously.
+METRIC_L1 = 0
+METRIC_L2 = 1
+METRIC_LINF = 2
+METRIC_LP = 3
+
+# Lp is exercised at p = 1.0 and p = 2.0 as well, where it must agree with the specialized L1 and L2 paths.
+METRIC_CODES = np.array([METRIC_L1, METRIC_L2, METRIC_LINF, METRIC_LP, METRIC_LP, METRIC_LP, METRIC_LP], dtype=np.int64)
+METRIC_EXPONENTS = np.array([0.0, 0.0, 0.0, 1.0, 1.5, 2.0, 3.0], dtype=np.float64)
+
+
+@njit
+def metric_name(metric_code):
+    if metric_code == METRIC_L1:
+        return 'L1'
+    if metric_code == METRIC_L2:
+        return 'L2'
+    if metric_code == METRIC_LINF:
+        return 'Linf'
+    return 'Lp'
+
+
+@njit
+def query_nearest(nn_index, ref_point, metric_code, p):
+    """Run the index's query for the given metric."""
+    if metric_code == METRIC_L1:
+        return nn_index.nearest_l1(ref_point)
+    if metric_code == METRIC_L2:
+        return nn_index.nearest(ref_point)
+    if metric_code == METRIC_LINF:
+        return nn_index.nearest_linf(ref_point)
+    return nn_index.nearest_lp(ref_point, p)
+
+
+@njit
+def point_measure(point, ref_point, dim, metric_code, p):
+    """Distance between two points in the index's measure space for the given metric."""
+    if metric_code == METRIC_L1:
+        total = 0.0
+        for d in range(dim):
+            total += abs(point[d] - ref_point[d])
+        return total
+
+    if metric_code == METRIC_L2:
+        total = 0.0
+        for d in range(dim):
+            diff = point[d] - ref_point[d]
+            total += diff * diff
+        return total
+
+    if metric_code == METRIC_LINF:
+        largest = 0.0
+        for d in range(dim):
+            gap = abs(point[d] - ref_point[d])
+            if gap > largest:
+                largest = gap
+        return largest
+
+    total = 0.0
+    for d in range(dim):
+        total += abs(point[d] - ref_point[d]) ** p
+    return total
+
+
+# ==============================================================================
+# 3. Testing & Benchmarking Module
 # ==============================================================================
 
 
 @cache
-def get_nn_index_tests(count_type, coord_type, label_type, atol):
+def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
     """
     Factory that creates two specialized Numba-jitted functions:
     1. correctness_test(rng, n_ops, weights, target_size)
     2. benchmark_test(rng, n_ops, weights, target_size)
     """
-    NNIndexClass = get_nearest_neighbor_index_jitclass(
+    NNIndexClass = index_factory(
         count_type,
         coord_type,
         label_type,
@@ -200,37 +274,24 @@ def get_nn_index_tests(count_type, coord_type, label_type, atol):
         return weights_length - 1
 
     @njit
-    def oracle_closest_points(ref_point, oracle_points, label_sampler, labels_buffer):
-        """Find all points at minimum distance, using the same tolerance as the data structure."""
-        min_dist = np.inf
+    def oracle_closest_points(ref_point, oracle_points, label_sampler, labels_buffer, metric_code, p):
+        """Find all points at minimum distance under the given metric, using the same tolerance as the data
+        structure."""
+        min_measure = np.inf
 
         num_active = label_sampler.get_active_count()
         for i in range(num_active):
             l = label_sampler.get_active_label_at_index(i)
-            p = oracle_points[l]
-
-            dist_sq = 0.0
-            for d in range(DIM):
-                diff = p[d] - ref_point[d]
-                dist_sq += diff * diff
-            dist = math.sqrt(dist_sq)
-            min_dist = min(min_dist, dist)
+            min_measure = min(min_measure, point_measure(oracle_points[l], ref_point, DIM, metric_code, p))
 
         buffer_count = 0
         for i in range(num_active):
             l = label_sampler.get_active_label_at_index(i)
-            p = oracle_points[l]
 
-            dist_sq = 0.0
-            for d in range(DIM):
-                diff = p[d] - ref_point[d]
-                dist_sq += diff * diff
-            dist = math.sqrt(dist_sq)
-
-            if dist <= min_dist + atol:
+            if point_measure(oracle_points[l], ref_point, DIM, metric_code, p) <= min_measure + atol:
                 labels_buffer[buffer_count] = l
                 buffer_count += 1
-        return buffer_count, min_dist
+        return buffer_count, min_measure
 
     @njit
     def correctness_test(rng, n_ops: int, weights: NDArray, target_size: int, record: NDArray) -> tuple[bool, str]:
@@ -268,53 +329,58 @@ def get_nn_index_tests(count_type, coord_type, label_type, atol):
 
             elif op == OP_QUERY_NEAREST:
                 ref_point = make_random_point(rng)
-                o_count, o_min_dist = oracle_closest_points(
-                    ref_point, oracle_points, label_sampler, oracle_labels_buffer
-                )
 
-                res_point, res_label = nn_index.nearest(ref_point)
+                # One reference point, checked under every metric.
+                for m in range(len(METRIC_CODES)):
+                    metric_code = METRIC_CODES[m]
+                    p = METRIC_EXPONENTS[m]
+                    name = metric_name(metric_code)
 
-                # Check distance is correct
-                dist_sq = 0.0
-                for d in range(DIM):
-                    diff = res_point[d] - ref_point[d]
-                    dist_sq += diff * diff
-                dist = math.sqrt(dist_sq)
-
-                if not dist <= o_min_dist + atol:
-                    return (
-                        False,
-                        f"QUERY_NEAREST distance mismatch at op {op_num}: nn_index={dist}, oracle={o_min_dist}",
+                    o_count, o_min_measure = oracle_closest_points(
+                        ref_point, oracle_points, label_sampler, oracle_labels_buffer, metric_code, p
                     )
 
-                # Check that returned label is among the tied labels
-                found = False
-                for i in range(o_count):
-                    if oracle_labels_buffer[i] == res_label:
-                        found = True
-                        break
-                if not found:
-                    return (
-                        False,
-                        f"QUERY_NEAREST label {res_label} not among oracle closest labels at op {op_num}",
-                    )
+                    res_point, res_label = query_nearest(nn_index, ref_point, metric_code, p)
 
-                # Check tie-breaking: returned label should be the minimum among all tied labels
-                if o_count > 1:
-                    min_label = oracle_labels_buffer[0]
-                    for i in range(1, o_count):
-                        if oracle_labels_buffer[i] < min_label:
-                            min_label = oracle_labels_buffer[i]
-                    if res_label != min_label:
+                    # Check distance is correct
+                    measure = point_measure(res_point, ref_point, DIM, metric_code, p)
+
+                    if not measure <= o_min_measure + atol:
                         return (
                             False,
-                            f"QUERY_NEAREST tie-breaking failed at op {op_num}: expected min label {min_label}, got {res_label}",
+                            f"QUERY_NEAREST {name} (metric {m}) distance mismatch at op {op_num}: nn_index={measure}, oracle={o_min_measure}",
                         )
+
+                    # Check that returned label is among the tied labels
+                    found = False
+                    for i in range(o_count):
+                        if oracle_labels_buffer[i] == res_label:
+                            found = True
+                            break
+                    if not found:
+                        return (
+                            False,
+                            f"QUERY_NEAREST {name} (metric {m}) label {res_label} not among oracle closest labels at op {op_num}",
+                        )
+
+                    # Check tie-breaking: returned label should be the minimum among all tied labels
+                    if o_count > 1:
+                        min_label = oracle_labels_buffer[0]
+                        for i in range(1, o_count):
+                            if oracle_labels_buffer[i] < min_label:
+                                min_label = oracle_labels_buffer[i]
+                        if res_label != min_label:
+                            return (
+                                False,
+                                f"QUERY_NEAREST {name} (metric {m}) tie-breaking failed at op {op_num}: expected min label {min_label}, got {res_label}",
+                            )
 
             elif op == OP_QUERY_ALL:
                 assert False, 'Not supported anymore'
                 ref_point = make_random_point(rng)
-                o_count, _ = oracle_closest_points(ref_point, oracle_points, label_sampler, oracle_labels_buffer)
+                o_count, _ = oracle_closest_points(
+                    ref_point, oracle_points, label_sampler, oracle_labels_buffer, METRIC_L2, 0.0
+                )
                 m_count = nn_index.nearest_ties_labels_assign(ref_point, nn_index_labels_buffer)
 
                 if m_count != o_count:
@@ -410,10 +476,10 @@ def get_nn_index_tests(count_type, coord_type, label_type, atol):
     return correctness_test, benchmark_test
 
 
-def check_tie_breaking_ordering(count_type, coord_type, label_type, atol):
-    """Specific test to verify that nearest() returns the smallest label in case of ties."""
+def check_tie_breaking_ordering(index_factory, count_type, coord_type, label_type, atol):
+    """Specific test to verify that every nearest query returns the smallest label in case of ties."""
 
-    NNIndexClass = get_nearest_neighbor_index_jitclass(
+    NNIndexClass = index_factory(
         count_type,
         coord_type,
         label_type,
@@ -429,12 +495,14 @@ def check_tie_breaking_ordering(count_type, coord_type, label_type, atol):
     nn_index[1] = np.array([0.5, 0.5], dtype=coord_type)
     nn_index[3] = np.array([0.5, 0.5], dtype=coord_type)
 
-    # Query from the same location - should return label 1 (smallest)
+    # Query from the same location - should return label 1 (smallest) under every metric
     ref_point = np.array([0.5, 0.5], dtype=coord_type)
-    _, result_label = nn_index.nearest(ref_point)
+    for m in range(len(METRIC_CODES)):
+        metric_code = METRIC_CODES[m]
+        _, result_label = query_nearest(nn_index, ref_point, metric_code, METRIC_EXPONENTS[m])
 
-    if result_label != 1:
-        return False, f"Expected label 1 (smallest), got {result_label}"
+        if result_label != 1:
+            return False, f"Expected label 1 (smallest) under metric {m}, got {result_label}"
 
     # Add a point slightly closer
     nn_index[10] = np.array([0.500001, 0.5], dtype=coord_type)
@@ -445,12 +513,15 @@ def check_tie_breaking_ordering(count_type, coord_type, label_type, atol):
     # Let's add a clearly different point
     nn_index[20] = np.array([0.6, 0.6], dtype=coord_type)
 
-    # Query from near the first cluster - should still return label 1
+    # Query from near the first cluster - should still return label 1. The cluster is nearer than label 10 by two
+    # orders of magnitude, so this holds under every metric.
     ref_point2 = np.array([0.50000001, 0.50000001], dtype=coord_type)
-    _, result_label2 = nn_index.nearest(ref_point2)
+    for m in range(len(METRIC_CODES)):
+        metric_code = METRIC_CODES[m]
+        _, result_label2 = query_nearest(nn_index, ref_point2, metric_code, METRIC_EXPONENTS[m])
 
-    if result_label2 != 1:
-        return False, f"Expected label 1 from near cluster, got {result_label2}"
+        if result_label2 != 1:
+            return False, f"Expected label 1 from near cluster under metric {m}, got {result_label2}"
 
     return True, "Tie-breaking test passed"
 
@@ -464,19 +535,34 @@ NN_ATOL = 0.0
 W_CORRECTNESS = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
 W_BENCHMARK = np.array([0.25, 0.25, 0.25, 0.0, 0.25, 0.0], dtype=np.float64)
 
+# Every test below runs against both kd-tree implementations, not just the one the subpackage exports by default.
+NN_INDEX_FACTORIES = (
+    get_kd_tree_with_labeled_points_aabb_pruning_jitclass,
+    get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
+)
+NN_INDEX_IDS = ('aabb', 'hyperplane')
+parametrize_index = pytest.mark.parametrize('index_factory', NN_INDEX_FACTORIES, ids=NN_INDEX_IDS)
+
 
 def _make_rng():
     set_seed(0)
     return np.random.default_rng(0)
 
 
-def test_tie_breaking_ordering():
-    ok, message = check_tie_breaking_ordering(*NN_TYPES, NN_ATOL)
+def test_default_index_is_covered():
+    """Guard against the exported default drifting to an implementation these tests never exercise."""
+    assert get_nearest_neighbor_index_jitclass in NN_INDEX_FACTORIES
+
+
+@parametrize_index
+def test_tie_breaking_ordering(index_factory):
+    ok, message = check_tie_breaking_ordering(index_factory, *NN_TYPES, NN_ATOL)
     assert ok, message
 
 
-def test_correctness():
-    correctness_func, _ = get_nn_index_tests(*NN_TYPES, NN_ATOL)
+@parametrize_index
+def test_correctness(index_factory):
+    correctness_func, _ = get_nn_index_tests(index_factory, *NN_TYPES, NN_ATOL)
     rng = _make_rng()
     record = np.zeros(len(W_CORRECTNESS), dtype=np.int64)
     n_ops = 500
@@ -486,8 +572,9 @@ def test_correctness():
 
 
 @pytest.mark.large
-def test_correctness_large():
-    correctness_func, _ = get_nn_index_tests(*NN_TYPES, NN_ATOL)
+@parametrize_index
+def test_correctness_large(index_factory):
+    correctness_func, _ = get_nn_index_tests(index_factory, *NN_TYPES, NN_ATOL)
     rng = _make_rng()
     record = np.zeros(len(W_CORRECTNESS), dtype=np.int64)
     n_ops = 10_000
@@ -497,8 +584,8 @@ def test_correctness_large():
 
 
 @pytest.mark.large
-def run_benchmark():  # Not really a test
-    _, benchmark_func = get_nn_index_tests(*NN_TYPES, NN_ATOL)
+def run_benchmark(index_factory=get_nearest_neighbor_index_jitclass):  # Not really a test
+    _, benchmark_func = get_nn_index_tests(index_factory, *NN_TYPES, NN_ATOL)
     rng = _make_rng()
     record = np.zeros(len(W_BENCHMARK), dtype=np.int64)
     n_ops = 2**22
@@ -510,50 +597,54 @@ if __name__ == "__main__":
     count_type, coord_type, label_type = np.int64, np.float64, np.int64
     atol = 0.0
 
-    set_seed(0)
-    rng = np.random.default_rng(0)
-
-    correctness_func, benchmark_func = get_nn_index_tests(count_type, coord_type, label_type, atol)
-
-    # Weights: [InsertNew, UpdateExist, QueryNearest, QueryAll, DelExist, DelMissing]
-    print("Running Correctness Test...")
-    w_correctness = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
-    record = np.zeros(len(w_correctness), dtype=np.int64)
-    t0 = time.time()
-    correctness_func(rng, 100, w_correctness, 50, record)  # Warmup
-    print(f"Compilation finished in {time.time() - t0:.4f}s")
-
-    n_ops = 10_000
-    record = np.zeros(len(w_correctness), dtype=np.int64)
-    ok, message = correctness_func(rng, n_ops, w_correctness, 500, record)
-    print("Operation counts:", record)
-    if ok:
-        assert sum(record) == n_ops
-        print(f"✅ Correctness Test PASSED: {message}")
-    else:
-        print(f"❌ Correctness Test FAILED: {message}")
-        exit(1)
-
-    # Test tie-breaking specifically
-    print("\nRunning Tie-Breaking Test...")
-    ok, message = check_tie_breaking_ordering(count_type, coord_type, label_type, atol)
-    if ok:
-        print(f"✅ Tie-Breaking Test PASSED: {message}")
-    else:
-        print(f"❌ Tie-Breaking Test FAILED: {message}")
-        exit(1)
-
     do_benchmark_test = sys.argv[-1] == '--benchmark'
-    if do_benchmark_test:
-        print("\nRunning Benchmark Test...")
-        w_benchmark = np.array([0.25, 0.25, 0.25, 0.0, 0.25, 0.0], dtype=np.float64)
-        record = np.zeros(len(w_correctness), dtype=np.int64)
-        benchmark_func(rng, 100, w_benchmark, 50, record)  # Warmup
 
-        n_ops = 2**22
-        t0 = time.time()
+    for index_name, index_factory in zip(NN_INDEX_IDS, NN_INDEX_FACTORIES, strict=True):
+        print(f"\n===== {index_name} =====")
+
+        set_seed(0)
+        rng = np.random.default_rng(0)
+
+        correctness_func, benchmark_func = get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol)
+
+        # Weights: [InsertNew, UpdateExist, QueryNearest, QueryAll, DelExist, DelMissing]
+        print("Running Correctness Test...")
+        w_correctness = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
         record = np.zeros(len(w_correctness), dtype=np.int64)
-        benchmark_func(rng, n_ops, w_benchmark, 4096 * 4, record)
+        t0 = time.time()
+        correctness_func(rng, 100, w_correctness, 50, record)  # Warmup
+        print(f"Compilation finished in {time.time() - t0:.4f}s")
+
+        n_ops = 10_000
+        record = np.zeros(len(w_correctness), dtype=np.int64)
+        ok, message = correctness_func(rng, n_ops, w_correctness, 500, record)
         print("Operation counts:", record)
-        assert sum(record) == n_ops
-        print(f"Benchmark finished in {time.time() - t0:.4f}s")
+        if ok:
+            assert sum(record) == n_ops
+            print(f"✅ Correctness Test PASSED: {message}")
+        else:
+            print(f"❌ Correctness Test FAILED: {message}")
+            exit(1)
+
+        # Test tie-breaking specifically
+        print("\nRunning Tie-Breaking Test...")
+        ok, message = check_tie_breaking_ordering(index_factory, count_type, coord_type, label_type, atol)
+        if ok:
+            print(f"✅ Tie-Breaking Test PASSED: {message}")
+        else:
+            print(f"❌ Tie-Breaking Test FAILED: {message}")
+            exit(1)
+
+        if do_benchmark_test:
+            print("\nRunning Benchmark Test...")
+            w_benchmark = np.array([0.25, 0.25, 0.25, 0.0, 0.25, 0.0], dtype=np.float64)
+            record = np.zeros(len(w_correctness), dtype=np.int64)
+            benchmark_func(rng, 100, w_benchmark, 50, record)  # Warmup
+
+            n_ops = 2**22
+            t0 = time.time()
+            record = np.zeros(len(w_correctness), dtype=np.int64)
+            benchmark_func(rng, n_ops, w_benchmark, 4096 * 4, record)
+            print("Operation counts:", record)
+            assert sum(record) == n_ops
+            print(f"Benchmark finished in {time.time() - t0:.4f}s")

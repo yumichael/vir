@@ -8,6 +8,14 @@ from numba import njit
 from numba.experimental import jitclass
 from numpy.typing import NDArray
 
+from tori.core.structures.nearest_neighbor.metrics import (
+    METRIC_L1,
+    METRIC_LINF,
+    METRIC_LP,
+    axis_gap_measure,
+    point_distance_measure,
+)
+
 
 @njit
 def _build_tree_recursive_njit(points, tree_data, indices, depth, dim, count_type, coordinate_type):
@@ -118,7 +126,6 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
             self.dim = dimension_count
             self.max_label_size = max_label_size
             self.atol = DEFAULT_ABSOLUTE_TOLERANCE
-            self.rtol = 0.0
 
             self._max_query_depth = max_size
 
@@ -297,6 +304,84 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
 
             return self.points[best_idx], self.tree_labels[best_idx]
 
+        def _nearest_metric(
+            self, reference_point: Sequence[coordinate_type], metric_code: int, p: float
+        ) -> tuple[NDArray[coordinate_type], label_type]:
+            '''Shared traversal behind the non-Euclidean queries, comparing distances in the measure space of
+            metric_code (see tori.core.structures.nearest_neighbor.metrics).
+
+            The bound is the gap to the splitting plane along one axis. That is exact for every Lp and costs a single
+            op to evaluate, but it is loose, and how loose depends on the metric: it never grows with dimension while
+            an L1 radius does, so L1 barely prunes at all here. Measured over 50k points in 8 dimensions, this visits
+            23x the nodes the AABB tree visits for L1, against 5x to 8x for the other metrics.'''
+            if self.root == -1 or self.num_active == 0:
+                raise ValueError("Tree is empty.")
+
+            stack = self._query_stack
+            stack[0] = self.root
+            stack_top = 1
+
+            min_measure = np.inf
+            best_idx = -1
+            best_label = LARGEST_POSSIBLE_LABEL
+
+            while stack_top > 0:
+                stack_top -= 1
+                curr = stack[stack_top]
+
+                if self.tree_data[curr, IDX_VALID] == 1:
+                    measure = point_distance_measure(self.points, curr, reference_point, self.dim, metric_code, p)
+                    curr_label = self.tree_labels[curr]
+                    if measure < min_measure:
+                        # Clear winner
+                        min_measure = measure
+                        best_idx = curr
+                        best_label = curr_label
+                    elif measure == min_measure:
+                        # Tie-break zone
+                        if curr_label < best_label:
+                            best_idx = curr
+                            best_label = curr_label
+
+                axis = self.tree_data[curr, IDX_AXIS]
+                diff = reference_point[axis] - self.points[curr, axis]
+                near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
+                far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
+
+                # Use <= so that a subtree exactly at the current best radius is still searched: it may hold a tied
+                # point with a smaller label.
+                if far_child != -1 and axis_gap_measure(diff, metric_code, p) <= min_measure:
+                    stack[stack_top] = far_child
+                    stack_top += 1
+                if near_child != -1:
+                    stack[stack_top] = near_child
+                    stack_top += 1
+
+            return self.points[best_idx], self.tree_labels[best_idx]
+
+        def nearest_l1(self, reference_point: Sequence[coordinate_type]) -> tuple[NDArray[coordinate_type], label_type]:
+            '''Return the nearest point and its label under the L1 (Manhattan) distance.
+            In case of ties, return the point with the smallest label.'''
+            return self._nearest_metric(reference_point, METRIC_L1, 0.0)
+
+        def nearest_linf(
+            self, reference_point: Sequence[coordinate_type]
+        ) -> tuple[NDArray[coordinate_type], label_type]:
+            '''Return the nearest point and its label under the L-infinity (Chebyshev) distance.
+            In case of ties, return the point with the smallest label.'''
+            return self._nearest_metric(reference_point, METRIC_LINF, 0.0)
+
+        def nearest_lp(
+            self, reference_point: Sequence[coordinate_type], p: float
+        ) -> tuple[NDArray[coordinate_type], label_type]:
+            '''Return the nearest point and its label under the Lp distance, for any p >= 1.
+            In case of ties, return the point with the smallest label.
+
+            Costs a pow per coordinate, so prefer nearest, nearest_l1 or nearest_linf where they apply. Very large p
+            overflows the p-th powers; use nearest_linf for that limit.'''
+            assert p >= 1.0, 'Lp queries require p >= 1.'
+            return self._nearest_metric(reference_point, METRIC_LP, p)
+
         def nearest_with_tolerance(
             self, reference_point: Sequence[coordinate_type]
         ) -> tuple[NDArray[coordinate_type], label_type]:
@@ -381,7 +466,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     dist_sq += diff * diff
 
                 if self.tree_data[curr, IDX_VALID] == 1:
-                    is_close = np.isclose(dist_sq, min_dist_sq, rtol=self.rtol, atol=self.atol)
+                    is_close = np.isclose(dist_sq, min_dist_sq, rtol=0.0, atol=self.atol)
                     if dist_sq < min_dist_sq and not is_close:
                         min_dist_sq = dist_sq
                         buffer_count = 0
@@ -400,7 +485,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
 
                 if far_child != -1 and (
-                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=self.rtol, atol=self.atol)
+                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol)
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
@@ -446,7 +531,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     dist_sq += diff * diff
 
                 if self.tree_data[curr, IDX_VALID] == 1 and (
-                    dist_sq < min_dist_sq and not np.isclose(dist_sq, min_dist_sq, rtol=self.rtol, atol=self.atol)
+                    dist_sq < min_dist_sq and not np.isclose(dist_sq, min_dist_sq, rtol=0.0, atol=self.atol)
                 ):
                     min_dist_sq = dist_sq
 
@@ -462,8 +547,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
 
                 # Strict pruning in phase 1
                 if far_child != -1 and (
-                    diff * diff < min_dist_sq
-                    and not np.isclose(diff * diff, min_dist_sq, rtol=self.rtol, atol=self.atol)
+                    diff * diff < min_dist_sq and not np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol)
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
@@ -490,9 +574,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     diff = self.points[curr, d] - reference_point[d]
                     dist_sq += diff * diff
 
-                if self.tree_data[curr, IDX_VALID] == 1 and np.isclose(
-                    dist_sq, min_dist_sq, rtol=self.rtol, atol=self.atol
-                ):
+                if self.tree_data[curr, IDX_VALID] == 1 and np.isclose(dist_sq, min_dist_sq, rtol=0.0, atol=self.atol):
                     if buffer_count < max_buffer_len:
                         labels_buffer[buffer_count] = self.tree_labels[curr]
                         buffer_count += 1
@@ -511,7 +593,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
 
                 # Tie-safe pruning in phase 2
                 if far_child != -1 and (
-                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=self.rtol, atol=self.atol)
+                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol)
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
