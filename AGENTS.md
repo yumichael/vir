@@ -37,10 +37,6 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 ## Code Style
 
 - Ruff is the source of truth for Python formatting and linting, and both are enforced by the pre-commit hook and by CI.
-  - The formatter uses a 120-character line length, but lint rule `E501` is ignored, so long lines are not flagged.
-  - The formatter preserves quote style; do not churn quotes unnecessarily.
-  - Naming rules (`N`) are disabled: short math-style variable names such as `x`, `y`, `n`, and `dx` are intentional.
-  - Docstring rules (`D`) are disabled: docstrings are not required unless they clarify non-obvious behavior.
 - `archives/` is legacy/reference code and is excluded from linting and formatting; avoid cleanup there unless explicitly requested.
 - `_vendor/` is excluded from Ruff; avoid editing vendored code unless the task specifically requires it.
 - Prettier is the source of truth for active Markdown and is enforced by the pre-commit hook, not by CI; fix with `npm run format:markdown`.
