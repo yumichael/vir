@@ -4,15 +4,23 @@ Generative art toolkit — a monorepo for `rainbow_smoke`, `grid_trees`, and rel
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are optional unless you commit non-ignored Markdown.
 
 ```sh
 sh setup-dev.sh
 ```
 
-This installs dependencies and points git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/) (run once after cloning — not needed on subsequent terminal sessions). `uv` is the only global requirement; `ruff` runs through it.
+This installs the Python development dependencies and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/) (run once after cloning — not needed on subsequent terminal sessions). Developers who never commit non-ignored Markdown do not need Node.js.
 
-The hook uses `uv run` internally, so it works regardless of whether the venv is activated when you commit. It runs `git diff --cached --check`, then checks staged Python content directly (via `git show`) without touching your working tree, so unstaged edits are never stashed.
+Before editing non-ignored Markdown for the first time, install [Node.js with npm](https://nodejs.org/) and run:
+
+```sh
+sh scripts/setup-markdown.sh
+```
+
+This installs the exact Prettier version recorded by the repository and records the Node executable and Prettier installation in local Git configuration. Set the optional `TORI_NPM_PREFIX` environment variable to a dedicated absolute directory before running it to keep the installed packages outside the repository; setup creates an ignored `node_modules` symbolic link so the VS Code extension still discovers the pinned version. The hook then works from Git clients such as VS Code even when they do not inherit the repository's shell environment.
+
+The hook always runs `git diff --cached --check`, checks staged Python through Ruff, and invokes Prettier only when staged Markdown is not excluded by `.prettierignore` or `.gitignore`. Both formatters receive staged content directly via `git show`, so unstaged edits are never stashed or modified.
 
 The `.venv` environment must be active in any terminal session working with this repo (running scripts, tests, or CLI tools) for things to work correctly:
 
@@ -22,10 +30,18 @@ source .venv/bin/activate
 
 When this repo is open as a VS Code workspace, VS Code handles this automatically — it activates `.venv` in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`) and uses `.venv/bin/python` as the interpreter (configured in `.vscode/settings.json`).
 
-VS Code is optional. Shared text conventions live in [`.editorconfig`](.editorconfig), which most editors support directly or through a plugin. Ruff remains the source of truth for Python formatting and linting; configure your editor to use Ruff, or run it through `uv` before committing.
+VS Code is optional. Ruff is the source of truth for Python formatting and linting. Prettier is the source of truth for active Markdown, using [`.prettierrc.mjs`](.prettierrc.mjs) and [`.prettierignore`](.prettierignore). The recommended VS Code extension is the workspace default for Markdown and discovers the exact version pinned in `package-lock.json` after the optional Markdown setup. Its bundled fallback may differ from that version and is not authoritative.
 
 - **git diff --cached --check** — rejects whitespace errors in staged changes.
 - **ruff format --check** / **ruff check** — rejects commits with unformatted or unlinted Python files outside `archives/`.
+- **prettier --check** — rejects commits with staged Markdown that does not follow the repository configuration, excluding paths ignored by Prettier such as `archives/`, `_vendor/`, and `throwaway/`.
+
+Format or check active Markdown from the command line with:
+
+```sh
+npm run format:markdown
+npm run check:markdown
+```
 
 ## Notebooks
 

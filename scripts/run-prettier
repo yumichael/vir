@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+set -e
+
+tori_node=${TORI_NODE:-}
+if [ -z "$tori_node" ]; then
+  tori_node=$(git config --local --get tori.nodeExecutable 2>/dev/null || true)
+fi
+if [ -z "$tori_node" ]; then
+  tori_node=$(command -v node 2>/dev/null || true)
+elif [[ "$tori_node" != */* ]]; then
+  tori_node=$(command -v "$tori_node" 2>/dev/null || true)
+fi
+
+if [ -z "$tori_node" ] || [ ! -x "$tori_node" ]; then
+  echo "Error: the configured Node.js executable is unavailable." >&2
+  echo "Run 'sh scripts/setup-markdown.sh' after installing Node.js and npm." >&2
+  exit 1
+fi
+
+tori_node_modules=${TORI_NODE_MODULES:-}
+if [ -z "$tori_node_modules" ] && [ -n "${TORI_NPM_PREFIX:-}" ]; then
+  tori_node_modules="$TORI_NPM_PREFIX/node_modules"
+fi
+if [ -z "$tori_node_modules" ]; then
+  tori_node_modules=$(git config --local --get tori.nodeModules 2>/dev/null || true)
+fi
+if [ -z "$tori_node_modules" ]; then
+  tori_repo_root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  tori_node_modules="$tori_repo_root/node_modules"
+fi
+
+tori_prettier="$tori_node_modules/prettier/bin/prettier.cjs"
+if [ ! -f "$tori_prettier" ]; then
+  echo "Error: the configured Prettier installation is unavailable." >&2
+  echo "Run 'sh scripts/setup-markdown.sh' to install the optional Markdown tooling." >&2
+  exit 1
+fi
+
+exec "$tori_node" "$tori_prettier" "$@"

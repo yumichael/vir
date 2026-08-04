@@ -1,0 +1,11 @@
+{
+  "name": "tori",
+  "private": true,
+  "scripts": {
+    "check:markdown": "bash scripts/run-prettier --check \"**/*.md\"",
+    "format:markdown": "bash scripts/run-prettier --write \"**/*.md\""
+  },
+  "devDependencies": {
+    "prettier": "3.7.4"
+  }
+}

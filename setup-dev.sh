@@ -4,6 +4,9 @@
 
 set -e
 
+tori_repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$tori_repo_root"
+
 # Unset VIRTUAL_ENV so uv doesn't warn about a stale activated environment
 # from a different project leaking in via the shell.
 unset VIRTUAL_ENV
@@ -22,5 +25,7 @@ echo "Configuring git hooks path..."
 # on `git pull` without anyone needing to re-run this script.
 git config core.hooksPath scripts/hooks
 chmod +x scripts/hooks/pre-commit
+chmod +x scripts/run-prettier
 
 echo "Done. Git hooks installed."
+echo "Markdown tooling is optional; run 'sh scripts/setup-markdown.sh' before editing non-ignored Markdown."
