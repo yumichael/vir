@@ -39,7 +39,7 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 - Ruff is the source of truth for Python formatting and linting, and both are enforced by the pre-commit hook and by CI.
 - `archives/` is legacy/reference code and is excluded from linting and formatting; avoid cleanup there unless explicitly requested.
 - `_vendor/` is excluded from Ruff; avoid editing vendored code unless the task specifically requires it.
-- Prettier is the source of truth for active Markdown and is enforced by the pre-commit hook, not by CI; fix with `npm run format:markdown`.
+- Prettier is the source of truth for active Markdown, and it is enforced by the pre-commit hook and by CI; fix with `npm run format:markdown`.
 
 ## Specifications And Design Documents
 

@@ -43,6 +43,8 @@ npm run format:markdown
 npm run check:markdown
 ```
 
+CI runs `npm run check:markdown` on every push and pull request, so unformatted active Markdown fails the build even when the hook was skipped or the optional Markdown tooling was never installed locally.
+
 ## Notebooks
 
 `.ipynb` files are gitignored. The `.py` percent-format file is the source of truth and the only thing committed. Jupytext pairs them — edits to either file sync to the other automatically.

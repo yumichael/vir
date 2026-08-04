@@ -18,6 +18,21 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run ruff check
 
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # `npm ci` installs the Prettier version pinned in package-lock.json into
+      # the repo-root node_modules, which is where scripts/run-prettier looks
+      # when no local git config records an external installation.
+      - run: npm ci
+      - run: npm run check:markdown
+
   test:
     runs-on: ubuntu-latest
     steps:
