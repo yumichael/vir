@@ -36,15 +36,16 @@ folder_name = '2026-08-01 native color (breaking change)'
 # ---
 # original    3m 5.3s | 3m 30.0s | 3m 35.9s || 2m 58.7s | 2m 49.3s | 2m 48.8s
 # quickselect 3m 15.?s | 2m 51.9s | 3m 17.8s || 3m 0.0s | 3m 16.7s | 3m 13.8s | 2m 36.9s | 2m 38.6s | 2m 35.3s | 2m 34.1s
-canvas_side = 512
+canvas_side = 4096
 canvas_shape = (canvas_side, canvas_side)
 play = rainbow_smoke(
     canvas_shape=canvas_shape,
     algorithm='minimum_neighbor_ordered_colors',
     # color_generator='<0',
-    color_permuter='_h~',
+    color_permuter='_`T~',
     # hue_offset=2 / 3,
     colorspace='rgb',
+    color_distance_metric=1.0,
     connectivity='eight',
     frontier_choice_power=np.inf,
     start='b_~trbl',

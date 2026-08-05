@@ -84,6 +84,15 @@ rainbow_smoke_specs = ParamAliasHelper(
             values=AliasedValues((0.0, 0)),
             default=inf,
         ),
+        # The metric measuring color distance when the growth loop looks up the nearest boundary color. A number
+        # selects the Lp metric with that exponent; metrics outside the Lp family would be named by string.
+        color_distance_metric=dict(
+            alias='cdm',
+            type=int | float,
+            allow=lambda cdm: cdm >= 1.0,
+            values=AliasedValues((1.0, 1), (2.0, 2), (3.0, 3), (4.0, 4), (5.0, 5), (6.0, 6), (7.0, 7), (8.0, 8)),
+            default=2.0,
+        ),
         color_permuter=dict(alias=('o', 'co', 'color_order'), type=str | None, default=None),
         colorspace=dict(
             alias=('q', 'cs'),
@@ -132,6 +141,7 @@ def rainbow_smoke(
     connectivity,
     color_generator,
     frontier_choice_power,
+    color_distance_metric,
     color_permuter,
     colorspace,
     hue_offset,
@@ -148,6 +158,10 @@ def rainbow_smoke(
 
         if isinstance(hue_offset, int):
             hue_offset = hue_offset / 360.0
+
+        # An Lp exponent is accepted as an int for convenience, but the metric is defined over real exponents.
+        if isinstance(color_distance_metric, int):
+            color_distance_metric = float(color_distance_metric)
 
     with progress.phase('initialize_random'):
         set_seed(seed)
@@ -244,6 +258,7 @@ def rainbow_smoke(
             color_channel_type=float_type,
             algorithm_name=algorithm,
             frontier_choice_power=frontier_choice_power,
+            color_distance_metric=color_distance_metric,
         )
 
     with progress.phase('grow'):

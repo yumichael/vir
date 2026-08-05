@@ -3,8 +3,10 @@ import pytest
 
 from tori.core.color import translations as color_translations_module
 from tori.core.color.color_utilities import format_image_255, get_all_rgb_colors
+from tori.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
 from tori.systems.iris import ColorVectorSpace, Policy, VectorArray
 from tori.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_play
+from tori.systems.rainbow_smoke.rainbow_smoke import get_nearest_color_query
 
 
 def _rainbow_smoke_kwargs():
@@ -129,6 +131,68 @@ def test_iris_generator_uses_requested_settings_and_preserves_generated_order(mo
     assert generate_call == {"length": 8, "rng_key": 0}
     np.testing.assert_array_equal(_colors_in_paint_order(result), format_image_255(values))
     assert result["params_aliased"]["c"] == "s<J"
+
+
+# Three colors placed so that each of L1, L2 and Linf picks a different one from the origin, which pins down which
+# index query every metric routes to. Distances from the origin:
+#   L1:   red 3.0    green 4.0    blue 3.6      -> red
+#   L2^2: red 9.0    green 8.0    blue 7.2      -> blue
+#   Linf: red 3.0    green 2.0    blue 2.4      -> green
+METRIC_PROBE_COLORS = np.array([[3.0, 0.0, 0.0], [2.0, 2.0, 0.0], [2.4, 1.2, 0.0]])
+RED, GREEN, BLUE = 0, 1, 2
+
+
+@pytest.mark.parametrize(
+    ("color_distance_metric", "expected_label"),
+    [(1.0, RED), (1.5, BLUE), (2.0, BLUE), (3.0, BLUE), (np.inf, GREEN)],
+)
+def test_color_distance_metric_selects_matching_index_query(color_distance_metric, expected_label):
+    nearest_color = get_nearest_color_query(color_distance_metric)
+    index = get_nearest_neighbor_index_jitclass(np.int64, np.float64, np.int64)(8, 3, 8)
+    for label, color in enumerate(METRIC_PROBE_COLORS):
+        index[label] = color
+
+    _, label = nearest_color(index, np.zeros(3))
+
+    assert label == expected_label
+
+
+def test_color_distance_metric_rejects_unsupported_specifications():
+    # Exponents below 1 are not metrics, and no non-Lp metric is named yet.
+    for color_distance_metric in (0.5, 0, -1, 'ciede2000'):
+        with pytest.raises(AssertionError):
+            rainbow_smoke(**_rainbow_smoke_kwargs() | dict(color_distance_metric=color_distance_metric))
+
+
+def test_color_distance_metric_defaults_to_euclidean():
+    default = rainbow_smoke(**_rainbow_smoke_kwargs())
+    explicit_float = rainbow_smoke(**_rainbow_smoke_kwargs() | dict(color_distance_metric=2.0))
+    explicit_int = rainbow_smoke(**_rainbow_smoke_kwargs() | dict(color_distance_metric=2))
+
+    np.testing.assert_array_equal(default["paint"], explicit_float["paint"])
+    np.testing.assert_array_equal(default["paint"], explicit_int["paint"])
+    assert explicit_float["params_aliased"]["cdm"] == 2.0
+
+
+@pytest.mark.parametrize("color_distance_metric", [1, 1.5, 2, 3, np.inf])
+def test_color_distance_metric_still_paints_every_pixel(color_distance_metric):
+    result = rainbow_smoke(
+        **_rainbow_smoke_kwargs() | dict(canvas_shape=(8, 8), color_distance_metric=color_distance_metric)
+    )
+
+    np.testing.assert_array_equal(np.sort(result["paint"]), np.arange(64))
+    assert len(np.unique(result["image"].reshape((-1, 3)), axis=0)) == 64
+
+
+def test_color_distance_metric_reaches_the_growth_loop():
+    """A metric far enough from Euclidean has to reorder some placement, not just compile to a different query."""
+    euclidean = rainbow_smoke(**_rainbow_smoke_kwargs() | dict(canvas_shape=(16, 32)))
+
+    for color_distance_metric in (3, np.inf):
+        result = rainbow_smoke(
+            **_rainbow_smoke_kwargs() | dict(canvas_shape=(16, 32), color_distance_metric=color_distance_metric)
+        )
+        assert not np.array_equal(result["paint"], euclidean["paint"]), color_distance_metric
 
 
 def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypatch):

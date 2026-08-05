@@ -62,10 +62,54 @@ def choose_frontier_node(
 
 
 @lru_cache(256)
-def rainbow_smoke_internal_factory(*, count_type, color_channel_type, algorithm_name, frontier_choice_power):
+def get_nearest_color_query(color_distance_metric):
+    """Bind the boundary lookup to the given color distance metric.
+
+    A number selects the Lp metric with that exponent, for any exponent >= 1. Metrics outside the Lp family would be
+    named by string, and none are supported yet.
+
+    Selecting the query here rather than inside the growth loop keeps the metric a compile-time constant, so the loop
+    carries no per-lookup branch. Exponent 2 uses the index's dedicated Euclidean query rather than the general Lp
+    one, which is both faster and bit-for-bit what the algorithm did before it took a metric at all.
+    """
+    assert isinstance(color_distance_metric, int | float), f'Unsupported color metric: {color_distance_metric!r}'
+    assert color_distance_metric >= 1.0, 'An Lp color metric needs an exponent of at least 1.'
+
+    if color_distance_metric == 1.0:
+
+        @njit
+        def nearest_color(boundary, color):
+            return boundary.nearest_l1(color)
+
+    elif color_distance_metric == 2.0:
+
+        @njit
+        def nearest_color(boundary, color):
+            return boundary.nearest(color)
+
+    elif color_distance_metric == np.inf:
+
+        @njit
+        def nearest_color(boundary, color):
+            return boundary.nearest_linf(color)
+
+    else:
+
+        @njit
+        def nearest_color(boundary, color):
+            return boundary.nearest_lp(color, color_distance_metric)
+
+    return nearest_color
+
+
+@lru_cache(256)
+def rainbow_smoke_internal_factory(
+    *, count_type, color_channel_type, algorithm_name, frontier_choice_power, color_distance_metric
+):
     NearestNeighborIndex = get_nearest_neighbor_index_jitclass(
         count_type=count_type, coordinate_type=color_channel_type, label_type=count_type
     )
+    nearest_color = get_nearest_color_query(color_distance_metric)
 
     match algorithm_name:
         case 'minimum_neighbor_ordered_colors':
@@ -101,7 +145,7 @@ def rainbow_smoke_internal_factory(*, count_type, color_channel_type, algorithm_
 
                 while boundary:
                     color = colors[color_index]
-                    _, closest_color_node = boundary.nearest(color)
+                    _, closest_color_node = nearest_color(boundary, color)
                     node = choose_frontier_node(
                         rng=rng,
                         canvas=canvas,
