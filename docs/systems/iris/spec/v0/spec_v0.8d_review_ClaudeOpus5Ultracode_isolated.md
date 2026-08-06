@@ -2,7 +2,7 @@
 title: Review of Iris Language Specification v0.8d
 reviewer: Claude Opus 5 Ultracode
 mode: isolated (spec only; no prior reviews or repository context consulted)
-status: draft
+status: stable
 ---
 
 # Review of Iris Language Specification v0.8d

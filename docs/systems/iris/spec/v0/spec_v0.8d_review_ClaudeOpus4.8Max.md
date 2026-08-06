@@ -1,7 +1,7 @@
 ---
 title: Review of Iris Language Specification v0.8d
 reviewer: Claude Opus 4.8 Max
-status: draft
+status: stable
 ---
 
 # Review of Iris Language Specification v0.8d
