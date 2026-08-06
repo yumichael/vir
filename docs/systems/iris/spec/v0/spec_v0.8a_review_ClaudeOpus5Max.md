@@ -1,7 +1,7 @@
 ---
 title: Review of Iris Language Specification v0.8a
 reviewer: Claude Opus 5
-status: draft
+status: stable
 ---
 
 # Review of Iris Language Specification v0.8a
