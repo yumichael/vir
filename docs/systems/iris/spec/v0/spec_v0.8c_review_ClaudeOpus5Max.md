@@ -1,7 +1,7 @@
 ---
 title: Review of Iris Language Specification v0.8c
 reviewer: Claude Opus 5 Max
-status: draft
+status: stable
 ---
 
 # Review of Iris Language Specification v0.8c
@@ -164,3 +164,51 @@ Line 34 explains the deliberate absence of section numbering and directs the rea
 ## Summary
 
 Nothing here blocks the design. Findings 1, 3, 4, and 7 are genuine contradictions or undefined edges and should be fixed; 5 and 6 are completeness gaps in sections that present themselves as complete; the rest are polish. The two places where the same fact is stated twice and drifted (entry-empty handling for producers, in findings 1 and 2) are worth a targeted pass — per the project's own guidance on repeated rules, the entry-empty behavior of the four function categories is exactly the kind of coherent set that should be stated once and referred to by name, rather than restated in _Resolution inference_, _Entry-empty division units_, _Arity and input replacement_, and the Color appendix.
+
+## Follow-up resolutions
+
+These record decisions reached in discussion after the per-finding decisions above. Where a resolution refines a decision, the refinement governs. Findings not listed here keep their decision unchanged.
+
+### Finding 5 — empty expression productions
+
+Resolved formulation: an **expression** is zero or more `\\`-joined unit expressions, and a **compound expression** is an expression optionally preceded by helper definitions, where the expression cannot be empty if at least one helper definition precedes it.
+
+This was checked against every construct that requires emptiness. It derives `{}`, an empty piecewise slot, an empty wrap body, and an empty helper-definition right-hand side such as `.x=`. It does not derive the omitted binary operand in `{+4}`, whose operand is a term rather than an expression. That case stays the explicitly stated exception in _Implicit-input reference_, and _Expression syntax_ cross-references it instead of making terms nullable. Leaving terms non-nullable is deliberate: it also makes an empty chain component, as in `A\\`, underivable rather than merely prohibited.
+
+Two scoping points for the edit. The nonemptiness clause governs the compound expression's own main expression, not a helper definition's right-hand side. It also does not reach coord-assignment bodies, which are a separate body kind that helper definitions may equally precede.
+
+### Finding 6 — resolution-inference table
+
+Add rows for `{…}`, `[…]`, the generalized parenthesis family, `[(…)]`, and the implicit-input reference, each deferring to the existing prose rather than restating the rule. The table stops presenting itself as complete while silently omitting constructs, without creating a second copy of the rule that can drift from the first.
+
+### Finding 13 — over-long semantic-option rows
+
+The rule to state: a semantic row supplying more slots than the function declares is invalid, counting blank slots, so a trailing blank slot is itself a slot; a wholly blank row stays legal for every function, including one declaring no options, because forms such as `I:;;0:` need it as a positional placeholder. Do not italicize any part of this for emphasis.
+
+### Finding 15 — `T`'s option letter
+
+Rename the option to `y` in both Color and Digits. It avoids every coord letter in Color (`r`, `g`, `b`, `h`, `s`, `v`, `t`, `l`, `c`) and in Digits (`a`, `b`, `c`, `p`, `q`, `r`), it is already the Digits choice, and it pairs with the `x` that names the subject in both semantics columns.
+
+The review's premise that positional matching is already settled is wrong, and checking it exposed a larger gap than this finding describes. The spec specifies the row syntax, the row order, what a single option value may be, that a blank slot takes its declared default, and each option's value domain and read level. It never states three things: that the `n`th slot of the semantic row supplies the function's `n`th declared option and that no name-based supply form exists; that a registry entry declares semantic options at all, since the enumeration of what an entry declares omits them and therefore leaves declaration order without a referent; and what the domain tables mean when they write a name in a slot, as in `X:octaves,:`.
+
+This supersedes the original decision not to add a sentence, which was made on the premise that the rule was already stated. Add semantic options to the registry declaration list so that declaration order is defined, then state in _Surface syntax_ that semantic options are supplied positionally with no name-based form, that a name written in a slot in this specification identifies the option for reference rather than being source syntax, and that a helper's option names are declared identifiers bound in its body yet are still supplied positionally at the call site. Finding 13's rule then follows from positional binding rather than standing alone.
+
+The rename to `y` still applies.
+
+### Findings 11 and 12
+
+`=` goes between `\\` and `,` on the ladder, because a right-hand side may contain `\\` but ends at the next `,`. Note alongside it that `=` is definition and assignment syntax rather than an operator, and therefore carries no associativity.
+
+The dotted-operator rule is to prefix the reserved symbol with `.`, giving exactly `.+`, `.-`, `.*`, `.//`, `.%`, `.**`, `.&`, and `.|`. `./` is the exception: it is itself the reserved binary-division token and has no further dotted form.
+
+### Nits — two reviewer errors
+
+The line 367 observation is wrong. Line 370 reads `[:environment:]space(coords): structure`, with the space present, and the review's own quotation of that form contains it.
+
+The question it gestured at is real and resolves as a spec change: whitespace in tagged array notation is not significant, except that adjacent number-literal tokens must be whitespace-separated. State that in the introduction to _Tagged array and array structure notation_.
+
+The table-separator observation is also wrong, and was checked by measurement rather than by eye. Lines 311 through 313 are each 239 characters, lines 1443 through 1446 are each 124, and lines 1459 through 1462 are each 141, with identical per-cell widths throughout. There is nothing for the formatter to change.
+
+### Summary — consolidation pass
+
+Accepted. Define the entry-empty behavior of the four function categories once under a name, then refer to it from _Resolution inference_, _Entry-empty division units_, _Arity and input replacement_, and the Color appendix instead of restating it in each. Findings 1 and 2 are subsumed by that pass.

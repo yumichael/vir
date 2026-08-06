@@ -1,3 +1,9 @@
+---
+title: Review of Iris Language Specification v0.8c
+reviewer: GPT 5.6 Sol Xhigh
+status: stable
+---
+
 # Review of Iris Language Specification v0.8c
 
 ## Scope
@@ -75,3 +81,29 @@ Either define warning events and their deterministic order—for example, compil
 Resolve findings 1–3 before freezing v0.8c because they affect interchange, RNG identity, and structural results. Finding 4 should be settled with the dtype/API contract. Finding 5 is a small local correction. Finding 6 needs either a normative event model or an explicit statement that diagnostic aggregation is implementation-defined.
 
 After those changes, the specification looks ready to drive an independent implementation and a conformance suite.
+
+## Follow-up resolutions
+
+These record decisions reached in discussion after the per-finding decisions above. Where a resolution refines a decision, the refinement governs. Findings 1 and 6 keep their decision of no action.
+
+### Finding 2 — call-site ID contract
+
+Confirmed. State the contract once where the call-site ID row is introduced, in the same style as blocking: after domain evaluation the value must be finite, an exact integer, nonnegative, and representable by `count_dtype`. Refer to that single statement from the RNG section and from the non-function constructs that carry an ID row, rather than restating it at each site.
+
+The consequence is accepted deliberately: because IDs are domain-evaluated, `R:;4':` is ID `6` in Digits and is rejected in Color as negative, so RNG identity is domain-dependent. The additional example is not added.
+
+### Finding 3 — integer-literal precision
+
+The premise needs one correction. The spec does state that an integer literal is `value_dtype`: ordinary Iris values contain only their evaluated `value_dtype` numeric content, a scalar expression used in an argument slot produces `value_dtype` values, and the numeric-kinds section assigns coordinate values to `value_dtype` generally. What is missing is a pointer in _Number literals_, where a reader looks first.
+
+Resolution: reject at compile time any integer literal whose conversion to `value_dtype` is not exact. No direct structural integer concept is introduced, and the behavior is not left undefined. This is consistent with the design rather than a new restriction, because count-relative conversion already converts the unit count `N` to `value_dtype` and multiplies there, so exact float representability of counts is assumed throughout.
+
+The consequence under a non-default `value_dtype` is accepted: with `float32`, `^16777217` is rejected.
+
+### Finding 4 — count-representable division data
+
+Accepted, with three scoping points. Name the concept **count-representable division** and define it once in _Array division_ beside the existing invariants, referring to it from _Numerical dtypes_ and from the transformer and permuter API boundaries. Limit it to materialized structure, because implicit singleton tails are infinite in depth and cannot be covered. Include the second half of the recommendation: operations that create division data must preserve the invariant and must fail before structural mutation when they cannot.
+
+### Finding 5 — Color `Q`
+
+Local fix only. State that `Q` returns `nan` whenever computing `z` produces `nan`, before the branch test, and qualify the transition prose to `0 < duty < 1`. `G`'s separately stated `nan` behavior stays as written; no general branch-propagation rule is hoisted into the Color preamble.
