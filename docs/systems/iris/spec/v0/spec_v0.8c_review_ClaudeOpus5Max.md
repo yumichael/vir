@@ -38,11 +38,15 @@ A ramp _is_ a 0-ary producer, so the leading clause applies to it — but three 
 
 The distinction at lines 655/657 is correct and deliberate: ordinary producers skip entry-empty units, ramps count them for position and length and simply have nowhere to broadcast. Line 546 should carry that same split, e.g. "An ordinary 0-ary producer produces one value per non-entry-empty sampling unit and broadcasts through that unit; a ramp enumerates every sampling unit, including entry-empty ones, and resets at its extent."
 
+**Decision**: Incorporate change.
+
 ### 2. Line 669 drops the qualifier in the other direction
 
 > **Ordinary 0-ary producer** — produces one scalar per sampling unit; supports sampling only.
 
 Line 655 says "per non-entry-empty sampling unit". _Function organization_ is explicitly descriptive (line 677), so this is not normative, but it is the same fact stated two ways within eighteen lines. Add the qualifier.
+
+**Decision**: Change it.
 
 ### 3. Step 1 of `offset` says "rounded" where step 2 does the rounding
 
@@ -52,11 +56,15 @@ Line 472:
 
 Line 473 then tests whether "the product is not exactly integral" and applies the inexact-index policy. If step 1 has already rounded, step 2's integrality test can never fail and the policy is dead. The intended reading is presumably "rounded" in the IEEE sense — the correctly-rounded floating product — but "rounding" is the load-bearing word of step 2, so using it for a different operation one line earlier is a real hazard. Drop the word: "…multiply in `value_dtype`, and use that product for the remaining steps."
 
+**Decision**: Make this change.
+
 ### 4. Line 625 is contradicted by its own examples
 
 > Option-bearing non-function constructs retain only the rows their contracts define. For example, `~:;1:` and `[0,+,+]:;2:` place call-site IDs in their second row; they do not acquire function sampling semantics.
 
 `~:;1:` does not retain only the call-site-ID row — it retains a blank first row as a positional placeholder. The actual rule is the opposite of what the sentence says: row _positions_ are globally fixed (semantic first, call-site ID second, levels third), and these constructs define only position two, so the first row is always written blank and the third is unavailable. Suggested replacement: "Row positions are the same for every option-bearing construct. A non-function construct defines only the rows its contract names; the earlier separators are still written, and rows it does not define are unavailable. Thus `~:;1:` and `[0,+,+]:;2:` carry a call-site ID in the second row and do not acquire function sampling semantics."
+
+**Decision**: Make the change.
 
 ### 5. The expression-syntax productions never admit the empty form
 
@@ -64,9 +72,13 @@ _Expression syntax_ (lines 1133–1144) enumerates primary / application compone
 
 This matters because the answer is not uniform: an expression may be empty; a `\`/`\\` component may not (line 1005); a required postfix argument may not (line 1003); a binary operand may be empty only under the immediacy rule (line 1003). One added bullet in _Expression syntax_ stating that an expression may be empty, denoting the implicit-input reference, and cross-referencing the three restrictions above, would close this.
 
+**Decision**: How about we say an **expression** is zero or more ..., and say that a **compound expression** is a nonempty expression ...?
+
 ### 6. The resolution-inference table omits the grouping operators
 
 Line 526 introduces the table as "The normative inference rules are:", and it covers eighteen constructs — but not `{…}`, `[…]`, `(…)`, or `[(…)]`, nor the implicit-input reference. The prose at lines 548 and 550 does cover them ("grouping exits then rebase the result when their division changes"; the `[(…)]`/parenthesis entry and exit rules), so nothing is actually undefined. But a table announced as normative and then silently non-exhaustive invites a reader to conclude a grouping has no resolution rule. Either add rows (`{…}`: body resolution, division unchanged; `[…]`: body resolution rebased onto the reset segmentation; the projecting groupings: per line 550) or soften the lead-in and say explicitly that grouping resolution is given in the following paragraphs.
+
+**Decision**: Add rows.
 
 ### 7. Rotation at `N = 0` is covered only obliquely
 
@@ -78,15 +90,21 @@ The `N>0` guard is attached to the first sentence only. The ratio sentence, whic
 
 The comparable blocking rule at line 790 has the same shape ("An atomless partition skips a nonliteral read and yields one entry-empty segment…"), but there the outcome clause is stated unconditionally, so it does not have the problem.
 
+**Decision**: Make the change.
+
 ## Consistency and clarity
 
 ### 8. `shape` is defined, bolded, and never used again
 
 Line 494: "Every expression has a **shape**. Shape has two compile-time axes" — value kind and value resolution. Grepping the rest of the document, the term never reappears in that sense. Meanwhile "shape" carries two other meanings: **restoration shape** (its own defined term, used constantly) and "execution shape" (lines 1182, 1186, 1198, 1220), which is a function signature. Given the notation convention at line 30 — bolding marks technical terms in the language definition — a bolded term with zero downstream uses and two homographs is worth removing. The section could simply be _Value kind, resolution, and uniformity_ and open with the two axes directly.
 
+**Decision**: Make the change.
+
 ### 9. "zero-ary" appears once against twenty uses of "0-ary"
 
 Line 546 only. Same fix as finding 1.
+
+**Decision**: Fix it.
 
 ### 10. The square/parenthesis asymmetry has no stated rationale
 
@@ -94,17 +112,25 @@ Depth one is tie-broken in favor of the atomizing operator (line 966); depth two
 
 There is a good reason available: `[(E)]` _is_ the canonical spelling of the atomizing operator, so the ambiguity is unavoidable and must be resolved by fiat, whereas `[((E))]` is nobody's canonical spelling of anything and both readings are already writable unambiguously with braces (`[{((E))}]`, `[({(E)})]`, both given at line 970). One sentence saying that would convert the asymmetry from arbitrary to obvious.
 
+**Decision**: No action.
+
 ### 11. The precedence ladder omits `=`
 
 Lines 1156–1169 present "the full precedence ladder", ending at `,` and `;`. `=` — used in both helper definitions and coord assignments — does not appear. In practice the right-hand side extends to the next `,`, `;`, or closing delimiter, so `=` binds looser than everything except those two, and nothing is ambiguous. But a ladder that claims to be full should either include `=` below `,` or state that `=` is part of definition/assignment syntax rather than an operator.
+
+**Decision**: Add it.
 
 ### 12. Dotted-operator formation is given by example, not by rule
 
 Line 1077 offers "`.+` or `.*`", line 1079 excludes `./`, and line 67 confirms `.//` and `.**` by way of the longest-match rule. The general rule — prefix the reserved symbol with `.` — is never stated, so the reader has to reconstruct that the family is exactly `.+ .- .* .// .% .** .& .|`. An explicit sentence plus the reason for the `./` exclusion (its dotted form would be `../`) would take one line.
 
+**Decision**: State it, but note that `./` is an exception: it has no extra dotted form.
+
 ### 13. Over-long semantic-option rows are unaddressed
 
 Line 617 covers blank slots ("A blank slot without a declared default is invalid") and line 619 covers defaults, but nothing says what happens when a call supplies more option values than the function declares, or supplies an option row to a function that declares none (`I:5:`). Compare the explicit handling for levels: "Extent cannot be supplied to a function that supports only sampling" (line 617). One parallel sentence for the semantic row would complete it.
+
+**Decision**: Add it.
 
 ## Design observations
 
@@ -112,19 +138,28 @@ Line 617 covers blank slots ("A blank slot without a declared default is invalid
 
 Line 1621 candidly documents one Digits coverage hole (no negative or entry-level literals, so those forms fall to Color). There is a second one it does not mention: Digits registers `K` as its only 0-ary producer, so the "ordinary 0-ary producer" category — one draw per _non-entry-empty_ sampling unit, no draw for entry-empty units (lines 655, 589) — has no Digits function at all. Since that skip-versus-count distinction is exactly the subtle bit that finding 1 shows is easy to get wrong in prose, it is worth either adding a deterministic ordinary 0-ary producer to Digits or stating explicitly, next to line 1621, that this category is Color-only. Core randomness (`~`, `*`, `+`) and the call-site-ID machinery remain testable in Digits, so the gap is narrow but real.
 
+**Decision**: No action.
+
 ### 15. Color's `T` option is named `a`
 
 Line 1451 names `T`'s option `a`, and `a` is a coord letter in `ok<>` (line 1563), where `T` is also available. Option names for built-ins are documentation only — calls are positional — so nothing is ambiguous. But the table is the place a reader learns what `T:a:` means, and `T:a:` looks like it is passing the OKLAB `a` coord. Digits already uses `y` for the same option (line 1671). Renaming Color's to `t` or `y` costs nothing.
+
+**Decision**: Suggest ideal letter to use for both of the `T`s and use that for both.
 
 ### 16. Navigation
 
 Line 34 explains the deliberate absence of section numbering and directs the reader to search. That is a reasonable choice, but it is orthogonal to having a table of contents: at ~1700 lines and ~90 headings, an unnumbered TOC would help without reintroducing the numbering the spec is avoiding.
 
+**Decision**: No action.
+
 ## Nits
 
 - Line 367 gives the tagged-array form as `[:environment:]space(coords): structure` with no space before `structure`, while every example uses one. Harmless, but the notation is otherwise whitespace-significant (unlike Iris source, where line 40 strips it), and the spec never states that contrast explicitly. One clause in the _Tagged array_ intro would settle it.
+  - **Decision**: I see a space. Did the reviewer make a mistake?
 - Line 328's "segment boundaries preserved" for `(reseq)` is true in entry terms (each promoted segment is a partition and must preserve its entry count), but "boundaries" reads as if the atom content were also fixed, which it is not. "one result segment per input segment" is more precise.
+  - **Decision**: Change it.
 - Several markdown table separator rows have cell widths that do not match their headers (lines 312, 1444, 1460). Renders fine; only matters if the file is ever reformatted mechanically.
+  - **Decision**: Probably fixed by the autoformatter.
 
 ## Summary
 
