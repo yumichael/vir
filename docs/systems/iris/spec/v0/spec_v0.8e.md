@@ -31,7 +31,7 @@ You can tell which is which from context: anything that could not parse as Iris 
 
 _Italics_ are used for two purposes: prose emphasis (sparingly), and marking a section, subsection, or appendix when referenced by name from elsewhere in the spec. The italicized fragment is exactly the heading text (or the meaningful part of it; "Appendix: " prefixes are dropped in favor of the trailing word "appendix"). For example, _Coord assignment_, the _Color domain_ appendix, or the _Piecewise_ subsection of _Operations_.
 
-A footnote carries an explanation of why a rule is as it is, where that explanation is long enough to interrupt the surrounding definition. Footnotes never carry normative content; the body always states what the language is.
+The _Design rationale_ appendix collects explanations of why a rule is as it is, where the explanation is long enough to interrupt the surrounding definition. It carries no normative content; the body always states what the language is.
 
 This spec does not use numbered sections, numbered subsections, or numbered listings. Numbered lists appear only when describing a sequence in which the order matters (e.g. step-by-step traces). To find a topic, search for the italicized name or any keyword.
 
@@ -289,7 +289,7 @@ The default division for a nonempty array is one partition spanning the array, o
 
 A transformer or permuter input may supply arbitrary finite explicit latent atomization as part of its division. It must satisfy this section's invariants and is adopted unchanged; omission attaches the default at the API boundary. Generator virtual input always uses the default. Every array participating in evaluation therefore carries a concrete finite representation whose omitted tails have the implicit meaning above.
 
-A division is **count-representable** when every count, entry-span endpoint, and child position it materializes is representable by `count_dtype`. Only materialized structure is constrained, because the implicit singleton tail is infinite in depth and is never stored. Because entry-empty units consume no entries, a division can have a representable dense entry length and still fail this condition. Every division participating in evaluation must be count-representable: an API boundary rejects a supplied division that is not, and an operation that would create division data exceeding the bound fails.
+A division is **count-representable** when every count, entry-span endpoint, and child position it materializes is representable by `count_dtype` and exactly representable by `value_dtype`. The second requirement exists because _Ratio-to-count conversion_ converts a unit count to `value_dtype` and multiplies there, so a count that rounded on the way in would silently name a position other than the one intended. Only materialized structure is constrained, because the implicit singleton tail is infinite in depth and is never stored. Because entry-empty units consume no entries, a division can have a representable dense entry length and still fail this condition. Every division participating in evaluation must be count-representable: an API boundary rejects a supplied division that is not, and an operation that would create division data exceeding the bound fails.
 
 Every expression occurrence has one **partition scope**: the possibly disconnected union of the partitions over which it is evaluated. Its constituent partitions are nonoverlapping and remain ordered in current array order, and each partition is contiguous even when their union is not. Entry-empty partitions remain distinct constituents of the scope despite contributing no entries. Partition scope is semantic and is distinct from lexical scope.
 
@@ -815,7 +815,7 @@ In these forms, `n` may be any scalar primary. A nonliteral primary is evaluated
 
 **Interblock** variants combine blocking with an atomizing operation over the block list: `#~n` ≡ `#n[(~)]` (**block shuffle**); `#@n` ≡ `#n[(@)]` (**block reverse**); same for `$`.
 
-The slash forms invert which quantity the argument supplies: `#n` takes a block size and `#/n` a block count, while `$n` takes a block count and `$/n` a block size. In every form the divisibility requirement applies to the block size actually used, which for a slash form is the derived `k`.
+`#n` and `$/n` produce blocks of `n` atoms; `#/n` and `$n` produce `n` blocks. For `$`, `n` is the stride, so `$n` draws its blocks from consecutive runs of `n` atoms and produces blocks of `N/n`. For the slash forms, requiring the atom count to be divisible by `n` is the same as requiring the derived `k` to be an integer.
 
 Interblock variants accept the same `n`. Block shuffles also accept a call-site ID row before it under the call-site ID contract, as in `#~:;1:n` and `$~:;1:n`.
 
@@ -1000,7 +1000,7 @@ The syntax does not provide a corresponding `[[…]]` family for climbing to enc
 
 At depth one, recognition of the atomizing `[(…)]` operator takes precedence over parsing an ordinary square grouping whose sole body is one parenthesis grouping. Thus `[(E)]` is atomizing around `E`, not ordinary `[…]` around `(E)`. To request the latter, write `[{(E)}]`; the braces create an explicit ordinary-square body boundary. This depth-one tie-break also resolves forms such as `[((E)F)]` as atomizing around `(E)F`.
 
-The token sequence consisting of an ordinary square grouping whose sole complete body is a depth-two-or-greater parenthesis grouping has two complete parses: ordinary `[…]` around `P_d(E)`, or atomizing `[(…)]` around `P_(d-1)(E)`. Iris rejects exactly this dual-complete-parse form as a syntax error.[^squareparen] Thus `[((E))]`, `[(((E)))]`, and deeper exact equivalents are invalid.
+The token sequence consisting of an ordinary square grouping whose sole complete body is a depth-two-or-greater parenthesis grouping has two complete parses: ordinary `[…]` around `P_d(E)`, or atomizing `[(…)]` around `P_(d-1)(E)`. Iris rejects exactly this dual-complete-parse form as a syntax error; the _Design rationale_ appendix records why rejection is preferred to a tie-break here. Thus `[((E))]`, `[(((E)))]`, and deeper exact equivalents are invalid.
 
 The depth-two-or-greater restriction is syntactic and does not reject a mere `[((` prefix. `[((E))F]`, `[((E))+F]`, `[((A))+((B))]`, and the depth-one-tie-broken `[((E)F)]` are valid. Braces select otherwise conflicting layers: `[{((E))}]` is ordinary square grouping containing `((E))`, while `[({(E)})]` is atomizing grouping containing `(E)`. An unterminated sequence such as `[((((E))))` is rejected for incomplete grouping independently of this ambiguity rule.
 
@@ -1313,7 +1313,7 @@ Each compilation result has two dtypes set at code-generation time:
 - `count_dtype` — integer type for counters, lengths, indices. Default `int64`.
 - `value_dtype` — floating type for vector coordinates. Default `float64`.
 
-A valid pairing requires `value_dtype` to represent every `count_dtype` integer up to the maximum supported array length exactly. Ratio-to-count conversion converts a unit count to `value_dtype` and multiplies there, so a count that rounded on the way in would silently name the wrong position. The constraint bounds the usable length rather than the integer type: `float32` is exact only to `2^24`, so pairing it with `int32` caps supported lengths there rather than at `int32`'s range.
+The pairing bounds usable size rather than being restricted itself, through the count-representable division requirement: division data must survive both types, so the narrower exact range governs. With the defaults the bound is `float64`'s `2^53`, far beyond reach; pairing `float32` with `int32` caps division counts near `2^24` rather than at `int32`'s range.
 
 These are not runtime arguments; choosing `float32`/`int32` produces a different compilation result.
 
@@ -1359,7 +1359,7 @@ Core defines the random behavior of its own constructs. In particular, `~` sampl
 
 A domain defines which registered functions use randomness and their function-specific behavior, such as distributions or randomly parameterized mappings. Those functions receive their call-site RNG key and use the core RNG service; the domain does not redefine the behavior of core random constructs.
 
-Where a construct draws independently per division unit, distinct units must receive distinct keys, so that their draws are independent and reproducible for a given program and `rng_key`. One way to achieve this is to derive each unit's key from the call-site RNG key together with the unit's current dense position at the point the construct is evaluated — current, because entries move: after `~`, the atom at position `0` carries an entry that arrived elsewhere. This derivation is a suggestion rather than a requirement, so implementations agreeing on the requirement above may still produce different values, as they already may under the implementation-defined hashing and distribution conversion.
+Where a construct draws independently per division unit, distinct units must receive distinct keys, so that their draws are independent and reproducible for a given program and `rng_key`. One way to achieve this is to derive each unit's key from the call-site RNG key together with the unit's dense position within the value the construct receives. Where an earlier construct has already moved atoms, the positions are the moved ones — in `@R`, the atom `R` sees at position `0` is the one `@` placed there. This derivation is a suggestion rather than a requirement, so implementations agreeing on the requirement above may still produce different values, as they already may under the implementation-defined hashing and distribution conversion.
 
 ## Domain binding
 
@@ -1743,13 +1743,17 @@ Sten registers the same two coord-system names as Ten (`abc` base, `pqr` alterna
 
 ---
 
-## Footnotes
+## Appendix: Design rationale
 
-[^squareparen]: Rejecting rather than tie-breaking at depth two and above follows from none of the candidate parses being useful, whereas at depth one one of them is.
+This appendix explains why certain rules are as they are. It is not normative and defines nothing; every rule it discusses is stated in the body.
 
-    `[(complete-expr)]` parsed as two groupings has no usage need, because the two groupings' behaviors do not synergize. That is why `[(…)]` was taken as a distinct grouping operator, and why the depth-one tie is broken toward it.
+### Rejecting the ambiguous square/parenthesis forms
 
-    `[((complete-expr))]` then admits three parses, and none is useful. `[ ((complete-expr)) ]` is useless for the same reason `[ (complete-expr) ]` is. `[( (complete-expr) )]` is useless because `[(…)]` resets segmentation to the default. `[ ( (complete-expr) ) ]` breaks apart an otherwise unified `((…))`, defeating the purpose of the parenthesis family. Since no reading earns the syntax, all are disallowed rather than one being chosen arbitrarily.
+Rejecting rather than tie-breaking at depth two and above follows from none of the candidate parses being useful, whereas at depth one one of them is.
+
+`[(complete-expr)]` parsed as two groupings has no usage need, because the two groupings' behaviors do not synergize. That is why `[(…)]` was taken as a distinct grouping operator, and why the depth-one tie is broken toward it.
+
+`[((complete-expr))]` then admits three parses, and none is useful. `[ ((complete-expr)) ]` is useless for the same reason `[ (complete-expr) ]` is. `[( (complete-expr) )]` is useless because `[(…)]` resets segmentation to the default. `[ ( (complete-expr) ) ]` breaks apart an otherwise unified `((…))`, defeating the purpose of the parenthesis family. Since no reading earns the syntax, all are disallowed rather than one being chosen arbitrarily.
 
 ---
 
