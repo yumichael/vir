@@ -1,3 +1,9 @@
+---
+title: Review of Iris Language Specification v0.6b1
+reviewer: GPT 5.6 Sol Xhigh
+status: stable
+---
+
 # Prompt
 
 > Review this DSL spec `docs/systems/iris/spec/v0/spec_v0.6b1.md` and only this file. Really dig into the details. Try to break the language through edge cases. Also pick apart the writing. Only briefly comment on the style side though; what I really want picked apart is any lacking of logical coherence or precision. Also audit the specialized terminology invented in the spec; will alternatives suit their places better? Keep in mind these terms will likely be written into the implementation code, which could make them very hard to change after.

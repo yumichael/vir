@@ -1659,4 +1659,4 @@ Sten registers the same two coord-system names as Ten (`abc` base, `pqr` alterna
 
 ---
 
-_End of Iris Specification, v0.8 draft._
+_End of Iris Specification, v0.8._

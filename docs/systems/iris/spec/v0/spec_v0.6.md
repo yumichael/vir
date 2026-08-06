@@ -1188,4 +1188,4 @@ Sten registers the same two coord-system names as Ten (`abc` base, `aqr` view) w
 
 ---
 
-_End of Iris Specification, v0.6 draft._
+_End of Iris Specification, v0.6._

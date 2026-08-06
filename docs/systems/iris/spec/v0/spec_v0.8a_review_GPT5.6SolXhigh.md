@@ -1,3 +1,9 @@
+---
+title: Review of Iris Language Specification v0.8a
+reviewer: GPT 5.6 Sol Xhigh
+status: stable
+---
+
 I reviewed only `spec_v0.8a.md`; I did not inspect other spec versions, prior reviews, or implementation code.
 
 ## Findings

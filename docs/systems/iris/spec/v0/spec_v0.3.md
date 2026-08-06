@@ -957,4 +957,4 @@ Default vector: `(0, 0, 0)`.
 
 ---
 
-_End of Iris Specification, v0.3 draft._
+_End of Iris Specification, v0.3._

@@ -1,5 +1,5 @@
 ---
-title: Iris v0.2 Spec — Questionnaire Round 2
+title: Iris v0.2 Spec Questionnaire — Round 2
 status: stable
 ---
 

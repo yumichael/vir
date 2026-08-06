@@ -1,3 +1,9 @@
+---
+title: Review of Iris Language Specification v0.6
+reviewer: Claude Sonnet 5 Max
+status: stable
+---
+
 Read the whole thing (all 1192 lines) — this is a considerably more mature document than a typical draft. A few threads worth pulling on, roughly in order of how much I'd weight them:
 
 **Numeric appendices check out.** I ran the OKLAB, HSV, and HSL formulas and the Ten/Sten mappings through actual round-trip tests rather than eyeballing them:

@@ -1,3 +1,9 @@
+---
+title: Review of Iris Language Specification v0.6b1
+reviewer: Manual
+status: stable
+---
+
 ## Other notes
 
 ### Empty input

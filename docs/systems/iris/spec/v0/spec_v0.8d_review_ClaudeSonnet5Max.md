@@ -1,7 +1,7 @@
 ---
 title: Review of Iris Language Specification v0.8d
 reviewer: Claude Sonnet 5 Max
-status: stable
+status: draft
 ---
 
 # Review of Iris Language Specification v0.8d

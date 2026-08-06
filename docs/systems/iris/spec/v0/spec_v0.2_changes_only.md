@@ -1,5 +1,5 @@
 ---
-title: Iris Language Specification
+title: Iris Language Specification - addendum to v0.1
 version: 0.2
 status: stable
 ---

@@ -1,3 +1,9 @@
+---
+title: Review of Iris Language Specification v0.6
+reviewer: GPT 5.6 Sol High
+status: stable
+---
+
 Overall, **v0.6 is substantially more coherent and close to implementable**. The changes around positional helper values, constructor lineage, mixed scalar/vector piecewise slots, final scalar broadcasting, zero-parameter helper terminology, and inclusion of `array_length` in RNG identity all resolve real problems from v0.5.
 
 I still see **four core semantic blockers**, followed by several localized issues.

@@ -1,10 +1,11 @@
 ---
 title: Review of Iris Language Specification v0.8
-reviewer: Claude Opus 5
+reviewer: Claude Opus 5 Max
 scope: spec_v0.8.md only (no earlier versions, no prior reviews, no implementation)
+status: stable
 ---
 
-# Review of Iris v0.8
+# Review of Iris Language Specification v0.8
 
 ## Overall assessment
 

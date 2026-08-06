@@ -1,3 +1,9 @@
+---
+title: Iris v0.6a Design Review and Agreed Revisions
+reviewer: GPT 5.6 Sol High
+status: stable
+---
+
 # Iris v0.6a Design Review and Agreed Revisions
 
 ## Executive summary
