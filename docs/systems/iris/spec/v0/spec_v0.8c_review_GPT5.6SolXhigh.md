@@ -20,6 +20,8 @@ For example, `ten(pqr): 123` supplies `(p,q,r) = (1,2,3)`. One implementation co
 
 Specify that parsing an alternate-system header applies that space's deterministic direct mapping into base coordinates. Then either require canonical output to use the base coord system, or make the printer's requested output coord system an explicit parameter and stop calling context-dependent output canonical. Also say whether canonical output includes the environment prefix.
 
+**Decision**: No action.
+
 ### 2. Major — explicit RNG call-site IDs lack a complete numeric contract
 
 Call-site IDs are structural numeric arguments and therefore undergo ordinary domain evaluation, including trailing `'` (lines 453–466). Their individual contract, however, says only “nonnegative integer literal” (lines 600–612 and 1297–1301). It does not require the evaluated result to be finite and exactly integral, say whether it must fit `count_dtype`, or define an alternative range used by RNG hashing.
@@ -27,6 +29,8 @@ Call-site IDs are structural numeric arguments and therefore undergo ordinary do
 This matters because literal classification survives a trailing `'`. In Digits, for example, the ID literal in `R:;4':` evaluates to `6`; a future domain's `'` binding could map an integer literal to a noninteger. Large literal IDs also pass through `value_dtype` under the general argument rule, with no stated overflow or precision decision.
 
 Define the ID contract in the same explicit style as blocking: after domain evaluation, the value must be finite, an exact integer, and nonnegative. Then state either that it must be representable by `count_dtype` or that IDs are arbitrary-precision integers consumed by the key derivation. An example distinguishing `R:;4':` (transformed ID) from `R:;4:'` (negated function result) would close the syntax edge as well.
+
+**Decision**: Change it in the same style as blocking and state it must be representable by `count_dtype`. Do not add the additional example.
 
 ### 3. Major — direct structural integer literals can silently name the wrong integer
 
@@ -36,6 +40,8 @@ With the default `float64`/`int64` pair, `9007199254740993` is representable by 
 
 Define a direct structural integer alongside a direct structural fraction and retain its digit sequence through validation and `count_dtype` conversion. A simpler alternative is to reject a structural integer literal when conversion to `value_dtype` does not exactly preserve the source integer, though that unnecessarily gives up part of an `int64` count domain. If trailing `'` is allowed, the domain's exact-rational lift can naturally operate on `n/1`.
 
+**Decision**: Correct me if I'm wrong, but the spec does not appear to clearly articulate whether an integer literal is stored as (and therefore immediately converted to) a `value_dtype` or a `count_dtype`. Integers not both representable by `int64` and `float64` are not in practical use. I propose to state somewhere that use of integer literals not representable by both `count_dtype` and `value_dtype` has undefined behavior. Double check if there could be a better solution that remains simple.
+
 ### 4. Moderate — attached division data has no `count_dtype` representability boundary
 
 `count_dtype` owns counters, indices, lengths, and segment boundaries (lines 224–231). Division permits arbitrarily many distinct entry-empty siblings at the same span and arbitrary finite explicit latent structure (lines 272–284). At the transformer/permuter API boundary, however, only dense entry length is required to fit `count_dtype`; attached division data need only satisfy the structural invariants (lines 1196–1209).
@@ -44,11 +50,15 @@ Because empty units do not consume entries, a division can have a representable 
 
 Add one API-boundary invariant covering the coherent concept of count-representable division data: every materialized unit count, child offset/count, and stored boundary needed by core operations must be representable by `count_dtype`. Require operations that create division data to preserve that invariant and fail before structural mutation when they cannot.
 
+**Decision**: Add it.
+
 ### 5. Moderate — Color `Q`'s branch formula conflicts with global `nan` propagation
 
 Core requires value-producing functions to propagate `nan` (lines 239–243). The Color table defines `Q` as `z = x mod 1`, then `+1` when `z < duty`, else `-1` (lines 1482–1498). Under ordinary IEEE comparison behavior, `x = nan` makes `z = nan`, the comparison is false, and the written branch rule returns `-1`. The same issue arises for an infinite `x`, because `inf mod 1` is indeterminate and produces `nan` under the spec's nontrapping arithmetic.
 
 State that `Q` returns `nan` whenever computing `z` produces `nan`, before testing the branch. Also qualify the prose about transitions: `duty = 0` produces constant `-1` and `duty = 1` produces constant `+1`, so the stated pair of discontinuities applies only for `0 < duty < 1`.
+
+**Decision**: Make the change.
 
 ### 6. Moderate — warning multiplicity and order are not specified even though diagnostics are observable
 
@@ -57,6 +67,8 @@ The representative-read section requires laziness not to change diagnostics (lin
 This leaves parallel and vectorized implementations without a normative observable target. For one operation applied to several partitions, one implementation may emit one aggregate warning and another one warning per partition while both follow the numeric rules.
 
 Either define warning events and their deterministic order—for example, compile warnings per expanded call site, runtime conversion warnings per failed conversion in partition-scope order, and one NaN-output warning per execution—or explicitly declare warning count and order nonsemantic and narrow “must not change diagnostics” to the set of diagnostic categories and affected source sites.
+
+**Decision**: No action.
 
 ## Recommended disposition
 
