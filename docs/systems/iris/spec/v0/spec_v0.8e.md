@@ -4,6 +4,8 @@ version: 0.8e
 status: stable
 ---
 
+**Note** The changes from v0.8c to this version have been human verified.
+
 # Iris Language Specification
 
 ## Overview
