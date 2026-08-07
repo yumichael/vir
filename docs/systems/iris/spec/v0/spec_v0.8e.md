@@ -8,7 +8,7 @@ status: stable
 
 ## Overview
 
-Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain comprises **vector spaces**, each of which has one or more **coord systems**, together with domain-wide registries of operation behavior. The vector arrays that flow as inputs, intermediates, and outputs are self-contained values carrying a vector space tag, dense base-coordinate data, and array division data.
+Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain comprises **vector spaces**, each of which has one or more **coord systems**, together with domain-wide registries of operation behavior. The vector arrays that flow as inputs, intermediates, and outputs are self-contained values carrying a vector space tag, per-entry base-coordinate data, and array division data.
 
 A piece of Iris **source** is compiled under one of three modes — a **generator**, a **transformer**, or a **permuter** — through the entry points described in the _Compilation APIs_ section. An Iris **program** is the source-defined computation under its selected compilation mode and settings. Compilation returns an ordinary Python runtime object representing that program; this object is the **compilation result**. A compilation result stores metadata and exposes execution with the shape defined by its mode. It is not required to be a bare Python or Numba function, and its internal execution machinery is outside this specification.
 
@@ -279,9 +279,9 @@ Every Iris **array value** carries a **division**. A division describes how the 
 
 The Iris spellings of `+inf` and `-inf` are canonically `1/0` and `1/0'` in a domain whose negation is arithmetic. The negative integer rows are mathematical labels, not domain-independent interpretations of source using `'`. A supplied division-level argument is evaluated under the active domain like every other structural numeric argument. Digits cannot explicitly supply a negative finite level or `-inf`; generalized parenthesis grouping can descend a fixed latent depth but is not a spelling of entry-level sampling over a ragged hierarchy.
 
-An array is **partitioned** into **partitions**; each partition is **segmented** into **segments**; and each segment is **atomized** into current **atoms**. The array, partitions, segments, atoms at every depth, and entries are collectively **division units**. Except for the array itself, each division unit occupies a contiguous part of its parent in current dense order.
+An array is **partitioned** into **partitions**; each partition is **segmented** into **segments**; and each segment is **atomized** into current **atoms**. The array, partitions, segments, atoms at every depth, and entries are collectively **division units**. Except for the array itself, each division unit occupies a contiguous part of its parent in current entry order.
 
-An **entry span** is the half-open interval `[start, stop)` of current dense entry positions occupied by a division unit. A division unit is **entry-empty** when its entry span is `[i, i)`. Children subdivide their parent's entry span in order. Distinct entry-empty siblings may have the same span without being the same structural unit. "Span" elsewhere in this specification means entry span unless explicitly qualified.
+Entries are numbered from `0` in current array order, ignoring division structure; an entry's number is its **entry index**. An **entry span** is the half-open interval `[start, stop)` of entry indices occupied by a division unit, and the unit's **length** is `stop - start`, the number of entries it contains. Because the array is itself a division unit, this also defines an array's length. A division unit is **entry-empty** when its entry span is `[i, i)`. Children subdivide their parent's entry span in order. Distinct entry-empty siblings may have the same span without being the same structural unit. "Span" elsewhere in this specification means entry span unless explicitly qualified.
 
 Entry-emptiness says nothing about explicit child structure: an entry-empty partition may contain segments and current atoms, and an entry-empty atom may contain explicit latent atoms. A partition or segment is **atomless** when it contains zero current atoms. Atomlessness is distinct from entry-emptiness.
 
@@ -293,7 +293,7 @@ The default division for a nonempty array is one partition spanning the array, o
 
 A transformer or permuter input may supply arbitrary finite explicit latent atomization as part of its division. It must satisfy this section's invariants and is adopted unchanged; omission attaches the default at the API boundary. Generator virtual input always uses the default. Every array participating in evaluation therefore carries a concrete finite representation whose omitted tails have the implicit meaning above.
 
-A division is **count-representable** when every count, entry-span endpoint, and child position it materializes is representable by `count_dtype`. Only materialized structure is constrained, because the implicit singleton tail is infinite in depth and is never stored. Because entry-empty units consume no entries, a division can have a representable dense entry length and still fail this condition. Every division participating in evaluation must be count-representable: an API boundary rejects a supplied division that is not, and an operation that would create division data exceeding the bound fails.
+A division is **count-representable** when every count, entry-span endpoint, and child position it materializes is representable by `count_dtype`. Only materialized structure is constrained, because the implicit singleton tail is infinite in depth and is never stored. Because entry-empty units consume no entries, an array whose length is representable can still carry a division that fails this condition. Every division participating in evaluation must be count-representable: an API boundary rejects a supplied division that is not, and an operation that would create division data exceeding the bound fails.
 
 Every expression occurrence has one **partition scope**: the possibly disconnected union of the partitions over which it is evaluated. Its constituent partitions are nonoverlapping and remain ordered in current array order, and each partition is contiguous even when their union is not. Entry-empty partitions remain distinct constituents of the scope despite contributing no entries. Partition scope is semantic and is distinct from lexical scope.
 
@@ -374,7 +374,7 @@ Temporary operand segmentation is discarded before the registered binary segment
 
 Coord assignment is a multiway join under the same rules. Every completed assigned coord and every retained updater coord must be layout-neutral or congruent with the others. The assembled vector inherits the common restoration shape and then applies the assignment's segmentation reset.
 
-With the default division, atoms contain one entry and have implicit singleton tails, so these rules reduce to ordinary dense positional combination. Caller-supplied multi-entry, entry-empty, or explicitly nested atoms use the same layout rules everywhere. Generalized parenthesis grouping may change an atom layout; all later joins apply these rules to the resulting layout without special cases for grouping depth.
+With the default division, atoms contain one entry and have implicit singleton tails, so these rules reduce to ordinary positional combination entry by entry. Caller-supplied multi-entry, entry-empty, or explicitly nested atoms use the same layout rules everywhere. Generalized parenthesis grouping may change an atom layout; all later joins apply these rules to the resulting layout without special cases for grouping depth.
 
 ### Tagged array and array structure notation
 
@@ -393,7 +393,7 @@ s(rgb): <0.0 0.5 1.0>
 
 Environment identifiers are nonempty strings of printable ASCII containing neither whitespace nor `:`. Their registry and version interpretation are outside this notation; the presently specified examples use `color` for Color and `digits` for Digits. `space` is a registered lowercase vector-space name. `coords` is the coord-system name formed by concatenating that system's coord letters in canonical order. Whitespace in this notation is not significant, except that adjacent tokens which are not self-delimiting must be whitespace-separated so that they remain distinct. This covers the coordinate tokens within one angle-bracketed entry and the compact Digits entry form described below.
 
-The text after the final colon is the **array structure notation**. It contains vector-entry tokens in dense order, nested within division markers where structure is explicit:
+The text after the final colon is the **array structure notation**. It contains vector-entry tokens in entry order, nested within division markers where structure is explicit:
 
 ```
 [ partition ]
@@ -425,7 +425,7 @@ For division units containing entries, omitted marker levels have these defaults
 - no segment markers within a partition means one segment spanning it;
 - no current-atom markers within a segment means one single-entry atom per entry.
 
-When markers at one level appear within a parent, they must cover all siblings at that level. Entries always retain their written dense order. These forms therefore denote equivalent divisions:
+When markers at one level appear within a parent, they must cover all siblings at that level. Entries always retain their written order. These forms therefore denote equivalent divisions:
 
 ```
 ten(abc): 123 456 789
@@ -441,7 +441,7 @@ ten(abc): [({{{123 456}} {789}})]        ragged explicit latent atomization
 ten(abc): [({{} {}})]                    two distinct entry-empty latent atoms
 ```
 
-A parent atom's entries are the dense flattening of its written descendants. Missing latent structure has the implicit infinite singleton-tail meaning defined above. An explicit suffix equal to that canonical tail may normalize away; explicit unary multi-entry layers and explicit entry-empty children remain significant.
+A parent atom's entries are its written descendants flattened into entry order. Missing latent structure has the implicit infinite singleton-tail meaning defined above. An explicit suffix equal to that canonical tail may normalize away; explicit unary multi-entry layers and explicit entry-empty children remain significant.
 
 An entry-empty division unit exists when its marker is written. Omission supplies the ordinary top-level partition and segment defaults but does not invent atoms or latent children beneath an entry-empty unit. Multiple entry-empty siblings remain distinct:
 
@@ -497,7 +497,7 @@ A **signed-literal position** applies to a domain-evaluated numeric-literal prim
 
 ### Argument-result recontextualization
 
-Unless an argument contract explicitly says otherwise, an argument expression is evaluated against the context named by its contract and then its dense per-entry result is positionally recontextualized onto the consuming subject's division within each corresponding partition. Its output entry order and values are retained, while its temporary segmentation, atomization, and restoration shape are discarded. Its resolution is rebased onto the consuming division before the declared representative read occurs.
+Unless an argument contract explicitly says otherwise, an argument expression is evaluated against the context named by its contract and then its per-entry result is positionally recontextualized onto the consuming subject's division within each corresponding partition. Its output entry order and values are retained, while its temporary segmentation, atomization, and restoration shape are discarded. Its resolution is rebased onto the consuming division before the declared representative read occurs.
 
 This deliberate layout erasure is specific to argument-only values whose structure does not survive into the main output. Consequently, an atom-read argument reads one value per subject atom, a segment-read argument reads against the subject's segments, and a partition-read argument reads against the subject's partitions even if the argument expression temporarily regrouped or resequenced its own values. The representative-read policy applies after recontextualization.
 
@@ -781,7 +781,7 @@ Unless stated otherwise, scalar expressions used as postfix arguments may have a
 
 The key is evaluated against the completed subject. When it is a grouping operator, an implicit-input reference inside the grouping resolves to that subject.
 
-The key expression's temporary division is discarded under _Argument-result recontextualization_. After its dense values adopt the subject's division, the sort reads one representative key from each subject atom.
+The key expression's temporary division is discarded under _Argument-result recontextualization_. After its per-entry values adopt the subject's division, the sort reads one representative key from each subject atom.
 
 Vector values cannot be used as keys; vectors have no canonical coord ordering, so lexicographic vector sorts are not a concept in Iris.
 
@@ -1133,7 +1133,7 @@ Definitions may reference earlier definitions in the same grouping. Self-referen
 
 ### Helper values
 
-Helper values appear as lowercase letters prefixed by `.`. A helper-value definition freezes its dense raw per-entry values over every partition in its definition partition scope. The name is lexically scoped to the enclosing grouping slot.
+Helper values appear as lowercase letters prefixed by `.`. A helper-value definition freezes its per-entry values over every partition in its definition partition scope. The name is lexically scoped to the enclosing grouping slot.
 
 At each reference, every partition in the current partition scope corresponds to exactly one partition in the definition partition scope from which it was formed. Grouping and piecewise evaluation preserve this correspondence, including for entry-empty partitions. A current partition's entry span is contained within its corresponding definition partition's entry span. The reference positionally selects the frozen entries corresponding to each current partition's entry span, then adopts the division of the ambient input. The helper expression is not reevaluated, and any random values sampled by its definition remain frozen. Helper values are fixed to positions in their definition partitions, not attached to entries that later move through those positions; reordering the running value does not apply the same reordering to a previously defined helper value. Its resolution is the coarsest uniformity guarantee established for the adopted division.
 
@@ -1248,7 +1248,7 @@ Compilation validates the source independently for every registered input vector
 
 The innermost open wrap on the output-tail chain determines output tagging. An empty-name innermost wrap means `same_as_input`; a named one means that fixed space. Closed wraps remain temporary conversion boundaries.
 
-Every expression preserves partition entry count, so output length equals input length. `input_length_divisor`, which defaults to `1`, records only divisibility constraints on dense entry length that hold independently of the caller's attached division. It therefore divides the dense length of every execution that can satisfy all length and division-cardinality constraints. A constraint on partition, segment, current-atom, or latent-atom counts does not contribute merely because its numeric argument is static: caller-supplied atoms may have unequal or empty entry spans. Such division-dependent and runtime-created constraints are checked locally.
+Every expression preserves partition entry count, so output length equals input length. `input_length_divisor`, which defaults to `1`, records only divisibility constraints on length that hold independently of the caller's attached division. It therefore divides the length of every execution that can satisfy all length and division-cardinality constraints. A constraint on partition, segment, current-atom, or latent-atom counts does not contribute merely because its numeric argument is static: caller-supplied atoms may have unequal or empty entry spans. Such division-dependent and runtime-created constraints are checked locally.
 
 For example, `<#2` rejects a default-division input of length `3`, which has three current atoms, but accepts a length-`3` partition containing two atoms with entry counts `1` and `2`. It therefore does not establish `input_length_divisor = 2`; length `3` is `indeterminate` under `assess_length` because the attached division decides the constraint.
 
@@ -1268,7 +1268,7 @@ Source must begin with the empty-name root wrap `<…`. A named root wrap or nam
 
 The semantic pass enforces **unchanged-entry provenance**. Every candidate output entry carries the identity of exactly one input entry occurrence, and the output provenance mapping must be a bijection.
 
-The `int_array` returned by execution is one-dimensional, has `count_dtype`, has the same length as the input, and contains global original dense indices in `[0, N)`. The returned division is the candidate output's final division. Input division and input-length validity follow transformer rules, including count-representability.
+The `int_array` returned by execution is one-dimensional, has `count_dtype`, has the same length as the input, and contains global original entry indices in `[0, N)`. The returned division is the candidate output's final division. Input division and input-length validity follow transformer rules, including count-representability.
 
 An expression is **output-contributing** when its values flow into candidate output entries. An argument expression is **control-only** when its numeric results are consumed by the argument contract rather than entering those entries; structural effects caused by those results do not make the expression output-contributing.
 
@@ -1302,13 +1302,13 @@ The classification result may include accepted input-space specialization metada
 
 ### Length summary
 
-| API         | Input and output length | Static constraints                    | Caller-facing metadata |
-| ----------- | ----------------------- | ------------------------------------- | ---------------------- |
-| Generator   | caller's `length`       | dense-length divisibility LCM         | `length_divisor`       |
-| Transformer | input-array length      | division-independent dense-length LCM | `input_length_divisor` |
-| Permuter    | input-array length      | division-independent dense-length LCM | `input_length_divisor` |
+| API         | Input and output length | Static constraints              | Caller-facing metadata |
+| ----------- | ----------------------- | ------------------------------- | ---------------------- |
+| Generator   | caller's `length`       | length divisibility LCM         | `length_divisor`       |
+| Transformer | input-array length      | division-independent length LCM | `input_length_divisor` |
+| Permuter    | input-array length      | division-independent length LCM | `input_length_divisor` |
 
-Every compilation result also exposes `assess_length(n)`, returning one of `invalid`, `indeterminate`, or `valid`. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither. Transformer and permuter assessment is based on dense length alone and quantifies over every well-formed attached division of that length: a constraint that succeeds for some such divisions and fails for others makes the assessment `indeterminate`. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`.
+Every compilation result also exposes `assess_length(n)`, returning one of `invalid`, `indeterminate`, or `valid`. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither. Transformer and permuter assessment is based on length alone and quantifies over every well-formed attached division of that length: a constraint that succeeds for some such divisions and fails for others makes the assessment `indeterminate`. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`.
 
 ### Dtype parameters
 
@@ -1363,7 +1363,7 @@ Core defines the random behavior of its own constructs. In particular, `~` sampl
 
 A domain defines which registered functions use randomness and their function-specific behavior, such as distributions or randomly parameterized mappings. Those functions receive their call-site RNG key and use the core RNG service; the domain does not redefine the behavior of core random constructs.
 
-Where a construct draws independently per division unit, distinct units must receive distinct keys, so that their draws are independent and reproducible for a given program and `rng_key`. One way to achieve this is to derive each unit's key from the call-site RNG key together with the unit's dense position within the value the construct receives. Where an earlier construct has already moved atoms, the positions are the moved ones — in `@R`, the atom `R` sees at position `0` is the one `@` placed there. This derivation is a suggestion rather than a requirement, so implementations agreeing on the requirement above may still produce different values, as they already may under the implementation-defined hashing and distribution conversion.
+Where a construct draws independently per division unit, distinct units must receive distinct keys, so that their draws are independent and reproducible for a given program and `rng_key`. One way to achieve this is to derive each unit's key from the call-site RNG key together with the entry index at which the unit's span begins in the value the construct receives. Where an earlier construct has already moved atoms, the positions are the moved ones — in `@R`, the atom `R` sees at position `0` is the one `@` placed there. This derivation is a suggestion rather than a requirement, so implementations agreeing on the requirement above may still produce different values, as they already may under the implementation-defined hashing and distribution conversion.
 
 ## Domain binding
 
