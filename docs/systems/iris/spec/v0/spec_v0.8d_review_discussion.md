@@ -164,6 +164,34 @@ Add a brief note stating that canonical tagged-array output — which coord syst
 
 No change.
 
+## Decisions after the v0.8e draft was written
+
+Reached while reviewing the draft itself, and superseding the earlier entries they name.
+
+### Count precision is documented, not constrained
+
+This supersedes _Runtime counts and `value_dtype` exactness_ above. The dtype-pairing constraint is withdrawn, and with it the `value_dtype` clause that had been folded into count-representable division.
+
+The constraint capped `float32` division counts near `2^24`. A 4096x4096 image is 16,777,216 pixels, exactly at that boundary, so the spec's own primary domain would have hit a hard wall at an ordinary size. The reviewers' finding was that the exactness claim was asserted without being guaranteed or checked, and documenting the imprecision discharges it as well as constraining does; Sonnet listed exactly this as an option.
+
+_Numerical dtypes_ now names the three points where a count enters `value_dtype` arithmetic — the unit count in ratio-to-count conversion, a ramp's length, and a ramp's per-unit position — and states that counts beyond the exact range round there. _Ratio-to-count conversion_ and the linear-ramp definition carry pointers to it. Direct structural fractions remain exempt, since their arithmetic is exact integer arithmetic.
+
+The call-site ID keeps its exact-representability requirement. An ID is an identity rather than a quantity, so rounding would alias two distinct written IDs instead of shifting a position by one.
+
+### No new policy setting for count precision
+
+`inexact_index_policy` governs a different phenomenon. It fires when the intended index does not exist, as in half of seven atoms, and choosing among the possible compromises is a legitimate per-program decision, which is why `allow` is its default. A count that rounds is not a compromise between valid answers; the intended answer exists and was lost. A permissive setting for it would be a suppression switch rather than a choice, so neither a new policy nor routing this through the existing one is adopted.
+
+Relatedly, no gap exists between the specified and computed product. _Ratio-to-count conversion_ defines its result in terms of the `value_dtype` product and tests that product for integrality, so the computed float is the specified answer.
+
+### Exact-rational arithmetic is bounded
+
+After the domain's exact-rational lift and reduction to lowest terms, a direct structural fraction's numerator and denominator must each be `count_dtype`-representable, and so must their product. This keeps count-relative conversion in exact integer arithmetic without 128-bit or arbitrary-precision intermediates: the numerator and denominator are compile-time constants, so dividing the runtime count before multiplying keeps every intermediate bounded, and the only product of two constants is compile-time checkable. The bounds constrain the exact path alone; the same fraction used as an ordinary value rounds like any other literal.
+
+### Rationale appendix rather than footnotes
+
+Markdown footnote syntax is valid GFM but VS Code's built-in preview runs markdown-it without the footnote plugin and cannot render it. The square/parenthesis rationale moved to an _Appendix: Design rationale_, referenced by name like every other cross-reference.
+
 ## Open
 
-Nothing outstanding. Remaining work is the wording defects collected for v0.8e.
+Nothing outstanding.
