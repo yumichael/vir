@@ -483,7 +483,7 @@ A **structural numeric argument** is any evaluated scalar used to choose structu
 
 Several structural argument contracts interpret a finite scalar `q` as a ratio of a nonnegative division-unit count `N`. Their shared **count-relative offset** `offset(q, N)` is the signed integer obtained as follows:
 
-1. Form the product `q × N`. Only when the argument contract received a direct structural fraction with exact value `a/b` is this the exact rational product `a × N / b`, where `b > 0` by the normalization under _Number literals_. It is evaluated dividing before multiplying: writing `N = mb + r` with `m = N // b` and `0 <= r < b`, the product is `am + ar/b`. The integers `am` and `ar` are the only intermediates formed, both in `count_dtype`; the bound on the product of `|a|` and `b` from _Number literals_ covers `ar`, and `am` is bounded by the result. The product is exactly integral when `ar` is divisible by `b`, in which case `am` is the whole of it. The _Design rationale_ appendix explains why the evaluation is specified rather than left open. In every other case, `q` is already an evaluated `value_dtype` value: convert `N` to `value_dtype`, multiply in `value_dtype`, and use that `value_dtype` product for the remaining steps. That conversion of `N` rounds when `value_dtype` cannot represent it exactly, as described under _Numerical dtypes_.
+1. Form the product `q × N`. Only when the argument contract received a direct structural fraction with exact value `a/b` is this the exact rational product `a × N / b`, where `b > 0` by the normalization under _Number literals_. It is evaluated dividing before multiplying: writing `N = mb + r` with `m = N // b` and `0 <= r < b`, the product is `am + ar/b`. The integers `am` and `ar` are the only intermediates formed, both in `count_dtype`; the bound on the product of `|a|` and `b` from _Number literals_ covers `ar`, and `am` is bounded by the result. Because `a/b` is in lowest terms, `b` divides `ar` only when `r` is zero, so the product is exactly integral exactly when `b` divides `N`, and the result is then `am` with nothing left to round. The _Design rationale_ appendix explains why the evaluation is specified rather than left open. In every other case, `q` is already an evaluated `value_dtype` value: convert `N` to `value_dtype`, multiply in `value_dtype`, and use that `value_dtype` product for the remaining steps. That conversion of `N` rounds when `value_dtype` cannot represent it exactly, as described under _Numerical dtypes_.
 2. A nonfinite `value_dtype` product fails conversion. Otherwise, if the product is not exactly integral, apply the global inexact-index policy. Its `allow` and `warn` cases use Python ties-to-even rounding, while `error` rejects the conversion.
 3. Require the resulting integer to be representable by `count_dtype`.
 
@@ -562,7 +562,7 @@ The normative inference rules are:
 
 A function subject sampled at level `L` has effective resolution equal to the coarser of the subject's resolution and `L`. The same rule applies to semantic options at their effective read levels. A pointwise function then takes the finest of all determining sampled values. A 0-ary producer produces one value per non-entry-empty sampling unit and broadcasts through that unit; a ramp also varies between sampling units and resets at its extent. An aggregator broadcasts one result through each extent unit.
 
-Every level named in the piecewise-body row is a level of the temporary child-partition division that the markers create, not of the division surrounding the grouping. The grouping's own row then rebases that result on exit, which is why `[0;1/2;1]` leaves its enclosing partition segment-resolved rather than partition-resolved.
+Every level named in the piecewise-body row of the table is a level of the temporary child-partition division that the markers create, not of the division surrounding the grouping. The grouping's own table row then rebases that result on exit, which is why `[0;1/2;1]` leaves its enclosing partition segment-resolved rather than partition-resolved.
 
 A scalar-to-vector broadcast preserves resolution. Registered segmentation effects and grouping exits then rebase the result when their division changes.
 
@@ -582,7 +582,7 @@ One compiler-configured **representative-read policy** controls implicit represe
 
 The default is `error`. Runtime values may happen to be more uniform than their resolution guarantees. All three policies compile such cases; `warn` and `error` validate their actual uniformity at runtime.
 
-A sampling level explicitly passed to a function, a helper call, or a registered binary operator bypasses this policy for the induced subject reads. A level written at the call site counts as explicit; registry defaults do not. Semantic-option expressions remain governed by the policy at their effective read levels.
+A sampling level explicitly passed to a function or a registered binary operator bypasses this policy for the induced subject reads. A level written at the call site counts as explicit; registry defaults do not. Semantic-option expressions remain governed by the policy at their effective read levels.
 
 Consequently, spelling a registry default explicitly can change representative-read validation without changing the numerical level. For example, `P` uses the policy for its default atom-level subject reads, while `P:;;0,2:` explicitly requests those reads and bypasses the policy.
 
@@ -646,7 +646,7 @@ Where this specification names a built-in's options by writing the name in its s
 
 Nonliteral semantic options are evaluated against the pre-call subject, including for 0-ary functions. They are positionally recontextualized onto that subject's division, then representative-read at their effective levels. The global representative-read policy applies.
 
-A helper function declares ordinary semantic-option parameters only, as described under _Helper syntax_. A helper call may still supply a call-site ID in the second row and a sampling level in the third; neither is declared by the helper, and extent is unavailable. Helper semantic options default to entry-level reads; their effective read level is coarsened by the helper call's sampling level in the same way as built-in options. Helper options are expanded and analyzed at the call site.
+A helper function may declare ordinary semantic-option parameters, as described under _Helper syntax_, but no further rows. A helper call may supply a call-site ID in the second row; the third row is unavailable to a helper, which neither declares level parameters nor accepts them at a call. Helper semantic options are read at entry level, and are expanded and analyzed at the call site.
 
 Row positions are the same for every option-bearing construct. A non-function construct defines only the rows its contract names; the earlier separators are still written, and rows it does not define are unavailable. Thus `~:;1:` and `[0,+,+]:;2:` carry a call-site ID in the second row and do not acquire function sampling semantics, while a registered binary operator carries whatever rows its registry entry declares.
 
@@ -871,14 +871,14 @@ Examples:
 
 ### Resequencing
 
-A **resequence** body produces a new array by selecting current atoms by index. Every term is a primary, a slice of primaries, or one of the two random forms below; a resequence body never contains a compound expression, and helper definitions may not precede one (see _What can go inside each grouping_). Its grouping determines the partitions and atom set over which selection runs:
+A **resequence** body produces a new array by selecting current atoms by index. Its comma-separated components are **resequence elements**, each a primary, a slice of primaries, or one of the two random forms below; a resequence body never contains a compound expression, and helper definitions may not precede one (see _What can go inside each grouping_). Its grouping determines the partitions and atom set over which selection runs:
 
 - `[reseq]` — select atoms within each partition;
 - `(reseq)` — select atoms independently within each segment;
 - a depth-`d` parenthesis grouping for `d≥2` — select exposed level-`1-d` atoms independently within every promoted level-`2-d` unit;
 - `[(reseq)]` — first turn current segments into carried atoms, then select those atoms within each partition.
 
-Body terms are comma-separated:
+The element forms are:
 
 - Integer point index: `0`, `3`, `1'` after ordinary domain evaluation.
 - Fractional point index: `1/2`, `.5`.
@@ -887,11 +887,11 @@ Body terms are comma-separated:
 - `*` — a uniformly random index with replacement. Each `*` is an independent uniform draw.
 - `+` — a uniformly random complementary index without replacement.
 
-Before random selection, every nonrandom term is computed. The `+` pool is `[0, input_atom_count)` minus the union of indices selected by every nonrandom point or slice term elsewhere in the body; `*` terms do not constrain it. Plus positions are filled left to right by uniform draws from the remaining pool and fail if the pool is exhausted. Collectively, `k` occurrences of `+` form a uniform random sample without replacement of size `k` from the complementary pool.
+Before random selection, every nonrandom element is computed. The `+` pool is `[0, input_atom_count)` minus the union of indices selected by every nonrandom point or slice element elsewhere in the body; `*` elements do not constrain it. Plus positions are filled left to right by uniform draws from the remaining pool and fail if the pool is exhausted. Collectively, `k` occurrences of `+` form a uniform random sample without replacement of size `k` from the complementary pool.
 
-`*` and `+` may be used only as point-index terms and are invalid in an atomless partition. Neither carries option rows of its own; an ID row written after the closing delimiter, as in `[0,+,+]:;2:`, belongs to the resequence as a whole.
+`*` and `+` may be used only as point-index elements and are invalid in an atomless partition. Neither carries option rows of its own; an ID row written after the closing delimiter, as in `[0,+,+]:;2:`, belongs to the resequence as a whole.
 
-Within a resequence body, every `:` that no nested grouping encloses is a slice separator, and each term contains at most one. An option row therefore cannot be written at body level, and a term needing one is wrapped: `[{A:3:},]` selects the atom that `A` with option `3` indexes, and `[{A:2:}:{B:3:}]` slices between two option-bearing endpoints. This keeps `:` locally readable inside a resequence and needs no lookahead to decide whether a row opened.
+Within a resequence body, every `:` that no nested grouping encloses is a slice separator, and each element contains at most one. An option row therefore cannot be written at body level, and an element needing one is wrapped: `[{A:3:},]` selects the atom that `A` with option `3` indexes, and `[{A:2:}:{B:3:}]` slices between two option-bearing endpoints. This keeps `:` locally readable inside a resequence and needs no lookahead to decide whether a row opened.
 
 ### Position argument interpretation
 
@@ -915,7 +915,7 @@ A resequence cannot be the direct body of a piecewise slot: `[2,1,3;1/2;]` is in
 
 A resequence may carry a call-site ID override under the call-site ID contract, such as `[0,+,+]:;2:`.
 
-Disambiguation: `[X]` and `(X)` are expression groupings. A resequence whose sole term is a point index requires a trailing comma: `[1,]`, `[*,]`, or `[+,]`. A sole slice term needs none, because `:` is not an expression operator and `[0:3]`, `[:2]`, and `[:]` therefore have no competing parse; the trailing comma remains permitted, so `[0:3,]` is also valid. Multi-element resequences are unambiguous.
+Disambiguation: `[X]` and `(X)` are expression groupings. A resequence whose sole element is a point index requires a trailing comma: `[1,]`, `[*,]`, or `[+,]`. A sole slice element needs none, because `:` is not an expression operator and `[0:3]`, `[:2]`, and `[:]` therefore have no competing parse; the trailing comma remains permitted, so `[0:3,]` is also valid. Multi-element resequences are unambiguous.
 
 ### Chain operators
 
@@ -1118,13 +1118,11 @@ Forms:
 
 The built-in binary-division token `./` cannot be declared or shadowed as a helper operator.
 
-A helper declares first-row semantic-option parameters and nothing else. The second and third rows are never declared: the call-site ID row has one fixed meaning, supplied by the ordinary override mechanism, and the third row is a plain sampling level with the meaning defined below. A helper therefore has no level parameters to name, and extent is unavailable to a helper call.
+A helper function declares first-row semantic-option parameters and nothing else, in all three of its forms — implicit-subject, explicit-subject, and binary operator. The call-site ID row is never declared, because it has one fixed meaning; a call may still supply an ID through the ordinary override mechanism, written where the option row goes, so `A.+:5;7:B` passes an ID to a helper operator. The third row is unavailable in both directions: no helper declares level parameters, and a third row written at any helper call is invalid. A helper body's own calls carry their own levels, written in the body. The _Design rationale_ appendix records the alternatives that were considered here and why none was adopted.
 
 Ordinary option declarations are comma-separated dot-lowercase names. A name alone is required; `name=default` supplies a delimiter-free scalar default. Every parameter name one helper definition declares — its subject or operand parameters together with its option parameters — must be distinct. Defaults use definition-site lexical names and call-site ambient context. A default may reference the subject parameter of an explicit-subject helper, which is the call-site subject it is evaluated against anyway. It may not reference any option parameter of the same helper, the operand parameters of a binary-operator helper, or the helper itself, because none of those is bound when defaults are evaluated.
 
-Every helper semantic-option parameter has default read level `-inf` (entry). At a call, option expressions and defaults are evaluated against the same completed pre-call subject — for a binary-operator helper, against the incoming input both operands receive — then recontextualized onto that value's division and representative-read at the coarser of entry level and the helper call's sampling level. The resulting values are broadcast through those read units and bound as locked helper values. The global representative-read policy applies to these option reads. Calls use ordinary syntax, for example `value.F:.25:`, `value.F:.25;7:`, or `value.F:;;1:`.
-
-A helper call's third row accepts a sampling level and no extent. Its default is entry level `-inf`, which coarsens nothing. The level coarsens every input the helper receives: the subject of an implicit- or explicit-subject helper, both operand parameters of a binary-operator helper, and in every form the semantic-option reads at the effective level above. Each input is read at that level and broadcast through its unit before the body is expanded. The level is not propagated into the body, so calls written inside the body keep their own levels, and a body that ignores an input or already samples more coarsely is unaffected. The _Design rationale_ appendix explains why coarsening the inputs is the reading of sampling that generalizes to a helper.
+Every helper semantic-option parameter is read at entry level `-inf`. At a call, option expressions and defaults are evaluated against the same completed pre-call subject — for a binary-operator helper, against the incoming input both operands receive — then recontextualized onto that value's division and representative-read entrywise. The resulting values are bound as locked helper values. The global representative-read policy applies to these option reads. Calls use ordinary syntax, for example `value.F:.25:` or `value.F:.25;7:`.
 
 Definitions may reference earlier definitions in the same grouping. Self-reference is invalid. Parent-scope shadowing is allowed but discouraged. The top-level body inside the root wrap counts as a grouping slot.
 
@@ -1179,7 +1177,7 @@ Emptiness is admitted at the expression level only. Every production below an ex
 
 To complete these productions, an expression in output-tail position may either replace its final sequential component with an open vector-space wrap or consist solely of one. An expression consisting solely of an open wrap is not empty, so a preceding helper definition remains legal: `s<ok<N` and `s<.x=K,ok<.x` are both well-formed. The open wrap consumes the running value when it follows an application or chain component, otherwise it consumes the enclosing expression's implicit input; its body is the remainder of the source. This rule applies to the final component reached through either chain operator, so forms such as `s<K\ok<N` have a derivation while an open wrap remains unavailable to a binary operand or closed construct.
 
-A **binary operator** is infix and evaluates both operands against the same incoming input. The **reserved binary-operator symbols** are `+`, `-`, `*`, `./`, `//`, `%`, `**`, `&`, and `|`; a domain may bind any subset. A registry entry may declare ordered semantic-option contracts and third-row support exactly as a function registry entry does, so a bound operator can carry option rows; the rows follow the operator token and precede the right operand, as in `A+:5:B`, matching the helper-operator position. Sampling coarsens both operands and the option reads; a domain that declares extent defines what its operator aggregates over, under the same `sampling ≤ extent ≤ 2` constraint. A custom helper operator is invoked with its dotted token, for example `A.+B`, while `A+B` always invokes the domain binding. The dotted operator inherits the precedence and associativity of its undotted symbol. A dotted token is formed by prefixing the reserved symbol with `.`, giving exactly `.+`, `.-`, `.*`, `.//`, `.%`, `.**`, `.&`, and `.|`. `./` is the exception: its dotted form would have to be `../`, which is not a token, so it has no dotted form and cannot be declared or shadowed as a helper operator.
+A **binary operator** is infix and evaluates both operands against the same incoming input. The **reserved binary-operator symbols** are `+`, `-`, `*`, `./`, `//`, `%`, `**`, `&`, and `|`; a domain may bind any subset. A registry entry may declare ordered semantic-option contracts and third-row support exactly as a function registry entry does, so a bound operator can carry option rows; the rows follow the operator token and precede the right operand, as in `A+:5:B`, matching the helper-operator position. It is expected but not enforced that the third-row options follow semantic meaning that parallels the existing usage as sampling and extent; these hypothetical options will still just be referred to as sampling/extent options in this document. A custom helper operator is invoked with its dotted token, for example `A.+B`, while `A+B` always invokes the domain binding. The dotted operator inherits the precedence and associativity of its undotted symbol. A dotted token is formed by prefixing the reserved symbol with `.`, giving exactly `.+`, `.-`, `.*`, `.//`, `.%`, `.**`, `.&`, and `.|`. `./` is the exception: its dotted form would have to be `../`, which is not a token, so it has no dotted form and cannot be declared or shadowed as a helper operator.
 
 Before combination, vector operands are mapped into the active vector space and a scalar is broadcast when the other operand is vector. Values and surviving atom layouts are combined according to _Atom layouts and value joins_. A vector result is tagged with the active vector space; a scalar result has no vector-space tag.
 
@@ -1232,9 +1230,9 @@ The root wrap and any later named open wrap form the output-tail chain. The inne
 
 A **static length constraint** is a length requirement that follows from the source and the compile settings alone, with no runtime value. The inexact-index policy participates, because it is fixed at code generation: a ratio position that must be exactly integral under `error` constrains length, and the same position under `allow` does not. A requirement that turns on a value not known until execution is not a static length constraint. The length queries below answer from exactly these.
 
-The compilation result exposes `length_divisor()`, returning the least positive integer `d` such that every positive multiple of `d` satisfies every static length constraint, or `None` when no such integer exists. It is a sufficient condition and not a necessary one: a length the divisor does not divide may still be valid, and `assess_length` is what answers for one length. Zero is outside the guarantee because it is a multiple of every integer while some sources reject it. An implementation may return `None` whenever it cannot establish a divisor, so a returned value is a guarantee and `None` is not a claim that no divisor exists.
+The compilation result exposes `length_divisor()`, returning the least positive integer `d` such that every positive multiple of `d` satisfies every static length constraint, or `None` when no such integer exists. It is a sufficient condition and not a necessary one: a length the divisor does not divide may still be valid, since marker clamping can admit lengths outside the class. `assess_length` gives the per-length answer, and is `indeterminate` where validity turns on values not known until execution. Zero is outside the guarantee because it is a multiple of every integer while some sources reject it. An implementation may return `None` whenever it cannot establish a divisor, so a returned value is a guarantee and `None` is not a claim that no divisor exists.
 
-Compilation-result metadata: `length_divisor()`; `output_vector_space`, a registered vector-space name.
+Compilation-result metadata: `length_divisor() → int | None`; `output_vector_space`, a registered vector-space name.
 
 ### `compile_transformer` — 1-ary
 
@@ -1255,7 +1253,7 @@ For example, `<#2` gives `default_division_length_divisor() = 2`, and `assess_le
 
 Compilation-result metadata:
 
-- `default_division_length_divisor()`;
+- `default_division_length_divisor() → int | None`;
 - `output_vector_space` — a registered vector-space name, or `same_as_input`;
 - `accepted_input_vector_spaces` — the registered tag set for which specialization succeeded.
 
@@ -1290,7 +1288,7 @@ A compile-time proof may omit runtime validation. Otherwise the compilation resu
 
 Compilation-result metadata:
 
-- `default_division_length_divisor()`;
+- `default_division_length_divisor() → int | None`;
 - `accepted_input_vector_spaces`.
 
 ### `classify_source`
@@ -1309,7 +1307,7 @@ The classification result may include accepted input-space specialization metada
 | Transformer | input-array length      | default-division static   | `default_division_length_divisor()` |
 | Permuter    | input-array length      | default-division static   | `default_division_length_divisor()` |
 
-Every compilation result also exposes `assess_length(n)`, returning one of `invalid`, `indeterminate`, or `valid`. Like the divisor beside it, it answers for an input carrying the default division and from static length constraints only; a caller attaching explicit division data must satisfy the same constraints against its own unit counts, which `assess_length` does not see. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither, which is the answer whenever a constraint turns on values not known until execution. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`.
+Every compilation result also exposes `assess_length(n: int) → invalid | indeterminate | valid`. Like the divisor beside it, it answers for an input carrying the default division and from static length constraints only; a caller attaching explicit division data must satisfy the same constraints against its own unit counts, which `assess_length` does not see. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither, which is the answer whenever a constraint turns on values not known until execution. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`.
 
 The divisor and this query are complementary rather than redundant, because a divisor can express only a divisibility class and the valid lengths need not form one. An absolute marker shifts the atom count each neighbouring slot receives, so a divisibility constraint inside a slot becomes a residue condition: `[;3;#2]` gives its second slot the atoms `[3, N)` and therefore needs `N - 3` to be even, admitting `0`, `1`, `2`, and then every odd length. No divisor covers that set — every candidate above one fails at twice itself, and one fails at four — so the divisor is `None` while `assess_length` still answers exactly for each length. Mixing an absolute marker with a ratio marker leaves the class from the other direction: in `[a;3;b;1/2;c]` the first boundary is fixed at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs. An absolute resequence point index constrains from a third, since `[5,:5]` selects atom `5` and then atoms `[0,5)` and therefore holds only at exactly six atoms. A marker row that is entirely absolute or entirely ratio never fails the ordering check itself, because clamping and `offset` are both monotone, but its markers still shift the counts its slots receive.
 
@@ -1362,7 +1360,7 @@ Iris defines no coherence or proportional-position correspondence between execut
 
 ### Core and domain random behavior
 
-Core defines the random behavior of its own constructs. In particular, `~` samples a uniform permutation independently within each segment, `*` terms make the independent uniform draws with replacement specified under _Resequencing_, and the `+` terms collectively form the uniform sample without replacement specified there. Interblock shuffles inherit the behavior of `~`.
+Core defines the random behavior of its own constructs. In particular, `~` samples a uniform permutation independently within each segment, `*` elements make the independent uniform draws with replacement specified under _Resequencing_, and the `+` elements collectively form the uniform sample without replacement specified there. Interblock shuffles inherit the behavior of `~`.
 
 A domain defines which registered functions use randomness and their function-specific behavior, such as distributions or randomly parameterized mappings. Those functions receive their call-site RNG key and use the core RNG service; the domain does not redefine the behavior of core random constructs.
 
@@ -1761,14 +1759,6 @@ Rejecting rather than tie-breaking at depth two and above follows from none of t
 
 `[((complete-expr))]` then admits three parses, and none is useful. `[ ((complete-expr)) ]` is useless for the same reason `[ (complete-expr) ]` is. `[( (complete-expr) )]` is useless because `[(…)]` resets segmentation to the default. `[ ( (complete-expr) ) ]` breaks apart an otherwise unified `((…))`, defeating the purpose of the parenthesis family. Since no reading earns the syntax, all are disallowed rather than one being chosen arbitrarily.
 
-### Sampling on a helper call coarsens its inputs
-
-A built-in declares what its sampling level does, because the registry knows what the function computes. A helper body is arbitrary, so there is no per-unit logic for a level to schedule, and giving one automatic semantics over an arbitrary expression was rejected for that reason.
-
-Coarsening the inputs is the reading that survives. It is defined for every body, and it does not diverge from the built-in reading where the two can be compared: a pointwise function at sampling `L` reads each unit representative, applies its logic, and broadcasts, which is exactly what applying that same logic entrywise to an L-coarsened input produces. Both halves are separately expressible without the row — `v I:;;0: .F` coarsens a subject, and a collapse written inside an option expression coarsens that option — so the row buys saying it once for the subject and every option together, rather than new power.
-
-Declared level parameters were the alternative, letting a caller pass levels that the author forwards into body calls. They were dropped: nothing propagated automatically, so the names promised inheritance the mechanism did not deliver, while the one automatic effect they did have — coarsening the helper's own option reads — attached that coarsening to a literal that need not be used as a sampling level anywhere in the body. The declaration-level `sampling ≤ extent` pairing had the matching defect, constraining two parameters that the body may never use together, and duplicating a check that already runs on the substituted literals at any call that does pair them.
-
 ### Specifying the exact fraction evaluation
 
 _Ratio-to-count conversion_ fixes how the exact rational product is evaluated rather than leaving it to the implementation, because the bound _Number literals_ places on a direct structural fraction is only sufficient for one of the two obvious orders.
@@ -1776,6 +1766,20 @@ _Ratio-to-count conversion_ fixes how the exact rational product is evaluated ra
 Dividing before multiplying keeps every intermediate within `count_dtype`: `am` is bounded by the result, which is already required to be representable, and `|ar|` is below the product of `|a|` and `b` that the compile-time check bounds. Forming `aN` first is not covered by that check, since `N` is bounded only by `count_dtype` itself. With the default `int64` the intermediate would need a count near `10^18` to overflow, which no materialized division reaches, but under `int32` a count in the hundreds of millions with a small numerator already exceeds the type.
 
 The alternative is to evaluate the exact path in unbounded-precision integers, which admits fractions the bound rejects. That was not taken: it places arbitrary-precision arithmetic inside every ratio conversion in order to accept numerators and denominators far larger than source short enough to serve as a filename would contain.
+
+### Why helpers have no third row
+
+A built-in's registry entry declares what its sampling and extent levels do, because the registry knows what the function computes. A helper body is an arbitrary expression with no single computation for a level to describe, so every candidate meaning had to be invented rather than read off. Four were considered and none earned the syntax.
+
+**Declared level parameters with sampling and extent roles.** The caller passes levels, the author writes the parameter names into sampling or extent slots inside the body, and expansion substitutes. The substitution itself is sound, but naming the first parameter the helper's sampling level promised an inheritance the mechanism never delivered: nothing reached a body call the author had not already written the name into. The one thing the roles did do automatically — coarsening the helper's own semantic-option reads — attached that coarsening to a literal that need not be used as a sampling level anywhere in the body. The paired `sampling ≤ extent` constraint at the declaration had the matching defect, coupling two parameters the body may never use together while duplicating a check that already runs on the substituted literals at any call that does pair them.
+
+**Declared level parameters without roles.** The same substitution with arbitrary arity and no automatic behavior, which repairs the naming. It was rejected for duplication: a body with several level-taking calls makes the author write the parameter into each one and keep them in sync forever after, which is the copying this specification's own conventions avoid.
+
+**Sampling only, as coarsening of the helper's inputs.** Well defined over any body, and it agrees with the built-in reading where the two can be compared, since a pointwise function at sampling `L` reading each representative and broadcasting is exactly that logic applied entrywise to an L-coarsened input. It was rejected for offering no matching reading of extent, leaving one half of the row permanently unavailable.
+
+**Extent as promotion to partition.** Extent level `E` would project the input as a depth-`2-E` parenthesis grouping does, for the scope of the call. This is coherent, it needs no threading, and it agrees with the built-in reading on bodies whose accumulation uses its default extent. It was rejected because the projection renumbers the level hierarchy: inside the body, current atoms would be the units that were latent outside, so the same numeral would name different units on either side of a call boundary. The parenthesis family performs the same renumbering, but there the reader can see the parentheses and the projection is spelled out; behind a level row it would be invisible. It is also redundant, since wrapping the call in that grouping already writes it.
+
+What remains is available without any of this. `v I:;;0: .F` coarsens the subject, a collapse inside an option expression coarsens that option, and a parenthesis grouping around the call evaluates the body per segment or per latent level. Each is written where it happens, and none of them shifts what a level number means.
 
 ---
 
