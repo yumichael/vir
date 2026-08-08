@@ -582,7 +582,7 @@ One compiler-configured **representative-read policy** controls implicit represe
 
 The default is `error`. Runtime values may happen to be more uniform than their resolution guarantees. All three policies compile such cases; `warn` and `error` validate their actual uniformity at runtime.
 
-A sampling level explicitly passed to a function or a registered binary operator bypasses this policy for the induced subject reads. A level written at the call site counts as explicit; registry defaults do not. Semantic-option expressions remain governed by the policy at their effective read levels.
+A sampling level explicitly passed to a function or a registered binary operator bypasses this policy for the reads it induces on that construct's subject or operands. A level written at the call site counts as explicit; registry defaults do not. Semantic-option expressions remain governed by the policy at their effective read levels.
 
 Consequently, spelling a registry default explicitly can change representative-read validation without changing the numerical level. For example, `P` uses the policy for its default atom-level subject reads, while `P:;;0,2:` explicitly requests those reads and bypasses the policy.
 
@@ -871,7 +871,7 @@ Examples:
 
 ### Resequencing
 
-A **resequence** body produces a new array by selecting current atoms by index. Its comma-separated components are **resequence elements**, each a primary, a slice of primaries, or one of the two random forms below; a resequence body never contains a compound expression, and helper definitions may not precede one (see _What can go inside each grouping_). Its grouping determines the partitions and atom set over which selection runs:
+A **resequence** body produces a new array by selecting current atoms by index. Its comma-separated components are **resequence elements**, each a primary, a slice whose endpoints are primaries or omitted, or one of the two random forms below; a resequence body never contains a compound expression, and helper definitions may not precede one (see _What can go inside each grouping_). Its grouping determines the partitions and atom set over which selection runs:
 
 - `[reseq]` — select atoms within each partition;
 - `(reseq)` — select atoms independently within each segment;
@@ -1159,7 +1159,7 @@ The **ambient context** is dynamically scoped. Iris source carries a body of imp
 - The active vector space and coord system (a helper-callable body that reads coord letter `a` reads it from the call site's active vector space).
 - The ordered call-site ID path used to form RNG keys (see _Call-site keys and core RNG service_).
 
-When a helper callable is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper callable as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-function body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
+When a helper callable is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper callable as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-callable body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
 
 Helper-callable subject, operand, and option parameters are bound in the call site's ambient partition scope and division. Their value kind and resolution are analyzed after expansion, so one helper callable may be valid for calls with different value kinds or resolutions.
 
@@ -1523,7 +1523,7 @@ For example, `K:;;1/0',1:` ramps over entries and restarts per segment, while `K
 
 ### Ordinary random 0-ary functions
 
-`R`, `U`, `Z`, and `B` have function category ordinary 0-ary producer and output kind scalar. They support sampling only and default to atom level `0`. They make one draw per non-entry-empty sampling unit and broadcast it through that unit, deriving each unit's key as described under _Core and domain random behavior_.
+`R`, `U`, `Z`, and `B` have function category ordinary 0-ary producer and output kind scalar. They support sampling only and default to atom level `0`. They make one draw per non-entry-empty sampling unit and broadcast it through that unit, keying each unit as required under _Core and domain random behavior_.
 
 | Symbol             | Semantics                      |
 | ------------------ | ------------------------------ |
