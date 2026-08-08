@@ -2,11 +2,14 @@
 title: Review of Iris Language Specification v0.8f
 reviewer: Claude Opus 5 (isolated)
 status: review
+spec_commit: 5f2147cbfabd085b3e8de05028fb0d33a20c396b
 ---
 
 # Review of Iris Language Specification v0.8f
 
 ## Scope and method
+
+Reviewed revision: `spec_v0.8f.md` at commit `5f2147c` ("Iris spec v0.8f: assess_length improvement", 2026-08-06), the commit immediately preceding this document's first commit, recorded in full as `spec_commit` in the front matter. The spec is maintained in place rather than copied per review, so every quotation and section reference below is against that revision and later edits to the spec will diverge from what is described here.
 
 This is an isolated review: I read `spec_v0.8f.md` in full and nothing else — no earlier spec versions, no prior reviews, no implementation, no test fixtures. Every finding below is derived from internal consistency of the document itself, from checking worked examples against the rules they illustrate, and from checking the domain appendices against standard published formulas.
 
