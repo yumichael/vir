@@ -347,7 +347,7 @@ This table concentrates the division effects; _Operations_ and _Grouping operato
 | Registered chain `\` or `\\`                                      | domain declares `preserve_running` or `reset`                                                                                                                           |
 | Registered binary operator                                        | domain declares `preserve_input` or `reset`, subject to layout compatibility below                                                                                      |
 | Registered built-in function                                      | domain declares `preserve_subject` or `reset`                                                                                                                           |
-| Helper function or helper binary operator                         | effect of its expanded body                                                                                                                                             |
+| Helper callable                                                   | effect of its expanded body                                                                                                                                             |
 | Coord assignment                                                  | combines coords, then resets segmentation                                                                                                                               |
 
 For a registered function, `preserve_subject` retains the subject's segmentation and `reset` creates one segment spanning each partition. For a registered chain operator, `preserve_running` passes the left side's output segmentation to the right side and `reset` first replaces it with one segment per partition.
@@ -527,7 +527,7 @@ A **static value** is a value whose numeric content is known at compile time. St
 
 Unless a rule requires a particular analysis, implementations may differ in which facts they prove statically. This may move a diagnostic between compilation and runtime but must not change runtime semantics.
 
-Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-function expansions are known at compile time. A scalar broadcasts to a vector only when a consuming construct requires one, filling every coord of the active vector space's base coord system. The broadcast is an ordinary vector value. There is no implicit vector-to-scalar conversion. An input-ignoring construct does not trigger broadcasting of its subject. Values also broadcast across contained division units (for example, an atom-resolved scalar can be used at any latent or entry level within that atom).
+Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-callable expansions are known at compile time. A scalar broadcasts to a vector only when a consuming construct requires one, filling every coord of the active vector space's base coord system. The broadcast is an ordinary vector value. There is no implicit vector-to-scalar conversion. An input-ignoring construct does not trigger broadcasting of its subject. Values also broadcast across contained division units (for example, an atom-resolved scalar can be used at any latent or entry level within that atom).
 
 ### Resolution inference
 
@@ -554,7 +554,7 @@ The normative inference rules are:
 | Constructor coord assignment                                    | finest of completed coord resolutions; unassigned `nan` coords are array-resolved                         |
 | Updater coord assignment                                        | finest of completed coord resolutions and retained original coord resolutions                             |
 | Helper-value reference                                          | frozen value resolution rebased onto the division adopted at the reference site                           |
-| Helper function                                                 | resolution of its expanded body at that call site                                                         |
+| Helper callable                                                 | resolution of its expanded body at that call site                                                         |
 | Chain expression                                                | resolution of its final component                                                                         |
 | Implicit-input reference                                        | resolution of the input to the enclosing expression                                                       |
 | `{…}`                                                           | body resolution, with division unchanged                                                                  |
@@ -613,7 +613,7 @@ Positional atom selection is based on atom count. A point resequence index is in
 
 A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are not considered functions — they are described separately in _Coord extractors_.
 
-A capital the active domain's function registry does not define is a compile-time error, as is a reference to a helper function that no enclosing scope declares.
+A capital the active domain's function registry does not define is a compile-time error, as is a reference to a helper callable that no enclosing scope declares.
 
 ### Surface syntax
 
@@ -646,7 +646,7 @@ Where this specification names a built-in's options by writing the name in its s
 
 Nonliteral semantic options are evaluated against the pre-call subject, including for 0-ary functions. They are positionally recontextualized onto that subject's division, then representative-read at their effective levels. The global representative-read policy applies.
 
-A helper function may declare ordinary semantic-option parameters, as described under _Helper syntax_, but no further rows. A helper call may supply a call-site ID in the second row; the third row is unavailable to a helper, which neither declares level parameters nor accepts them at a call. Helper semantic options are read at entry level, and are expanded and analyzed at the call site.
+A helper callable may declare ordinary semantic-option parameters, as described under _Helper syntax_, but no further rows. A helper call may supply a call-site ID in the second row; the third row is unavailable to a helper, which neither declares level parameters nor accepts them at a call. Helper semantic options are read at entry level, and are expanded and analyzed at the call site.
 
 Row positions are the same for every option-bearing construct. A non-function construct defines only the rows its contract names; the earlier separators are still written, and rows it does not define are unavailable. Thus `~:;1:` and `[0,+,+]:;2:` carry a call-site ID in the second row and do not acquire function sampling semantics, while a registered binary operator carries whatever rows its registry entry declares.
 
@@ -742,7 +742,7 @@ A **coord extractor** is a lowercase coord letter used postfix on a value. It ex
 - `v a` — extract coord `a` from each vector in `v`.
 - `v a'` — extract coord `a`, then negate.
 
-A coord extractor is not a function (it is not registered in the function registry). It is kept syntactically distinct so that the spec's notion of "function" stays tightly scoped to registered callables.
+A coord extractor is not a function (it is not registered in the function registry). It is kept syntactically distinct so that the spec's notion of "function" stays tightly scoped to entries in the function registry.
 
 Any coord from any coord system in the currently active vector space, and any derived readable coord registered for that space, can be extracted from a vector. For a coord letter present in multiple assignable systems, the earliest registered system containing that letter supplies the extraction mapping. The runtime applies that coord-system mapping or the uniquely registered derived-coord computation as needed.
 
@@ -848,7 +848,7 @@ expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
 
 Each of the `k + 1` expressions occupies a **piecewise slot**, and the slots are separated by `k` markers. A piecewise body therefore has an odd number of components, alternating slot and marker and beginning and ending with a slot; a body such as `[a;b;c;d]`, which ends with a marker, is invalid. Within every partition of the current partition scope, the markers divide that parent partition into contiguous child partitions. For a given slot, the child partitions from all parent partitions together form the partition scope of the slot expression; this scope may therefore be disconnected. Each slot expression must preserve the entry count of each of its child partitions. After all slots have been evaluated, the child partitions are recombined in order within each parent partition.
 
-After helper-function expansion, if every slot is scalar-valued, the piecewise result is scalar-valued. If any slot is vector-valued, the result is vector-valued in the vector space enclosing the piecewise body grouping. Before recombination, vector-valued slots are represented in that enclosing vector space and scalar-valued slots are broadcast to its base coord system. Slots therefore need not originate in the same vector space. For example, `[r=1,g=0,b=0;1/2;K]` broadcasts the second slot's scalar `K` into the enclosing vector space.
+After helper-callable expansion, if every slot is scalar-valued, the piecewise result is scalar-valued. If any slot is vector-valued, the result is vector-valued in the vector space enclosing the piecewise body grouping. Before recombination, vector-valued slots are represented in that enclosing vector space and scalar-valued slots are broadcast to its base coord system. Slots therefore need not originate in the same vector space. For example, `[r=1,g=0,b=0;1/2;K]` broadcasts the second slot's scalar `K` into the enclosing vector space.
 
 Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` (inclusive) and ending at atom index `n_(i+1)` (exclusive) in each parent partition. The first slot begins at atom index 0, and the trailing slot ends at the end of that partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
 
@@ -1045,7 +1045,7 @@ A binary operator may omit exactly one operand only when its result is immediate
 
 Constructor coord-assignment bodies and their right-hand sides are the exception: their entering value has been discarded and is unavailable through the implicit-input reference. Input-independent forms, including literals, built-in 0-ary producers, helper-value references, and previously assigned coordinates, remain usable.
 
-Constructor validity is determined by static input-dependency analysis after helper-function expansion, not by textual evaluation order. A value-producing path is valid only if it begins from an input-independent form or a previously completed coord. A postfix component inherits the dependency of its subject unless it ignores and replaces that subject. The two operands of a binary operator are checked independently because they branch from the same unavailable input; an input-independent left operand does not establish an input for an empty right operand. Helper-value definitions preceding a constructor in the same compound expression are checked at their definition sites under the constructor's unavailable-input rule. Thus `{.x=,h=.x}` is invalid because `.x` requires the discarded entering value. Helper-function bodies, explicit option expressions, and defaults are checked under the same rules as directly written source at that call site.
+Constructor validity is determined by static input-dependency analysis after helper-callable expansion, not by textual evaluation order. A value-producing path is valid only if it begins from an input-independent form or a previously completed coord. A postfix component inherits the dependency of its subject unless it ignores and replaces that subject. The two operands of a binary operator are checked independently because they branch from the same unavailable input; an input-independent left operand does not establish an input for an empty right operand. Helper-value definitions preceding a constructor in the same compound expression are checked at their definition sites under the constructor's unavailable-input rule. Thus `{.x=,h=.x}` is invalid because `.x` requires the discarded entering value. Helper-function bodies, explicit option expressions, and defaults are checked under the same rules as directly written source at that call site.
 
 Examples:
 
@@ -1097,10 +1097,13 @@ The updater operates in the coord system selected by its target letters and regi
 
 ## Helpers
 
-**Helpers** are like what other programming languages call variables. The important distinction is between helper values and helper functions:
+**Helpers** are like what other programming languages call variables. The important distinction is between a helper fixed where it is defined and one re-evaluated wherever it is used:
 
-- A **helper value** has its value evaluated at the definition site and subsequent references reference that locked value.
-- A **helper function** (an implicit-subject function, explicit-subject function, or binary operator) has its value evaluated each time at each call site using the call site's ambient context.
+- A **helper value** has its value evaluated at the definition site, and subsequent references reference that locked value.
+- A **helper function** is named by a dot-prefixed capital and takes a subject, either implicitly or through a declared parameter.
+- A **helper operator** is named by a dotted reserved operator token such as `.+` and takes a left and a right operand.
+
+A **helper callable** is a helper function or a helper operator. Its body is evaluated at each call site using that site's ambient context, rather than once at its definition site.
 
 ### Helper syntax
 
@@ -1113,12 +1116,12 @@ Forms:
 - `.F:.x,.y=default:=expr` — implicit-subject helper with semantic-option parameters.
 - `.x.F=expr` — explicit-subject helper with subject parameter `.x`.
 - `.x.F:.o=default:=expr` — explicit-subject helper with a semantic option.
-- `.l.op.r=expr` — custom binary operator, where `.op` is a dotted reserved operator token such as `.+` or `.*`.
-- `.l.op:.o=default:.r=expr` — custom binary operator declaring an option row. The row follows the operator token and precedes the right-operand parameter, so a call places it in the same position: `A.+:5:B`. The body's implicit-input reference resolves to the incoming input both operands receive.
+- `.l.op.r=expr` — helper operator, where `.op` is a dotted reserved operator token such as `.+` or `.*`.
+- `.l.op:.o=default:.r=expr` — helper operator declaring an option row. The row follows the operator token and precedes the right-operand parameter, so a call places it in the same position: `A.+:5:B`. The body's implicit-input reference resolves to the incoming input both operands receive.
 
 The built-in binary-division token `./` cannot be declared or shadowed as a helper operator.
 
-A helper function declares first-row semantic-option parameters and nothing else, in all three of its forms — implicit-subject, explicit-subject, and binary operator. The call-site ID row is never declared, because it has one fixed meaning; a call may still supply an ID through the ordinary override mechanism, written where the option row goes, so `A.+:5;7:B` passes an ID to a helper operator. The third row is unavailable in both directions: no helper declares level parameters, and a third row written at any helper call is invalid. A helper body's own calls carry their own levels, written in the body. The _Design rationale_ appendix records the alternatives that were considered here and why none was adopted.
+A helper callable declares first-row semantic-option parameters and nothing else. The call-site ID row is never declared, because it has one fixed meaning; a call may still supply an ID through the ordinary override mechanism, written where the option row goes, so `A.+:5;7:B` passes an ID to a helper operator. The third row is unavailable in both directions: no helper declares level parameters, and a third row written at any helper call is invalid. A helper body's own calls carry their own levels, written in the body. The _Design rationale_ appendix records the alternatives that were considered here and why none was adopted.
 
 Ordinary option declarations are comma-separated dot-lowercase names. A name alone is required; `name=default` supplies a delimiter-free scalar default. Every parameter name one helper definition declares — its subject or operand parameters together with its option parameters — must be distinct. Defaults use definition-site lexical names and call-site ambient context. A default may reference the subject parameter of an explicit-subject helper, which is the call-site subject it is evaluated against anyway. It may not reference any option parameter of the same helper, the operand parameters of a binary-operator helper, or the helper itself, because none of those is bound when defaults are evaluated.
 
@@ -1142,23 +1145,23 @@ Examples:
 
 Compound expressions can occupy piecewise slots; for example, `[.x=R,.xD;1/2;K]` defines and uses `.x` in the first slot. Coord-assignment bodies can also occupy slots: `[.x=R,h=.x,s=1,v=1;1/2;r=K,g=K,b=K]` constructs complete vectors separately in two sections.
 
-### Helper functions
+### Helper callables
 
-Helper-function (implicit-subject, explicit-subject, or binary operator) definitions combine two kinds of scope.
+Helper-callable definitions combine two kinds of scope.
 
-Helper names are lexically scoped and resolve against the definition-site environment. A helper value `.x` declared at the call site is therefore invisible to the helper function unless passed as an argument. This is conventional lexical scope and matches how identifiers behave in any function-defining language.
+Helper names are lexically scoped and resolve against the definition-site environment. A helper value `.x` declared at the call site is therefore invisible to the helper callable unless passed as an argument. This is conventional lexical scope and matches how identifiers behave in any function-defining language.
 
 The **ambient context** is dynamically scoped. Iris source carries a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
 
 - The current partition scope and array division (an implicit-subject helper function whose body uses `K` without any nesting produces ramps over the atoms of each call-site partition).
-  - That includes the current segmentation (a helper-function body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
-- The implicit-input reference: an empty slot inside a helper-function body resolves against the call site's input at the position the body is inlined.
-- The active vector space and coord system (a helper-function body that reads coord letter `a` reads it from the call site's active vector space).
+  - That includes the current segmentation (a helper-callable body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
+- The implicit-input reference: an empty slot inside a helper-callable body resolves against the call site's input at the position the body is inlined.
+- The active vector space and coord system (a helper-callable body that reads coord letter `a` reads it from the call site's active vector space).
 - The ordered call-site ID path used to form RNG keys (see _Call-site keys and core RNG service_).
 
-When a helper function is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper function as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-function body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
+When a helper callable is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper callable as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-function body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
 
-Helper-function subject and option parameters are bound in the call site's ambient partition scope and division. Their value kind and resolution are analyzed after expansion, so one helper function may be valid for calls with different value kinds or resolutions.
+Helper-callable subject, operand, and option parameters are bound in the call site's ambient partition scope and division. Their value kind and resolution are analyzed after expansion, so one helper callable may be valid for calls with different value kinds or resolutions.
 
 ## Expression syntax
 
@@ -1177,7 +1180,7 @@ Emptiness is admitted at the expression level only. Every production below an ex
 
 To complete these productions, an expression in output-tail position may either replace its final sequential component with an open vector-space wrap or consist solely of one. An expression consisting solely of an open wrap is not empty, so a preceding helper definition remains legal: `s<ok<N` and `s<.x=K,ok<.x` are both well-formed. The open wrap consumes the running value when it follows an application or chain component, otherwise it consumes the enclosing expression's implicit input; its body is the remainder of the source. This rule applies to the final component reached through either chain operator, so forms such as `s<K\ok<N` have a derivation while an open wrap remains unavailable to a binary operand or closed construct.
 
-A **binary operator** is infix and evaluates both operands against the same incoming input. The **reserved binary-operator symbols** are `+`, `-`, `*`, `./`, `//`, `%`, `**`, `&`, and `|`; a domain may bind any subset. A registry entry may declare ordered semantic-option contracts and third-row support exactly as a function registry entry does, so a bound operator can carry option rows; the rows follow the operator token and precede the right operand, as in `A+:5:B`, matching the helper-operator position. It is expected but not enforced that the third-row options follow semantic meaning that parallels the existing usage as sampling and extent; these hypothetical options will still just be referred to as sampling/extent options in this document. A custom helper operator is invoked with its dotted token, for example `A.+B`, while `A+B` always invokes the domain binding. The dotted operator inherits the precedence and associativity of its undotted symbol. A dotted token is formed by prefixing the reserved symbol with `.`, giving exactly `.+`, `.-`, `.*`, `.//`, `.%`, `.**`, `.&`, and `.|`. `./` is the exception: its dotted form would have to be `../`, which is not a token, so it has no dotted form and cannot be declared or shadowed as a helper operator.
+A **binary operator** is infix and evaluates both operands against the same incoming input. The **reserved binary-operator symbols** are `+`, `-`, `*`, `./`, `//`, `%`, `**`, `&`, and `|`; a domain may bind any subset. A registry entry may declare ordered semantic-option contracts and third-row support exactly as a function registry entry does, so a bound operator can carry option rows; the rows follow the operator token and precede the right operand, as in `A+:5:B`, matching the helper-operator position. It is expected but not enforced that the third-row options follow semantic meaning that parallels the existing usage as sampling and extent; these hypothetical options will still just be referred to as sampling/extent options in this document. A helper operator is invoked with its dotted token, for example `A.+B`, while `A+B` always invokes the domain binding. The dotted operator inherits the precedence and associativity of its undotted symbol. A dotted token is formed by prefixing the reserved symbol with `.`, giving exactly `.+`, `.-`, `.*`, `.//`, `.%`, `.**`, `.&`, and `.|`. `./` is the exception: its dotted form would have to be `../`, which is not a token, so it has no dotted form and cannot be declared or shadowed as a helper operator.
 
 Before combination, vector operands are mapped into the active vector space and a scalar is broadcast when the other operand is vector. Values and surviving atom layouts are combined according to _Atom layouts and value joins_. A vector result is tagged with the active vector space; a scalar result has no vector-space tag.
 
@@ -1399,7 +1402,7 @@ What is core:
 - NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
 - Function-call syntax (postfix application, semantic-option/call-site-ID/sampling-and-extent rows, postfix negation), representative reads, and sampling/extent mechanics.
 - Coord extractor syntax and input lineage.
-- Helpers (values, functions, binary operators).
+- Helpers (values, functions, operators).
 - Expression syntax and operator precedence.
 - Tagged vector-array semantics, root/output-tail wraps, runtime input-space specialization, and compilation APIs.
 - RNG-key construction, explicit call-site ID overrides, the RNG service, and the random behavior of core constructs.
