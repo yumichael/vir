@@ -1254,7 +1254,7 @@ Compilation validates the source independently for every registered input vector
 
 The innermost open wrap on the output-tail chain determines output tagging. An empty-name innermost wrap means `same_as_input`; a named one means that fixed space. Closed wraps remain temporary conversion boundaries.
 
-Every expression preserves partition entry count, so output length equals input length. Both answer only for an input carrying the default division, which is the common case of passing an array without attached division data: one atom holds one entry there, so a constraint on atom count is a constraint on length. Neither is a promise about other divisions.
+Every expression preserves partition entry count, so output length equals input length. The divisor and `assess_length` both answer only for an input carrying the default division, which is the common case of passing an array without attached division data: one atom holds one entry there, so a constraint on atom count is a constraint on length. Neither is a promise about other divisions.
 
 For example, `<#2` gives `default_division_length_divisor = 2`, and `assess_length(3)` is `invalid`, because a default-division input of length `3` has three current atoms. The same source still accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, which is why neither answer is a promise about a division the caller supplies.
 
