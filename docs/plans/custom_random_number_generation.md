@@ -8,7 +8,7 @@ Created: 2026-08-02
 
 Tori owns a versioned, non-cryptographic random-number service that works efficiently in ordinary Python and Numba, does not inherit random-stream behavior from NumPy, and supports deterministic indexed generation independent of evaluation order and parallel scheduling. End-to-end art systems continue to accept friendly integer seeds such as `0`; they convert the seed once to an opaque key and derive stable purpose-specific keys from it.
 
-Rainbow Smoke uses the service instead of NumPy's `Generator`. Iris uses the same service for its core random constructs and domain-defined random functions under the contracts in the [Iris RNG specification](../systems/iris/spec/v0/spec_v0.8c.md#rng). Grid Trees and other existing legacy RNG users remain unchanged.
+Rainbow Smoke uses the service instead of NumPy's `Generator`. Iris uses the same service for its core random constructs and domain-defined random functions under the contracts in the [Iris RNG specification](../systems/iris/spec/v0/spec.md#rng). Grid Trees and other existing legacy RNG users remain unchanged.
 
 An **RNG version** is the complete reproducible random behavior: seed normalization, key representation and derivation, the raw generator and counter layout, bit-to-value conversions, distributions, and structural algorithms such as shuffle and sampling. Once published, an RNG version does not change; incompatible improvements introduce a new version.
 

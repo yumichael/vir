@@ -1,6 +1,6 @@
 ---
 title: Iris Language Specification
-version: 0.9
+version: 0.8g
 status: stable
 ---
 
@@ -1790,4 +1790,4 @@ What remains is available without any of this. `v I:;;0: .F` coarsens the subjec
 
 ---
 
-_End of Iris Specification, v0.9._
+_End of Iris Specification, v0.8g._

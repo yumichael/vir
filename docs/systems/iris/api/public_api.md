@@ -121,7 +121,7 @@ The convenience API also exposes the read-only properties `partition_count`, `se
 
 ## Tagged array and array structure text
 
-`parse_array_structure` and `format_array_structure` implement the structure portion of the v0.8 array structure notation. They support recursive latent braces and return or consume a `Division`. `parse_tagged_array` and `format_tagged_array` add the vector-space and coord-system tag plus the optional leading `:environment:` prefix.
+`parse_array_structure` and `format_array_structure` implement the structure portion of the array structure notation defined under _Tagged array and array structure notation_ in the specification. They support recursive latent braces and return or consume a `Division`. `parse_tagged_array` and `format_tagged_array` add the vector-space and coord-system tag plus the optional leading `:environment:` prefix.
 
 `parse_iris_float` accepts Python float notation plus Iris fractions and postfix negation. `format_iris_float` uses Python's ordinary float string value, including `inf`, `-inf`, and `nan`. `parse_float_vector_entry` and `format_float_vector_entry` handle general angle-bracketed coordinate vectors, while the Digits entry helpers implement its compact three-character form with `?` as an exact `nan` coordinate. The `.iristest` harness delegates to these production parsers instead of maintaining a test-only array language.
 

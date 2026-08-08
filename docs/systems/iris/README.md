@@ -2,7 +2,7 @@
 
 Iris documentation is organized by authority and audience:
 
-- [`spec/v0/`](spec/v0/) contains versioned language specifications and their review history. These documents define Iris semantics.
+- [`spec/`](spec/) contains the language specification, which defines Iris semantics, together with the review history behind it. Its [README](spec/README.md) describes how the specification is versioned, reviewed, and changed.
 - [`api/`](api/) describes the public Python interface through which applications compile and execute Iris.
 - [`testing/`](testing/) contains repository test formats, harness behavior, and conformance-suite authoring guidance.
 
