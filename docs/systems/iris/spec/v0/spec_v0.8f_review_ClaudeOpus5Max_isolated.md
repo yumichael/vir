@@ -9,7 +9,9 @@ spec_commit: 5f2147cbfabd085b3e8de05028fb0d33a20c396b
 
 ## Scope and method
 
-Reviewed revision: `spec_v0.8f.md` at commit `5f2147c` ("Iris spec v0.8f: assess_length improvement", 2026-08-06), the commit immediately preceding this document's first commit, recorded in full as `spec_commit` in the front matter. The spec is maintained in place rather than copied per review, so every quotation and section reference below is against that revision and later edits to the spec will diverge from what is described here.
+Reviewed revision: `spec_v0.8f.md` at commit `5f2147c` ("Iris spec v0.8f: assess_length improvement", 2026-08-06), the commit immediately preceding this document's first commit, recorded in full as `spec_commit` in the front matter. Every quotation and section reference below is against that revision.
+
+Resolution: the decisions recorded here were applied to a new `spec_v0.8g.md` rather than edited into v0.8f. The _Resolution log_ at the end of this document records what was changed, what was deliberately not changed, and the alternatives rejected along the way.
 
 This is an isolated review: I read `spec_v0.8f.md` in full and nothing else — no earlier spec versions, no prior reviews, no implementation, no test fixtures. Every finding below is derived from internal consistency of the document itself, from checking worked examples against the rules they illustrate, and from checking the domain appendices against standard published formulas.
 
@@ -182,3 +184,57 @@ The fix is a single sentence replacing both halves of the current one: every par
 ### A4. Helper-function non-semantic options
 
 I don't think it's explicitly stated in the spec the rules on declaring second and third row option parameters for helper functions. Second row declarations should not be allowed, as it has a fixed semantic. Third row declarations are allowed with arbitrary number of slots; they have no special semantic. Using it to pass in sampling and extent data still requires them to be passed explicitly to the calls that use them in the helper function's definition body.
+
+**Decision** (after discussion, superseding the above): helper functions declare first-row semantic options only. Neither the call-site ID row nor the level row is declarable. A helper call may still supply both, with the ID going through the ordinary override mechanism and the third row accepting a sampling level and no extent, which coarsens every input the helper receives. See _Resolution log_, A4/L1.
+
+## Resolution log
+
+Written after the decision pass, recording what went into `spec_v0.8g.md`, what was left alone, and the alternatives considered and rejected. Findings whose decision was a plain "fix it" are listed for completeness without re-arguing them.
+
+### Applied
+
+**1 — `q` collision in _Ratio-to-count conversion_.** Step 1 now writes `N = mb + r` with `m = N // b` and `0 <= r < b`, giving `am + ar/b`. Two adjacent gaps closed in the same edit: `am` and `ar` are named as the only intermediates, both formed in `count_dtype`, with exact integrality stated as `ar` divisible by `b`; and _Number literals_ now normalizes the domain's exact-rational lift to lowest terms with a positive denominator, so sign is carried by the numerator. The rationale appendix's bound was updated to `|ar| < |a|b` to match. Normalization was chosen over specifying a rounding convention for negative denominators, because the only alternative would have been to fix a floor-versus-truncate convention for `N // b` and `N mod b` under a negative divisor — real, but pure overhead for a case the source grammar cannot produce.
+
+**2 — `[5,]` in _Length summary_.** Replaced by `[5,:5]`, which selects atom `5` and then atoms `[0,5)` and is valid at exactly six atoms. The original was unsatisfiable at every length, so it demonstrated a contradiction rather than a third kind of length constraint.
+
+**3 — omitted binary operand.** Piecewise markers and delimiter-free helper option defaults were added to the enclosure list explicitly, rather than left to be inferred from "a definition or assignment right-hand side." Examples `[a;+1;b]` and `.x.F:.o=+1:=expr` were added alongside the existing two.
+
+**5 — length divisor and `assess_length`.** The divisor became a query, `length_divisor()` / `default_division_length_divisor()`, and its guarantee direction was inverted: it now returns the least positive `d` such that every positive multiple of `d` satisfies every static length constraint, or `None`. The superseded sentence "Divisibility is necessary, not sufficient" was removed.
+
+Three sub-decisions worth their reasoning:
+
+- _Positive multiples only._ Zero is a multiple of every integer, and sources with an absolute point index reject length zero, so including it would force `None` for that whole class and gut the query. Excluding zero is stated in the text rather than left implicit.
+- _No `inexact_index_policy` parameter._ The policy is fixed at code generation, so a parameter would answer for a compilation that does not exist. Both queries consult the result's own setting instead. A new named concept, **static length constraint**, carries the "source and compile settings alone" boundary, replacing the previous enumeration of "block and stride arguments" that the policy case already escaped.
+- _`assess_length` keeps its enum._ `Optional[bool]` was considered and dropped: `None` is falsy, so `if not assess_length(n)` would silently treat "unknown" as "invalid," a hazard the three-name enum does not have.
+
+**6 — RNG key derivation.** The suggested entry-index derivation was deleted outright rather than repaired. The requirement it illustrated remains, with one clause added noting that entry-empty siblings are distinct units whenever their draws can affect surviving structure — which is the case the deleted suggestion could not satisfy. The trailing `@R` remark went with it; nothing normative depended on it, since a construct already operates on the value it receives.
+
+**7 — `count_dtype` crossings.** The three points are now stated as the crossings core defines, with a note that a domain function may introduce others and that neither provided domain does.
+
+**Editorial.** "Dual role" of number literals became three roles; the derived-readable-coord uniqueness rule is now explicitly per vector space, with a sentence noting both coord-letter rules are per space; **subject** is bolded once, in _Surface syntax_, with _Coord extractors_ and _Operations_ now referring to it; the v0.8c human-verification note was deleted; and a sentence after the resolution table pins every level in the piecewise-body row to the temporary child-partition division.
+
+**A1 — resequence helper definitions.** Made findable via a cross-reference from _Resequencing_ to _What can go inside each grouping_, folded into a new opening sentence that also states terms are primaries. No rationale added, per the decision.
+
+**A2 — helper option defaults.** Binary-operator helpers now evaluate option expressions and defaults against the incoming input both operands receive, resolving the missing referent for "pre-call subject." The subject-parameter prohibition was inverted rather than clarified: a default may now reference the subject parameter of an explicit-subject helper, since that is the value it is evaluated against anyway. The prohibition on operand parameters was kept and made explicit — `.l` and `.r` are sibling branches from the incoming input with no completion point relative to option evaluation, and `.r` is textually after the option row in both the declaration and the call, so allowing it would be a forward reference of exactly the kind the option-parameter rule prevents.
+
+**A3 — parameter distinctness.** Replaced by one sentence requiring every parameter name a helper definition declares to be distinct, plus the explicit clause that a default may not reference any option parameter of the same helper. With level parameters removed by A4/L1, the named set is subject-or-operand parameters together with option parameters.
+
+**A4 / L1 — helper rows.** Helpers declare row 1 only. The entire level-parameter declaration paragraph, its three examples, the `-inf` fallback sentence, and the declaration-level `sampling ≤ extent ≤ 2` pairing were removed. A helper call may supply a call-site ID and a sampling level; the level coarsens the subject, both operand parameters for a binary-operator helper, and the option reads in every form. Two dependent sentences in _Representative reads_ were fixed: "Hard-coded levels, forwarded levels, and helper defaults count as explicit" lost two of its three cases and became "a level written at the call site," and the paragraph about helper-declared level defaults was deleted. A rationale entry was added to the appendix.
+
+**L2 — binary operators may carry rows.** A domain binary-operator registry entry may now declare ordered semantic-option contracts and third-row support, matching the function registry. Rows follow the operator token and precede the right operand (`A+:5:B`), the same position helper operators already used. Extent is available to domain operators and not to helper operators, because a domain defines what its operator aggregates over while a helper body handles its own extents. The grammar already permitted this — "Row positions are the same for every option-bearing construct" — so the change is to the registry, the domain-binding lists, and the resolution table's binary-operator row, which already read "after any representative sampling" with no referent. Color and Digits declare no operator options, so no existing source changes.
+
+**L3 — `:` inside a resequence body.** Every `:` not enclosed in a nested grouping is a slice separator, and a term needing an option row is wrapped: `[{A:3:},]`, `[{A:2:}:{B:3:}]`. Also added: `*` and `+` carry no rows of their own, and slice endpoints are drawn from the same three forms as point indices. A supporting clause in _Surface syntax_ now states that an option row closes at the first `:` no nested grouping shields.
+
+This resolves a pre-existing ambiguity that binary-operator rows would have made more visible but did not create: `[A:3]` was readable as a slice from `A` to `3` or as an option row opened on `A`, decidable only by scanning ahead for a closing `:`, which made `[A:3]` a slice and `[A:3:]` a function application. The rejected alternative was to require brace-shielding only of row-capable primaries used as slice endpoints. It was dropped for two reasons: it needed an enumeration of row-capable constructs, a list that was growing in this same edit as binary operators gained rows; and it left the point-index form unbraced while forcing braces on the endpoint form, so the same construct needed different spelling in different positions. Neither `[0:3]`-style slices nor the resequence-versus-expression decision is affected.
+
+### Deliberately not applied
+
+**4 — `#/n` versus the positivity requirement on an atomless partition.** Left as is. The prose paragraph already resolves it, and scoping the equivalence would repeat that for a reader who has just read it.
+
+**Row reordering (ID row versus level row).** Considered and rejected. The case for swapping was that levels are the common case paying two separators while an explicit ID is a rare override paying one, and that helper declarations were writing a placeholder for a row they could never declare. The second argument disappeared with A4/L1, since helpers no longer declare a third row at all. The first was outweighed by row-allocation stability: if future rows are semantic and append at the end, "last" is not a stable home for the one universal-metadata row, and moving it later would only strand it mid-list after a breaking renumber. Row 2 stays the metadata row.
+
+**Definition-site evaluation of helper option defaults.** Considered on the precedent of Python, and rejected. Python evaluates a default once at definition time and stores it, which is helper-_value_ semantics rather than definition-site input, and it is the behavior behind the mutable-default gotcha — Python is the outlier here, with C++, Ruby, and JS ES6 all evaluating per call. Decisively, the current rules already reach Python's behavior on demand: defaults use definition-site lexical names, so `{.m=expr, .x.F:.o=.m:=body}` freezes one evaluation at the definition site. The reverse is not expressible — under definition-site defaults there is no escape hatch back to a call-relative default — so call-site evaluation spans both behaviors and definition-site spans one.
+
+**Forbidding row 3 on helper calls entirely.** The consistent endpoint of A4/L1, since subject coarsening is writable as `v I:;;0: .F` and option coarsening inside each option expression. Rejected because the row lets one level cover the subject and every option at once, and because the pointwise equivalence recorded in the rationale appendix makes it principled rather than ad hoc.
+
+**Per-option declared read levels for helpers.** Not added. Built-in options carry registry read-level defaults and helper options are uniformly entry; giving helpers the same knob would reintroduce the declaration syntax A4/L1 removed.
