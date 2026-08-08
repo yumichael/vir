@@ -29,6 +29,6 @@
     "**/*.pyc": true
   },
   "files.readonlyInclude": {
-    "**/*": true
+    "**/*": false
   }
 }
