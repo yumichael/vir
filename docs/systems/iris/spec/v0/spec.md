@@ -1069,7 +1069,7 @@ A constructor coord assignment acts as a vector-valued 0-ary function. It ignore
 
 All coords in the selected target system begin as `nan`; assignments replace them and unassigned coords remain `nan`. Every constructor target may appear only once. For example, `{r=K,r=J}` is invalid.
 
-Although the entering value is unavailable, the partially constructed vector is the ambient lineage layer for every RHS. An input-independent form such as a literal, built-in 0-ary producer, or helper reference begins from that layer. A leading bare coord extractor may read a previously completed target-system assignment.
+Although the entering value is unavailable, the partially constructed vector is the ambient lineage layer for every RHS. An input-independent form such as a literal, built-in 0-ary producer, or helper reference begins from that layer. A bare coord extractor may read a previously completed target-system assignment.
 
 Completed bare assignments are available to later right-hand sides. A bare coord not yet assigned is unavailable, including within its own assignment. The partial vector cannot be mapped for cross-coord-system extraction; an explicit ordinary vector helper can still be mapped.
 
