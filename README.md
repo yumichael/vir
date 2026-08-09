@@ -43,11 +43,13 @@ The hook runs three checks, each shown as the hook itself invokes it so you can 
 Format or check active Markdown from the command line with:
 
 ```sh
-npm run format:markdown
-npm run check:markdown
+scripts/format-markdown
+scripts/check-markdown
 ```
 
-CI runs `npm run check:markdown` on every push and pull request, so unformatted active Markdown fails the build even when the hook was skipped or the optional Markdown tooling was never installed locally.
+Both cover the whole repository and need nothing on `PATH`. For a single file, or for any other Prettier invocation, call `scripts/run-prettier` directly — it passes its arguments straight through to Prettier.
+
+CI runs `scripts/check-markdown` on every push and pull request, so unformatted active Markdown fails the build even when the hook was skipped or the optional Markdown tooling was never installed locally.
 
 ## Notebooks
 

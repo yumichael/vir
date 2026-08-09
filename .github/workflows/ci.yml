@@ -31,7 +31,7 @@ jobs:
       # the repo-root node_modules, which is where scripts/run-prettier looks
       # when no local git config records an external installation.
       - run: npm ci
-      - run: npm run check:markdown
+      - run: scripts/check-markdown
 
   test:
     runs-on: ubuntu-latest

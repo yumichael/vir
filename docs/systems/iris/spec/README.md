@@ -79,7 +79,7 @@ The appendix is the important one. Rationale kept there is checked whenever the 
 The specification is active Markdown, so Prettier governs it and the pre-commit hook enforces it:
 
 ```sh
-npm run format:markdown
+scripts/format-markdown
 ```
 
 Anything under `archives/` is excluded from formatting and from cleanup. Earlier specification versions and their reviews were moved there before this workflow existed; nothing new belongs there.

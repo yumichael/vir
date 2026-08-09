@@ -17,7 +17,7 @@ Active files are the files that Git does not ignore and that are not under `arch
 - Use `source .venv/bin/activate` for interactive terminal sessions.
 - If the virtualenv is not active, prefer `uv run ...` for project commands.
 - Node.js and npm are optional unless editing active Markdown; run `sh scripts/setup-markdown.sh` once before the first such edit to install the pinned Prettier dependency.
-- `scripts/setup-markdown.sh` may install Prettier outside the repository when `TORI_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version.
+- `scripts/setup-markdown.sh` may install Prettier outside the repository when `TORI_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `tori.nodeExecutable` and `tori.nodeModules`.
 
 ## Common Commands
 
@@ -25,8 +25,8 @@ Active files are the files that Git does not ignore and that are not under `arch
 uv sync
 uv run ruff format .
 uv run ruff check .
-npm run format:markdown
-npm run check:markdown
+scripts/format-markdown
+scripts/check-markdown
 uv run poe test
 uv run poe test-jit
 uv run poe test-large
@@ -39,7 +39,7 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 - Ruff is the source of truth for Python formatting and linting, and both are enforced by the pre-commit hook and by CI.
 - The inactive paths are declared in `[tool.ruff] exclude` and in `.prettierignore`; neither repeats `.gitignore`, which both tools already read.
 - `archives/` holds legacy/reference code and `_vendor/` holds vendored code; avoid cleanup or edits in either unless the task specifically requires it.
-- Prettier is the source of truth for active Markdown, and it is enforced by the pre-commit hook and by CI; fix with `npm run format:markdown`.
+- Prettier is the source of truth for active Markdown, and it is enforced by the pre-commit hook and by CI; fix with `scripts/format-markdown`.
 
 ## Specifications And Design Documents
 
