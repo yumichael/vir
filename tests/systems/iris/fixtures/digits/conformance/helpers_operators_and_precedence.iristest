@@ -320,20 +320,122 @@ transformer
 ten(abc): 311 122
 =
 
--- Declared level parameter substituted into the body's sampling slot.
+-- A helper cannot declare a level parameter; the third row is not a declaration site.
 <{.x.F:;;.s:=.xI:;;.s:,.F:;;0:}
 transformer
 ten(abc): {111 222} {333 444}
 =
 
--- Declared sampling and extent parameters forwarded into an aggregator call.
+-- Declaring a sampling and extent pair is invalid for the same reason.
 <{.x.F:;;.s=0,.e=2:=.xP:;;.s,.e:,.F:;;0,1:}
 transformer
 ten(abc): (111 222)(333 444)
 =
 
--- A helper without declared level parameters rejects a third-row call.
+-- No helper accepts a third row at a call site.
 <{.F=D,.F:;;0:}
+transformer
+ten(abc): 123
+=
+
+-- A helper operator rejects a third row just as other helper callables do.
+<{.l.+.r=.l|.r,a.+:;;0:b}
+transformer
+ten(abc): 192
+=
+
+-- A helper call may still supply a call-site identity row in its second row.
+<{.F=D,.F:;7:}
+transformer
+ten(abc): 123
+=
+
+-- A helper operator takes its identity row where its option row would go.
+<{.l.+.r=.l|.r,a.+:;7:b}
+transformer
+ten(abc): 192 456
+=
+
+-- Levels written inside a helper body are the body's own and still apply.
+<{.F=I:;;0:,.F}
+transformer
+ten(abc): {111 222} {333 444}
+=
+
+-- ============================================================
+-- Omitted operands in defaults and markers; option-default
+--     reference rules; parameter distinctness.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- An omitted operand is permitted in a delimiter-free helper option default.
+<{.x.F:.o=+1:=.xT:.o:,a.F}
+transformer
+ten(abc): 123 456
+=
+
+-- An omitted operand is permitted in a piecewise marker.
+<a[;+1;@]
+transformer
+ten(abc): 123 456 789
+=
+
+-- The brace-shielded spelling of that marker remains valid.
+<a[;{+1};@]
+transformer
+ten(abc): 123 456 789
+=
+
+-- A default may reference the subject parameter of an explicit-subject helper.
+<{.x.F:.o=.x:=.xT:.o:,a.F}
+transformer
+ten(abc): 123 456
+=
+
+-- A default may not reference another option parameter of the same helper.
+<{.x.F:.o=1,.p=.o:=.xT:.p:,a.F}
+transformer
+ten(abc): 123
+=
+
+-- A default may not reference the helper itself.
+<{.x.F:.o=.F:=.xT:.o:,a.F}
+transformer
+ten(abc): 123
+=
+
+-- Binary-operator helper options evaluate against the input both operands receive.
+<{.l.+:.o=b:.r=.lT:.o:,a.+c}
+transformer
+ten(abc): 123 456
+=
+
+-- A binary-operator helper default may not reference an operand parameter.
+<{.l.+:.o=.l:.r=.lT:.o:,a.+b}
+transformer
+ten(abc): 123
+=
+
+-- Operand parameter names must be distinct from each other.
+<{.l.+.l=.l,a.+b}
+transformer
+ten(abc): 123
+=
+
+-- An option name may not collide with an operand parameter.
+<{.l.+:.l=1:.r=.r,a.+b}
+transformer
+ten(abc): 123
+=
+
+-- Digits binds + with no semantic options, so an option row on it is invalid.
+<a+:5:b
+transformer
+ten(abc): 123
+=
+
+-- Digits binds + with no third-row parameters either.
+<a+:;;0:b
 transformer
 ten(abc): 123
 =

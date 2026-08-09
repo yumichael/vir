@@ -391,3 +391,33 @@ ten(abc): 123 456
 transformer
 ten(abc): 123 456
 =
+
+-- ============================================================
+-- Absolute markers turning an inner divisibility constraint
+--     into a residue condition on length.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Spec example: the second slot receives atoms [3, N), so #2 needs N - 3 even.
+<[;3;#2]
+transformer
+ten(abc): 123 456 789
+=
+
+-- Four atoms leave the second slot one atom, which #2 rejects.
+<[;3;#2]
+transformer
+ten(abc): 123 456 789 012
+=
+
+-- Six atoms leave three, which #2 also rejects.
+<[;3;#2]
+transformer
+ten(abc): 123 456 789 012 345 678
+=
+
+-- Two atoms clamp the marker to the partition end, leaving the second slot empty.
+<[;3;#2]
+transformer
+ten(abc): 123 456
+=

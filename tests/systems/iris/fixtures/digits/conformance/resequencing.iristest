@@ -259,3 +259,50 @@ ten(abc): [] [111 222]
 transformer
 ten(abc): 123
 =
+
+-- ============================================================
+-- Entry-count preservation and the body-level colon rule.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- A lone point index drops entries and so cannot preserve the partition's count.
+<[2,]
+transformer
+ten(abc): 123 456 789
+=
+
+-- Pairing that index with a covering slice restores the count.
+<[2,:2]
+transformer
+ten(abc): 123 456 789
+=
+
+-- One body-level colon is the slice separator, so bare coord endpoints need no wrapping.
+<[a:b]
+transformer
+ten(abc): 012 345 678
+=
+
+-- An option row cannot be written at body level, where its colons would read as slice separators.
+<a[T:0:,]
+transformer
+ten(abc): 012 345 678
+=
+
+-- Wrapping the option-bearing primary makes it usable as a slice endpoint.
+<a[{T:0:}:]
+transformer
+ten(abc): 012 345 678
+=
+
+-- Wrapping is likewise what admits an option-bearing point index.
+<a[{T:0:},]
+transformer
+ten(abc): 012 345 678
+=
+
+-- Random point-index elements carry no option rows of their own.
+<[+:5:,]
+transformer
+ten(abc): 123
+=

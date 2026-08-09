@@ -61,3 +61,66 @@ s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
 transformer: inexact_index_policy=allow
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
 =
+
+-- ============================================================
+-- Exact-rational structural fractions, and a marker row whose
+--     length constraint depends on the inexact-index policy.
+-- Digits cannot express these: its single-digit source
+--     convention excludes fraction literals, and an integral
+--     ratio makes offset(q, N) a multiple of N.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- A direct structural fraction whose denominator divides the atom count is exact: no policy involvement.
+<^1/2
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- A quarter of six atoms is not integral, so error policy rejects it.
+<^1/4
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4> <0.5 0.5 0.5> <0.6 0.6 0.6>
+=
+
+-- A quarter of four atoms is exact and succeeds under the same policy.
+<^1/4
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- The exact-rational lift of Color postfix negation keeps the fraction exact: rotate right by two.
+<^1/2'
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Passing the same ratio through a grouping leaves the exact path for the float one.
+<^{1/2}
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Spec example: an absolute marker and a ratio marker are nondecreasing only from six atoms up.
+<[@;3;I;1/2;@]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4> <0.5 0.5 0.5> <0.6 0.6 0.6>
+=
+
+-- The same source at four atoms puts the ratio boundary before the absolute one.
+<[@;3;I;1/2;@]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Odd lengths make the ratio boundary inexact, so error policy fails before the ordering check.
+<[@;3;I;1/2;@]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3>
+=
+
+-- Under allow the same odd length rounds instead, and the ordering check then decides.
+<[@;3;I;1/2;@]
+transformer: inexact_index_policy=allow
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3>
+=
