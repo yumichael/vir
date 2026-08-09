@@ -888,7 +888,7 @@ Before random selection, every nonrandom element is computed. The `+` pool is `[
 
 `*` and `+` may be used only as point-index elements and are invalid in an atomless partition. Neither carries option rows of its own; an ID row written after the closing delimiter, as in `[0,+,+]:;2:`, belongs to the resequence as a whole.
 
-Within a resequence body, every `:` that no nested grouping encloses is a slice separator, and each element contains at most one. An option row therefore cannot be written at body level, and an element needing one is wrapped: `[{A:3:},]` selects the atom that `A` with option `3` indexes, and `[{A:2:}:{B:3:}]` slices between two option-bearing endpoints. This keeps `:` locally readable inside a resequence and needs no lookahead to decide whether a row opened.
+Within a resequence body, every `:` that no nested grouping encloses is a slice separator, and each element contains at most one. An option row therefore cannot be written at body level, and an element needing one is wrapped: `[{A:3:},]` selects the atom that `A` with option `3` indexes, and `[{A:2:}:{B:3:}]` slices between two option-bearing endpoints. Here `A` and `B` stand for hypothetical functions declaring the options shown, rather than the Color functions of those letters. This keeps `:` locally readable inside a resequence and needs no lookahead to decide whether a row opened.
 
 ### Position argument interpretation
 
