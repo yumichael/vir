@@ -24,13 +24,15 @@ Active files are the files that Git does not ignore and that are not under `arch
 
 The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, and invokes Prettier only when active Markdown is staged. Both formatters receive staged content directly via `git show`, so unstaged edits are never stashed or modified.
 
-The `.venv` environment must be active in any terminal session working with this repo (running scripts, tests, or CLI tools) for things to work correctly:
+`uv run ...` needs no activated environment and does not care where that environment lives, so it is the reliable way to run project commands. Activating is a convenience for interactive sessions:
 
 ```sh
 source .venv/bin/activate
 ```
 
-When this repo is open as a VS Code workspace, VS Code handles this automatically — it activates `.venv` in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`) and uses `.venv/bin/python` as the interpreter (configured in `.vscode/settings.json`).
+`uv` creates the environment as `.venv` inside the repository by default. Set the optional `UV_PROJECT_ENVIRONMENT` environment variable to an absolute path before running `sh setup-dev.sh` to keep it outside — worth doing when the working copy sits on a synced or shared drive, because a virtualenv records absolute paths and architecture-specific binaries and cannot be shared between machines.
+
+When this repo is open as a VS Code workspace and the environment is the default `.venv`, VS Code activates it in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`) and uses `.venv/bin/python` as the interpreter (configured in [`.vscode/settings.json`](.vscode/settings.json)). With the environment outside the repository, choose it once with "Python: Select Interpreter" instead.
 
 VS Code is optional. Ruff is the source of truth for Python formatting and linting. Prettier is the source of truth for active Markdown, using [`.prettierrc.mjs`](.prettierrc.mjs) and [`.prettierignore`](.prettierignore). The recommended VS Code extension is the workspace default for Markdown and discovers the exact version pinned in `package-lock.json` after the optional Markdown setup. Its bundled fallback may differ from that version and is not authoritative.
 
