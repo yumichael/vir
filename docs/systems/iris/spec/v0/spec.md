@@ -767,7 +767,7 @@ An ordinary vector layer permits bare coord extraction, including mapping to ano
 
 This section describes the postfix operations that act on a value flowing through an expression. Grouping operators are covered separately under _Grouping operators_; they too are postfix operations but warrant separate treatment.
 
-As a value flows through postfix operations, it tracks division state continuously. Segmentation determines whether a fixed-level "bare" operation acts on a partition or independently within each segment. Atomization determines the units indexed, sorted, shuffled, rotated, blocked, or selected by a resequence. These operations have the fixed division behavior defined below.
+As a value flows through postfix operations, it tracks division state continuously. Segmentation determines whether a fixed-level operation acts on a partition or independently within each segment. Atomization determines the units indexed, sorted, shuffled, rotated, blocked, or selected by a resequence. These operations have the fixed division behavior defined below.
 
 For a postfix operation, the value on the left is its subject, in the sense defined under _Surface syntax_, and an explicit value on the right is its **postfix argument**. A postfix argument is a primary unless the operation explicitly permits a full expression, as piecewise markers do. The subject is evaluated first; a nonliteral postfix argument is then evaluated with the completed subject as its implicit input. The operation consumes the subject and the selected argument representatives. This is different from a binary operator: its left and right operands are both evaluated against the binary expression's incoming input, and the completed left operand does not become the right operand's implicit input.
 
@@ -797,9 +797,9 @@ Sorting has fixed division behavior: it stably sorts atoms independently within 
 
 `#!k` resets each partition to one spanning segment, then evaluates `k` under the sort-key contract. Without reordering atoms, it segments each partition into maximal contiguous runs of equal representative keys. All key behavior, including errors and equality, is inherited from sort. An atomless partition yields one entry-empty segment containing zero atoms.
 
-### Bare per-segment ops
+### Per-segment ops
 
-Two nonidentity operations are **bare** (no `!` prefix) and apply per-segment by default:
+Two nonidentity operations do not use a `!` prefix and apply per-segment by default:
 
 - `@` — reverse current order.
 - `~` — a uniform random permutation of the current atoms, sampled independently for each segment using the core RNG service. Accepts an explicit call-site ID override in its second row under the call-site ID contract, as in `~:;1:`.
@@ -1061,7 +1061,7 @@ Only the input to the enclosing expression is accessible through the implicit-in
 
 ## Coord assignment
 
-A **coord assignment** block is either a constructor, containing only bare targets, or an updater, containing only `_`-suffixed targets. The two forms cannot mix, even across different coords. Each right-hand side must be scalar-valued and evaluates to a 1-D coord array; vector-valued right-hand sides are invalid. There must be at least one registered coord-name tuple in the active vector space that contains every target letter; the earliest matching tuple selects the target system. Assignments and preceding helper definitions evaluate left-to-right, and helpers may not be redefined.
+A **coord assignment** block is either a constructor, containing only bare (no `_`-postfixes) targets, or an updater, containing only `_`-suffixed targets. The two forms cannot mix, even across different coords. Each right-hand side must be scalar-valued and evaluates to a 1-D coord array; vector-valued right-hand sides are invalid. There must be at least one registered coord-name tuple in the active vector space that contains every target letter; the earliest matching tuple selects the target system. Assignments and preceding helper definitions evaluate left-to-right, and helpers may not be redefined.
 
 ### Constructor coord assignment
 
@@ -1156,7 +1156,7 @@ Helper names are lexically scoped and resolve against the definition-site enviro
 The **ambient context** is dynamically scoped. Iris source carries a body of implicit context that is not named by any identifier — it is read from the surrounding evaluation state. This includes:
 
 - The current partition scope and array division (an implicit-subject helper function whose body uses `K` without any nesting produces ramps over the atoms of each call-site partition).
-  - That includes the current segmentation (a helper-callable body that uses bare `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
+  - That includes the current segmentation (a helper-callable body that uses `@` on a helper argument reverses according to the call-site segmentation of the value for that helper parameter).
 - The implicit-input reference: an empty slot inside a helper-callable body resolves against the call site's input at the position the body is inlined.
 - The active vector space and coord system (a helper-callable body that reads coord letter `a` reads it from the call site's active vector space).
 - The ordered call-site ID path used to form RNG keys (see _Call-site keys and core RNG service_).
@@ -1402,7 +1402,7 @@ What is core:
 - Grammar (lexical structure, identifiers, number literals, the postfix negation marker, scaling-literal recognition, and the implicit-input reference).
 - Array division (the unbounded level hierarchy, division units, entry spans, partitioning, segmentation, current and latent atomization, restoration shapes, implicit singleton tails, and atom-layout value joins).
 - Grouping-operator semantics, including the square/parenthesis ambiguity rule.
-- Sort keys, bare per-segment ops, blocking and striding, rotation, piecewise, resequencing, and chain syntax and precedence.
+- Sort keys, per-segment ops, blocking and striding, rotation, piecewise, resequencing, and chain syntax and precedence.
 - NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
 - Function-call syntax (postfix application, semantic-option/call-site-ID/sampling-and-extent rows, postfix negation), representative reads, and sampling/extent mechanics.
 - Coord extractor syntax and input lineage.
