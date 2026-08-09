@@ -7,6 +7,7 @@ from tori.core.color import ColorCoordinateSystem, ColorRepresentation, ColorVec
     ("representation", "vector_space", "coordinate_system", "is_base"),
     [
         (ColorRepresentation.SRGB, ColorVectorSpace.SRGB, ColorCoordinateSystem.RGB, True),
+        (ColorRepresentation.SRGB_CMY, ColorVectorSpace.SRGB, ColorCoordinateSystem.CMY, False),
         (ColorRepresentation.SRGB_HSV, ColorVectorSpace.SRGB, ColorCoordinateSystem.HSV, False),
         (ColorRepresentation.SRGB_HSL, ColorVectorSpace.SRGB, ColorCoordinateSystem.HSL, False),
         (ColorRepresentation.LINEAR_SRGB, ColorVectorSpace.LINEAR_SRGB, ColorCoordinateSystem.RGB, True),
@@ -29,6 +30,7 @@ def test_color_representation_identifies_complete_storage_format(
 
 def test_color_coordinate_system_channel_names_follow_storage_order():
     assert ColorCoordinateSystem.RGB.channel_names == ("r", "g", "b")
+    assert ColorCoordinateSystem.CMY.channel_names == ("c", "m", "y")
     assert ColorCoordinateSystem.HSV.channel_names == ("h", "s", "v")
     assert ColorCoordinateSystem.HSL.channel_names == ("h", "s", "l")
     assert ColorCoordinateSystem.LAB.channel_names == ("l", "a", "b")

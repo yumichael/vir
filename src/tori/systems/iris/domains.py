@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
+import numpy as np
+from numpy.typing import DTypeLike
+
 from tori.core.color import (
     ColorArray,
     ColorProperty,
@@ -41,6 +44,7 @@ class _ThreeDimensionalVectorSpace(Enum):
 
 class ColorVectorSpace(_ThreeDimensionalVectorSpace):
     SRGB = "s"
+    SUBTRACTIVE_SRGB = "ss"
     LINEAR_RGB = "lin"
     OKLAB = "ok"
 
@@ -55,14 +59,41 @@ class _ColorVectorSpaceBinding:
         return self.coordinate_systems[0]
 
 
+@dataclass(frozen=True, slots=True)
+class ColorHelperValue:
+    """One constant in the Iris Color domain scope, named by its `.`-prefixed source form."""
+
+    name: str
+    vector_space: ColorVectorSpace
+    coordinate_system: str
+    coordinates: tuple[float, float, float]
+
+
+def _rebase(
+    coordinate_systems: tuple[tuple[str, ColorRepresentation], ...], base_name: str
+) -> tuple[tuple[str, ColorRepresentation], ...]:
+    base = next(entry for entry in coordinate_systems if entry[0] == base_name)
+    return (base, *(entry for entry in coordinate_systems if entry[0] != base_name))
+
+
+# `s` and `ss` hold the same colors under the same four coord systems and differ only in
+# registration order, so the subtractive space rebases one shared tuple onto `cmy`.
+_ENCODED_SRGB_COORDINATE_SYSTEMS = (
+    ("rgb", ColorRepresentation.SRGB),
+    ("cmy", ColorRepresentation.SRGB_CMY),
+    ("hsv", ColorRepresentation.SRGB_HSV),
+    ("htl", ColorRepresentation.SRGB_HSL),
+)
+_ENCODED_SRGB_DERIVED_COORDINATES = (("o", ColorProperty.SRGB_CHROMA),)
+
 _COLOR_VECTOR_SPACE_BINDINGS = {
     ColorVectorSpace.SRGB: _ColorVectorSpaceBinding(
-        coordinate_systems=(
-            ("rgb", ColorRepresentation.SRGB),
-            ("hsv", ColorRepresentation.SRGB_HSV),
-            ("htl", ColorRepresentation.SRGB_HSL),
-        ),
-        derived_coordinates=(("o", ColorProperty.SRGB_CHROMA),),
+        coordinate_systems=_ENCODED_SRGB_COORDINATE_SYSTEMS,
+        derived_coordinates=_ENCODED_SRGB_DERIVED_COORDINATES,
+    ),
+    ColorVectorSpace.SUBTRACTIVE_SRGB: _ColorVectorSpaceBinding(
+        coordinate_systems=_rebase(_ENCODED_SRGB_COORDINATE_SYSTEMS, "cmy"),
+        derived_coordinates=_ENCODED_SRGB_DERIVED_COORDINATES,
     ),
     ColorVectorSpace.LINEAR_RGB: _ColorVectorSpaceBinding(
         coordinate_systems=(("rgb", ColorRepresentation.LINEAR_SRGB),),
@@ -75,18 +106,44 @@ _COLOR_VECTOR_SPACE_BINDINGS = {
     ),
 }
 
-_COLOR_REPRESENTATION_BINDINGS = {
-    representation: (vector_space, coordinate_system)
-    for vector_space, binding in _COLOR_VECTOR_SPACE_BINDINGS.items()
-    for coordinate_system, representation in binding.coordinate_systems
+_COLOR_HELPER_VALUES = {
+    f".{name}": ColorHelperValue(f".{name}", ColorVectorSpace.SRGB, "rgb", coordinates)
+    for name, coordinates in (
+        ("k", (0.0, 0.0, 0.0)),
+        ("r", (1.0, 0.0, 0.0)),
+        ("g", (0.0, 1.0, 0.0)),
+        ("b", (0.0, 0.0, 1.0)),
+        ("c", (0.0, 1.0, 1.0)),
+        ("m", (1.0, 0.0, 1.0)),
+        ("y", (1.0, 1.0, 0.0)),
+        ("w", (1.0, 1.0, 1.0)),
+        ("n", (0.5, 0.5, 0.5)),
+    )
 }
 
-if len(_COLOR_REPRESENTATION_BINDINGS) != sum(
-    len(binding.coordinate_systems) for binding in _COLOR_VECTOR_SPACE_BINDINGS.values()
-):
-    raise AssertionError("an Iris Color-domain representation is bound more than once")
+
+def _build_color_representation_bindings() -> dict[ColorRepresentation, tuple[ColorVectorSpace, str]]:
+    """Map each core representation to the Iris space that owns it as a base, else to its first registrant."""
+    bindings: dict[ColorRepresentation, tuple[ColorVectorSpace, str]] = {}
+    for vector_space, binding in _COLOR_VECTOR_SPACE_BINDINGS.items():
+        names = tuple(name for name, _ in binding.coordinate_systems)
+        representations = tuple(representation for _, representation in binding.coordinate_systems)
+        if len(set(names)) != len(names) or len(set(representations)) != len(representations):
+            raise AssertionError(f"Iris color space {vector_space} registers a coord system more than once")
+        coordinate_system, representation = binding.base_coordinate_system
+        if representation in bindings:
+            raise AssertionError("two Iris color spaces share a base representation")
+        bindings[representation] = (vector_space, coordinate_system)
+    for vector_space, binding in _COLOR_VECTOR_SPACE_BINDINGS.items():
+        for coordinate_system, representation in binding.coordinate_systems:
+            bindings.setdefault(representation, (vector_space, coordinate_system))
+    return bindings
+
+
+_COLOR_REPRESENTATION_BINDINGS = _build_color_representation_bindings()
+
 if frozenset(_COLOR_REPRESENTATION_BINDINGS) != frozenset(ColorRepresentation):
-    raise AssertionError("the Iris Color domain must bind every core color representation exactly once")
+    raise AssertionError("the Iris Color domain must bind every core color representation")
 
 
 class DigitsVectorSpace(_ThreeDimensionalVectorSpace):
@@ -125,6 +182,32 @@ class ColorDomain:
             if name == coordinate:
                 return color_property
         raise ValueError(f"unknown derived coordinate {coordinate!r} for Iris color space {vector_space}")
+
+    @staticmethod
+    def helper_value_names() -> tuple[str, ...]:
+        return tuple(_COLOR_HELPER_VALUES)
+
+    @staticmethod
+    def helper_value(name: str) -> ColorHelperValue:
+        if not isinstance(name, str):
+            raise TypeError("name must be a string")
+        try:
+            return _COLOR_HELPER_VALUES[name]
+        except KeyError:
+            raise ValueError(f"unknown Iris Color-domain helper value {name!r}") from None
+
+    @staticmethod
+    def helper_value_vectors(name: str, *, dtype: DTypeLike = np.float64) -> VectorArray:
+        """Materialize a domain-scope helper value as a one-entry array in its own space's base coords."""
+        from tori.systems.iris.arrays import VectorArray
+
+        definition = ColorDomain.helper_value(name)
+        representation = ColorDomain.representation(definition.vector_space, definition.coordinate_system)
+        base_representation = _get_color_vector_space_binding(definition.vector_space).base_coordinate_system[1]
+        colors = ColorArray(np.array([definition.coordinates], dtype=dtype), representation)
+        if representation is not base_representation:
+            colors = convert_colors(colors, base_representation)
+        return VectorArray(colors.values, definition.vector_space)
 
     @staticmethod
     def to_vector_array(colors: ColorArray) -> VectorArray:

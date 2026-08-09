@@ -50,7 +50,9 @@ A `count_array` is a one-dimensional NumPy array whose dtype is exactly `count_d
 
 The bound `ColorDomain` owns conversion between core `ColorArray` and Iris `VectorArray`; neither generic Iris arrays nor core color objects depend on the other subsystem. `ColorDomain.to_vector_array` accepts a two-dimensional color array, converts alternate coordinates to the corresponding Iris vector space's base coordinates, and attaches the Iris vector-space tag. `ColorDomain.to_color_array` maps an Iris Color-domain vector array back to the matching core base representation. Base-coordinate wrappers may retain the same numerical storage; an actual representation conversion remains out-of-place.
 
-The boundary mapping is `s` to core `SRGB`, `lin` to `LINEAR_SRGB`, and `ok` to `OKLAB`. The binding also maps Iris `hsv`, `htl`, and `lch` to core `SRGB_HSV`, `SRGB_HSL`, and `OKLCH`, respectively. Its derived `o` coordinate delegates to core `ColorProperty.SRGB_CHROMA`. Images and higher-rank color arrays are rejected at this boundary because a two-dimensional `VectorArray` cannot retain their original leading shape implicitly.
+The boundary mapping is `s` to core `SRGB`, `ss` to `SRGB_CMY`, `lin` to `LINEAR_SRGB`, and `ok` to `OKLAB`. The binding also maps Iris `cmy`, `hsv`, `htl`, and `lch` to core `SRGB_CMY`, `SRGB_HSV`, `SRGB_HSL`, and `OKLCH`, respectively. Its derived `o` coordinate delegates to core `ColorProperty.SRGB_CHROMA`. Images and higher-rank color arrays are rejected at this boundary because a two-dimensional `VectorArray` cannot retain their original leading shape implicitly.
+
+`ColorDomain` also exposes its domain scope. `helper_value_names` lists the `.`-prefixed source names, `helper_value` returns the declaring vector space, coord system, and coordinates, and `helper_value_vectors` materializes one as a one-entry `VectorArray` in its declaring space's base coords at a requested `value_dtype`. Color's domain scope holds only constants and no helper callables, so no registry surface for domain-supplied callables exists yet.
 
 ## Division
 

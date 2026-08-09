@@ -9,13 +9,14 @@ A **color vector space** identifies the color values being represented. A **colo
 | Representation | Vector space | Coordinate system | Channels  | Nominal ranges                                          |
 | -------------- | ------------ | ----------------- | --------- | ------------------------------------------------------- |
 | `SRGB`         | sRGB         | RGB               | `r, g, b` | each `[0, 1]`                                           |
+| `SRGB_CMY`     | sRGB         | CMY               | `c, m, y` | each `[0, 1]`                                           |
 | `SRGB_HSV`     | sRGB         | HSV               | `h, s, v` | `h` in `[0, 1)` turns; `s, v` in `[0, 1]`               |
 | `SRGB_HSL`     | sRGB         | HSL               | `h, s, l` | `h` in `[0, 1)` turns; `s, l` in `[0, 1]`               |
 | `LINEAR_SRGB`  | linear sRGB  | RGB               | `r, g, b` | each `[0, 1]`                                           |
 | `OKLAB`        | OKLab        | Lab               | `l, a, b` | `l` in `[0, 1]`; `a, b` unbounded                       |
 | `OKLCH`        | OKLab        | LCh               | `l, c, h` | `l` in `[0, 1]`; `c` nonnegative; `h` in `[0, 1)` turns |
 
-RGB and Lab are the base coordinate systems of their vector spaces. HSL uses the conventional channel name `s` in core color APIs; the Iris Color domain maps this coordinate to its Iris-specific letter `t`.
+RGB and Lab are the base coordinate systems of their vector spaces. CMY is the componentwise complement of RGB, `1 - x` in both directions, and is the representation the Iris Color domain bases its subtractive `ss<>` space on. HSL uses the conventional channel name `s` in core color APIs; the Iris Color domain maps this coordinate to its Iris-specific letter `t`.
 
 Nominal ranges describe ordinary color data but are not validation limits. Color arrays retain finite out-of-range values, `nan`, and infinities. Conversions do not clamp unless a future operation explicitly documents clamping. Conversions preserve `float32` or `float64` dtype. Conversions into a cylindrical representation use `nan` hue for an achromatic result and measure every hue in turns rather than degrees.
 
@@ -39,7 +40,7 @@ The object also carries a separate packed `rgb_uint8` array for rendering. When 
 
 The deterministic conversion graph has these reversible direct edges:
 
-- `SRGB` with `SRGB_HSV` and `SRGB_HSL`;
+- `SRGB` with `SRGB_CMY`, `SRGB_HSV`, and `SRGB_HSL`;
 - `SRGB` with `LINEAR_SRGB`;
 - `LINEAR_SRGB` with `OKLAB`;
 - `OKLAB` with `OKLCH`.
@@ -58,4 +59,4 @@ A **color property** is a scalar quantity derived from a color but not necessari
 
 `ColorProperty.SRGB_CHROMA` is defined on encoded sRGB as `max(r, g, b) - min(r, g, b)`. It is distinct from both linear-sRGB RGB range and OKLab chroma `sqrt(a**2 + b**2)`. `get_color_property` returns a scalar NumPy array with the input color shape and dtype. The dispatcher converts any supported input representation to the property's canonical representation internally.
 
-The Iris Color domain binds its read-only derived `o` coordinate in `s<>` to the same sRGB-chroma implementation. It likewise binds all core color representations to the corresponding Iris coord systems and maps `ColorArray` to Iris `VectorArray` through each Iris vector space's base representation. Derived properties are not assignment targets and do not become metadata on `ColorArray`.
+The Iris Color domain binds its read-only derived `o` coordinate in `s<>` and `ss<>` to the same sRGB-chroma implementation. It likewise binds every core color representation to the corresponding Iris coord systems and maps `ColorArray` to Iris `VectorArray` through each Iris vector space's base representation. Its `s<>` and `ss<>` spaces bind the same four sRGB representations and differ only in which is the base, so a representation reachable from more than one Iris space resolves to the space that bases on it, and otherwise to the first space registering it. Derived properties are not assignment targets and do not become metadata on `ColorArray`.

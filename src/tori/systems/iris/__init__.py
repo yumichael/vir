@@ -38,6 +38,7 @@ from tori.systems.iris.compilation import (
 )
 from tori.systems.iris.domains import (
     ColorDomain,
+    ColorHelperValue,
     ColorVectorSpace,
     DigitsDomain,
     DigitsVectorSpace,
@@ -56,6 +57,7 @@ __all__ = [
     "ArrayTextSyntaxError",
     "AtomShape",
     "ColorDomain",
+    "ColorHelperValue",
     "ColorVectorSpace",
     "CompilationResult",
     "CompileKind",

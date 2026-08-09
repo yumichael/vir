@@ -99,6 +99,16 @@ def _hsv_to_srgb_impl(hsv, rgb):
 _HSV_TO_SRGB = _compile_conversion_kernels(_hsv_to_srgb_impl)
 
 
+def _srgb_cmy_complement_impl(source, target):
+    for i in prange(len(source)):
+        for channel in range(3):
+            target[i, channel] = 1.0 - source[i, channel]
+
+
+# The complement is its own inverse, so both directions share one kernel pair.
+_SRGB_CMY_COMPLEMENT = _compile_conversion_kernels(_srgb_cmy_complement_impl)
+
+
 def _srgb_to_hsl_impl(rgb, hsl):
     for i in prange(len(rgb)):
         r, g, b = rgb[i]
@@ -233,6 +243,8 @@ _OKLCH_TO_OKLAB = _compile_conversion_kernels(_oklch_to_oklab_impl)
 
 
 _DIRECT_CONVERSIONS = {
+    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_CMY): _SRGB_CMY_COMPLEMENT,
+    (ColorRepresentation.SRGB_CMY, ColorRepresentation.SRGB): _SRGB_CMY_COMPLEMENT,
     (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSV): _SRGB_TO_HSV,
     (ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB): _HSV_TO_SRGB,
     (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSL): _SRGB_TO_HSL,

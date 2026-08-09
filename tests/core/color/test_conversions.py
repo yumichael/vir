@@ -7,6 +7,8 @@ import tori.core.color.conversions as conversion_module
 from tori.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
 
 _DIRECT_CONVERSION_EDGES = (
+    (ColorRepresentation.SRGB, ColorRepresentation.SRGB_CMY),
+    (ColorRepresentation.SRGB_CMY, ColorRepresentation.SRGB),
     (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSV),
     (ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB),
     (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSL),
@@ -153,6 +155,28 @@ def test_srgb_transfer_conversion_uses_iris_branches_without_clamping():
     restored_expected[encoded_branch] = 12.92 * expected[encoded_branch]
     restored_expected[~encoded_branch] = 1.055 * expected[~encoded_branch] ** (1.0 / 2.4) - 0.055
     np.testing.assert_allclose(restored.values, restored_expected, rtol=1e-15, atol=1e-15)
+
+
+def test_srgb_cmy_conversion_complements_each_channel_and_is_its_own_inverse():
+    encoded_values = np.array(
+        [
+            [0.0, 0.5, 1.0],
+            [-0.25, 0.25, 1.75],
+        ],
+        dtype=np.float64,
+    )
+    encoded = ColorArray(encoded_values, ColorRepresentation.SRGB)
+
+    subtractive = convert_colors(encoded, ColorRepresentation.SRGB_CMY)
+    restored = convert_colors(subtractive, ColorRepresentation.SRGB)
+
+    np.testing.assert_allclose(subtractive.values, 1.0 - encoded_values, rtol=0, atol=0)
+    np.testing.assert_allclose(restored.values, 1.0 - subtractive.values, rtol=0, atol=0)
+    # One kernel pair serves both directions because the complement is an involution.
+    assert (
+        conversion_module._DIRECT_CONVERSIONS[ColorRepresentation.SRGB, ColorRepresentation.SRGB_CMY]
+        is conversion_module._DIRECT_CONVERSIONS[ColorRepresentation.SRGB_CMY, ColorRepresentation.SRGB]
+    )
 
 
 def test_linear_srgb_to_oklab_matches_updated_reference_primaries():

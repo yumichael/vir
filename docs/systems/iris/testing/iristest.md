@@ -161,7 +161,7 @@ ten(abc): 123 456 789
 :digits:ten(abc): 123 456 789
 ```
 
-The file environment determines the registered vector spaces and coord systems. Version 1 fixtures use the base forms `ten(abc)` and `sten(abc)` in `digits`, and `s(rgb)`, `lin(rgb)`, and `ok(lab)` in `color`. The general angle-bracketed float-vector entry form is accepted in either environment; Digits additionally accepts its compact three-character form.
+The file environment determines the registered vector spaces and coord systems. Version 1 fixtures use the base forms `ten(abc)` and `sten(abc)` in `digits`, and `s(rgb)`, `ss(cmy)`, `lin(rgb)`, and `ok(lab)` in `color`. The general angle-bracketed float-vector entry form is accepted in either environment; Digits additionally accepts its compact three-character form.
 
 The harness enforces the active specification's single-digit source convention for Digits fixtures. That restriction applies only to the case's Iris source line, not to tagged input or expected-result arrays.
 

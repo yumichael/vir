@@ -104,6 +104,66 @@ transformer
 s(rgb): <1.0 0.0 0.0>
 =
 
+-- CMY reads the componentwise complement of RGB.
+<c
+transformer
+s(rgb): <0.0 0.5 1.0>
+=
+
+-- The three CMY letters read from one encoded vector.
+<{r=c,g=m,b=y}
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- The c target selects cmy, retaining magenta and yellow.
+<{c_=1}
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- Mixing a cmy target with an rgb target has no candidate coord system.
+<{c_=1,g_=0}
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- The subtractive space rebases arithmetic onto cmy: scaling darkens in s and lightens in ss.
+<[s<.y.5>;1/2;ss<.y.5>]
+transformer
+s(rgb): <0.0 0.0 0.0> <0.0 0.0 0.0>
+=
+
+-- A closed subtractive wrap round-trips encoded black and white.
+<ss<>
+transformer
+s(rgb): <0.0 0.0 0.0> <1.0 1.0 1.0>
+=
+
+-- Crossing into ss changes no coord reading; hue is read from red, green, and blue either way.
+<[h;1/2;ss<h>]
+transformer
+s(rgb): <0.25 0.5 0.75> <0.25 0.5 0.75>
+=
+
+-- Derived chroma is registered in ss too and reads the same value as in s.
+<ss<o>
+transformer
+s(rgb): <0.25 0.5 0.75>
+=
+
+-- The subtractive base triple is what ss tags and stores.
+ss<I
+transformer
+s(rgb): <0.0 0.5 1.0>
+=
+
+-- The fixed ss to OKLAB path runs through s.
+ok<I
+transformer
+ss(cmy): <1.0 1.0 1.0>
+=
+
 -- Read OKLCH chroma from a 3-4 LAB pair.
 <c
 transformer

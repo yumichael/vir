@@ -3,7 +3,8 @@ environment: color
 settings: error_all count_dtype=int64 value_dtype=float64
 
 -- ============================================================
--- Helper scoping across fractionally divided piecewise slots.
+-- Helper scoping across fractionally divided piecewise slots,
+--     and the domain scope Color supplies.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
 
@@ -17,4 +18,46 @@ s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
 <[.x=1,.x;1/2;.x=2,.x]
 transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- A domain-supplied helper value needs no definition and is visible in the root scope.
+<.r
+transformer
+s(rgb): <0.1 0.2 0.3> <0.4 0.5 0.6>
+=
+
+-- The domain scope reaches into a piecewise slot: a primary, its complement, and the cube center.
+<[.r;1/3;.c;2/3;.n]
+transformer
+s(rgb): <0.0 0.0 0.0> <0.0 0.0 0.0> <0.0 0.0 0.0>
+=
+
+-- An in-source definition shadows a domain-supplied helper within its own scope.
+<{.r=.w,.r}
+transformer
+s(rgb): <0.0 0.0 0.0>
+=
+
+-- The shadow is scoped: the second slot still reads the domain value.
+<[{.r=.w,.r};1/2;.r]
+transformer
+s(rgb): <0.0 0.0 0.0> <0.0 0.0 0.0>
+=
+
+-- A definition's own name is not in scope in its right-hand side, even to read the domain value.
+<{.r=.r2,.r}
+transformer
+s(rgb): <0.0 0.0 0.0>
+=
+
+-- Helper and coord namespaces stay distinct: r extracts the red coord, .r is the red vector.
+<[r;1/2;.r]
+transformer
+s(rgb): <0.25 0.5 0.75> <0.25 0.5 0.75>
+=
+
+-- A domain helper value is tagged s and maps into another space like any other tagged vector.
+<ss<.y>
+transformer
+s(rgb): <0.0 0.0 0.0>
 =

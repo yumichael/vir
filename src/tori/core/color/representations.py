@@ -8,6 +8,7 @@ class _StringEnum(Enum):
 
 class ColorCoordinateSystem(_StringEnum):
     RGB = "rgb"
+    CMY = "cmy"
     HSV = "hsv"
     HSL = "hsl"
     LAB = "lab"
@@ -40,6 +41,7 @@ class ColorVectorSpace(_StringEnum):
 
 class ColorRepresentation(_StringEnum):
     SRGB = "srgb"
+    SRGB_CMY = "srgb_cmy"
     SRGB_HSV = "srgb_hsv"
     SRGB_HSL = "srgb_hsl"
     LINEAR_SRGB = "linear_srgb"
@@ -69,6 +71,7 @@ class ColorRepresentation(_StringEnum):
 
 _REPRESENTATION_PARTS = {
     ColorRepresentation.SRGB: (ColorVectorSpace.SRGB, ColorCoordinateSystem.RGB),
+    ColorRepresentation.SRGB_CMY: (ColorVectorSpace.SRGB, ColorCoordinateSystem.CMY),
     ColorRepresentation.SRGB_HSV: (ColorVectorSpace.SRGB, ColorCoordinateSystem.HSV),
     ColorRepresentation.SRGB_HSL: (ColorVectorSpace.SRGB, ColorCoordinateSystem.HSL),
     ColorRepresentation.LINEAR_SRGB: (ColorVectorSpace.LINEAR_SRGB, ColorCoordinateSystem.RGB),

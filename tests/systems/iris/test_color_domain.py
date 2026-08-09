@@ -10,8 +10,13 @@ from tori.systems.iris import ColorDomain, ColorVectorSpace, DigitsDomain, Vecto
     [
         (
             ColorVectorSpace.SRGB,
-            ("rgb", "hsv", "htl"),
+            ("rgb", "cmy", "hsv", "htl"),
             ColorRepresentation.SRGB,
+        ),
+        (
+            ColorVectorSpace.SUBTRACTIVE_SRGB,
+            ("cmy", "rgb", "hsv", "htl"),
+            ColorRepresentation.SRGB_CMY,
         ),
         (
             ColorVectorSpace.LINEAR_RGB,
@@ -40,6 +45,11 @@ def test_color_domain_binds_iris_specific_htl_and_derived_chroma_names():
     ("representation", "vector_space", "base_representation"),
     [
         (ColorRepresentation.SRGB, ColorVectorSpace.SRGB, ColorRepresentation.SRGB),
+        (
+            ColorRepresentation.SRGB_CMY,
+            ColorVectorSpace.SUBTRACTIVE_SRGB,
+            ColorRepresentation.SRGB_CMY,
+        ),
         (ColorRepresentation.SRGB_HSV, ColorVectorSpace.SRGB, ColorRepresentation.SRGB),
         (ColorRepresentation.SRGB_HSL, ColorVectorSpace.SRGB, ColorRepresentation.SRGB),
         (
@@ -69,7 +79,9 @@ def test_color_array_to_vector_array_maps_every_representation_to_iris_base_coor
     np.testing.assert_allclose(vectors.values, expected.values, rtol=2e-5, atol=2e-6)
     assert restored_colors.representation is base_representation
     assert np.shares_memory(restored_colors.values, vectors.values)
-    assert np.shares_memory(vectors.values, represented.values) is representation.is_base
+    # Storage passes through exactly when the representation is already the Iris space's base,
+    # which is not the same question as core's `is_base`: `SRGB_CMY` is base for `ss`, not for core sRGB.
+    assert np.shares_memory(vectors.values, represented.values) is (representation is base_representation)
 
 
 @pytest.mark.parametrize("target_vector_space", list(ColorVectorSpace))
@@ -100,6 +112,88 @@ def test_color_domain_reuses_core_alternate_coordinates_and_derived_properties()
     assert htl.representation is ColorRepresentation.SRGB_HSL
     np.testing.assert_allclose(htl.values, expected_htl.values, rtol=1e-14, atol=1e-14)
     np.testing.assert_allclose(chroma, np.max(values, axis=-1) - np.min(values, axis=-1))
+
+
+def test_subtractive_space_holds_the_same_colors_and_only_rebases_the_arithmetic_triple():
+    values = np.array([[0.1, 0.3, 0.8], [0.9, 0.2, 0.4]], dtype=np.float64)
+    vectors = VectorArray(values, ColorVectorSpace.SRGB)
+
+    subtractive = ColorDomain.convert_vector_array(vectors, ColorVectorSpace.SUBTRACTIVE_SRGB)
+    restored = ColorDomain.convert_vector_array(subtractive, ColorVectorSpace.SRGB)
+
+    # The base triple is complemented, so componentwise work sees cyan, magenta, and yellow.
+    np.testing.assert_allclose(subtractive.values, 1.0 - values, rtol=0, atol=0)
+    np.testing.assert_allclose(restored.values, values, rtol=1e-15, atol=1e-15)
+
+    # Every coord letter still reads the same quantity of the same color in either space.
+    for coordinate_system in ("rgb", "hsv", "htl"):
+        np.testing.assert_allclose(
+            ColorDomain.to_color_representation(subtractive, coordinate_system).values,
+            ColorDomain.to_color_representation(vectors, coordinate_system).values,
+            rtol=1e-15,
+            atol=1e-15,
+        )
+    np.testing.assert_allclose(
+        ColorDomain.get_derived_coordinate(subtractive, "o"),
+        ColorDomain.get_derived_coordinate(vectors, "o"),
+        rtol=1e-15,
+        atol=1e-15,
+    )
+
+
+def test_cmy_coord_system_is_the_complement_of_rgb_in_both_encoded_spaces():
+    values = np.array([[0.0, 0.5, 1.0]], dtype=np.float64)
+
+    for vector_space in (ColorVectorSpace.SRGB, ColorVectorSpace.SUBTRACTIVE_SRGB):
+        vectors = ColorDomain.convert_vector_array(VectorArray(values, ColorVectorSpace.SRGB), vector_space)
+        cmy = ColorDomain.to_color_representation(vectors, "cmy")
+        rgb = ColorDomain.to_color_representation(vectors, "rgb")
+
+        assert cmy.representation is ColorRepresentation.SRGB_CMY
+        np.testing.assert_allclose(cmy.values, 1.0 - rgb.values, rtol=1e-15, atol=1e-15)
+
+
+@pytest.mark.parametrize(
+    ("name", "srgb_coordinates"),
+    [
+        (".k", (0.0, 0.0, 0.0)),
+        (".r", (1.0, 0.0, 0.0)),
+        (".g", (0.0, 1.0, 0.0)),
+        (".b", (0.0, 0.0, 1.0)),
+        (".c", (0.0, 1.0, 1.0)),
+        (".m", (1.0, 0.0, 1.0)),
+        (".y", (1.0, 1.0, 0.0)),
+        (".w", (1.0, 1.0, 1.0)),
+        (".n", (0.5, 0.5, 0.5)),
+    ],
+)
+def test_color_domain_scope_supplies_the_srgb_cube_corners_and_its_center(name, srgb_coordinates):
+    assert name in ColorDomain.helper_value_names()
+
+    definition = ColorDomain.helper_value(name)
+    assert definition.vector_space is ColorVectorSpace.SRGB
+    assert definition.coordinate_system == "rgb"
+    assert definition.coordinates == srgb_coordinates
+
+    vectors = ColorDomain.helper_value_vectors(name)
+    assert vectors.vector_space is ColorVectorSpace.SRGB
+    np.testing.assert_array_equal(vectors.values, np.array([srgb_coordinates], dtype=np.float64))
+
+    # A reference from another Color space maps like any other tagged vector.
+    subtractive = ColorDomain.convert_vector_array(vectors, ColorVectorSpace.SUBTRACTIVE_SRGB)
+    np.testing.assert_allclose(subtractive.values, 1.0 - np.array([srgb_coordinates]), rtol=0, atol=0)
+
+
+def test_color_domain_scope_names_are_dot_prefixed_and_unknown_names_are_rejected():
+    names = ColorDomain.helper_value_names()
+
+    assert len(names) == 9
+    assert all(name.startswith(".") and len(name) == 2 for name in names)
+    assert ColorDomain.helper_value_vectors(".n", dtype=np.float32).values.dtype == np.float32
+    with pytest.raises(ValueError, match="unknown Iris Color-domain helper value"):
+        ColorDomain.helper_value("r")
+    with pytest.raises(TypeError, match="name must be a string"):
+        ColorDomain.helper_value(None)
 
 
 def test_color_domain_boundary_rejects_ambiguous_shapes_domains_and_names():
