@@ -34,6 +34,8 @@ When this repo is open as a VS Code workspace, VS Code handles this automaticall
 
 VS Code is optional. Ruff is the source of truth for Python formatting and linting. Prettier is the source of truth for active Markdown, using [`.prettierrc.mjs`](.prettierrc.mjs) and [`.prettierignore`](.prettierignore). The recommended VS Code extension is the workspace default for Markdown and discovers the exact version pinned in `package-lock.json` after the optional Markdown setup. Its bundled fallback may differ from that version and is not authoritative.
 
+The hook runs three checks, each shown as the hook itself invokes it so you can reproduce a failure verbatim:
+
 - `git diff --cached --check` — rejects whitespace errors in staged changes.
 - `uv run ruff format --check` / `uv run ruff check` — rejects commits with unformatted or unlinted staged active Python.
 - `scripts/run-prettier --check` — rejects commits with staged active Markdown that does not follow the repository configuration.
