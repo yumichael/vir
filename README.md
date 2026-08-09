@@ -4,15 +4,15 @@ Generative art toolkit — a monorepo for `rainbow_smoke`, `grid_trees`, and rel
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are optional unless you commit non-ignored Markdown.
+Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are optional unless you commit active Markdown.
 
 ```sh
 sh setup-dev.sh
 ```
 
-This installs the Python development dependencies and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/) (run once after cloning — not needed on subsequent terminal sessions). Developers who never commit non-ignored Markdown do not need Node.js.
+This installs the Python development dependencies and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/) (run once after cloning — not needed on subsequent terminal sessions). Developers who never commit active Markdown do not need Node.js.
 
-Before editing non-ignored Markdown for the first time, install [Node.js with npm](https://nodejs.org/) and run:
+Before editing active Markdown for the first time, install [Node.js with npm](https://nodejs.org/) and run:
 
 ```sh
 sh scripts/setup-markdown.sh
@@ -20,7 +20,9 @@ sh scripts/setup-markdown.sh
 
 This installs the exact Prettier version recorded by the repository and records the Node executable and Prettier installation in local Git configuration. Set the optional `TORI_NPM_PREFIX` environment variable to a dedicated absolute directory before running it to keep the installed packages outside the repository; setup creates an ignored `node_modules` symbolic link so the VS Code extension still discovers the pinned version. The hook then works from Git clients such as VS Code even when they do not inherit the repository's shell environment.
 
-The hook always runs `git diff --cached --check`, checks staged Python through Ruff, and invokes Prettier only when staged Markdown is not excluded by `.prettierignore` or `.gitignore`. Both formatters receive staged content directly via `git show`, so unstaged edits are never stashed or modified.
+Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/` — exactly what Ruff, Prettier, and the pre-commit hook check. Active Markdown and active Python are its Markdown and Python subsets.
+
+The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, and invokes Prettier only when active Markdown is staged. Both formatters receive staged content directly via `git show`, so unstaged edits are never stashed or modified.
 
 The `.venv` environment must be active in any terminal session working with this repo (running scripts, tests, or CLI tools) for things to work correctly:
 
@@ -32,9 +34,9 @@ When this repo is open as a VS Code workspace, VS Code handles this automaticall
 
 VS Code is optional. Ruff is the source of truth for Python formatting and linting. Prettier is the source of truth for active Markdown, using [`.prettierrc.mjs`](.prettierrc.mjs) and [`.prettierignore`](.prettierignore). The recommended VS Code extension is the workspace default for Markdown and discovers the exact version pinned in `package-lock.json` after the optional Markdown setup. Its bundled fallback may differ from that version and is not authoritative.
 
-- **git diff --cached --check** — rejects whitespace errors in staged changes.
-- **ruff format --check** / **ruff check** — rejects commits with unformatted or unlinted Python files outside `archives/`.
-- **prettier --check** — rejects commits with staged Markdown that does not follow the repository configuration, excluding paths ignored by Prettier such as `archives/`, `_vendor/`, and `throwaway/`.
+- `git diff --cached --check` — rejects whitespace errors in staged changes.
+- `uv run ruff format --check` / `uv run ruff check` — rejects commits with unformatted or unlinted staged active Python.
+- `scripts/run-prettier --check` — rejects commits with staged active Markdown that does not follow the repository configuration.
 
 Format or check active Markdown from the command line with:
 

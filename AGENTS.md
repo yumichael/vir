@@ -10,7 +10,7 @@ Tori is a Python 3.12 generative art toolkit. The core library lives in `src/tor
 
 ## Environment
 
-Active Markdown means Markdown that is not excluded by `.prettierignore` or by `.gitignore`. It is exactly the Markdown that Prettier and the pre-commit hook check.
+Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. They are exactly the files that Ruff, Prettier, and the pre-commit hook check. Active Markdown and active Python are its Markdown and Python subsets.
 
 - Use `uv` for dependency management.
 - Run `sh setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.
@@ -37,8 +37,8 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 ## Code Style
 
 - Ruff is the source of truth for Python formatting and linting, and both are enforced by the pre-commit hook and by CI.
-- `archives/` is legacy/reference code and is excluded from linting and formatting; avoid cleanup there unless explicitly requested.
-- `_vendor/` is excluded from Ruff; avoid editing vendored code unless the task specifically requires it.
+- The inactive paths are declared in `[tool.ruff] exclude` and in `.prettierignore`; neither repeats `.gitignore`, which both tools already read.
+- `archives/` holds legacy/reference code and `_vendor/` holds vendored code; avoid cleanup or edits in either unless the task specifically requires it.
 - Prettier is the source of truth for active Markdown, and it is enforced by the pre-commit hook and by CI; fix with `npm run format:markdown`.
 
 ## Specifications And Design Documents
@@ -77,6 +77,6 @@ git config core.hooksPath scripts/hooks
 
 Because the hook is versioned in the repository, updates to it propagate on `git pull` without anyone re-running setup.
 
-The hook first runs `git diff --cached --check`, then checks staged `.py` files outside `archives/` with `ruff format --check` and `ruff check`, and invokes the pinned Prettier installation recorded by `scripts/setup-markdown.sh` only when active Markdown is staged. Both formatters receive indexed content through `git show :<path>` and an stdin filename, so the hook checks precisely what will be committed without touching the working tree; unstaged edits are never stashed or modified.
+The hook first runs `git diff --cached --check`, then checks staged active Python with `ruff format --check` and `ruff check`, and invokes the pinned Prettier installation recorded by `scripts/setup-markdown.sh` only when active Markdown is staged. Both formatters receive indexed content through `git show :<path>` and an stdin filename, so the hook checks precisely what will be committed without touching the working tree; unstaged edits are never stashed or modified.
 
 **Why we don't use the pre-commit framework:** the framework stashes unstaged changes before running hooks (so hooks see only staged content), then restores them afterward. For a check-only hook like ours, the stash-restore round-trip adds risk with no benefit — if the process is killed mid-restore, edits are stranded in a patch file. The `git show` approach achieves the same accuracy without any working-tree involvement.
