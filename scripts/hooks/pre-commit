@@ -47,7 +47,7 @@ fi
 files=()
 while IFS= read -r f; do
   files+=("$f")
-done < <(git diff --cached --name-only --diff-filter=ACM | grep -E '\.py$' | grep -v '^archives/')
+done < <(git diff --cached --name-only --diff-filter=ACM | grep -E '\.py$')
 
 if [ ${#files[@]} -eq 0 ]; then
   exit $failed
