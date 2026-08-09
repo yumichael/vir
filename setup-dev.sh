@@ -28,4 +28,4 @@ chmod +x scripts/hooks/pre-commit
 chmod +x scripts/run-prettier
 
 echo "Done. Git hooks installed."
-echo "Markdown tooling is optional; run 'sh scripts/setup-markdown.sh' before editing non-ignored Markdown."
+echo "Markdown tooling is optional; run 'sh scripts/setup-markdown.sh' before editing active Markdown."
