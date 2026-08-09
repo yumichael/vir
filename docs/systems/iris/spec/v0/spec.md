@@ -1,20 +1,20 @@
 ---
 title: Iris Language Specification
-version: 0.8h
-status: stable
+version: 0.9
+status: draft
 ---
 
 # Iris Language Specification
 
 ## Overview
 
-Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain comprises **vector spaces**, each of which has one or more **coord systems**, together with domain-wide registries of operation behavior. The vector arrays that flow as inputs, intermediates, and outputs are self-contained values carrying a vector space tag, per-entry base-coordinate data, and array division data.
+Iris is a small, declarative DSL for generating, transforming, and reordering arrays of vectors. Its primary intended domain is color (arrays of colors in named color spaces), but the language is agnostic to such interpretation at the syntactic and semantic core. Any **domain** implementation can be **bound** to the core language features to instantiate an Iris **environment**. A domain comprises **vector spaces**, each of which has one or more **coord systems**, together with domain-wide registries of operation behavior and any helpers the domain supplies. The vector arrays that flow as inputs, intermediates, and outputs are self-contained values carrying a vector space tag, per-entry base-coordinate data, and array division data.
 
 A piece of Iris **source** is compiled under one of three modes — a **generator**, a **transformer**, or a **permuter** — through the entry points described in the _Compilation APIs_ section. An Iris **program** is the source-defined computation under its selected compilation mode and settings. Compilation returns an ordinary Python runtime object representing that program; this object is the **compilation result**. A compilation result stores metadata and exposes execution with the shape defined by its mode. It is not required to be a bare Python or Numba function, and its internal execution machinery is outside this specification.
 
 One goal of Iris is that the source generating an array be short enough to serve as that array's human-readable filename. An implementation may expose a Unicode display mapping for this purpose, but canonical Iris source uses only ASCII and the display mapping is outside this spec.
 
-Throughout this spec, examples use the built-in **Color domain** (the sRGB, linear-light RGB, and OKLAB vector spaces described in the _Color domain_ appendix). When an example uses a letter like `R`, `H`, `D`, `K`, or `I`, that letter has the Color-domain meaning unless the surrounding context identifies another domain.
+Throughout this spec, examples use the built-in **Color domain** (the sRGB, subtractive sRGB, linear-light RGB, and OKLAB vector spaces described in the _Color domain_ appendix). When an example uses a letter like `R`, `H`, `D`, `K`, or `I`, that letter has the Color-domain meaning unless the surrounding context identifies another domain.
 
 ## Notation conventions
 
@@ -49,12 +49,14 @@ Iris uses an intentionally minimal **identifier** alphabet. Except vector-space 
 
 - A lowercase letter (`a`–`z`) names a **coord** within a coord system.
 - A capital letter (`A`–`Z`) names a built-in **function**. Each capital is fixed-arity (0-ary or 1-ary) per the function registry.
-- A dot-prefixed lowercase letter (`.x`, `.y`, …) names a **helper value**, scoped to its enclosing block.
-- A dot-prefixed capital letter (`.X`, `.Y`, …) names a user-defined **helper function**, also scoped to its enclosing block.
+- A dot-prefixed lowercase letter (`.x`, `.y`, …) names a **helper value**.
+- A dot-prefixed capital letter (`.X`, `.Y`, …) names a **helper function**.
+
+A helper is either in-source and scoped to the block that defines it, or domain-supplied and visible throughout the program; see _Helpers_.
 
 The `.` prefix is not exclusive to identifiers: the dotted reserved operator tokens, such as `.+` and `.//`, are also `.`-prefixed and are defined under _Expression syntax_. They are operator tokens rather than identifiers, and the longest-token rule below is what separates them from a helper name followed by an undotted operator, since the `.` in `.x//y` is consumed by the helper name while `x.//y` takes `.//` whole.
 
-Outside wrap-name position, every identifier is exactly one letter. A sequence such as `.FOO`, `.F1`, or `.Fa` is not one longer identifier: it tokenizes as the one-letter helper function `.F` followed by further application components. User-defined `.X` and built-in `X` coexist — the dot prefix distinguishes them.
+Outside wrap-name position, every identifier is exactly one letter. A sequence such as `.FOO`, `.F1`, or `.Fa` is not one longer identifier: it tokenizes as the one-letter helper function `.F` followed by further application components. Helper `.X` and built-in `X` coexist — the dot prefix distinguishes them.
 
 Registered vector-space names are nonempty sequences of lowercase ASCII letters (`a`–`z`). In wrap syntax, an empty name is additionally reserved to mean the original runtime input vector space of a transformer or permuter. Registered-name and empty-name tokenization are specified under _Vector-space wrap_.
 
@@ -142,7 +144,7 @@ A domain may also register **derived readable coords** that do not belong to an 
 
 An updater coord assignment retains unassigned input coords. A constructor coord assignment instead initializes every coord to `nan`; see _Coord assignment_.
 
-`c` (chroma) in the standard color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!c`) because the runtime computes it on the fly, but it is not registered in any assignable coord tuple in that space.
+`o` (chroma) in the standard color space illustrates a special case: it is readable at vector level (e.g. as a sort key `!o`) because the runtime computes it on the fly, but it is not registered in any assignable coord tuple in that space.
 
 ### Vector-space wrap
 
@@ -344,7 +346,7 @@ This table concentrates the division effects; _Operations_ and _Grouping operato
 | Registered chain `\` or `\\`                                      | domain declares `preserve_running` or `reset`                                                                                                                           |
 | Registered binary operator                                        | domain declares `preserve_input` or `reset`, subject to layout compatibility below                                                                                      |
 | Registered built-in function                                      | domain declares `preserve_subject` or `reset`                                                                                                                           |
-| Helper callable                                                   | effect of its expanded body                                                                                                                                             |
+| In-source helper callable                                         | effect of its expanded body                                                                                                                                             |
 | Coord assignment                                                  | combines coords, then resets segmentation                                                                                                                               |
 
 For a registered function, `preserve_subject` retains the subject's segmentation and `reset` creates one segment spanning each partition. For a registered chain operator, `preserve_running` passes the left side's output segmentation to the right side and `reset` first replaces it with one segment per partition.
@@ -524,7 +526,7 @@ A **static value** is a value whose numeric content is known at compile time. St
 
 Unless a rule requires a particular analysis, implementations may differ in which facts they prove statically. This may move a diagnostic between compilation and runtime but must not change runtime semantics.
 
-Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all helper-callable expansions are known at compile time. A scalar broadcasts to a vector only when a consuming construct requires one, filling every coord of the active vector space's base coord system. The broadcast is an ordinary vector value. There is no implicit vector-to-scalar conversion. An input-ignoring construct does not trigger broadcasting of its subject. Values also broadcast across contained division units (for example, an atom-resolved scalar can be used at any latent or entry level within that atom).
+Division-unit counts at nested evaluation levels may not be known until runtime, but the value kind and resolution of each expression after all in-source helper-callable expansions are known at compile time. A scalar broadcasts to a vector only when a consuming construct requires one, filling every coord of the active vector space's base coord system. The broadcast is an ordinary vector value. There is no implicit vector-to-scalar conversion. An input-ignoring construct does not trigger broadcasting of its subject. Values also broadcast across contained division units (for example, an atom-resolved scalar can be used at any latent or entry level within that atom).
 
 ### Resolution inference
 
@@ -550,8 +552,8 @@ The normative inference rules are:
 | Piecewise body                                                  | finest of partition-resolution and all slot resolutions in the temporary child-partition division         |
 | Constructor coord assignment                                    | finest of completed coord resolutions; unassigned `nan` coords are array-resolved                         |
 | Updater coord assignment                                        | finest of completed coord resolutions and retained original coord resolutions                             |
-| Helper-value reference                                          | frozen value resolution rebased onto the division adopted at the reference site                           |
-| Helper callable                                                 | resolution of its expanded body at that call site                                                         |
+| Helper-value reference                                          | resolution of the referenced value, rebased onto the division adopted at the reference site               |
+| In-source helper callable                                       | resolution of its expanded body at that call site                                                         |
 | Chain expression                                                | resolution of its final component                                                                         |
 | Implicit-input reference                                        | resolution of the input to the enclosing expression                                                       |
 | `{…}`                                                           | body resolution, with division unchanged                                                                  |
@@ -608,9 +610,9 @@ Positional atom selection is based on atom count. A point resequence index is in
 
 ## Functions
 
-A **function** is a built-in capital letter (from the function registry of the active domain) or a user-defined helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are not considered functions — they are described separately in _Coord extractors_.
+A **function** is a built-in capital letter (from the function registry of the active domain) or a helper function (a `.`-prefixed capital). Coord extractors (lowercase coord letters) are not considered functions — they are described separately in _Coord extractors_.
 
-A capital the active domain's function registry does not define is a compile-time error, as is a reference to a helper callable that no enclosing scope declares.
+A capital the active domain's function registry does not define is a compile-time error, as is a reference to a helper callable that no enclosing helper scope binds.
 
 ### Surface syntax
 
@@ -639,11 +641,11 @@ Semantic options are supplied positionally: the `n`th slot of the semantic row s
 
 A wholly blank row is therefore legal exactly when every declared option has a default. It keeps working as the positional placeholder in forms such as `I:;;0:`, where `I` declares no options, and it is invalid for `T:;;0:`, where `T`'s required `y` has no default.
 
-Where this specification names a built-in's options by writing the name in its slot, as in `X:octaves,:` for `X`'s first option, that name identifies the option for reference and is not source syntax. A helper's option names are instead declared identifiers bound in its body, but helper calls supply them positionally in the same way.
+Where this specification names a built-in's options by writing the name in its slot, as in `X:octaves,:` for `X`'s first option, that name identifies the option for reference and is not source syntax. An in-source helper's option names are instead declared identifiers bound in its body, but helper calls supply them positionally in the same way.
 
 Nonliteral semantic options are evaluated against the pre-call subject, including for 0-ary functions. They are positionally recontextualized onto that subject's division, then representative-read at their effective levels. The global representative-read policy applies.
 
-A helper callable may declare ordinary semantic-option parameters, as described under _Helper syntax_, but no further rows. A helper call may supply a call-site ID in the second row; the third row is unavailable to a helper, which neither declares level parameters nor accepts them at a call. Helper semantic options are read at entry level, and are expanded and analyzed at the call site.
+An in-source helper callable may declare ordinary semantic-option parameters, as described under _Helper syntax_, but no further rows. Its call may supply a call-site ID in the second row; the third row is unavailable to it, since it neither declares level parameters nor accepts them at a call. Its semantic options are read at entry level, and are expanded and analyzed at the call site.
 
 Row positions are the same for every option-bearing construct. A non-function construct defines only the rows its contract names; the earlier separators are still written, and rows it does not define are unavailable. Thus `~:;1:` and `[0,+,+]:;2:` carry a call-site ID in the second row and do not acquire function sampling semantics, while a registered binary operator carries whatever rows its registry entry declares.
 
@@ -671,7 +673,7 @@ Each built-in function registry entry declares fixed arity, accepted and output 
 
 Every expression has an input flowing through it. A built-in 0-ary function ignores the current values and kind while retaining length, partition scope, division, and input predecessor. Every 0-ary producer outputs scalar values at its sampling level; its declared segmentation effect then preserves or resets segmentation.
 
-A helper defined without a named subject is an implicit-subject helper. Its expanded body is evaluated against the call site's ambient input and may depend on it.
+An in-source helper defined without a named subject is an implicit-subject helper. Its expanded body is evaluated against the call site's ambient input and may depend on it.
 
 An entry-empty sampling unit has no representative and no entries, so nothing can be read from it and nothing can be broadcast into it. Whether such a unit is nevertheless counted — whether it occupies a position, contributes to a length, or increments a structural total — is part of each function's contract and is stated with that function.
 
@@ -845,7 +847,7 @@ expr_0 ; n_1 ; expr_1 ; n_2 ; … ; n_k ; expr_k
 
 Each of the `k + 1` expressions occupies a **piecewise slot**, and the slots are separated by `k` markers. A piecewise body therefore has an odd number of components, alternating slot and marker and beginning and ending with a slot; a body such as `[a;b;c;d]`, which ends with a marker, is invalid. Within every partition of the current partition scope, the markers divide that parent partition into contiguous child partitions. For a given slot, the child partitions from all parent partitions together form the partition scope of the slot expression; this scope may therefore be disconnected. Each slot expression must preserve the entry count of each of its child partitions. After all slots have been evaluated, the child partitions are recombined in order within each parent partition.
 
-After helper-callable expansion, if every slot is scalar-valued, the piecewise result is scalar-valued. If any slot is vector-valued, the result is vector-valued in the vector space enclosing the piecewise body grouping. Before recombination, vector-valued slots are represented in that enclosing vector space and scalar-valued slots are broadcast to its base coord system. Slots therefore need not originate in the same vector space. For example, `[r=1,g=0,b=0;1/2;K]` broadcasts the second slot's scalar `K` into the enclosing vector space.
+After in-source helper-callable expansion, if every slot is scalar-valued, the piecewise result is scalar-valued. If any slot is vector-valued, the result is vector-valued in the vector space enclosing the piecewise body grouping. Before recombination, vector-valued slots are represented in that enclosing vector space and scalar-valued slots are broadcast to its base coord system. Slots therefore need not originate in the same vector space. For example, `[r=1,g=0,b=0;1/2;K]` broadcasts the second slot's scalar `K` into the enclosing vector space.
 
 Each `n_i` is a cumulative prefix endpoint in atom coordinates: `expr_i` operates on the slice beginning at atom index `n_i` (inclusive) and ending at atom index `n_(i+1)` (exclusive) in each parent partition. The first slot begins at atom index 0, and the trailing slot ends at the end of that partition. Inside `[(…)]`, these coordinates count the atoms newly created from the input segments on entry.
 
@@ -1042,7 +1044,7 @@ A binary operator may omit exactly one operand only when its result is immediate
 
 Constructor coord-assignment bodies and their right-hand sides are the exception: their entering value has been discarded and is unavailable through the implicit-input reference. Input-independent forms, including literals, built-in 0-ary producers, helper-value references, and previously assigned coordinates, remain usable.
 
-Constructor validity is determined by static input-dependency analysis after helper-callable expansion, not by textual evaluation order. A value-producing path is valid only if it begins from an input-independent form or a previously completed coord. A postfix component inherits the dependency of its subject unless it ignores and replaces that subject. The two operands of a binary operator are checked independently because they branch from the same unavailable input; an input-independent left operand does not establish an input for an empty right operand. Helper-value definitions preceding a constructor in the same compound expression are checked at their definition sites under the constructor's unavailable-input rule. Thus `{.x=,h=.x}` is invalid because `.x` requires the discarded entering value. Helper-function bodies, explicit option expressions, and defaults are checked under the same rules as directly written source at that call site.
+Constructor validity is determined by static input-dependency analysis after in-source helper-callable expansion, not by textual evaluation order. A value-producing path is valid only if it begins from an input-independent form or a previously completed coord. A postfix component inherits the dependency of its subject unless it ignores and replaces that subject. The two operands of a binary operator are checked independently because they branch from the same unavailable input; an input-independent left operand does not establish an input for an empty right operand. Helper-value definitions preceding a constructor in the same compound expression are checked at their definition sites under the constructor's unavailable-input rule. Thus `{.x=,h=.x}` is invalid because `.x` requires the discarded entering value. In-source helper-callable bodies, explicit option expressions, and defaults are checked under the same rules as directly written source at that call site.
 
 Examples:
 
@@ -1094,17 +1096,17 @@ The updater operates in the coord system selected by its target letters and regi
 
 ## Helpers
 
-**Helpers** are like what other programming languages call variables. The important distinction is between a helper fixed where it is defined and one re-evaluated wherever it is used:
+**Helpers** are like what other programming languages call variables. An **in-source helper** is defined by Iris source; a **domain-supplied helper** comes from the active domain instead. Both are `.`-prefixed, lexically scoped, and shadowable. The important distinction is between a helper fixed where it is defined and one re-evaluated wherever it is used:
 
 - A **helper value** has its value evaluated at the definition site, and subsequent references reference that locked value.
 - A **helper function** is named by a dot-prefixed capital and takes a subject, either implicitly or through a declared parameter.
 - A **helper operator** is named by a dotted reserved operator token such as `.+` and takes a left and a right operand.
 
-A **helper callable** is a helper function or a helper operator. Its body is evaluated at each call site using that site's ambient context, rather than once at its definition site.
+A **helper callable** is a helper function or a helper operator. An in-source one has a body, evaluated at each call site using that site's ambient context rather than once at its definition site.
 
 ### Helper syntax
 
-Helper definitions appear at the beginning of a compound expression, before its main expression content. They are scoped to the enclosing grouping or piecewise slot, cannot be redefined there, and must precede every use.
+In-source helper definitions appear at the beginning of a compound expression, before its main expression content. A **helper scope** is a grouping body, a piecewise slot, or the top-level body inside the root wrap; the domain scope is the outermost helper scope and encloses every other. A definition binds its name in its own helper scope, cannot be redefined there, and must precede every use.
 
 Forms:
 
@@ -1118,17 +1120,17 @@ Forms:
 
 The built-in binary-division token `./` cannot be declared or shadowed as a helper operator.
 
-A helper callable declares first-row semantic-option parameters and nothing else. The call-site ID row is never declared, because it has one fixed meaning; a call may still supply an ID through the ordinary override mechanism, written where the option row goes, so `A.+:5;7:B` passes an ID to a helper operator. The third row is unavailable in both directions: no helper declares level parameters, and a third row written at any helper call is invalid. A helper body's own calls carry their own levels, written in the body. The _Design rationale_ appendix records the alternatives that were considered here and why none was adopted.
+An in-source helper callable declares first-row semantic-option parameters and nothing else. The call-site ID row is never declared, because it has one fixed meaning; a call may still supply an ID through the ordinary override mechanism, written where the option row goes, so `A.+:5;7:B` passes an ID to a helper operator. The third row is unavailable in both directions: it declares no level parameters, and a third row written at its call is invalid. A helper body's own calls carry their own levels, written in the body. The _Design rationale_ appendix records the alternatives that were considered here and why none was adopted.
 
 Ordinary option declarations are comma-separated dot-lowercase names. A name alone is required; `name=default` supplies a delimiter-free scalar default. Every parameter name one helper definition declares — its subject or operand parameters together with its option parameters — must be distinct. Defaults use definition-site lexical names and call-site ambient context. A default may reference the subject parameter of an explicit-subject helper, which is the call-site subject it is evaluated against anyway. It may not reference any option parameter of the same helper, the operand parameters of a binary-operator helper, or the helper itself, because none of those is bound when defaults are evaluated.
 
-Every helper semantic-option parameter is read at entry level `-inf`. At a call, option expressions and defaults are evaluated against the same completed pre-call subject — for a binary-operator helper, against the incoming input both operands receive — then recontextualized onto that value's division and representative-read entrywise. The resulting values are bound as locked helper values. The global representative-read policy applies to these option reads. Calls use ordinary syntax, for example `value.F:.25:` or `value.F:.25;7:`.
+Every such option parameter is read at entry level `-inf`. At a call, option expressions and defaults are evaluated against the same completed pre-call subject — for a binary-operator helper, against the incoming input both operands receive — then recontextualized onto that value's division and representative-read entrywise. The resulting values are bound as locked helper values. The global representative-read policy applies to these option reads. Calls use ordinary syntax, for example `value.F:.25:` or `value.F:.25;7:`.
 
-Definitions may reference earlier definitions in the same grouping. Self-reference is invalid. Parent-scope shadowing is allowed but discouraged. The top-level body inside the root wrap counts as a grouping slot.
+A reference resolves in the innermost enclosing helper scope that binds its name, and definitions may reference earlier definitions in the same scope. A definition's own name is not in scope in its right-hand side, so it can neither self-reference nor read the binding it shadows. Shadowing another in-source or domain-supplied helper definition is allowed, but discouraged for the in-source case.
 
 ### Helper values
 
-Helper values appear as lowercase letters prefixed by `.`. A helper-value definition freezes its per-entry values over every partition in its definition partition scope. The name is lexically scoped to the enclosing grouping slot.
+Helper values appear as lowercase letters prefixed by `.`. A helper-value definition freezes its per-entry values over every partition in its definition partition scope.
 
 At each reference, every partition in the current partition scope corresponds to exactly one partition in the definition partition scope from which it was formed. Grouping and piecewise evaluation preserve this correspondence, including for entry-empty partitions. A current partition's entry span is contained within its corresponding definition partition's entry span. The reference positionally selects the frozen entries corresponding to each current partition's entry span, then adopts the division of the ambient input. The helper expression is not reevaluated, and any random values sampled by its definition remain frozen. Helper values are fixed to positions in their definition partitions, not attached to entries that later move through those positions; reordering the running value does not apply the same reordering to a previously defined helper value. Its resolution is the coarsest uniformity guarantee established for the adopted division.
 
@@ -1144,7 +1146,7 @@ Compound expressions can occupy piecewise slots; for example, `[.x=R,.xD;1/2;K]`
 
 ### Helper callables
 
-Helper-callable definitions combine two kinds of scope.
+In-source helper-callable definitions combine two kinds of scope.
 
 Helper names are lexically scoped and resolve against the definition-site environment. A helper value `.x` declared at the call site is therefore invisible to the helper callable unless passed as an argument. This is conventional lexical scope and matches how identifiers behave in any function-defining language.
 
@@ -1156,9 +1158,17 @@ The **ambient context** is dynamically scoped. Iris source carries a body of imp
 - The active vector space and coord system (a helper-callable body that reads coord letter `a` reads it from the call site's active vector space).
 - The ordered call-site ID path used to form RNG keys (see _Call-site keys and core RNG service_).
 
-When a helper callable is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every helper callable as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-callable body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
+When a helper callable is invoked, its body sees the ambient context of the call site, not the definition site. Equivalently, you can think of every in-source helper callable as having a hidden additional parameter — the ambient context — that is automatically supplied by the caller. The helper-callable body reads from that hidden parameter, and any reference to context-dependent constructs resolves against it. The resulting analysis is identical regardless of whether the implementation actually inlines the body or emits a function call in the generated code; that choice affects only emitted-code size and JIT compilation time, not language semantics.
 
 Helper-callable subject, operand, and option parameters are bound in the call site's ambient partition scope and division. Their value kind and resolution are analyzed after expansion, so one helper callable may be valid for calls with different value kinds or resolutions.
+
+### Domain-supplied helpers
+
+A domain may supply helpers of either kind in the **domain scope**, ordered as the domain registers them. A definition the program never references has no effect on that program.
+
+A domain-supplied helper value is an ordinary helper value whose definition site is program entry, outside the root wrap. Each execution evaluates it against the compilation mode's supplied input, under the division that input carries at the API boundary and in a vector space the domain names for that definition, then freezes the result; that input's partitions are its definition partition scope, and _Helper values_ governs it from there. It need not be constant, so a domain can supply a ramp over the input's partitions as readily as a fixed color.
+
+A domain-supplied helper callable is a domain registry entry. For every purpose in this specification a domain-supplied helper function is a registered function and a domain-supplied helper operator is a registered binary operator, and the domain declares each exactly as it declares one named by a capital letter or by a reserved operator symbol. Being a helper is purely lexical: the entry is named with a `.` identifier, lives in the domain scope, and can be shadowed. The in-source restrictions, in particular the unavailability of the third row, do not apply.
 
 ## Expression syntax
 
@@ -1275,7 +1285,7 @@ An expression is **output-contributing** when its values flow into candidate out
 
 The provenance criterion distinguishes occurrences even when values repeat, are `nan`, or are signed zeros. Because output-contributing closed-wrap round-trip error is explicitly ignored, value equality is not required. Without such a round trip, a positional comparison of equivalent-transformer values against `input_array.values[idx]`, pairing `nan` with `nan`, is a useful weaker test. The equivalent transformer's division must equal the returned division.
 
-Output-contributing value changes are invalid. Core structural constructs are non-value-changing exactly while they preserve each carried entry value; other core constructs are value-changing. Helper status follows its expanded body. For domain-supplied value operations:
+Output-contributing value changes are invalid. Core structural constructs are non-value-changing exactly while they preserve each carried entry value; other core constructs are value-changing. In-source helper status follows its expanded body. For domain-supplied value operations:
 
 - a bound binary operator is always value-changing;
 - a vector-space mapping whose result survives to output is always value-changing;
@@ -1350,7 +1360,7 @@ Three policies distinguish compile-time and runtime errors from warnings. The ob
 
 ### Call-site keys and core RNG service
 
-For each execution, Iris core derives one **RNG key** for every expanded random-using call site. The key is formed from the execution's `rng_key` and the ordered stream of call-site IDs along the expanded helper-call stack, ending with the random-using call site's own ID. A call-site ID is an implementation-defined stable syntactic hash unless source supplies an explicit ID satisfying the call-site ID contract in the call-site ID row, such as `R:;7:`. Each expanded call site uses its derived key across the complete array.
+For each execution, Iris core derives one **RNG key** for every expanded random-using call site. The key is formed from the execution's `rng_key` and the ordered stream of call-site IDs along the expanded in-source-helper-call stack, ending with the random-using call site's own ID. A call-site ID is an implementation-defined stable syntactic hash unless source supplies an explicit ID satisfying the call-site ID contract in the call-site ID row, such as `R:;7:`. Each expanded call site uses its derived key across the complete array.
 
 Core provides a deterministic RNG service for core random constructs and makes that service available to domain-defined random functions. Random results must not depend on evaluation order, caching, or parallel execution. The RNG algorithm, seeding and hashing details, distribution conversion, and shuffle algorithm are implementation-defined, subject to each construct's declared distribution and independence semantics. A counter-based generator such as SplitMix64 is one suitable implementation candidate but is not required.
 
@@ -1386,7 +1396,8 @@ A domain supplies:
 - a binary-operator registry for any subset of the reserved binary-operator symbols, including elementwise semantics, `preserve_input` or `reset` segmentation effect, any ordered semantic-option contracts, and supported sampling and extent parameters with their defaults;
 - a chain segmentation profile for `\` and `\\`;
 - the value-changing flag used by permuter analysis for each domain-supplied value operation not fixed by core;
-- the random behavior of domain functions, implemented using the core RNG service when randomness is required.
+- the random behavior of domain functions, implemented using the core RNG service when randomness is required;
+- the contents of the domain scope, as described under _Domain-supplied helpers_.
 
 Sampling and extent behavior are core. Core also supplies call-site RNG keys and the RNG service used by core random constructs and made available to domain functions; the domain defines the random behavior of its functions.
 
@@ -1401,7 +1412,7 @@ What is core:
 - NaN propagation, final-output validation, and the prohibition on `nan` sort keys.
 - Function-call syntax (postfix application, semantic-option/call-site-ID/sampling-and-extent rows, postfix negation), representative reads, and sampling/extent mechanics.
 - Coord extractor syntax and input lineage.
-- Helpers (values, functions, operators).
+- Helpers (values, functions, operators), including helper scopes, the domain scope, and shadowing.
 - Expression syntax and operator precedence.
 - Tagged vector-array semantics, root/output-tail wraps, runtime input-space specialization, and compilation APIs.
 - RNG-key construction, explicit call-site ID overrides, the RNG service, and the random behavior of core constructs.
@@ -1415,6 +1426,7 @@ What is domain:
 - Which reserved binary-operator symbols are bound, what they compute, their segmentation effects, and any option and sampling/extent rows they carry.
 - The segmentation effects of `\` and `\\`.
 - Random behavior for domain functions.
+- Which helper values and helper callables the domain scope holds.
 
 ### Binding and versioning
 
@@ -1426,7 +1438,7 @@ The concrete API by which a domain is described and registered to the implementa
 
 ### Standard color space `s<>`
 
-Transfer-encoded sRGB, with nominal range `[0, 1]` per coord. Values are not clamped during processing or on output. The base coord system is `rgb`; alternate coord systems are `hsv` and `htl`. The RGB, HSV, HSL, and derived-chroma formulas in this section operate on encoded sRGB values.
+Transfer-encoded sRGB, with nominal range `[0, 1]` per coord. Values are not clamped during processing or on output. The base coord system is `rgb`; alternate coord systems are `cmy`, `hsv`, and `htl`. The RGB, CMY, HSV, HSL, and derived-chroma formulas in this section operate on encoded sRGB values.
 
 Coord letters:
 
@@ -1435,34 +1447,58 @@ Coord letters:
 | `r`    | red              | `rgb`                       |
 | `g`    | green            | `rgb`                       |
 | `b`    | blue             | `rgb`                       |
+| `c`    | cyan             | `cmy`                       |
+| `m`    | magenta          | `cmy`                       |
+| `y`    | yellow           | `cmy`                       |
 | `h`    | hue              | `hsv`, `htl`                |
 | `s`    | saturation (HSV) | `hsv`                       |
 | `v`    | value (HSV)      | `hsv`                       |
 | `t`    | saturation (HSL) | `htl`                       |
 | `l`    | lightness (HSL)  | `htl`                       |
-| `c`    | chroma           | (read-only; not assignable) |
+| `o`    | chroma           | (read-only; not assignable) |
 
-The HSL coord system is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the standard color space simultaneously, so `s` and `t` had to be distinct letters.
+The HSL coord system is named `htl` (rather than the common `hsl`) and uses `t` for its saturation rather than `s`, because HSV's saturation and HSL's saturation are different quantities — both letters live in the standard color space simultaneously, so `s` and `t` had to be distinct letters. Chroma is `o` for the same kind of reason: `c` is cyan here.
 
-The coord tuples are `rgb = (r, g, b)`, `hsv = (h, s, v)`, and `htl = (h, t, l)`. Chroma `c` is the read-only derived coord `max(r, g, b) - min(r, g, b)`; it is not an assignment target. The `max` and `min` operations in these formulas are NaN-propagating: if any input RGB coord is `nan`, both extrema, derived chroma, and every coord produced by either forward mapping are `nan`.
+The coord tuples are `rgb = (r, g, b)`, `cmy = (c, m, y)`, `hsv = (h, s, v)`, and `htl = (h, t, l)`. Chroma `o` is the read-only derived coord `max(r, g, b) - min(r, g, b)`; it is not an assignment target. The `max` and `min` operations in these formulas are NaN-propagating: if any input RGB coord is `nan`, both extrema, derived chroma, and every coord produced by either forward mapping are `nan`.
 
-For both alternate systems, let `M = max(r, g, b)`, `m = min(r, g, b)`, and `c = M - m`. Hue is measured in turns and normalized to `[0, 1)`. When `c != 0`, define
+The `cmy` system is the componentwise complement of `rgb`, by the same formula in both directions:
 
 ```
-h = (((g - b) / c) mod 6) / 6       if M = r
-    (((b - r) / c) + 2) / 6         otherwise, if M = g
-    (((r - g) / c) + 4) / 6         otherwise
+c = 1 - r        r = 1 - c
+m = 1 - g        g = 1 - m
+y = 1 - b        b = 1 - y
 ```
 
-The ordered cases above resolve ties deterministically. Equivalent tied cases have the same numeric result. When `c = 0`, `h = nan`.
+For both `hsv` and `htl`, let `hi = max(r, g, b)`, `lo = min(r, g, b)`, and `o = hi - lo`. Hue is measured in turns and normalized to `[0, 1)`. When `o != 0`, define
 
-The forward `rgb → hsv` mapping uses `v = M` and `s = 0 if M = 0 else c / M`. The forward `rgb → htl` mapping uses `l = (M + m) / 2` and `t = 0 if c = 0 else c / (1 - abs(2l - 1))`.
+```
+h = (((g - b) / o) mod 6) / 6       if hi = r
+    (((b - r) / o) + 2) / 6         otherwise, if hi = g
+    (((r - g) / o) + 4) / 6         otherwise
+```
 
-For either inverse mapping, first compute the requested chroma `c`, `x = c * (1 - abs((6h mod 2) - 1))`, and the usual six hue sectors `(c,x,0)`, `(x,c,0)`, `(0,c,x)`, `(0,x,c)`, `(x,0,c)`, `(c,0,x)` selected by `floor(6h mod 6)`. For `hsv`, `c = v*s` and the offset added to all three sector coords is `v-c`. For `htl`, `c = (1 - abs(2l - 1))*t` and the offset is `l-c/2`. If `s = 0` or `t = 0`, the inverse returns `(v,v,v)` or `(l,l,l)` respectively without reading `h`; an achromatic `nan` hue therefore round-trips to defined base coords. If that achromatic bypass is not taken, a `nan` determining value or sector selector propagates to every dependent base coord.
+The ordered cases above resolve ties deterministically. Equivalent tied cases have the same numeric result. When `o = 0`, `h = nan`.
+
+The forward `rgb → hsv` mapping uses `v = hi` and `s = 0 if hi = 0 else o / hi`. The forward `rgb → htl` mapping uses `l = (hi + lo) / 2` and `t = 0 if o = 0 else o / (1 - abs(2l - 1))`.
+
+For either inverse mapping, first compute the requested chroma `o`, `x = o * (1 - abs((6h mod 2) - 1))`, and the usual six hue sectors `(o,x,0)`, `(x,o,0)`, `(0,o,x)`, `(0,x,o)`, `(x,0,o)`, `(o,0,x)` selected by `floor(6h mod 6)`. For `hsv`, `o = v*s` and the offset added to all three sector coords is `v-o`. For `htl`, `o = (1 - abs(2l - 1))*t` and the offset is `l-o/2`. If `s = 0` or `t = 0`, the inverse returns `(v,v,v)` or `(l,l,l)` respectively without reading `h`; an achromatic `nan` hue therefore round-trips to defined base coords. If that achromatic bypass is not taken, a `nan` determining value or sector selector propagates to every dependent base coord.
 
 These formulas use `value_dtype` IEEE operations outside the nominal coord ranges as well. They do not clamp or substitute alternate out-of-range conventions, so singular inputs may produce `nan` or infinity under the ordinary numeric rules.
 
-The shared `h` coord is update-compatible between `hsv` and `htl` wherever both mappings are defined and round-trippable. Retaining either `(s,v)` or `(t,l)` retains the same chroma and RGB offset, so assigning only `h` produces the same base RGB vector apart from floating-point error. With registration order `rgb`, `hsv`, `htl`, an `h`-only assignment selects `hsv`.
+The shared `h` coord is update-compatible between `hsv` and `htl` wherever both mappings are defined and round-trippable. Retaining either `(s,v)` or `(t,l)` retains the same chroma and RGB offset, so assigning only `h` produces the same base RGB vector apart from floating-point error. With registration order `rgb`, `cmy`, `hsv`, `htl`, an `h`-only assignment selects `hsv`.
+
+### Subtractive standard color space `ss<>`
+
+`ss<>` holds exactly the colors `s<>` holds, and every coord letter denotes the same quantity of the same color in both spaces. The two differ only in which coord system is the base — the triple that componentwise operations act on. `s<>` is based on `rgb`, so scaling, postfix negation, the bound binary operators, scalar broadcast, and the componentwise functions act on red, green, and blue. `ss<>` is based on `cmy`, so those same operations act on cyan, magenta, and yellow, which is what makes it subtractive. For example, `s<.y.5>` halves yellow's red and green coords and darkens it toward olive, while `ss<.y.5>` halves its yellow coord and lightens it toward white.
+
+Both spaces register the same four coord systems, with the same coord tuples, the same formulas, the same nominal range, and the same derived chroma `o`. They differ only in which of `rgb` and `cmy` is registered first, and therefore in which of the two is the base:
+
+- `s<>` registers `rgb` (base), then `cmy`, `hsv`, `htl`.
+- `ss<>` registers `cmy` (base), then `rgb`, `hsv`, `htl`.
+
+So `ss<>`'s `hsv` and `htl` are the HSV and HSL of the color's red, green, and blue coords, not of its cyan, magenta, and yellow coords read as though they were an RGB triple. `s<h>` and `ss<h>` read the same hue from the same color, and an `h`-only assignment selects `hsv` in either space.
+
+The direct `s<> ↔ ss<>` mapping is exactly the `rgb ↔ cmy` coord-system mapping above, whose formula is its own inverse. Crossing that boundary therefore changes no coord reading, apart from floating-point error; it changes only which coords the operations named above act on. Inside `ss<>`, the fixed path between `cmy` and each of `hsv` and `htl`, and the derivation of `o`, run through `rgb`; the fixed paths from `ss<>` to `lin<>` and `ok<>` run through `s<>`.
 
 ### Linear RGB color space `lin<>`
 
@@ -1486,7 +1522,7 @@ These branches also define the environment's deterministic extension outside the
 
 ### Color functions and operators
 
-The following registry is shared by `s<>`, `lin<>`, and `ok<>`. Componentwise functions accept scalar or vector input and preserve kind unless stated otherwise.
+The following registry is shared by `s<>`, `ss<>`, `lin<>`, and `ok<>`. Componentwise functions accept scalar or vector input and preserve kind unless stated otherwise.
 
 The Color segmentation profile declares `preserve_subject` for every built-in function, `reset` for every bound binary operator, `preserve_running` for `\`, and `reset` for `\\`. No Color binary operator declares semantic options or third-row parameters, so each is written bare. The Color scaling binding uses non-trapping IEEE `value_dtype` multiplication for scalar subjects and componentwise for vector subjects.
 
@@ -1661,6 +1697,24 @@ No transfer curve or gamut clipping is applied between `lin<>` and `ok<>`. The f
 
 The shared `l` coord is update-compatible between `lab` and `lch`: conversion between `(a,b)` and `(c,h)` is independent of `l`, so assigning only `l` produces the same base LAB vector apart from floating-point error. With registration order `lab`, `lch`, an `l`-only assignment selects `lab`.
 
+### Color helper values
+
+The Color domain scope holds nine helper values and no helper callables. Each is a static vector constant given in `s<>`'s `rgb` coords, so a reference from another Color space is mapped there like any other tagged vector. The eight named colors are the corners of the sRGB cube; `.n` is its center.
+
+| Helper | Meaning      | `s(rgb)`     |
+| ------ | ------------ | ------------ |
+| `.k`   | black        | `<0 0 0>`    |
+| `.r`   | red          | `<1 0 0>`    |
+| `.g`   | green        | `<0 1 0>`    |
+| `.b`   | blue         | `<0 0 1>`    |
+| `.c`   | cyan         | `<0 1 1>`    |
+| `.m`   | magenta      | `<1 0 1>`    |
+| `.y`   | yellow       | `<1 1 0>`    |
+| `.w`   | white        | `<1 1 1>`    |
+| `.n`   | neutral gray | `<.5 .5 .5>` |
+
+Six of these letters are also Color coord letters, and the two namespaces stay distinct: `r` extracts the red coord from a vector, while `.r` is the red vector.
+
 ## Appendix: Digits domain
 
 ### Ten vector space `ten<>`
@@ -1709,6 +1763,7 @@ Digits operations apply ordinary core `nan` propagation before their modular or 
 - The Digits scaling binding applies `(x * factor) mod 10` to scalar subjects and componentwise to vector subjects. Like every scaling literal, it preserves division independently of the registered binary `*` segmentation effect.
 - The Digits postfix-negation binding is `(10-x) mod 10`, like `Y`, after `nan` propagation. Its exact-rational lift evaluates that same formula over rationals, so direct structural fraction `1/2'` supplies exact value `19/2` to its argument contract. That form illustrates the binding rather than a fixture: the single-digit source convention excludes `1/2` from Digits fixtures, so no Digits fixture exercises the lift. It applies in structural argument slots too: `4'` evaluates to `6`, while `I:;;4':` attempts to use division level `6` and therefore fails its level contract. Every configurable domain-supplied value operation is marked value-changing for permuter analysis.
 - The Digits segmentation profile is the same as the Color profile: functions use `preserve_subject`, bound binary operators use `reset`, `\` uses `preserve_running`, and `\\` uses `reset`.
+- The Digits domain scope is empty: Digits supplies no helper values and no helper callables. Color covers that feature.
 - For the organizational grouping above, `K` is a linear-ramp 0-ary producer; `C` and `P` are aggregators; `M` is pointwise and vector-native; and every other function below is pointwise and componentwise. Independently, the registry declares scalar output for `K`; componentwise behavior for every 1-ary function except `M`; vector-to-scalar kinds for `M`; sampling and extent with defaults `0,2` for `K`, `C`, and `P`; and sampling only with an entry-level default for every other function.
 
 `T:y:` requires its semantic option and has no default. The option accepts a number literal or a delimiter-free scalar expression, with ordinary `{…}` grouping available to shield delimiters. Its supported non-`nan` value domain is the exact integers in `[0,9]`; `nan` propagates, and other values are outside the Digits-domain contract. Its default read level is entry.
@@ -1769,9 +1824,9 @@ Dividing before multiplying keeps every intermediate within `count_dtype`: `am` 
 
 The alternative is to evaluate the exact path in unbounded-precision integers, which admits fractions the bound rejects. That was not taken: it places arbitrary-precision arithmetic inside every ratio conversion in order to accept numerators and denominators far larger than source short enough to serve as a filename would contain.
 
-### Why helpers have no third row
+### Why in-source helpers have no third row
 
-A built-in's registry entry declares what its sampling and extent levels do, because the registry knows what the function computes. A helper body is an arbitrary expression with no single computation for a level to describe, so every candidate meaning had to be invented rather than read off. Four were considered and none earned the syntax.
+A registry entry declares what its sampling and extent levels do, because the registry knows what the entry computes; this is why a domain-supplied helper callable carries the row and an in-source one does not. An in-source helper body is an arbitrary expression with no single computation for a level to describe, so every candidate meaning had to be invented rather than read off. Four were considered and none earned the syntax.
 
 **Declared level parameters with sampling and extent roles.** The caller passes levels, the author writes the parameter names into sampling or extent slots inside the body, and expansion substitutes. The substitution itself is sound, but naming the first parameter the helper's sampling level promised an inheritance the mechanism never delivered: nothing reached a body call the author had not already written the name into. The one thing the roles did do automatically — coarsening the helper's own semantic-option reads — attached that coarsening to a literal that need not be used as a sampling level anywhere in the body. The paired `sampling ≤ extent` constraint at the declaration had the matching defect, coupling two parameters the body may never use together while duplicating a check that already runs on the substituted literals at any call that does pair them.
 
@@ -1785,4 +1840,4 @@ What remains is available without any of this. `v I:;;0: .F` coarsens the subjec
 
 ---
 
-_End of Iris Specification, v0.8g._
+_End of Iris Specification._

@@ -62,7 +62,7 @@ _COLOR_VECTOR_SPACE_BINDINGS = {
             ("hsv", ColorRepresentation.SRGB_HSV),
             ("htl", ColorRepresentation.SRGB_HSL),
         ),
-        derived_coordinates=(("c", ColorProperty.SRGB_CHROMA),),
+        derived_coordinates=(("o", ColorProperty.SRGB_CHROMA),),
     ),
     ColorVectorSpace.LINEAR_RGB: _ColorVectorSpaceBinding(
         coordinate_systems=(("rgb", ColorRepresentation.LINEAR_SRGB),),

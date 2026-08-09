@@ -33,7 +33,7 @@ def test_color_domain_exposes_ordered_coordinate_bindings(vector_space, coordina
 
 def test_color_domain_binds_iris_specific_htl_and_derived_chroma_names():
     assert ColorDomain.representation(ColorVectorSpace.SRGB, "htl") is ColorRepresentation.SRGB_HSL
-    assert ColorDomain.derived_property(ColorVectorSpace.SRGB, "c") is ColorProperty.SRGB_CHROMA
+    assert ColorDomain.derived_property(ColorVectorSpace.SRGB, "o") is ColorProperty.SRGB_CHROMA
 
 
 @pytest.mark.parametrize(
@@ -94,7 +94,7 @@ def test_color_domain_reuses_core_alternate_coordinates_and_derived_properties()
     vectors = VectorArray(values, ColorVectorSpace.SRGB)
 
     htl = ColorDomain.to_color_representation(vectors, "htl")
-    chroma = ColorDomain.get_derived_coordinate(vectors, "c")
+    chroma = ColorDomain.get_derived_coordinate(vectors, "o")
 
     expected_htl = convert_colors(ColorArray(values, ColorRepresentation.SRGB), ColorRepresentation.SRGB_HSL)
     assert htl.representation is ColorRepresentation.SRGB_HSL
