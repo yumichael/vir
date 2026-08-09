@@ -1672,7 +1672,7 @@ The shared `l` coord is update-compatible between `lab` and `lch`: conversion be
 
 A deterministic space designed for hand-traceable testing.
 
-Digits cannot exercise every Iris feature. Its non-`nan` values are exact integers in `[0,9]` and its fixture source carries only single-digit literals, so behavior that is not integer-valued falls outside it: ratio-to-count conversion and both ratio positions degenerate, because a whole-number `q` makes `offset(q, N)` a multiple of `N`; the inexact-index policy has no reachable nonintegral product; and the exact-rational lift of postfix negation cannot be written. Negative finite division levels, entry-level sampling, and randomness are likewise outside it. Color covers these.
+Digits cannot exercise every Iris feature. Its non-`nan` values are exact integers in `[0,9]` and its fixture source carries only single-digit literals, so behavior that is not integer-valued falls outside it: ratio-to-count conversion and both ratio positions degenerate, because a whole-number `q` makes `offset(q, N)` a multiple of `N`; the inexact-index policy has no reachable nonintegral product; and the exact-rational lift of postfix negation cannot be written. Explicitly spelled out negative finite division-level and entry-level sampling are likewise outside it. Color covers these.
 
 The Digits domain is specified for exact integer coord values in `[0,9]` and for `nan`. Every non-`nan` Digits-domain input and intermediate coordinate in conformance tests stays in the integer set. Behavior for any other finite or infinite coordinate value is outside the Digits-domain contract and may be implementation-defined; core Iris performs no Digits-specific validation.
 
