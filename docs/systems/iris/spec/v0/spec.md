@@ -66,7 +66,7 @@ Within an updater coord-assignment block, a lowercase coord letter may be follow
 
 - Integer: `0`, `45`, `100`.
 - Decimal: `.5` or `0.5` are both legal — the leading `0` is allowed but not required. Trailing `.` is illegal (`5.` is not a valid literal). Disallowing trailing `.` frees up `.` as a universal prefix for other syntaxes.
-- Fraction: `m/n` where `m` and `n` are unsigned integer-literal digit sequences. A fraction contains exactly one `/` and is one numeric primary, recognized before postfix application or expression operators. Apart from structural `#/` and `$/`, floor division `//`, and binary division `./`, a bare `/` is legal only in a fraction.
+- Fraction: `m/n` where `m` and `n` are unsigned integer-literal digit sequences. A fraction contains exactly one `/` and is one numeric primary, recognized before postfix application or expression operators. Apart from a `/` that belongs to an operator token, a bare `/` is legal only in a fraction.
 
 When more than one operator token could begin at the same position, the longest one is taken. Operator recognition also takes precedence over treating an adjacent `.` or `/` as part of numeric-looking text. Thus `1./2` contains the `./` operator, `.//` is not split into `./` and `/`, and `.**` is not split into `.*` and `*`.
 
@@ -90,12 +90,7 @@ The three contextual roles of number literals — argument, scaling literal, and
 
 ### Postfix negation marker `'`
 
-`'` is the only negation syntax in Iris. It is a **postfix negation marker** that applies to the complete primary immediately to its left:
-
-- After a number literal: `5'`, `1/2'`.
-- After a coord extractor: `a'`.
-- After a function, including its options: `F'`, `F:o:'`.
-- After a grouped expression: `{expr}'`.
+`'` is the only negation syntax in Iris. It is a **postfix negation marker** that applies to the complete primary immediately to its left, in the sense _Expression syntax_ defines.
 
 Every primary may carry at most one trailing `'`. Its presence invokes the active domain's postfix-negation binding exactly once; a second adjacent marker is invalid. The domain supplies scalar semantics; core lifts them componentwise over vectors in the active base coord system and preserves division and resolution. In permuter value-change analysis, the marker uses the domain operation's declared value-changing flag.
 
@@ -789,7 +784,7 @@ Vector values cannot be used as keys; vectors have no canonical coord ordering, 
 
 Keys use IEEE numeric comparisons and tie exactly when `x == y`, so signed zeros tie. Every representative key must be non-`nan`; infinities are allowed. If any key is `nan`, sorting fails before any atoms are reordered or tie segments are formed. This error is unconditional and is not affected by the NaN-output policy. If the compiler can prove that a sort key will be `nan`, compilation fails; otherwise the compilation result checks the keys at runtime.
 
-Sorting has fixed division behavior: it stably sorts atoms independently within each segment of the subject. Ties preserve pre-existing atom order. After sorting by `k`, each pre-existing segment is further subdivided into `k`-tie segments.
+Sorting has fixed division behavior: it stably sorts atoms independently within each segment of the subject. Ties preserve pre-existing atom order. After sorting by `k`, each pre-existing segment is further subdivided into `k`-tie segments. An atomless partition has no atoms to reorder and no keys to read, so it sorts vacuously and keeps its existing segments.
 
 `!` binds tightly: `x ! a .B` parses as `(x ! a) .B`. To sort by `a .B`, write `x !{a.B}`. For readability's sake it is recommended to use `x ! a \ .B` over the equivalent `x ! a .B`.
 
@@ -1223,9 +1218,9 @@ Grouping overrides this precedence as usual.
 
 Three top-level compile entry points return compilation-result objects. The execution shapes below describe each result's semantic inputs and output; they do not require the result itself to be callable or prescribe the concrete Python method used to execute it.
 
-Every compilation result reports the same two things about length, described here because all three modes share them. A **static length constraint** is a length requirement that follows from the source and the compile settings alone, with no runtime value. The inexact-index policy participates, because it is fixed at code generation: a ratio position that must be exactly integral under `error` constrains length, and the same position under `allow` does not. A requirement that turns on a value not known until execution is not a static length constraint. Both derive from exactly these.
+Every compilation result reports the same two things about length, described here because all three modes share them. A **static length constraint** is a length requirement that follows from the source and the compile settings alone, with no runtime value. The inexact-index policy participates, because it is fixed at code generation: a ratio position that must be exactly integral under `error` constrains length, and the same position under `allow` does not. A requirement that turns on a value not known until execution is not a static length constraint. Both derive from exactly these. For a transformer or permuter, both are stated against an input carrying the default division, which is the common case of passing an array without attached division data.
 
-The first is a metadata field, named `length_divisor` on a generator result and `default_division_length_divisor` on a transformer or permuter result. It holds the least positive integer `d` such that every positive multiple of `d` satisfies every static length constraint, or `None` when no such integer exists. It is a sufficient condition and not a necessary one: a length the divisor does not divide may still be valid, since marker clamping can admit lengths outside the class. Zero is outside the guarantee because it is a multiple of every integer while some sources reject it. An implementation may leave it `None` whenever it cannot establish a divisor, so a value is a guarantee and `None` is not a claim that no divisor exists.
+The first is a metadata field, `length_divisor`. It holds the least positive integer `d` such that every positive multiple of `d` satisfies every static length constraint, or `None` when no such integer exists. It is a sufficient condition and not a necessary one: a length the divisor does not divide may still be valid, since marker clamping can admit lengths outside the class. Zero is outside the guarantee because it is a multiple of every integer while some sources reject it. An implementation may leave it `None` whenever it cannot establish a divisor, so a value is a guarantee and `None` is not a claim that no divisor exists.
 
 The second is the query `assess_length(n: int) → invalid | indeterminate | valid`, which answers for one length rather than a class. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither, which is the answer whenever a constraint turns on values not known until execution. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`. _Length summary_ collects how the two differ per mode and why neither replaces the other.
 
@@ -1237,7 +1232,7 @@ The source must begin with a named root wrap, such as `s<…`. Empty-name wraps 
 
 The root wrap and any later named open wrap form the output-tail chain. The innermost open wrap selects the final output space. A vector result is returned tagged with that space; a scalar result is broadcast there.
 
-`length` must be nonnegative and representable by `count_dtype`; zero is allowed. Every expression preserves partition entry count, so output length equals requested length. Neither answer carries a division caveat for a generator, which is why the field is named `length_divisor` rather than `default_division_length_divisor`: the virtual input always has the default division and a caller cannot supply another.
+`length` must be nonnegative and representable by `count_dtype`; zero is allowed. Every expression preserves partition entry count, so output length equals requested length. Neither answer carries a division caveat for a generator: the virtual input always has the default division and a caller cannot supply another.
 
 Compilation-result metadata: `length_divisor : int | None`; `output_vector_space`, a registered vector-space name.
 
@@ -1254,17 +1249,17 @@ Compilation validates the source independently for every registered input vector
 
 The innermost open wrap on the output-tail chain determines output tagging. An empty-name innermost wrap means `same_as_input`; a named one means that fixed space. Closed wraps remain temporary conversion boundaries.
 
-Every expression preserves partition entry count, so output length equals input length. The divisor and `assess_length` both answer only for an input carrying the default division, which is the common case of passing an array without attached division data: one atom holds one entry there, so a constraint on atom count is a constraint on length. Neither is a promise about other divisions.
+Every expression preserves partition entry count, so output length equals input length. Under the default division one atom holds one entry, so a constraint on atom count is a constraint on length there.
 
-For example, `<#2` gives `default_division_length_divisor = 2`, and `assess_length(3)` is `invalid`, because a default-division input of length `3` has three current atoms. The same source still accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, which is why neither answer is a promise about a division the caller supplies.
+For example, `<#2` gives `length_divisor = 2`, and `assess_length(3)` is `invalid`, because a default-division input of length `3` has three current atoms. The same source still accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, which is why neither answer is a promise about a division the caller supplies.
 
 Compilation-result metadata:
 
-- `default_division_length_divisor : int | None`;
+- `length_divisor : int | None`;
 - `output_vector_space` — a registered vector-space name, or `same_as_input`;
 - `accepted_input_vector_spaces` — the registered tag set for which specialization succeeded.
 
-`default_division_length_divisor` gives one answer across all accepted specializations. Static length constraints do not depend on the input vector space, and every specialization of one compilation shares a domain and one set of compile settings, so the specializations cannot disagree.
+`length_divisor` gives one answer across all accepted specializations. Static length constraints do not depend on the input vector space, and every specialization of one compilation shares a domain and one set of compile settings, so the specializations cannot disagree.
 
 ### `compile_permuter` — permutation-only
 
@@ -1295,7 +1290,7 @@ A compile-time proof may omit runtime validation. Otherwise the compilation resu
 
 Compilation-result metadata:
 
-- `default_division_length_divisor : int | None`;
+- `length_divisor : int | None`;
 - `accepted_input_vector_spaces`.
 
 ### `classify_source`
@@ -1308,13 +1303,13 @@ The classification result may include accepted input-space specialization metada
 
 ### Length summary
 
-The divisor and `assess_length` are both described under _Compilation APIs_. They differ per mode only in what they answer against:
+`length_divisor` and `assess_length` are both described under _Compilation APIs_. They differ per mode only in what they answer against:
 
-| API         | Input and output length | Static-constraint scope                         | Divisor field                     |
-| ----------- | ----------------------- | ----------------------------------------------- | --------------------------------- |
-| Generator   | caller's `length`       | exact; virtual input is always default-division | `length_divisor`                  |
-| Transformer | input-array length      | holds only for default-division inputs          | `default_division_length_divisor` |
-| Permuter    | input-array length      | holds only for default-division inputs          | `default_division_length_divisor` |
+| API         | Input and output length | Static-constraint scope                         |
+| ----------- | ----------------------- | ----------------------------------------------- |
+| Generator   | caller's `length`       | exact; virtual input is always default-division |
+| Transformer | input-array length      | holds only for default-division inputs          |
+| Permuter    | input-array length      | holds only for default-division inputs          |
 
 The divisor and `assess_length` are complementary rather than redundant, because a divisor can express only a divisibility class and the valid lengths need not form one. An absolute marker shifts the atom count each neighbouring slot receives, so a divisibility constraint inside a slot becomes a residue condition: `[;3;#2]` gives its second slot the atoms `[3, N)` and therefore needs `N - 3` to be even, admitting `0`, `1`, `2`, and then every odd length. No divisor covers that set — every candidate above one fails at twice itself, and one fails at four — so the divisor is `None` while `assess_length` still answers exactly for each length. Mixing an absolute marker with a ratio marker leaves the class from the other direction: in `[a;3;b;1/2;c]` the first boundary is fixed at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs. An absolute resequence point index constrains from a third, since `[5,:5]` selects atom `5` and then atoms `[0,5)` and therefore holds only at exactly six atoms. A marker row that is entirely absolute or entirely ratio never fails the ordering check itself, because clamping and `offset` are both monotone, but its markers still shift the counts its slots receive.
 
