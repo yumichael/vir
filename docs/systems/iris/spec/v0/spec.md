@@ -166,7 +166,9 @@ Vector-space wraps may nest. Because whitespace is stripped, a boundary is neede
 
 ### Closed and open wraps
 
-A **closed wrap** has a matching `>` and is a primary. Its body is a compound expression and may be empty. It may appear wherever a primary is accepted, including as a function subject or postfix argument when that argument contract accepts a primary. It may carry a trailing postfix negation marker.
+A wrap body is a compound expression or a coord-assignment block, and may be empty.
+
+A **closed wrap** has a matching `>` and is a primary. It may appear wherever a primary is accepted, including as a function subject or postfix argument when that argument contract accepts a primary. It may carry a trailing postfix negation marker.
 
 An **open wrap** omits its closing `>`:
 
@@ -174,8 +176,6 @@ An **open wrap** omits its closing `>`:
 name<expr
 <expr
 ```
-
-Its body may be empty.
 
 An open wrap is an expression-tail form, not a primary. Its body extends through the end of the source. Open wraps are permitted only in an **output-tail position**: their result must flow directly to the final program output without being consumed by an enclosing construct, recombined with another branch, or returned through a closed lexical boundary. Consequently:
 
@@ -186,7 +186,7 @@ An open wrap is an expression-tail form, not a primary. Its body extends through
 - no body of a delimited primary is in output-tail position;
 - no piecewise slot, sort key, postfix argument, option expression, marker, coord-assignment right-hand side, resequence component, or helper definition body is in output-tail position.
 
-All open wraps therefore form one nested chain beginning with the required root wrap and leading directly to end of source. The innermost open wrap on that chain determines the output vector space. For example, `s<K\ok<N` enters in `s`, then evaluates the final output tail in `ok`, so its vector output is tagged `ok`. An open wrap in `s<r+ok<b` is invalid because the `ok` result would be recombined by `+`; one in `s<[r;1/2;ok<b]` is invalid because it would return through the closing grouping.
+All open wraps therefore form one nested chain beginning with the required root wrap and leading directly to end of source. The innermost open wrap on that chain determines the output vector space. For example, `s<K\ok<N` enters in `s`, then evaluates the final output tail in `ok`, so its vector output is tagged `ok`. An open wrap in `s<r+ok<b` is invalid because the `ok` result would be recombined by `+`; one in `s<[r;1/2;ok<b]` is invalid because it would return through the closing grouping. A coord-assignment block body ends the chain, because no coord-assignment right-hand side is in output-tail position.
 
 Existing source-form restrictions imply closure where necessary. In particular, a slot accepting a primary cannot accept an open wrap.
 
@@ -872,7 +872,7 @@ Examples:
 
 ### Resequencing
 
-A **resequence** body produces a new array by selecting current atoms by index. Its comma-separated components are **resequence elements**, each a primary, a slice whose endpoints are primaries or omitted, or one of the two random forms below; a resequence body never contains a compound expression, and helper definitions may not precede one (see _What can go inside each grouping_). Its grouping determines the partitions and atom set over which selection runs:
+A **resequence** body produces a new array by selecting current atoms by index. Its comma-separated components are **resequence elements**, each a primary, a slice whose endpoints are primaries or omitted, or one of the two random forms below; a resequence body never contains a compound expression, and helper definitions may not precede one (see _What can go inside each grouping or wrap_). Its grouping determines the partitions and atom set over which selection runs:
 
 - `[reseq]` — select atoms within each partition;
 - `(reseq)` — select atoms independently within each segment;
@@ -1032,9 +1032,9 @@ On exit, every current output atom becomes one segment at its current position b
 
 An empty `[(…)]` performs only this structural atomize-and-restore round trip. It is value identity and division identity, apart from faithfully carrying any explicit structural distinctions through the body. Representative collapse is requested explicitly with a sampled function such as `I:;;0:` inside the body.
 
-### What can go inside each grouping
+### What can go inside each grouping or wrap
 
-A single grouping body or piecewise slot cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{S G}`. A grouping may start with helper definitions before either kind of body, within each slot if piecewise is allowed; helper definitions are not allowed before a resequence body.
+A single grouping body, wrap body, or piecewise slot cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{S G}`. Any of them may start with helper definitions before either kind of body, within each slot if piecewise is allowed; helper definitions are not allowed before a resequence body.
 
 A delimited primary cannot straddle a piecewise body's semicolon operators.
 
