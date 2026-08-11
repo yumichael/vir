@@ -17,7 +17,7 @@ Small, complete Digits cases live in `../smoke.iristest`. Color cases live under
 | `modes_policies_and_rng.iristest`              | Generator/transformer/permuter mode rules, NaN-output, inexact-index, and representative-read policy pairs, RNG stream identity, settings machinery                                                                  |
 | `complex_interactions.iristest`                | Multi-feature pipelines: sort+piecewise+blocks, cross-space sorts and slots, generator+structural chains, aggregates as keys/options, permuter compositions                                                          |
 | `concise_forms.iristest`                       | Minimal juxtaposition pipelines and ungrouped primary arguments, plus the contrasting case where a compound argument genuinely requires braces                                                                       |
-| `edge_contracts.iristest`                      | Multi-letter sort-key non-distribution, even-prime cancellation, single-element random resequences, empty-partition selection, and skipped dynamic reads                                                             |
+| `edge_contracts.iristest`                      | Multi-letter sort-key non-distribution, rejection of a second adjacent `'`, single-element random resequences, empty-partition selection, and skipped dynamic reads                                                  |
 
 Conventions:
 
