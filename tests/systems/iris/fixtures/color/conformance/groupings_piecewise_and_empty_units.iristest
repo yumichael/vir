@@ -68,3 +68,20 @@ s<[({(I)})]
 transformer
 s(rgb): <0.1 0.2 0.3>
 =
+
+-- ============================================================
+-- Mixed start-relative and end-relative markers in one row.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- Absolute 3 and end-relative 1' cross at two atoms, so the ordering check fails.
+<[;3;;1';]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
+=
+
+-- The same markers are nondecreasing at five atoms: an all-literal row is length-dependent.
+<[;3;;1';]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4> <0.5 0.5 0.5>
+=

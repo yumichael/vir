@@ -301,3 +301,26 @@ ten(abc): (111 222)(333)
 transformer
 ten(abc): (111 222)(333)
 =
+
+-- ============================================================
+-- Option-row delimiters shielded by a nested delimited primary.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- A slice colon inside a resequence is shielded, so the option row closes at the final colon.
+<T:a[:]:
+transformer
+ten(abc): 123 456
+=
+
+-- Resequence element commas are shielded and are not option-slot separators.
+<T:a[0,1]:
+transformer
+ten(abc): 123 456
+=
+
+-- A closed wrap shields the option and level rows of a function written inside it.
+<T:sten<aI:;;0:>:
+transformer
+ten(abc): 123 456
+=

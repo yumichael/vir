@@ -421,3 +421,27 @@ ten(abc): 123 456 789 012 345 678
 transformer
 ten(abc): 123 456
 =
+
+-- ============================================================
+-- Marker ordering as a length constraint, and the division a
+--     marker expression is evaluated against.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- One atom clamps both decreasing markers to the atom count, so the row is accepted here.
+<[;2;;1;]
+transformer
+ten(abc): 111
+=
+
+-- Two atoms already separate them: an all-literal row is length-dependent, not always invalid.
+<[;2;;1;]
+transformer
+ten(abc): 111 222
+=
+
+-- A nonliteral marker is read against the promoted partitions, not the pre-entry subject.
+<#2(;{a};@)
+transformer
+ten(abc): 011 022 533 544
+=

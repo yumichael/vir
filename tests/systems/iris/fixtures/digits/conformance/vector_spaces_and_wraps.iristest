@@ -133,3 +133,74 @@ ten(abc): 123 456
 transformer
 ten(abc): 123
 =
+
+-- ============================================================
+-- Wrap bodies as helper scopes and as coord-assignment bodies.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- A closed wrap body is a helper scope: the definition binds and resolves inside it.
+<sten<.x=D,.x>
+transformer
+ten(abc): 123 456
+=
+
+-- A helper defined in a closed wrap body is not visible once that wrap closes.
+<sten<.x=D,.x>\.x
+transformer
+ten(abc): 123
+=
+
+-- A nested open wrap body is a helper scope as well.
+<sten<.x=D,.x
+transformer
+ten(abc): 123 456
+=
+
+-- The inner binding shadows only inside the wrap; a flat scope would reject the redefinition.
+<.x=D,sten<.x=I,.x>\.x
+transformer
+ten(abc): 123
+=
+
+-- A closed wrap body holds a constructor coord-assignment block, built and mapped back through sten.
+<sten<a=K,b=K,c=K>
+transformer
+ten(abc): 123 456
+=
+
+-- The root open wrap body holds a constructor: the archetypal generator form.
+ten<a=K,b=K,c=K
+generator
+call: length=3
+=
+
+-- A nested open wrap body holds a constructor; the output stays tagged sten.
+<sten<a=K,b=K,c=K
+transformer
+ten(abc): 123 456
+=
+
+-- A closed wrap body holds an updater; bare a reads the sten-mapped original snapshot.
+<sten<a_=aD>
+transformer
+ten(abc): 123 456
+=
+
+-- Helper definitions may precede a coord-assignment block in a wrap body.
+<sten<.x=K,a=.x,b=.x,c=.x>
+transformer
+ten(abc): 123 456
+=
+
+-- A wrap body cannot mix a coord-assignment list with an ordinary expression.
+<sten<a=K,I>
+transformer
+ten(abc): 123
+=
+
+-- An open wrap may be the final juxtaposed component of a unit term, after a grouping.
+<{D}sten<@
+transformer
+ten(abc): 123 456
+=
