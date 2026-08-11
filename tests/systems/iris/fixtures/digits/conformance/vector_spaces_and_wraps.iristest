@@ -204,3 +204,15 @@ ten(abc): 123
 transformer
 ten(abc): 123 456
 =
+
+-- The packed integer is undefined with a nan digit, so either conversion yields an all-nan vector.
+<sten<>
+transformer: nan_output_policy=allow
+ten(abc): 1?3 456
+=
+
+-- The same all-nan collapse in the forward direction, with the result tagged sten.
+<sten<
+transformer: nan_output_policy=allow
+ten(abc): 1?3 456
+=

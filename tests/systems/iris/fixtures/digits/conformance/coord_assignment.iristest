@@ -110,7 +110,7 @@ transformer
 ten(abc): 123
 =
 
--- An explicit vector helper may be mapped for cross-system reads in a constructor.
+-- The empty definition needs the discarded constructor input, so the block is invalid.
 <{.v=,a=.vq,b=0,c=0}
 transformer
 ten(abc): 123 456
@@ -238,6 +238,12 @@ ten(abc): 123 456
 
 -- A suffixed coord name is not legal outside an updater block.
 <a_
+transformer
+ten(abc): 123 456
+=
+
+-- A vector helper defined outside the block may be mapped for a cross-system constructor read.
+<.v=I,{a=.vq,b=0,c=0}
 transformer
 ten(abc): 123 456
 =

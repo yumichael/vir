@@ -13,19 +13,19 @@ transformer
 ten(abc): 321 123
 =
 
--- An even prime chain cancels under ordinary domain evaluation before rotation.
+-- A second adjacent ' is invalid, so the rotation amount never reaches domain evaluation.
 <^1''
 transformer
 ten(abc): 111 222 333
 =
 
--- An even prime chain cancels under ordinary domain evaluation before marker interpretation.
+-- A second adjacent ' is invalid, so the marker never reaches domain evaluation.
 <[;1'';@]
 transformer
 ten(abc): 111 222 333
 =
 
--- An even prime chain cancels under ordinary domain evaluation before index interpretation.
+-- A second adjacent ' is invalid, so the point index never reaches domain evaluation.
 <[1'',0]
 transformer
 ten(abc): 111 222

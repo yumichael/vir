@@ -296,12 +296,6 @@ transformer
 ten(abc): 111 222 333 444
 =
 
--- A one-digit integer literal rotates left by one.
-<^1
-transformer
-ten(abc): 123 456 789
-=
-
 -- Integer rotation amount two rotates half of this four-atom partition.
 <^2
 transformer

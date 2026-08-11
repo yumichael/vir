@@ -195,13 +195,13 @@ transformer: inexact_index_policy=allow
 ten(abc): 111 222
 =
 
--- Count-relative #/: 6/4 is not exact; error policy rejects it.
+-- Block and stride arguments are outside the inexact-index policy: 6 is not divisible by 4.
 <#/4
 transformer
 ten(abc): 111 222 333 444 555 666
 =
 
--- Same quotient under allow rounds 1.5 ties-to-even to 2.
+-- The same source under allow still fails: divisibility is an unconditional block-size requirement.
 <#/4
 transformer: inexact_index_policy=allow
 ten(abc): 111 222 333 444 555 666

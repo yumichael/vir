@@ -86,7 +86,7 @@ transformer
 ten(abc): 123 456
 =
 
--- Count atoms per partition (aggregator defaults 1,3).
+-- Count atoms per partition (aggregator defaults 0,2).
 <C
 transformer
 ten(abc): 123 456 789
@@ -323,4 +323,22 @@ ten(abc): 123 456
 <T:sten<aI:;;0:>:
 transformer
 ten(abc): 123 456
+=
+
+-- Core nan propagation runs before the modular logic of a componentwise function.
+<D
+transformer: nan_output_policy=allow
+ten(abc): 1?3 456
+=
+
+-- M is vector-native: one nan coord makes the whole scalar result nan.
+<M
+transformer: nan_output_policy=allow
+ten(abc): 1?3 456
+=
+
+-- C counts structural sampling units and never reads their coordinate values.
+<C
+transformer
+ten(abc): ??? ???
 =

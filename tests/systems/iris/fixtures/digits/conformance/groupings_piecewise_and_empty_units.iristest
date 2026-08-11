@@ -81,7 +81,7 @@ ten(abc): [({{111} {222}})]
 =
 
 -- This prefix is valid because the square body has content outside either depth-two grouping.
-<[((A))+((B))]
+<[((A))+((D))]
 transformer
 ten(abc): 123 456
 =
@@ -248,7 +248,9 @@ transformer
 ten(abc): 111 222
 =
 
--- Decreasing markers are unconditionally invalid.
+-- At four atoms these markers decrease, and a decrease is unconditionally invalid.
+-- TODO(v0.11): literal markers must be nondecreasing by source form, so 2 before 1 is a
+--     compile error at every length; the "at four atoms" framing goes away.
 <[;2;;1;]
 transformer
 ten(abc): 111 222 333 444
@@ -429,12 +431,16 @@ ten(abc): 123 456
 -- ============================================================
 
 -- One atom clamps both decreasing markers to the atom count, so the row is accepted here.
+-- TODO(v0.11): the source-form check rejects this row before any length is considered, so
+--     clamping no longer rescues it; repurpose to a source-form-legal row or drop.
 <[;2;;1;]
 transformer
 ten(abc): 111
 =
 
 -- Two atoms already separate them: an all-literal row is length-dependent, not always invalid.
+-- TODO(v0.11): a same-family literal row can no longer be length-dependent; only mixed-family
+--     rows such as the Color [;3;;1';] still are. Repurpose or drop.
 <[;2;;1;]
 transformer
 ten(abc): 111 222

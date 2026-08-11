@@ -14,13 +14,13 @@ transformer
 ten(abc): 123 456
 =
 
--- Odd prime chain invokes the domain negation binding: (10-3) mod 10.
+-- A trailing ' invokes the domain negation binding: (10-3) mod 10.
 <3'
 transformer
 ten(abc): 123 456
 =
 
--- Even prime chain is identity.
+-- A primary carries at most one ', so a second adjacent marker is invalid.
 <3''
 transformer
 ten(abc): 123 456
@@ -44,7 +44,7 @@ transformer
 ten(abc): 123 456
 =
 
--- Prime attaches after the complete function token group, including its options.
+-- The trailing ' attaches after the complete function token group, including its options.
 <T:3:'
 transformer
 ten(abc): 123 456
@@ -128,8 +128,20 @@ transformer
 ten(abc): 123 456
 =
 
--- Prime may not appear on an assignment target.
+-- A trailing ' may not appear on an assignment target.
 <{a'=1}
+transformer
+ten(abc): 123 456
+=
+
+-- A grouping makes a new primary, so this is the legal way to negate twice: (10-(10-3)) mod 10.
+<{3'}'
+transformer
+ten(abc): 123 456
+=
+
+-- The same nesting on a coord extractor.
+<{a'}'
 transformer
 ten(abc): 123 456
 =

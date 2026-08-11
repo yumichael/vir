@@ -164,7 +164,7 @@ transformer
 ten(abc): 123 456
 =
 
--- The top-level root-wrap body counts as a grouping slot for helper definitions.
+-- The root-wrap body is itself a helper scope.
 <.x=5,.xD
 transformer
 ten(abc): 123 456
