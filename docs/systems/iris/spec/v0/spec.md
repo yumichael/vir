@@ -183,7 +183,7 @@ An open wrap is an expression-tail form, not a primary. Its body extends through
 - the body of an open wrap is in output-tail position;
 - in sequential application or chaining, only the final component can begin another open wrap;
 - no operand of a binary operator is in output-tail position;
-- no body of a closed grouping or closed wrap is in output-tail position;
+- no body of a delimited primary is in output-tail position;
 - no piecewise slot, sort key, postfix argument, option expression, marker, coord-assignment right-hand side, resequence component, or helper definition body is in output-tail position.
 
 All open wraps therefore form one nested chain beginning with the required root wrap and leading directly to end of source. The innermost open wrap on that chain determines the output vector space. For example, `s<K\ok<N` enters in `s`, then evaluates the final output tail in `ok`, so its vector output is tagged `ok`. An open wrap in `s<r+ok<b` is invalid because the `ok` result would be recombined by `+`; one in `s<[r;1/2;ok<b]` is invalid because it would return through the closing grouping.
@@ -635,7 +635,7 @@ Rows are separated by `;`. The semantic row is first, the call-site ID row secon
 
 Each level literal is evaluated under the active domain, including postfix negation, and must produce `-inf` or an exact integer no greater than `2`. There is no lower finite bound because latent atomization is arbitrarily deep. A function registry entry declares support for neither parameter, sampling only, or sampling and extent, and supplies defaults for its supported parameters. An omitted third row or a blank slot within it uses the corresponding registry default, so `P:;;,1:` uses `P`'s default sampling level while explicitly selecting segment extent. A blank slot without a declared default is invalid. The effective levels must satisfy `sampling ≤ extent ≤ 2` when extent is supported. Extent cannot be supplied to a function that supports only sampling. Array level `+inf` is intentionally unavailable for sampling and extent; array-resolved inputs may still broadcast into every supported unit.
 
-A semantic option may be a literal or, where declared, a delimiter-free scalar expression: one containing no `:`, `,`, or `;` outside a nested grouping operator or closed vector-space wrap, whose matching delimiters shield the option-row delimiters within them. A complete option-row group therefore opens at its `:` and closes at the first later `:` that no such nested construct shields, and every `;` and `,` between them is a row or slot separator. All ordinary option contracts still apply. Blank slots use declared defaults or are invalid. Each semantic-option contract declares a default read level from entry through partition. Its **effective read level** is the coarser, numerically greater, of that declared level and the call's actual sampling level. Extent does not change semantic-option read levels.
+A semantic option may be a literal or, where declared, a delimiter-free scalar expression: one containing no `:`, `,`, or `;` outside a nested delimited primary, whose matching delimiters shield the option-row delimiters within it. A complete option-row group therefore opens at its `:` and closes at the first later `:` that no nested delimited primary shields, and every `;` and `,` between them is a row or slot separator. All ordinary option contracts still apply. Blank slots use declared defaults or are invalid. Each semantic-option contract declares a default read level from entry through partition. Its **effective read level** is the coarser, numerically greater, of that declared level and the call's actual sampling level. Extent does not change semantic-option read levels.
 
 Semantic options are supplied positionally: the `n`th slot of the semantic row supplies the function's `n`th declared option, and there is no name-based supply form. A row of `n` commas has `n+1` slots, so a trailing comma adds a blank one; a row of zero characters is the sole exception and supplies no slots at all. Slots beyond the declared count are invalid. A declared option with no corresponding slot, and one whose slot is blank, take the declared default, and are invalid without one.
 
@@ -780,7 +780,7 @@ Unless stated otherwise, scalar expressions used as postfix arguments may have a
 
 `!k` sorts ascending by key `k`. Syntactically, `k` may be any primary; semantically, it must evaluate to a scalar, and every current subject atom must be non-entry-empty. A trailing `'` belongs greedily to the primary, so, in active `ok<>` space, `!{a}'` sorts by `{a}'`. `!k'` sorts by the domain-transformed key; in Color this is descending because Color binds `'` to numeric negation. Multi-letter sort-key distribution (e.g. `!ab` meaning `!a!b`) is not supported — each sort is a separate `!k`.
 
-The key is evaluated against the completed subject. When it is a grouping operator, an implicit-input reference inside the grouping resolves to that subject.
+The key is evaluated against the completed subject. When it is a delimited primary, an implicit-input reference inside its body resolves to that subject.
 
 The key expression's temporary division is discarded under _Argument-result recontextualization_. After its per-entry values adopt the subject's division, the sort reads one representative key from each subject atom.
 
@@ -892,7 +892,7 @@ Before random selection, every nonrandom element is computed. The `+` pool is `[
 
 `*` and `+` may be used only as point-index elements and are invalid in an atomless partition. Neither carries option rows of its own; an ID row written after the closing delimiter, as in `[0,+,+]:;2:`, belongs to the resequence as a whole.
 
-Within a resequence body, every `:` that no nested grouping encloses is a slice separator, and each element contains at most one. An option row therefore cannot be written at body level, and an element needing one is wrapped: `[{A:3:},]` selects the atom that `A` with option `3` indexes, and `[{A:2:}:{B:3:}]` slices between two option-bearing endpoints. Here `A` and `B` stand for hypothetical functions declaring the options shown, rather than the Color functions of those letters. This keeps `:` locally readable inside a resequence and needs no lookahead to decide whether a row opened.
+Within a resequence body, every `:` that no nested delimited primary encloses is a slice separator, and each element contains at most one. An option row therefore cannot be written at body level, and an element needing one is wrapped: `[{A:3:},]` selects the atom that `A` with option `3` indexes, and `[{A:2:}:{B:3:}]` slices between two option-bearing endpoints. Here `A` and `B` stand for hypothetical functions declaring the options shown, rather than the Color functions of those letters. This keeps `:` locally readable inside a resequence and needs no lookahead to decide whether a row opened.
 
 ### Position argument interpretation
 
@@ -1036,7 +1036,7 @@ An empty `[(…)]` performs only this structural atomize-and-restore round trip.
 
 A single grouping body or piecewise slot cannot mix a coord-assignment list with an ordinary expression. To do both, chain groupings: `x{a_=a+1}{S G}`. A grouping may start with helper definitions before either kind of body, within each slot if piecewise is allowed; helper definitions are not allowed before a resequence body.
 
-A grouping operator cannot straddle a piecewise body's semicolon operators.
+A delimited primary cannot straddle a piecewise body's semicolon operators.
 
 ## Implicit-input reference
 
@@ -1176,8 +1176,9 @@ A domain-supplied helper callable is a domain registry entry. For every purpose 
 
 Iris source is built from **primaries**, **unit terms**, **terms**, **unit expressions**, **expressions**, and the output-tail open-wrap form. Every expression receives an implicit input and produces an array value.
 
-- A **primary** is a self-delimiting value form usable in postfix-argument slots: a number literal, helper value, coord extractor, complete built-in or helper-function token group, closed vector-space wrap, or grouping operator. A primary may carry a single trailing postfix negation marker.
-- An **application component** is one form in postfix juxtaposition: a value literal, helper-value reference, function, coord extractor, scaling literal, closed wrap, grouping operator, or postfix operation. A postfix negation marker belongs to the completed primary it follows rather than forming a separate application component.
+- A **primary** is a self-delimiting value form usable in postfix-argument slots: a number literal, helper value, coord extractor, complete built-in or helper-function token group, or delimited primary. A primary may carry a single trailing postfix negation marker.
+- A **delimited primary** is a primary written between matching opening and closing delimiters: a grouping operator or a closed vector-space wrap. The category is syntactic only; its two members differ in division and conversion behavior as _Array division_ and _Vector-space wrap_ define.
+- An **application component** is one form in postfix juxtaposition: a value literal, helper-value reference, function, coord extractor, scaling literal, delimited primary, or postfix operation. A postfix negation marker belongs to the completed primary it follows rather than forming a separate application component.
 - A **unit term** is a juxtaposed sequence of application components evaluated left to right. A component that needs a subject consumes the running value; when no earlier component supplies one, it consumes the term's implicit input.
 - A **term** is one or more `\`-joined unit terms.
 - A **unit expression** is one or more terms joined by binary operators.
@@ -1195,7 +1196,7 @@ Before combination, vector operands are mapped into the active vector space and 
 
 A nonliteral postfix argument differs from a binary operand: it is evaluated after its subject and receives that completed subject as implicit input, then undergoes argument-result recontextualization.
 
-A grouping or closed wrap consumes the value immediately to its left when present and otherwise consumes the enclosing expression's implicit input. The required root wrap receives the compilation mode's supplied input.
+A delimited primary consumes the value immediately to its left when present and otherwise consumes the enclosing expression's implicit input. The required root wrap receives the compilation mode's supplied input.
 
 ### Operator precedence
 
