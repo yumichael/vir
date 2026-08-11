@@ -85,3 +85,38 @@ s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
 transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4> <0.5 0.5 0.5>
 =
+
+-- ============================================================
+-- Source-form marker ordering and the literal ratio range.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- A ratio marker before an absolute one is out of source-form order at every length.
+<[;1/2;;3;]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- An end-relative literal before a start-relative one is rejected for the same reason.
+<[;1';;3;]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- Two end-relative literals in order share one form and stay valid at every length.
+<[;2';;1';]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- A literal ratio outside [-1, 1] is rejected by the signed-literal position contract.
+<[;3/2;@]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=
+
+-- The inclusive boundary is legal: ratio one lands on the partition end.
+<[;1/1;@]
+transformer
+s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4>
+=

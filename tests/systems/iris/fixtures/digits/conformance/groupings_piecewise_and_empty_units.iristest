@@ -248,9 +248,7 @@ transformer
 ten(abc): 111 222
 =
 
--- At four atoms these markers decrease, and a decrease is unconditionally invalid.
--- TODO(v0.11): literal markers must be nondecreasing by source form, so 2 before 1 is a
---     compile error at every length; the "at four atoms" framing goes away.
+-- Same-family literal markers written 2 before 1 fail the source-form check at every length.
 <[;2;;1;]
 transformer
 ten(abc): 111 222 333 444
@@ -425,25 +423,33 @@ ten(abc): 123 456
 =
 
 -- ============================================================
--- Marker ordering as a length constraint, and the division a
---     marker expression is evaluated against.
+-- Source-form marker ordering, and the division a marker
+--     expression is evaluated against.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
 
--- One atom clamps both decreasing markers to the atom count, so the row is accepted here.
--- TODO(v0.11): the source-form check rejects this row before any length is considered, so
---     clamping no longer rescues it; repurpose to a source-form-legal row or drop.
-<[;2;;1;]
+-- Same-family literal markers in nondecreasing order pass the source-form check.
+<[;1;D;3;]
 transformer
-ten(abc): 111
+ten(abc): 111 222 333 444
 =
 
--- Two atoms already separate them: an all-literal row is length-dependent, not always invalid.
--- TODO(v0.11): a same-family literal row can no longer be length-dependent; only mixed-family
---     rows such as the Color [;3;;1';] still are. Repurpose or drop.
-<[;2;;1;]
+-- The same body at two atoms, where the second marker clamps: one form is never length-dependent.
+<[;1;D;3;]
 transformer
 ten(abc): 111 222
+=
+
+-- A nonliteral marker separates the literals but does not relax the requirement on that pair.
+<[;3;;{a};;1;]
+transformer
+ten(abc): 011 022 033
+=
+
+-- With one literal marker there is no pair to check, so the nonliteral decides at runtime.
+<[;{a};;1;]
+transformer
+ten(abc): 011 022 033
 =
 
 -- A nonliteral marker is read against the promoted partitions, not the pre-entry subject.
