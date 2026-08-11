@@ -1,7 +1,7 @@
 ---
 title: Iris Language Specification
-version: 0.10
-status: stable
+version: 0.11
+status: draft
 ---
 
 # Iris Language Specification
@@ -492,7 +492,7 @@ A **signed-ratio position** is `offset(q, N)` when `q >= 0`, and `N + offset(q, 
 
 A **clamped-ratio position** for a finite scalar `q` is `0` when `q <= 0`, `N` when `q >= 1`, and `offset(q, N)` otherwise. The two boundary results are taken directly rather than passing `0` or `1` through `value_dtype` multiplication.
 
-A **signed-literal position** applies to a domain-evaluated numeric-literal primary and a count `N`. An integer-literal primary must produce a finite exact integer `n`; it gives `n` when `n >= 0` and `N+n` when `n < 0`, and is invalid if domain evaluation produces a nonintegral value. A fraction- or decimal-literal primary producing `q` uses the signed-ratio position for `(q, N)`. A direct structural fraction supplies its exact rational form to `offset`; other fractions and every decimal use their evaluated `value_dtype` values. Operation-specific clamping, modular reduction, ordering, and bounds checks apply afterward.
+A **signed-literal position** applies to a domain-evaluated numeric-literal primary and a count `N`. An integer-literal primary must produce a finite exact integer `n`; it gives `n` when `n >= 0` and `N+n` when `n < 0`, and is invalid if domain evaluation produces a nonintegral value. A fraction- or decimal-literal primary producing `q` uses the signed-ratio position for `(q, N)`, and `q` must lie in `[-1, 1]`. A direct structural fraction supplies its exact rational form to `offset`; other fractions and every decimal use their evaluated `value_dtype` values. Operation-specific clamping, modular reduction, ordering, and bounds checks apply afterward.
 
 ### Argument-result recontextualization
 
@@ -858,6 +858,17 @@ Each marker may be a numeric-literal primary or a scalar expression. Within each
 A literal marker is domain-evaluated and then uses its signed-literal position for the parent partition's atom count `N`.
 
 A nonliteral marker always uses the signed-ratio position for its value and `N`, regardless of whether that value happens to be integral. A literal marker `3` is therefore the absolute atom index 3, while a nonliteral marker evaluating to `3` is `offset(3, N)`, which clamps to the end of the partition.
+
+Each literal marker's signed-literal position is eventually linear in the parent partition's atom count. Writing that position as `c × N + d` with `0 <= c <= 1` gives every marker form a pair:
+
+| Literal marker               | `(c, d)`     |
+| ---------------------------- | ------------ |
+| integer `n >= 0`             | `(0, n)`     |
+| integer `n < 0`              | `(1, n)`     |
+| fraction or decimal `q >= 0` | `(q, 0)`     |
+| fraction or decimal `q < 0`  | `(1 + q, 0)` |
+
+Taken in source order, the literal markers of one piecewise body must be nondecreasing under the lexicographic order on these pairs, and a body whose literal markers decrease under it is rejected at compile time. A nonliteral marker has no source form and is exempt, and it does not relax the requirement on a pair of literal markers it separates. The _Design rationale_ appendix explains why this check compares source forms rather than computed positions.
 
 All marker forms are computed separately per parent partition, clamped to `[0, partition_atom_count]`, and then checked for nondecreasing order. A decrease is unconditionally invalid: compilation fails when statically provable and otherwise evaluation fails at runtime. Equal adjacent boundaries are valid and make the intervening slot empty. The resulting possibly empty slices add segmentation as specified by the enclosing grouping.
 
@@ -1324,7 +1335,7 @@ The classification result may include accepted input-space specialization metada
 | Transformer | input-array length      | holds only for default-division inputs          |
 | Permuter    | input-array length      | holds only for default-division inputs          |
 
-The divisor and `assess_length` are complementary rather than redundant, because a divisor can express only a divisibility class and the valid lengths need not form one. An absolute marker shifts the atom count each neighboring slot receives, so a divisibility constraint inside a slot becomes a residue condition: `[;3;#2]` gives its second slot the atoms `[3, N)` and therefore needs `N - 3` to be even, admitting `0`, `1`, `2`, and then every odd length. No divisor covers that set — every candidate above one fails at twice itself, and one fails at four — so the divisor is `None` while `assess_length` still answers exactly for each length. Mixing an absolute marker with a ratio marker leaves the class from the other direction: in `[a;3;b;1/2;c]` the first boundary is fixed at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs. An absolute resequence point index constrains from a third, since `[5,:5]` selects atom `5` and then atoms `[0,5)` and therefore holds only at exactly six atoms. A piecewise body adds no length constraint through the ordering check when all its markers use the same position form — all nonnegative literals, all negative literals, all nonnegative ratios, or all negative ratios — and their values appear in nondecreasing order, because each form is monotone in its own value at every `N`. Otherwise two boundaries can cross at some lengths and not others: `[a;3;b;1';c]` is valid at `N = 0` and `N >= 4` and invalid between, while `[a;5;b;3;c]` is valid only while `N <= 3`.
+The divisor and `assess_length` are complementary rather than redundant, because a divisor can express only a divisibility class and the valid lengths need not form one. An absolute marker shifts the atom count each neighboring slot receives, so a divisibility constraint inside a slot becomes a residue condition: `[;3;#2]` gives its second slot the atoms `[3, N)` and therefore needs `N - 3` to be even, admitting `0`, `1`, `2`, and then every odd length. No divisor covers that set — every candidate above one fails at twice itself, and one fails at four — so the divisor is `None` while `assess_length` still answers exactly for each length. Mixing an absolute marker with a ratio marker leaves the class from the other direction: in `[a;3;b;1/2;c]` the first boundary is fixed at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs. An absolute resequence point index constrains from a third, since `[5,:5]` selects atom `5` and then atoms `[0,5)` and therefore holds only at exactly six atoms. A piecewise body adds no length constraint through the ordering check when all its literal markers use the same position form — all nonnegative literals, all negative literals, all nonnegative ratios, or all negative ratios — because each form is monotone in its own value at every `N`, and the source-form requirement under _Piecewise_ has already required those markers to be nondecreasing. Boundaries drawn from different forms can still cross at some lengths and not others: `[a;3;b;1';c]` compiles and is then valid at `N = 0` and `N >= 4` and invalid between.
 
 ### Dtype parameters
 
@@ -1828,6 +1839,12 @@ _Ratio-to-count conversion_ fixes how the exact rational product is evaluated ra
 Dividing before multiplying keeps every intermediate within `count_dtype`: `am` is bounded by the result, which is already required to be representable, and `|ar|` is below the product of `|a|` and `b` that the compile-time check bounds. Forming `aN` first is not covered by that check, since `N` is bounded only by `count_dtype` itself. With the default `int64` the intermediate would need a count near `10^18` to overflow, which no materialized division reaches, but under `int32` a count in the hundreds of millions with a small numerator already exceeds the type.
 
 The alternative is to evaluate the exact path in unbounded-precision integers, which admits fractions the bound rejects. That was not taken: it places arbitrary-precision arithmetic inside every ratio conversion in order to accept numerators and denominators far larger than source short enough to serve as a filename would contain.
+
+### Checking marker order on source form
+
+_Piecewise_ orders literal markers by the position each denotes at large `N` rather than by the positions they compute, because the computed positions cannot carry a compile-time check. Every marker clamps to `[0, N]`, so a body's boundaries collapse to equal values at any `N` below the smallest of them, and `N = 0` flattens every body. A decrease therefore holds at some lengths and not others wherever it holds at all, which leaves the statically provable case empty except where an earlier construct fixes the atom count.
+
+Comparing source forms instead rejects the bodies that are wrong at every length worth writing them for. `[a;5;b;3;c]` and `[a;1';b;3;c]` put their boundaries in the wrong order once a partition is large enough to hold both, and the lengths at which they do compute are the ones where clamping has already collapsed the markers together. A body whose crossing is a real consequence of clamping, such as `[a;3;b;1/2;c]`, keeps compiling and is decided per partition at runtime.
 
 ### Why in-source helpers have no third row
 
