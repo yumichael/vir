@@ -1139,7 +1139,7 @@ Forms:
 - `.l.op.r=expr` — helper operator, where `.op` is a dotted reserved operator token such as `.+` or `.*`.
 - `.l.op:.o=default:.r=expr` — helper operator declaring an option row. The row follows the operator token and precedes the right-operand parameter, so a call places it in the same position: `A.+:5:B`. The body's implicit-input reference resolves to the incoming input both operands receive.
 
-The built-in binary-division token `./` cannot be declared or shadowed as a helper operator.
+The reserved binary-division symbol `./` cannot be declared or shadowed as a helper operator.
 
 An in-source helper callable declares first-row semantic-option parameters and nothing else. The call-site ID row is never declared, because it has one fixed meaning; a call may still supply an ID through the ordinary override mechanism, written where the option row goes, so `A.+:5;7:B` passes an ID to a helper operator. The third row is unavailable in both directions: it declares no level parameters, and a third row written at its call is invalid. A helper body's own calls carry their own levels, written in the body. The _Design rationale_ appendix records the alternatives that were considered here and why none was adopted.
 
