@@ -63,8 +63,8 @@ s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
 =
 
 -- ============================================================
--- Exact-rational structural fractions, and a marker row whose
---     length constraint depends on the inexact-index policy.
+-- Exact-rational structural fractions, and a piecewise body
+--     whose length constraint depends on the inexact-index policy.
 -- Digits cannot express these: its single-digit source
 --     convention excludes fraction literals, and an integral
 --     ratio makes offset(q, N) a multiple of N.
@@ -140,4 +140,29 @@ s(rgb): <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> 
 <[@;{1/49};]
 transformer
 s(rgb): <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0>
+=
+
+-- ============================================================
+-- A decimal position is converted from its value_dtype value,
+--     so error accepts it at a different set of counts than
+--     the fraction of the same exact value.
+-- Expected results intentionally left blank; fill by hand.
+-- ============================================================
+
+-- At ten atoms the float product of .7 lands exactly on 7, so error accepts the marker.
+<[@;.7;]
+transformer
+s(rgb): <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0>
+=
+
+-- At ninety atoms the float product falls just short of 63 and error rejects it.
+<[@;.7;]
+transformer
+s(rgb): <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0>
+=
+
+-- The fraction of the same exact value takes the exact path, where 90*7/10 is 63.
+<[@;7/10;]
+transformer
+s(rgb): <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0> <0 0 0>
 =

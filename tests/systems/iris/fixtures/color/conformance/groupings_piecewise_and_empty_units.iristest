@@ -70,7 +70,7 @@ s(rgb): <0.1 0.2 0.3>
 =
 
 -- ============================================================
--- Mixed start-relative and end-relative markers in one row.
+-- Mixed start-relative and end-relative markers in one body.
 -- Expected results intentionally left blank; fill by hand.
 -- ============================================================
 
@@ -80,7 +80,7 @@ transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2>
 =
 
--- The same markers are nondecreasing at five atoms: an all-literal row is length-dependent.
+-- The same markers are nondecreasing at five atoms: a mixed-form literal body is length-dependent.
 <[;3;;1';]
 transformer
 s(rgb): <0.1 0.1 0.1> <0.2 0.2 0.2> <0.3 0.3 0.3> <0.4 0.4 0.4> <0.5 0.5 0.5>
