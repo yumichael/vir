@@ -17,7 +17,7 @@ The public compilation-result classes and public array classes should initially 
 Compilation-result metadata should be exposed through read-only attributes or properties. Depending on result kind, this includes such values as:
 
 - the resolved environment identifier;
-- `length_divisor` or `input_length_divisor`;
+- `length_guarantee`;
 - `accepted_input_vector_spaces`;
 - the resolved compile settings;
 - `assess_length(n)`.

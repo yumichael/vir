@@ -1244,7 +1244,7 @@ Three top-level compile entry points return compilation-result objects. The exec
 
 Every compilation result reports the same two things about length, described here because all three modes share them. A **static length constraint** is a length requirement that follows from the source and the compile settings alone, with no runtime value. The inexact-index policy participates, because it is fixed at code generation: a ratio position that must be exactly integral under `error` constrains length, and the same position under `allow` does not. A requirement that turns on a value not known until execution is not a static length constraint. Both derive from exactly these. For a transformer or permuter, each is stated against an input carrying the default division, which is the common case of passing an array without attached division data.
 
-The first is a metadata field, `length_divisor`. It holds the least positive integer `d` such that every positive multiple of `d` satisfies every static length constraint, or `None` when no such integer exists. It is a sufficient condition and not a necessary one: a length the divisor does not divide may still be valid, since marker clamping can admit lengths outside the class. Zero is outside the guarantee because it is a multiple of every integer while some sources reject it. An implementation may leave it `None` whenever it cannot establish a divisor, so a value is a guarantee and `None` is not a claim that no divisor exists.
+The first is a metadata structure, `length_guarantee`, with fields `minimum` and `step`. The lengths `minimum`, `minimum + step`, `minimum + 2 × step`, and so on each satisfy every static length constraint. `step` is the least positive integer for which some such `minimum` exists, and `minimum` is then the least one for that `step`. It is a sufficient condition and not a necessary one: a length outside the progression may still be valid, since marker clamping can admit shorter lengths and lengths off the step. The structure is `None` when no progression qualifies, and an implementation may also leave it `None` whenever it cannot establish one, so a value is a guarantee and `None` is not a claim that no progression exists.
 
 The second is the query `assess_length(n: int) → invalid | indeterminate | valid`, which answers for one length rather than a class. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither, which is the answer whenever a constraint turns on values not known until execution. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`. _Length summary_ collects how the two differ per mode and why neither replaces the other.
 
@@ -1258,7 +1258,7 @@ The root wrap and any later named open wrap form the output-tail chain. The inne
 
 `length` must be nonnegative and representable by `count_dtype`; zero is allowed. Every expression preserves partition entry count, so output length equals requested length. Neither answer carries a division caveat for a generator: the virtual input always has the default division and a caller cannot supply another.
 
-Compilation-result metadata: `length_divisor : int | None`; `output_vector_space`, a registered vector-space name.
+Compilation-result metadata: `length_guarantee : {minimum: int, step: int} | None`; `output_vector_space`, a registered vector-space name.
 
 ### `compile_transformer` — 1-ary
 
@@ -1273,17 +1273,17 @@ Compilation validates the source independently for every registered input vector
 
 The innermost open wrap on the output-tail chain determines output tagging. An empty-name innermost wrap means `same_as_input`; a named one means that fixed space. Closed wraps remain temporary conversion boundaries.
 
-Every expression preserves partition entry count, so output length equals input length. Under the default division that `length_divisor` and `assess_length` both assume, one atom holds one entry, so a constraint on atom count is a constraint on length.
+Every expression preserves partition entry count, so output length equals input length. Under the default division that `length_guarantee` and `assess_length` both assume, one atom holds one entry, so a constraint on atom count is a constraint on length.
 
-For example, `<#2` gives `length_divisor = 2`, and `assess_length(3)` is `invalid`, because a default-division input of length `3` has three current atoms. The same source still accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, which is why neither answer is a promise about a division the caller supplies.
+For example, `<#2` gives a `length_guarantee` of `{minimum: 0, step: 2}`, and `assess_length(3)` is `invalid`, because a default-division input of length `3` has three current atoms. The same source still accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, which is why neither answer is a promise about a division the caller supplies.
 
 Compilation-result metadata:
 
-- `length_divisor : int | None`;
+- `length_guarantee : {minimum: int, step: int} | None`;
 - `output_vector_space` — a registered vector-space name, or `same_as_input`;
 - `accepted_input_vector_spaces` — the registered tag set for which specialization succeeded.
 
-`length_divisor` gives one answer across all accepted specializations. Static length constraints do not depend on the input vector space, and every specialization of one compilation shares a domain and one set of compile settings, so the specializations cannot disagree.
+`length_guarantee` gives one answer across all accepted specializations. Static length constraints do not depend on the input vector space, and every specialization of one compilation shares a domain and one set of compile settings, so the specializations cannot disagree.
 
 ### `compile_permuter` — permutation-only
 
@@ -1314,7 +1314,7 @@ A compile-time proof may omit runtime validation. Otherwise the compilation resu
 
 Compilation-result metadata:
 
-- `length_divisor : int | None`;
+- `length_guarantee : {minimum: int, step: int} | None`;
 - `accepted_input_vector_spaces`.
 
 ### `classify_source`
@@ -1327,7 +1327,7 @@ The classification result may include accepted input-space specialization metada
 
 ### Length summary
 
-`length_divisor` and `assess_length` are both described under _Compilation APIs_. They differ per mode only in what they answer against:
+`length_guarantee` and `assess_length` are both described under _Compilation APIs_. They differ per mode only in what they answer against:
 
 | API         | Input and output length | Static-constraint scope                         |
 | ----------- | ----------------------- | ----------------------------------------------- |
@@ -1335,7 +1335,7 @@ The classification result may include accepted input-space specialization metada
 | Transformer | input-array length      | holds only for default-division inputs          |
 | Permuter    | input-array length      | holds only for default-division inputs          |
 
-The divisor and `assess_length` are complementary rather than redundant, because a divisor can express only a divisibility class and the valid lengths need not form one. An absolute marker shifts the atom count each neighboring slot receives, so a divisibility constraint inside a slot becomes a residue condition: `[;3;#2]` gives its second slot the atoms `[3, N)` and therefore needs `N - 3` to be even, admitting `0`, `1`, `2`, and then every odd length. No divisor covers that set — every candidate above one fails at twice itself, and one fails at four — so the divisor is `None` while `assess_length` still answers exactly for each length. Mixing an absolute marker with a ratio marker leaves the class from the other direction: in `[a;3;b;1/2;c]` the first boundary is fixed at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs. An absolute resequence point index constrains from a third, since `[5,:5]` selects atom `5` and then atoms `[0,5)` and therefore holds only at exactly six atoms. A piecewise body adds no length constraint through the ordering check when all its literal markers use the same position form — all nonnegative literals, all negative literals, all nonnegative ratios, or all negative ratios — because each form is monotone in its own value at every `N`, and the source-form requirement under _Piecewise_ has already required those markers to be nondecreasing. Boundaries drawn from different forms can still cross at some lengths and not others: `[a;3;b;1';c]` compiles and is then valid at `N = 0` and `N >= 4` and invalid between.
+The guarantee and `assess_length` are complementary rather than redundant, because the guarantee expresses one arithmetic progression and the valid lengths need not form one. An absolute marker shifts the atom count each neighboring slot receives, so a divisibility constraint inside a slot becomes a residue condition: `[;3;#2]` gives its second slot the atoms `[3, N)` and therefore needs `N - 3` to be even, admitting `0`, `1`, `2`, and then every odd length. A `minimum` of `1` and a `step` of `2` covers every odd length while leaving `0` and `2` outside it, which puts the sufficient-and-not-necessary character in plain view. An absolute resequence point index leaves no progression at all: `[5,:5]` selects atom `5` and then atoms `[0,5)`, so it holds at exactly six atoms and nowhere else, making `length_guarantee` `None` while `assess_length` still answers exactly for each length. Mixing an absolute marker with a ratio marker constrains from a third direction: in `[a;3;b;1/2;c]` the first boundary is fixed at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs. An absolute resequence point index constrains from a third, since `[5,:5]` selects atom `5` and then atoms `[0,5)` and therefore holds only at exactly six atoms. A piecewise body adds no length constraint through the ordering check when all its literal markers use the same position form — all nonnegative literals, all negative literals, all nonnegative ratios, or all negative ratios — because each form is monotone in its own value at every `N`, and the source-form requirement under _Piecewise_ has already required those markers to be nondecreasing. Boundaries drawn from different forms can still cross at some lengths and not others: `[a;3;b;1';c]` compiles and is then valid at `N = 0` and `N >= 4` and invalid between.
 
 ### Dtype parameters
 
