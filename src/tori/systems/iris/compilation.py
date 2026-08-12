@@ -37,6 +37,12 @@ class LengthAssessment(StrEnum):
     VALID = "valid"
 
 
+@dataclass(frozen=True, slots=True)
+class LengthGuarantee:
+    minimum: int
+    step: int
+
+
 def _normalize_dtype(value: DTypeLike, allowed: frozenset[np.dtype[Any]], name: str) -> np.dtype[Any]:
     dtype = np.dtype(value)
     if dtype not in allowed:
@@ -105,7 +111,7 @@ class CompilationResult(ABC):
 
 
 class GeneratorCompilationResult(CompilationResult, ABC):
-    length_divisor: int
+    length_guarantee: LengthGuarantee | None
 
     @abstractmethod
     def generate(self, length: int, *, rng_key: int = 0) -> VectorArray:
@@ -117,7 +123,7 @@ class GeneratorCompilationResult(CompilationResult, ABC):
 
 
 class TransformerCompilationResult(CompilationResult, ABC):
-    input_length_divisor: int
+    length_guarantee: LengthGuarantee | None
     accepted_input_vector_spaces: frozenset[VectorSpaceTag]
 
     @abstractmethod
@@ -230,7 +236,7 @@ class _ZeroGeneratorCompilationResult(GeneratorCompilationResult):
     environment: str
     settings: CompileSettings
     output_vector_space: VectorSpaceTag
-    length_divisor: int = 1
+    length_guarantee: LengthGuarantee | None = None
 
     def assess_length(self, n: int) -> LengthAssessment:
         return _assess_length(n, self.settings.count_dtype)
@@ -257,7 +263,7 @@ class _IdentityTransformerCompilationResult(TransformerCompilationResult):
     environment: str
     settings: CompileSettings
     accepted_input_vector_spaces: frozenset[VectorSpaceTag]
-    input_length_divisor: int = 1
+    length_guarantee: LengthGuarantee | None = None
 
     def assess_length(self, n: int) -> LengthAssessment:
         return _assess_length(n, self.settings.count_dtype)
@@ -287,7 +293,7 @@ class _IdentityPermuterCompilationResult(PermuterCompilationResult):
     environment: str
     settings: CompileSettings
     accepted_input_vector_spaces: frozenset[VectorSpaceTag]
-    input_length_divisor: int = 1
+    length_guarantee: LengthGuarantee | None = None
 
     def assess_length(self, n: int) -> LengthAssessment:
         return _assess_length(n, self.settings.count_dtype)
