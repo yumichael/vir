@@ -88,6 +88,8 @@ A trailing `'` attaches after the complete fraction is recognized: `1/2'` is alw
 
 Convention: When writing a decimal whose absolute value lies in `(0, 1)`, dropping the leading `0` is encouraged for visual neatness — `.5` reads more cleanly than `0.5`. This is style, not enforcement.
 
+Convention: A fraction in a structural argument slot is a direct structural fraction and is converted exactly, while a decimal is converted from its evaluated `value_dtype` value, so `7/10` and `.7` need not be accepted at the same counts. Prefer the fraction where a position must be exact. This is style, not enforcement.
+
 The three contextual roles of number literals — argument, scaling literal, and value literal — are covered in the _Number literals as values and scaling_ section.
 
 ### Postfix negation marker `'`
@@ -1859,7 +1861,7 @@ Under `inexact_index_policy = error` no surviving ratio conversion rounds, becau
 
 Rounding is what breaks the property. Under `allow` or `warn`, `offset` rounds ties to even, and a rounded ratio of the length is not linear in the length. Both markers of `[a;1/2;b;1/2';c]` key to `(0.5, 0)`, so the body compiles; their positions coincide on even lengths and separate on odd ones, admitting every length except those congruent to `3` modulo `4`, which is three residue classes rather than one.
 
-A decimal literal breaks it even under `error`, because it is not a direct structural fraction and so reaches the conversion through `value_dtype`, where the test is whether the floating product is integral rather than whether the exact one is. Exact arithmetic makes `.7` of `90` equal to `63`, but the `float64` product falls just short of `63` and the conversion is rejected, so the accepted lengths are the multiples of ten with irregular gaps. Neither case threatens `length_guarantee`, which claims only that its progression is valid and never that it is complete.
+A decimal literal breaks it even under `error`, because it is not a direct structural fraction and so reaches the conversion through `value_dtype`, where the test is whether the floating product is integral rather than whether the exact one is. Exact arithmetic makes `.7` of `90` equal to `63`, but the `float64` product falls just short of `63` and the conversion is rejected, so the accepted lengths are the multiples of ten with irregular gaps. Writing `7/10` instead puts the position on the exact path and restores the progression. Neither case threatens `length_guarantee`, which claims only that its progression is valid and never that it is complete.
 
 ### Why in-source helpers have no third row
 
