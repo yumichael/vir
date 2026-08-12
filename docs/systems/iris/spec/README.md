@@ -51,10 +51,10 @@ date -u +%Y-%m-%d_%H-%M-%SZ
 
 ```yaml
 ---
-title: Review of Iris Language Specification v0.8f
-reviewer: Claude Opus 5 (isolated)
+title: Review of Iris Language Specification v0.9
+reviewer: Claude Opus 5 (Max effort)
 status: review
-spec_commit: 5f2147cbfabd085b3e8de05028fb0d33a20c396b
+spec_commit: 81fdbd0fab444e7bb9ea69c92617a58ae80612f8
 ---
 ```
 
