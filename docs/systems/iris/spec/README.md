@@ -41,7 +41,7 @@ That last command is only as useful as the commit subjects, so name the change r
 
 ## Reviews
 
-A review lives at `v0/reviews/<YYYY-MM-DD>_<HH-MM-SS>Z_<model>.md` — for example `2026-08-07_04-52-11Z_ClaudeOpus5Max.md`. The timestamp is when the review was written and the model is who wrote it, keeping the effort suffix where it distinguishes runs. Filenames carry no spec version: the revision reviewed is recorded exactly in front matter, which a version letter cannot do.
+A review lives at `v0/reviews/<YYYY-MM-DD>_<HH-MM-SS>Z_v<version>_<model>.md` — for example `2026-08-09_22-28-14Z_v0.9_ClaudeOpus5Max.md`. The timestamp is when the review was written, the version is the `version` field of the text reviewed with `-draft` appended where that text was a draft (`v0.11-draft`), and the model is who wrote it, always including its effort level (`ClaudeOpus5Max`). The version segment places a review in the spec's history at a glance; `spec_commit` in the front matter still pins the exact revision, which a version alone cannot do.
 
 Seconds are included because several versions can land in one day, and the time is UTC — the trailing `Z` says so — because local time does not sort. Travelling west sets the clock back, and the autumn daylight-saving change repeats an hour every year without going anywhere, so a local-time name can put a later review before an earlier one. UTC never does. Local wall-clock time is not lost: git records it with its offset on the commit.
 
