@@ -47,10 +47,9 @@ rainbow_smoke_specs = ParamAliasHelper(
         algorithm=dict(
             alias='a',
             values=AliasedValues(
-                ('minimum_neighbor_ordered_colors', 0),
-                ('average_neighbors_ordered_colors', 1),
-                ('minimum_neighbor_all_colors', 2),
-                ('average_neighbors_all_colors', 3),
+                ('grow_by_best_neighbor_from_ordered_colors', 0, 'minimum_neighbor_ordered_colors'),
+                ('grow_by_best_neighborhood_representative_from_ordered_colors', 1, 'average_neighbors_ordered_colors'),
+                ('grow_by_closest_pixel_to_best_from_ordered_colors', 2),
             ),
         ),
         connectivity=dict(
@@ -154,7 +153,7 @@ def rainbow_smoke(
 ):
     progress = ProgressReporter('rainbow_smoke', output=_print_progress)
     with progress.phase('validate_parameters'):
-        assert algorithm == 'minimum_neighbor_ordered_colors'
+        assert algorithm == 'grow_by_best_neighbor_from_ordered_colors'
 
         if isinstance(hue_offset, int):
             hue_offset = hue_offset / 360.0

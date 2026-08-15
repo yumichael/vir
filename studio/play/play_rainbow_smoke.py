@@ -40,7 +40,7 @@ canvas_side = 4096
 canvas_shape = (canvas_side, canvas_side)
 play = rainbow_smoke(
     canvas_shape=canvas_shape,
-    algorithm='minimum_neighbor_ordered_colors',
+    algorithm='grow_by_best_neighbor_from_ordered_colors',
     # color_generator='<0',
     color_permuter='_`T~',
     # hue_offset=2 / 3,
@@ -85,7 +85,7 @@ for color_order0, color_order1, connectivity in product(
     canvas_shape = (canvas_side, canvas_side)
     play = rainbow_smoke(
         canvas_shape=canvas_shape,
-        algorithm='minimum_neighbor_ordered_colors',
+        algorithm='grow_by_best_neighbor_from_ordered_colors',
         color_order=color_order,
         # hue_offset=2 / 3,
         colorspace='rgb',

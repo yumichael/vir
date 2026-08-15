@@ -112,10 +112,10 @@ def rainbow_smoke_internal_factory(
     nearest_color = get_nearest_color_query(color_distance_metric)
 
     match algorithm_name:
-        case 'minimum_neighbor_ordered_colors':
+        case 'grow_by_best_neighbor_from_ordered_colors':
 
             @njit
-            def grow_minimum_neighbor_ordered_colors(*, rng, canvas, paint, starts, colors):
+            def grow_by_best_neighbor_from_ordered_colors(*, rng, canvas, paint, starts, colors):
                 graph = canvas.graph
                 assert len(graph) == len(colors)
                 neighbor_counts = np.zeros(len(graph), dtype=count_type)
@@ -160,7 +160,7 @@ def rainbow_smoke_internal_factory(
 
                 return paint
 
-            return grow_minimum_neighbor_ordered_colors
+            return grow_by_best_neighbor_from_ordered_colors
 
         case _:
             assert False, f'Unknown algorithm name: {algorithm_name}'

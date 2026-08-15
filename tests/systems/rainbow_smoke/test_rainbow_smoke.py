@@ -12,7 +12,7 @@ from tori.systems.rainbow_smoke.rainbow_smoke import get_nearest_color_query
 def _rainbow_smoke_kwargs():
     return dict(
         canvas_shape=(2, 4),
-        algorithm="minimum_neighbor_ordered_colors",
+        algorithm="grow_by_best_neighbor_from_ordered_colors",
         colorspace="rgb",
         connectivity="four",
         frontier_choice_power=np.inf,
