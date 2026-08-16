@@ -83,6 +83,18 @@ rainbow_smoke_specs = ParamAliasHelper(
             values=AliasedValues((0.0, 0)),
             default=inf,
         ),
+        neighborhood_representative_algorithm=dict(
+            alias='nra',
+            values=AliasedValues(
+                ('arithmetic_mean', 'a'),
+                ('coordinate_median', 'md'),
+                ('coordinate_minimum', 'mn'),
+                ('coordinate_maximum', 'mx'),
+                ('midrange', 'mr'),
+                ('random_member', 'x'),
+            ),
+            default='arithmetic_mean',
+        ),
         # The metric measuring color distance when the growth loop looks up the nearest boundary color. A number
         # selects the Lp metric with that exponent; metrics outside the Lp family would be named by string.
         color_distance_metric=dict(
@@ -140,6 +152,7 @@ def rainbow_smoke(
     connectivity,
     color_generator,
     frontier_choice_power,
+    neighborhood_representative_algorithm,
     color_distance_metric,
     color_permuter,
     colorspace,
@@ -153,8 +166,6 @@ def rainbow_smoke(
 ):
     progress = ProgressReporter('rainbow_smoke', output=_print_progress)
     with progress.phase('validate_parameters'):
-        assert algorithm == 'grow_by_best_neighbor_from_ordered_colors'
-
         if isinstance(hue_offset, int):
             hue_offset = hue_offset / 360.0
 
@@ -257,6 +268,7 @@ def rainbow_smoke(
             color_channel_type=float_type,
             algorithm_name=algorithm,
             frontier_choice_power=frontier_choice_power,
+            neighborhood_representative_algorithm=neighborhood_representative_algorithm,
             color_distance_metric=color_distance_metric,
         )
 

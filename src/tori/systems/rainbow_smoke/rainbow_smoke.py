@@ -1,4 +1,4 @@
-from functools import lru_cache
+from functools import cache, lru_cache
 
 import numpy as np
 from numba import njit
@@ -61,7 +61,57 @@ def choose_frontier_node(
     return frontier_nodes[frontier_node_index]
 
 
-@lru_cache(256)
+@cache
+def get_neighborhood_representative_algorithm(algorithm_name):
+    match algorithm_name:
+        case 'arithmetic_mean':
+
+            @njit(inline='always')
+            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+                for i in range(boundary_colors.shape[1]):
+                    representative_color_buffer[i] = boundary_colors[:, i].mean()
+
+        case 'coordinate_median':
+
+            @njit(inline='always')
+            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+                for i in range(boundary_colors.shape[1]):
+                    representative_color_buffer[i] = np.median(boundary_colors[:, i])
+
+        case 'coordinate_minimum':
+
+            @njit(inline='always')
+            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+                for i in range(boundary_colors.shape[1]):
+                    representative_color_buffer[i] = boundary_colors[:, i].min()
+
+        case 'coordinate_maximum':
+
+            @njit(inline='always')
+            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+                for i in range(boundary_colors.shape[1]):
+                    representative_color_buffer[i] = boundary_colors[:, i].max()
+
+        case 'midrange':
+
+            @njit(inline='always')
+            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+                for i in range(boundary_colors.shape[1]):
+                    representative_color_buffer[i] = (boundary_colors[:, i].min() + boundary_colors[:, i].max()) / 2
+
+        case 'random_member':
+
+            @njit(inline='always')
+            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+                representative_color_buffer[:] = boundary_colors[rng.integers(0, boundary_colors.shape[0])]
+
+        case _:
+            assert False, f'Unknown neighborhood representative algorithm: {algorithm_name}'
+
+    return compute_representative_color
+
+
+@cache
 def get_nearest_color_query(color_distance_metric):
     """Bind the boundary lookup to the given color distance metric.
 
@@ -104,7 +154,13 @@ def get_nearest_color_query(color_distance_metric):
 
 @lru_cache(256)
 def rainbow_smoke_internal_factory(
-    *, count_type, color_channel_type, algorithm_name, frontier_choice_power, color_distance_metric
+    *,
+    count_type,
+    color_channel_type,
+    algorithm_name,
+    color_distance_metric,
+    frontier_choice_power=None,
+    neighborhood_representative_algorithm=None,
 ):
     NearestNeighborIndex = get_nearest_neighbor_index_jitclass(
         count_type=count_type, coordinate_type=color_channel_type, label_type=count_type
@@ -113,9 +169,14 @@ def rainbow_smoke_internal_factory(
 
     match algorithm_name:
         case 'grow_by_best_neighbor_from_ordered_colors':
+            # # The commented out asserts below are in the right spirit but it scatters the default value information if we allow them to get passed down as None.
+            # assert frontier_choice_power is not None, 'frontier_choice_power is required for this algorithm'
+            # assert neighborhood_representative_algorithm is None, (
+            #     'neighborhood_representative_algorithm is not used in this algorithm'
+            # )
 
             @njit
-            def grow_by_best_neighbor_from_ordered_colors(*, rng, canvas, paint, starts, colors):
+            def grow(*, rng, canvas, paint, starts, colors):
                 graph = canvas.graph
                 assert len(graph) == len(colors)
                 neighbor_counts = np.zeros(len(graph), dtype=count_type)
@@ -160,7 +221,65 @@ def rainbow_smoke_internal_factory(
 
                 return paint
 
-            return grow_by_best_neighbor_from_ordered_colors
+        case 'grow_by_best_neighborhood_representative_from_ordered_colors':
+            # # The commented out asserts below are in the right spirit but it scatters the default value information if we allow them to get passed down as None.
+            # assert frontier_choice_power is None, 'frontier_choice_power is not used in this algorithm'
+            # assert neighborhood_representative_algorithm is not None, (
+            #     'neighborhood_representative_algorithm is required for this algorithm'
+            # )
+
+            compute_representative_color = get_neighborhood_representative_algorithm(
+                neighborhood_representative_algorithm
+            )
+
+            @njit
+            def grow(*, rng, canvas, paint, starts, colors):
+                graph = canvas.graph
+                assert len(graph) == len(colors)
+                frontier = NearestNeighborIndex(len(graph), colors.shape[1], len(graph))
+                color_index = 0
+                boundary_colors_buffer = np.empty(
+                    (graph.max_neighbors_count, colors.shape[1]), dtype=color_channel_type
+                )
+                representative_color_buffer = np.empty(colors.shape[1], dtype=color_channel_type)
+
+                def place_color(node, is_start):
+                    nonlocal color_index
+                    assert paint[node] == UNFILLED
+                    if is_start:
+                        for neighbor in graph.get_neighbors(node):
+                            if paint[neighbor] != UNFILLED:
+                                frontier.remove(node)
+                                break
+                    else:
+                        frontier.remove(node)
+                    paint[node] = color_index
+                    color_index += 1
+                    boundary_colors_buffer[0, :] = colors[paint[node]]
+                    for neighbor in graph.get_neighbors(node):
+                        if paint[neighbor] == UNFILLED:
+                            boundary_nodes_count = 1
+                            for neighbor_neighbor in graph.get_neighbors(neighbor):
+                                if paint[neighbor_neighbor] != UNFILLED and neighbor_neighbor != node:
+                                    boundary_colors_buffer[boundary_nodes_count, :] = colors[paint[neighbor_neighbor]]
+                                    boundary_nodes_count += 1
+                            if boundary_nodes_count > 1:
+                                frontier.remove(neighbor)
+                            boundary_colors = boundary_colors_buffer[:boundary_nodes_count]
+                            compute_representative_color(rng, boundary_colors, representative_color_buffer)
+                            frontier[neighbor] = representative_color_buffer
+
+                for start in starts:
+                    place_color(start, True)
+
+                while frontier:
+                    color = colors[color_index]
+                    _, node = nearest_color(frontier, color)
+                    place_color(node, False)
+
+                return paint
 
         case _:
             assert False, f'Unknown algorithm name: {algorithm_name}'
+
+    return grow
