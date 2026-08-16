@@ -100,7 +100,15 @@ rainbow_smoke_specs = ParamAliasHelper(
         color_distance_metric=dict(
             alias='cd',
             type=int | float,
-            allow=lambda cdm: cdm >= 1.0,
+            allow=lambda cd: cd >= 1.0,
+            values=AliasedValues((1.0, 1), (2.0, 2), (3.0, 3), (4.0, 4), (5.0, 5), (6.0, 6), (7.0, 7), (8.0, 8)),
+            default=2.0,
+        ),
+        # A number selects the Lp metric with that exponent; metrics outside the Lp family would be named by string.
+        pixel_distance_metric=dict(
+            alias='pd',
+            type=int | float,
+            allow=lambda pd: pd >= 1.0,
             values=AliasedValues((1.0, 1), (2.0, 2), (3.0, 3), (4.0, 4), (5.0, 5), (6.0, 6), (7.0, 7), (8.0, 8)),
             default=2.0,
         ),
@@ -154,6 +162,7 @@ def rainbow_smoke(
     frontier_choice_power,
     neighborhood_representative_algorithm,
     color_distance_metric,
+    pixel_distance_metric,
     color_permuter,
     colorspace,
     hue_offset,
@@ -270,6 +279,7 @@ def rainbow_smoke(
             frontier_choice_power=frontier_choice_power,
             neighborhood_representative_algorithm=neighborhood_representative_algorithm,
             color_distance_metric=color_distance_metric,
+            pixel_distance_metric=pixel_distance_metric,
         )
 
     with progress.phase('grow'):

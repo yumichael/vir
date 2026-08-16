@@ -112,8 +112,8 @@ def get_neighborhood_representative_algorithm(algorithm_name):
 
 
 @cache
-def get_nearest_color_query(color_distance_metric):
-    """Bind the boundary lookup to the given color distance metric.
+def get_nearest_query(distance_metric):
+    """Bind the boundary lookup to the given distance distance metric.
 
     A number selects the Lp metric with that exponent, for any exponent >= 1. Metrics outside the Lp family would be
     named by string, and none are supported yet.
@@ -122,34 +122,34 @@ def get_nearest_color_query(color_distance_metric):
     carries no per-lookup branch. Exponent 2 uses the index's dedicated Euclidean query rather than the general Lp
     one, which is both faster and bit-for-bit what the algorithm did before it took a metric at all.
     """
-    assert isinstance(color_distance_metric, int | float), f'Unsupported color metric: {color_distance_metric!r}'
-    assert color_distance_metric >= 1.0, 'An Lp color metric needs an exponent of at least 1.'
+    assert isinstance(distance_metric, int | float), f'Unsupported distance metric: {distance_metric!r}'
+    assert distance_metric >= 1.0, 'An Lp distance metric needs an exponent of at least 1.'
 
-    if color_distance_metric == 1.0:
-
-        @njit
-        def nearest_color(boundary, color):
-            return boundary.nearest_l1(color)
-
-    elif color_distance_metric == 2.0:
+    if distance_metric == 1.0:
 
         @njit
-        def nearest_color(boundary, color):
-            return boundary.nearest(color)
+        def nearest_query(structure, point):
+            return structure.nearest_l1(point)
 
-    elif color_distance_metric == np.inf:
+    elif distance_metric == 2.0:
 
         @njit
-        def nearest_color(boundary, color):
-            return boundary.nearest_linf(color)
+        def nearest_query(structure, point):
+            return structure.nearest(point)
+
+    elif distance_metric == np.inf:
+
+        @njit
+        def nearest_query(structure, point):
+            return structure.nearest_linf(point)
 
     else:
 
         @njit
-        def nearest_color(boundary, color):
-            return boundary.nearest_lp(color, color_distance_metric)
+        def nearest_query(structure, point):
+            return structure.nearest_lp(point, distance_metric)
 
-    return nearest_color
+    return nearest_query
 
 
 @lru_cache(256)
@@ -161,11 +161,12 @@ def rainbow_smoke_internal_factory(
     color_distance_metric,
     frontier_choice_power=None,
     neighborhood_representative_algorithm=None,
+    pixel_distance_metric=None,
 ):
     NearestNeighborIndex = get_nearest_neighbor_index_jitclass(
         count_type=count_type, coordinate_type=color_channel_type, label_type=count_type
     )
-    nearest_color = get_nearest_color_query(color_distance_metric)
+    nearest_color = get_nearest_query(color_distance_metric)
 
     match algorithm_name:
         case 'grow_by_best_neighbor_from_ordered_colors':
@@ -174,6 +175,7 @@ def rainbow_smoke_internal_factory(
             # assert neighborhood_representative_algorithm is None, (
             #     'neighborhood_representative_algorithm is not used in this algorithm'
             # )
+            # assert pixel_distance_metric is None, 'pixel_distance_metric is not used in this algorithm'
 
             @njit
             def grow(*, rng, canvas, paint, starts, colors):
@@ -227,6 +229,7 @@ def rainbow_smoke_internal_factory(
             # assert neighborhood_representative_algorithm is not None, (
             #     'neighborhood_representative_algorithm is required for this algorithm'
             # )
+            # assert pixel_distance_metric is None, 'pixel_distance_metric is not used in this algorithm'
 
             compute_representative_color = get_neighborhood_representative_algorithm(
                 neighborhood_representative_algorithm
@@ -285,6 +288,9 @@ def rainbow_smoke_internal_factory(
             # assert neighborhood_representative_algorithm is None, (
             #     'neighborhood_representative_algorithm is not used in this algorithm'
             # )
+            # assert pixel_distance_metric is not None, 'pixel_distance_metric is required for this algorithm'
+
+            nearest_pixel = get_nearest_query(pixel_distance_metric)
 
             @njit
             def grow(*, rng, canvas, paint, starts, colors):
@@ -320,7 +326,7 @@ def rainbow_smoke_internal_factory(
                     color = colors[color_index]
                     _, closest_color_node = nearest_color(placed, color)
                     closest_color_coordinates = canvas.get_coordinates(closest_color_node)
-                    _, closest_pixel_node = frontier.nearest(closest_color_coordinates)
+                    _, closest_pixel_node = nearest_pixel(frontier, closest_color_coordinates)
                     place_color(closest_pixel_node, False)
 
                 return paint

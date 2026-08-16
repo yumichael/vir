@@ -23,6 +23,16 @@
 # %%
 from tori.studio import *
 
+
+# %%
+def get_param_key(**params):
+    return f'{get_param_string_new(**params)}'
+
+
+def get_filename(play):
+    return f'{get_param_key(**play['params_aliased'])}{get_human_readable_time_delta(play['time'])}.png'
+
+
 # %%
 output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
 
@@ -44,26 +54,21 @@ play = rainbow_smoke(
     # algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
     algorithm='grow_by_closest_pixel_to_best_from_ordered_colors',
     # color_generator='<0',
-    color_permuter='_t~',
+    color_permuter='~',
     # hue_offset=2 / 3,
     colorspace='rgb',
     color_distance_metric=2,
     connectivity='four',
     # frontier_choice_power=-inf,
-    # neighborhood_representative_algorithm='mx',
+    neighborhood_representative_algorithm='mx',
+    pixel_distance_metric=2,
     # start='b_~trbl',
     # starts=[(0, 0)],
-    starts=[floordivscalar_2d(canvas_shape, 2)],
-    # starts_count=1,
+    # starts=[floordivscalar_2d(canvas_shape, 2)],
+    starts_count=25,
     color_jitter=1e-9,
     seed=0,
 )
-
-
-# %%
-def get_filename(play):
-    return f'{get_param_string_new(**play['params_aliased'])}{get_human_readable_time_delta(play['time'])}.png'
-
 
 # %%
 get_filename(play)
@@ -105,11 +110,11 @@ for color_order0, color_order1, connectivity in product(
 
 # %%
 from_i = 0
-for i, (connectivity, color_distance_metric, color_permuter, start) in enumerate(
+for i, (connectivity, pixel_distance_metric, color_permuter, start) in enumerate(
     product(
         ['four', 'eight', 'knight', 'target'],
         [2, inf, 1],
-        ['~', '_h~', 'ok_h~', '_s~', '_t~', '_`S~', '_`T~'],
+        ['~', '_h~', 'ok_h~'],
         [1, 5, 25, 'b_~trbl'],
     )
 ):
@@ -117,14 +122,17 @@ for i, (connectivity, color_distance_metric, color_permuter, start) in enumerate
         continue
     print(f'working on ----> {i}', flush=True)
     canvas_side = 4096
+    canvas_shape = (canvas_side, canvas_side)
     if start == 1:
         start_params = {'starts': [floordivscalar_2d(canvas_shape, 2)]}
     elif isinstance(start, str):
         start_params = {'start': start}
     else:
         start_params = {'starts_count': start}
-    canvas_shape = (canvas_side, canvas_side)
-    play = rainbow_smoke(
+    pixel_distance_metric_params = {}
+    if pixel_distance_metric != 2:
+        pixel_distance_metric_params['pixel_distance_metric'] = pixel_distance_metric
+    params = dict(
         canvas_shape=canvas_shape,
         # algorithm='grow_by_best_neighbor_from_ordered_colors',
         # algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
@@ -133,10 +141,11 @@ for i, (connectivity, color_distance_metric, color_permuter, start) in enumerate
         color_permuter=color_permuter,
         # hue_offset=2 / 3,
         colorspace='rgb',
-        color_distance_metric=color_distance_metric,
+        color_distance_metric=2,
         connectivity=connectivity,
         # frontier_choice_power=-inf,
         # neighborhood_representative_algorithm='mx',
+        **pixel_distance_metric_params,
         # start='b_~trbl',
         # starts=[(0, 0)],
         # starts=[floordivscalar_2d(canvas_shape, 2)],
@@ -145,4 +154,30 @@ for i, (connectivity, color_distance_metric, color_permuter, start) in enumerate
         color_jitter=1e-9,
         seed=0,
     )
-    iio.imwrite(output_root / folder_name / get_filename(play), play['image'])
+    params_key = get_param_key(**rainbow_smoke_specs.convert_to_alias(**params))
+    has_file_already = any(True for f in (output_root / folder_name).iterdir() if f.is_file() and params_key in f.name)
+    if not has_file_already:
+        print(f'calculating {params_key}', flush=True)
+        play = rainbow_smoke(**params)
+        iio.imwrite(output_root / folder_name / get_filename(play), play['image'])
+    else:
+        print(f'skipping {params_key}', flush=True)
+
+# %%
+# def replace_in_filenames(folder_path, old_str, new_str, dry_run=True):
+#     directory = Path(folder_path)
+
+#     for file in directory.iterdir():
+#         # Only process files, not subdirectories
+#         if file.is_file() and old_str in file.name:
+#             new_name = file.name.replace(old_str, new_str)
+#             new_path = file.parent / new_name
+
+#             if dry_run:
+#                 print(f"[DRY RUN] Would rename: '{file.name}' -> '{new_name}'")
+#             else:
+#                 file.rename(new_path)
+#                 print(f"Renamed: '{file.name}' -> '{new_name}'")
+
+
+# replace_in_filenames(output_root / folder_name, ',cdm=', ',cd=')
