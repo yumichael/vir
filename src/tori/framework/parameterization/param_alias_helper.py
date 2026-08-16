@@ -108,13 +108,13 @@ class ParamAliasHelper:
 
     def get_canonical_name(self, parameter_alias):
         assert parameter_alias in self.alias_to_parameter_names, (
-            'Given parameter_alias does not match any alias for a parameter name'
+            f'Given parameter_alias does not match any alias for a parameter name: {parameter_alias}'
         )
         return self.alias_to_parameter_names[parameter_alias]
 
     def get_alias_name(self, parameter_alias):
         assert parameter_alias in self.alias_to_parameter_names, (
-            'Given parameter_alias does not match any alias for a parameter name'
+            f'Given parameter_alias does not match any alias for a parameter name: {parameter_alias}'
         )
         name = self.alias_to_parameter_names[parameter_alias]
         data = self.specs[name]
@@ -129,7 +129,7 @@ class ParamAliasHelper:
                 return aliases[0]
         if isinstance(value, data['type']) and data['allow'] and data['allow'](value):
             return value
-        assert False, 'Given value not one of the allowed ones'
+        assert False, f'Given value not one of the allowed ones: {parameter_name}: {value}'
 
     def get_alias_value(self, parameter_name, value):
         data = self.specs[parameter_name]
@@ -140,7 +140,7 @@ class ParamAliasHelper:
                 return aliases[1] if len(aliases) >= 2 else aliases[0]
         if isinstance(value, data['type']) and data['allow'] and data['allow'](value):
             return value
-        assert False, 'Given value not one of the allowed ones'
+        assert False, f'Given value not one of the allowed ones: {parameter_name}: {value}'
 
 
 if __name__ == '__main__':
