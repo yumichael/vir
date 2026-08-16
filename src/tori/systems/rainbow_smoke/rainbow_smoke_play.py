@@ -98,7 +98,7 @@ rainbow_smoke_specs = ParamAliasHelper(
         # The metric measuring color distance when the growth loop looks up the nearest boundary color. A number
         # selects the Lp metric with that exponent; metrics outside the Lp family would be named by string.
         color_distance_metric=dict(
-            alias='cdm',
+            alias='cd',
             type=int | float,
             allow=lambda cdm: cdm >= 1.0,
             values=AliasedValues((1.0, 1), (2.0, 2), (3.0, 3), (4.0, 4), (5.0, 5), (6.0, 6), (7.0, 7), (8.0, 8)),
