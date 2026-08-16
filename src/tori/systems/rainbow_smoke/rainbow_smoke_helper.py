@@ -18,7 +18,7 @@ LEGACY_COLOR_ORDER_PREFIXES = ('sf_', 'sf~_', 'ok_', '_')
 
 
 def is_legacy_color_order(color_order: str) -> bool:
-    return color_order.startswith(LEGACY_COLOR_ORDER_PREFIXES)
+    return color_order.startswith(LEGACY_COLOR_ORDER_PREFIXES) or color_order == '~'
 
 
 def _get_legacy_ctl(color_translations: ColorTranslations):
@@ -33,6 +33,8 @@ def get_color_reorder(
     color_order, *, color_translations: ColorTranslations, rng_color_shuffle, rng_gray_hues, hue_offset
 ):
     rgb = color_translations.get(ColorRepresentation.SRGB)
+    if color_order == '~':
+        color_order = '_~'
     if color_order.startswith('sf_') or color_order.startswith('sf~_'):
         has_shuffle_secondary_key = color_order.startswith('sf~_')
         color_order = color_order[color_order.index('_') + 1 :]
