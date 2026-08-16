@@ -56,4 +56,4 @@ from tori.systems.grid_trees import (
     view_toy_grid_trees_result,
     write_grid_tree_images,
 )
-from tori.systems.rainbow_smoke import rainbow_smoke
+from tori.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_specs
