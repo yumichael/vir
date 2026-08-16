@@ -279,6 +279,52 @@ def rainbow_smoke_internal_factory(
 
                 return paint
 
+        case 'grow_by_closest_pixel_to_best_from_ordered_colors':
+            # # The commented out asserts below are in the right spirit but it scatters the default value information if we allow them to get passed down as None.
+            # assert frontier_choice_power is None, 'frontier_choice_power is not used in this algorithm'
+            # assert neighborhood_representative_algorithm is None, (
+            #     'neighborhood_representative_algorithm is not used in this algorithm'
+            # )
+
+            @njit
+            def grow(*, rng, canvas, paint, starts, colors):
+                graph = canvas.graph
+                assert len(graph) == len(colors)
+                has_been_marked_as_frontier = np.zeros(len(graph), dtype=np.bool_)
+                placed = NearestNeighborIndex(len(graph), colors.shape[1], len(graph))
+                frontier = NearestNeighborIndex(len(graph), len(canvas.shape), len(graph))
+                color_index = 0
+
+                def place_color(node, is_start):
+                    nonlocal color_index
+                    assert paint[node] == UNFILLED
+                    if is_start:
+                        for neighbor in graph.get_neighbors(node):
+                            if paint[neighbor] != UNFILLED:
+                                frontier.remove(node)
+                                break
+                    else:
+                        frontier.remove(node)
+                    paint[node] = color_index
+                    color_index += 1
+                    placed[node] = colors[paint[node]]
+                    for neighbor in graph.get_neighbors(node):
+                        if paint[neighbor] == UNFILLED and not has_been_marked_as_frontier[neighbor]:
+                            frontier[neighbor] = canvas.get_coordinates(neighbor)
+                            has_been_marked_as_frontier[neighbor] = True
+
+                for start in starts:
+                    place_color(start, True)
+
+                while frontier:
+                    color = colors[color_index]
+                    _, closest_color_node = nearest_color(placed, color)
+                    closest_color_coordinates = canvas.get_coordinates(closest_color_node)
+                    _, closest_pixel_node = frontier.nearest(closest_color_coordinates)
+                    place_color(closest_pixel_node, False)
+
+                return paint
+
         case _:
             assert False, f'Unknown algorithm name: {algorithm_name}'
 

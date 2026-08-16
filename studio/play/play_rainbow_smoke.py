@@ -36,20 +36,21 @@ folder_name = '2026-08-01 native color (breaking change)'
 # ---
 # original    3m 5.3s | 3m 30.0s | 3m 35.9s || 2m 58.7s | 2m 49.3s | 2m 48.8s
 # quickselect 3m 15.?s | 2m 51.9s | 3m 17.8s || 3m 0.0s | 3m 16.7s | 3m 13.8s | 2m 36.9s | 2m 38.6s | 2m 35.3s | 2m 34.1s
-canvas_side = 4096
+canvas_side = 512
 canvas_shape = (canvas_side, canvas_side)
 play = rainbow_smoke(
     canvas_shape=canvas_shape,
     # algorithm='grow_by_best_neighbor_from_ordered_colors',
-    algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
+    # algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
+    algorithm='grow_by_closest_pixel_to_best_from_ordered_colors',
     # color_generator='<0',
-    color_permuter='~',
+    color_permuter='_t~',
     # hue_offset=2 / 3,
     colorspace='rgb',
     color_distance_metric=2,
-    connectivity='target',
+    connectivity='four',
     # frontier_choice_power=-inf,
-    neighborhood_representative_algorithm='mx',
+    # neighborhood_representative_algorithm='mx',
     # start='b_~trbl',
     # starts=[(0, 0)],
     starts=[floordivscalar_2d(canvas_shape, 2)],
@@ -97,6 +98,50 @@ for color_order0, color_order1, connectivity in product(
         # starts=[(0, 0)],
         starts=[floordivscalar_2d(canvas_shape, 2)],
         # starts_count=1,
+        color_jitter=1e-9,
+        seed=0,
+    )
+    iio.imwrite(output_root / folder_name / get_filename(play), play['image'])
+
+# %%
+from_i = 0
+for i, (connectivity, color_distance_metric, color_permuter, start) in enumerate(
+    product(
+        ['four', 'eight', 'knight', 'target'],
+        [2, inf, 1],
+        ['~', '_h~', 'ok_h~', '_s~', '_t~', '_`S~', '_`T~'],
+        [1, 5, 25, 'b_~trbl'],
+    )
+):
+    if i < from_i:
+        continue
+    print(f'working on ----> {i}', flush=True)
+    canvas_side = 4096
+    if start == 1:
+        start_params = {'starts': [floordivscalar_2d(canvas_shape, 2)]}
+    elif isinstance(start, str):
+        start_params = {'start': start}
+    else:
+        start_params = {'starts_count': start}
+    canvas_shape = (canvas_side, canvas_side)
+    play = rainbow_smoke(
+        canvas_shape=canvas_shape,
+        # algorithm='grow_by_best_neighbor_from_ordered_colors',
+        # algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
+        algorithm='grow_by_closest_pixel_to_best_from_ordered_colors',
+        # color_generator='<0',
+        color_permuter=color_permuter,
+        # hue_offset=2 / 3,
+        colorspace='rgb',
+        color_distance_metric=color_distance_metric,
+        connectivity=connectivity,
+        # frontier_choice_power=-inf,
+        # neighborhood_representative_algorithm='mx',
+        # start='b_~trbl',
+        # starts=[(0, 0)],
+        # starts=[floordivscalar_2d(canvas_shape, 2)],
+        # starts_count=1,
+        **start_params,
         color_jitter=1e-9,
         seed=0,
     )

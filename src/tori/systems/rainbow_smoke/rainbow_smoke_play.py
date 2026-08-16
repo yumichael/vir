@@ -198,7 +198,7 @@ def rainbow_smoke(
                 assert starts is None
                 start_nodes = rng_start.choice(canvas.graph.nodes_count, size=starts_count, replace=False)
             else:
-                assert False
+                assert False, 'bad not-`start` start parameters'
         else:
             assert starts is None and starts_count is None
             start_nodes = get_canvas_placements(start, canvas=canvas, rng=rng_start)
