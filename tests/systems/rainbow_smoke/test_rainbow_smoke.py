@@ -6,7 +6,7 @@ from tori.core.color.color_utilities import format_image_255, get_all_rgb_colors
 from tori.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
 from tori.systems.iris import ColorVectorSpace, Policy, VectorArray
 from tori.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_play
-from tori.systems.rainbow_smoke.rainbow_smoke import get_nearest_color_query
+from tori.systems.rainbow_smoke.rainbow_smoke import get_nearest_query
 
 
 def _rainbow_smoke_kwargs():
@@ -147,7 +147,7 @@ RED, GREEN, BLUE = 0, 1, 2
     [(1.0, RED), (1.5, BLUE), (2.0, BLUE), (3.0, BLUE), (np.inf, GREEN)],
 )
 def test_color_distance_metric_selects_matching_index_query(color_distance_metric, expected_label):
-    nearest_color = get_nearest_color_query(color_distance_metric)
+    nearest_color = get_nearest_query(color_distance_metric)
     index = get_nearest_neighbor_index_jitclass(np.int64, np.float64, np.int64)(8, 3, 8)
     for label, color in enumerate(METRIC_PROBE_COLORS):
         index[label] = color
@@ -171,7 +171,7 @@ def test_color_distance_metric_defaults_to_euclidean():
 
     np.testing.assert_array_equal(default["paint"], explicit_float["paint"])
     np.testing.assert_array_equal(default["paint"], explicit_int["paint"])
-    assert explicit_float["params_aliased"]["cdm"] == 2.0
+    assert explicit_float["params_aliased"]["cd"] == 2.0
 
 
 @pytest.mark.parametrize("color_distance_metric", [1, 1.5, 2, 3, np.inf])
