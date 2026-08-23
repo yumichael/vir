@@ -273,8 +273,8 @@ def rainbow_smoke(
 
     with progress.phase('compile_algorithm'):
         rainbow_smoke_internal = rainbow_smoke_internal_factory(
-            count_type=int_type,
-            color_channel_type=float_type,
+            int_type=int_type,
+            float_type=float_type,
             algorithm_name=algorithm,
             frontier_choice_power=frontier_choice_power,
             neighborhood_representative_algorithm=neighborhood_representative_algorithm,

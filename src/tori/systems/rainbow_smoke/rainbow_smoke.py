@@ -155,8 +155,8 @@ def get_nearest_query(distance_metric):
 @lru_cache(256)
 def rainbow_smoke_internal_factory(
     *,
-    count_type,
-    color_channel_type,
+    int_type,
+    float_type,
     algorithm_name,
     color_distance_metric,
     frontier_choice_power=None,
@@ -164,7 +164,7 @@ def rainbow_smoke_internal_factory(
     pixel_distance_metric=None,
 ):
     NearestNeighborIndex = get_nearest_neighbor_index_jitclass(
-        count_type=count_type, coordinate_type=color_channel_type, label_type=count_type
+        count_type=int_type, coordinate_type=float_type, label_type=int_type
     )
     nearest_color = get_nearest_query(color_distance_metric)
 
@@ -181,10 +181,10 @@ def rainbow_smoke_internal_factory(
             def grow(*, rng, canvas, paint, starts, colors):
                 graph = canvas.graph
                 assert len(graph) == len(colors)
-                neighbor_counts = np.zeros(len(graph), dtype=count_type)
+                neighbor_counts = np.zeros(len(graph), dtype=int_type)
                 boundary = NearestNeighborIndex(len(graph), colors.shape[1], len(graph))
                 color_index = 0
-                frontier_nodes_buffer = np.empty(graph.max_neighbors_count, dtype=count_type)
+                frontier_nodes_buffer = np.empty(graph.max_neighbors_count, dtype=int_type)
                 frontier_neighbor_counts_buffer = np.empty(graph.max_neighbors_count, dtype=np.float64)
 
                 def place_color(node):
@@ -241,10 +241,8 @@ def rainbow_smoke_internal_factory(
                 assert len(graph) == len(colors)
                 frontier = NearestNeighborIndex(len(graph), colors.shape[1], len(graph))
                 color_index = 0
-                boundary_colors_buffer = np.empty(
-                    (graph.max_neighbors_count, colors.shape[1]), dtype=color_channel_type
-                )
-                representative_color_buffer = np.empty(colors.shape[1], dtype=color_channel_type)
+                boundary_colors_buffer = np.empty((graph.max_neighbors_count, colors.shape[1]), dtype=float_type)
+                representative_color_buffer = np.empty(colors.shape[1], dtype=float_type)
 
                 def place_color(node, is_start):
                     nonlocal color_index
