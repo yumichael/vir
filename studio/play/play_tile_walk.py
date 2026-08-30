@@ -7,7 +7,7 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: tori
+#     display_name: tori (3.12.x)
 #     language: python
 #     name: python3
 # ---
@@ -36,7 +36,7 @@ from tori.systems.grid_trees.tile_walk.tile_walk import (
 
 
 # %%
-output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
+output_root = Path('~/Documents/archive/art/tori output/').expanduser()
 
 # %%
 grid_walk = np.asarray(

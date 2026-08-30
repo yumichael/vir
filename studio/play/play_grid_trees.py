@@ -44,7 +44,7 @@ Big breaking changes TODOs:
 from tori.studio import *
 
 # %%
-output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
+output_root = Path('~/Documents/archive/art/tori output/').expanduser()
 
 # %%
 view_toy_grid_trees_result()

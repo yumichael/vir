@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.1
+#       jupytext_version: 1.19.5
 #   kernelspec:
 #     display_name: tori (3.12.x)
 #     language: python
@@ -34,7 +34,7 @@ def get_filename(play):
 
 
 # %%
-output_root = Path('~/gdrive/archive/art/tori output/').expanduser()
+output_root = Path('~/Documents/archive/art/tori output/').expanduser()
 
 # %%
 folder_name = '2026-08-01 native color (breaking change)'
@@ -46,7 +46,7 @@ folder_name = '2026-08-01 native color (breaking change)'
 # ---
 # original    3m 5.3s | 3m 30.0s | 3m 35.9s || 2m 58.7s | 2m 49.3s | 2m 48.8s
 # quickselect 3m 15.?s | 2m 51.9s | 3m 17.8s || 3m 0.0s | 3m 16.7s | 3m 13.8s | 2m 36.9s | 2m 38.6s | 2m 35.3s | 2m 34.1s
-canvas_side = 4096
+canvas_side = 512
 canvas_shape = (canvas_side, canvas_side)
 play = rainbow_smoke(
     canvas_shape=canvas_shape,
@@ -58,7 +58,7 @@ play = rainbow_smoke(
     # hue_offset=2 / 3,
     colorspace='rgb',
     color_distance_metric=2,
-    connectivity='four',
+    connectivity='knight',
     # frontier_choice_power=-inf,
     neighborhood_representative_algorithm='mn',
     # pixel_distance_metric=2,
