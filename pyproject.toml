@@ -92,10 +92,19 @@ formats = "ipynb,py:percent"
 
 # Notebook-paired files use `from tori.studio import *` by design.
 # If you add notebook dirs outside studio/, add them here too.
-#   F401/F403/F405/F821: star imports — names resolved at runtime, not statically.
-#   B018: bare expression at end of cell is how Jupyter displays values — do not remove.
-#   I001: import block spans multiple cells, looks unsorted to ruff but is intentional.
-"studio/**/*" = ["F401", "F403", "F405", "F821", "B018", "I001"]
+"studio/**/*" = [
+    # F401/F403/F405/F821: star imports — names resolved at runtime, not statically.
+    "F401",
+    "F403",
+    "F405",
+    "F821",
+    "B018", # Bare expression at end of cell is how Jupyter displays values — do not remove.
+    "I001", # Import block spans multiple cells, looks unsorted to ruff but is intentional.
+    "F811", # Redefinition of unused names — fine in notebooks.
+    "RUF059", # Unpacked variable is never used: fine, is more clear than _ sometimes.
+    "E402", # Module level import not at top of file — fine, imports are cell-scoped in notebooks.
+    "F841", # Local variable is assigned to but never used — fine, gives hint to the code.
+]
 
 [tool.ruff.lint.flake8-comprehensions]
 allow-dict-calls-with-keyword-arguments = true
