@@ -6,7 +6,7 @@ Created: 2026-08-02
 
 ## Outcome
 
-Tori owns a versioned, non-cryptographic random-number service that works efficiently in ordinary Python and Numba, does not inherit random-stream behavior from NumPy, and supports deterministic indexed generation independent of evaluation order and parallel scheduling. End-to-end art systems continue to accept friendly integer seeds such as `0`; they convert the seed once to an opaque key and derive stable purpose-specific keys from it.
+Vir owns a versioned, non-cryptographic random-number service that works efficiently in ordinary Python and Numba, does not inherit random-stream behavior from NumPy, and supports deterministic indexed generation independent of evaluation order and parallel scheduling. End-to-end art systems continue to accept friendly integer seeds such as `0`; they convert the seed once to an opaque key and derive stable purpose-specific keys from it.
 
 Rainbow Smoke uses the service instead of NumPy's `Generator`. Iris uses the same service for its core random constructs and domain-defined random functions under the contracts in the [Iris RNG specification](../systems/iris/spec/v0/spec.md#rng). Grid Trees and other existing legacy RNG users remain unchanged.
 
@@ -20,7 +20,7 @@ Every decision point in this subsection was explicitly discussed in the chat tha
 
 | Decision point                     | Resolution                                                                                                                                                                                                                                                                                                              |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tori-owned RNG versus NumPy RNG    | Migrated systems use a Tori-owned implementation. This avoids depending on NumPy's cross-version stream policy and provides the indexed semantics required by Iris.                                                                                                                                                     |
+| Vir-owned RNG versus NumPy RNG     | Migrated systems use a Vir-owned implementation. This avoids depending on NumPy's cross-version stream policy and provides the indexed semantics required by Iris.                                                                                                                                                      |
 | Raw generator algorithm            | **Open.** Threefry, Philox, and SplitMix64 were compared. Prototype Threefry2x64-20 and Philox4x32-10, use SplitMix64 as a speed baseline, and select the RNG-v1 backend from conformance and representative Numba benchmarks.                                                                                          |
 | Runtime algorithm abstraction      | Keys and samplers hide the raw algorithm, but the selected backend is static for an RNG version. Keys do not carry a runtime algorithm tag, and hot kernels do not dispatch dynamically.                                                                                                                                |
 | Key model                          | Compiled code receives an immutable, opaque-by-API key rather than a mutable generator object. The intended Numba representation is a two-`uint64` value, likely a `NamedTuple`; enforcing opacity through a custom Numba extension type is not worth the added coupling.                                               |
@@ -42,7 +42,7 @@ Every decision point in this subsection was explicitly discussed in the chat tha
 
 ### Service boundaries
 
-- `tori.core.random` owns keys, `fold_in`, the selected raw backend, scalar and bulk distributions, and structural random operations.
+- `vir.core.random` owns keys, `fold_in`, the selected raw backend, scalar and bulk distributions, and structural random operations.
 - A seed is external key material. A key is an immutable internal value. A logical draw index addresses one result without consuming or mutating the key.
 - Purpose and call-site tags are stable explicit integers. Python's process-randomized `hash()` is never used to derive reproducible keys.
 - Indexed bounded draws encode rejection attempts privately so a retry at one logical index cannot shift later values.

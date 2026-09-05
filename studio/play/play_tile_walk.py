@@ -7,7 +7,7 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: tori (3.12.x)
+#     display_name: vir (3.12.x)
 #     language: python
 #     name: python3
 # ---
@@ -21,12 +21,12 @@
 # %autoreload 3
 
 # %%
-from tori.studio import *
+from vir.studio import *
 
 # %%
-from tori.core.base.math import sawtooth
-from tori.core.color.color_utilities import create_full_colorspace_cycle_color_walks
-from tori.systems.grid_trees.tile_walk.tile_walk import (
+from vir.core.base.math import sawtooth
+from vir.core.color.color_utilities import create_full_colorspace_cycle_color_walks
+from vir.systems.grid_trees.tile_walk.tile_walk import (
     generate_spiral_coordinates,
     make_all_squares_then_rectangles,
     make_mosaic_walk,
@@ -36,7 +36,7 @@ from tori.systems.grid_trees.tile_walk.tile_walk import (
 
 
 # %%
-output_root = Path('~/Documents/archive/art/tori output/').expanduser()
+output_root = Path('~/Documents/archive/art/vir output/').expanduser()
 
 # %%
 grid_walk = np.asarray(

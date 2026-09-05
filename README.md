@@ -1,4 +1,4 @@
-# tori
+# vir
 
 Generative art toolkit — a monorepo for `rainbow_smoke`, `grid_trees`, and related generative art systems.
 
@@ -18,7 +18,7 @@ Before editing active Markdown for the first time, install [Node.js with npm](ht
 sh scripts/setup-markdown.sh
 ```
 
-This installs the exact Prettier version recorded by the repository and records the Node executable and Prettier installation in local Git configuration. Set the optional `TORI_NPM_PREFIX` environment variable to a dedicated absolute directory before running it to keep the installed packages outside the repository; setup creates an ignored `node_modules` symbolic link so the VS Code extension still discovers the pinned version. The hook then works from Git clients such as VS Code even when they do not inherit the repository's shell environment.
+This installs the exact Prettier version recorded by the repository and records the Node executable and Prettier installation in local Git configuration. Set the optional `VIR_NPM_PREFIX` environment variable to a dedicated absolute directory before running it to keep the installed packages outside the repository; setup creates an ignored `node_modules` symbolic link so the VS Code extension still discovers the pinned version. The hook then works from Git clients such as VS Code even when they do not inherit the repository's shell environment.
 
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/` — exactly what Ruff, Prettier, and the pre-commit hook check. Active Markdown and active Python are its Markdown and Python subsets.
 
@@ -94,7 +94,7 @@ uv run jupytext --to py:percent the_notebook.ipynb
 
 ## Tests
 
-Tests live in `tests/`, mirroring the `src/tori/` structure. Run them via the poe tasks:
+Tests live in `tests/`, mirroring the `src/vir/` structure. Run them via the poe tasks:
 
 ```sh
 poe test        # fast — JIT disabled (NUMBA_DISABLE_JIT=1), use this for normal dev
@@ -107,7 +107,7 @@ CI runs `poe test` then `poe test-jit` on every push and pull request.
 ## Structure
 
 ```
-src/tori/        # core library
+src/vir/        # core library
   core/          # math, data structures, algorithms, color, random utilities
   framework/     # parameterization, search helpers
   systems/       # generative art systems (rainbow_smoke, grid_trees, …)

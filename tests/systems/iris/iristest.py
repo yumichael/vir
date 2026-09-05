@@ -5,7 +5,7 @@ from typing import Literal
 
 import numpy as np
 
-from tori.systems.iris import (
+from vir.systems.iris import (
     ArrayTextSyntaxError,
     ColorDomain,
     CompileKind,

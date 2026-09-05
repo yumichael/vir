@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from numba.typed import List
 
-from tori.core.structures.sorted_sequence import (
+from vir.core.structures.sorted_sequence import (
     get_array_treap_1d_items_jitclass as get_array_treap_1d_items_jitclass,
 )
 

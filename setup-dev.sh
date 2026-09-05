@@ -4,8 +4,8 @@
 
 set -e
 
-tori_repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-cd "$tori_repo_root"
+vir_repo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$vir_repo_root"
 
 # Unset VIRTUAL_ENV so uv doesn't warn about a stale activated environment
 # from a different project leaking in via the shell.

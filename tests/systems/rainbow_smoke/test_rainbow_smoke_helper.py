@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from tori.core.color import (
+from vir.core.color import (
     ColorArray,
     ColorProperty,
     ColorRepresentation,
@@ -9,7 +9,7 @@ from tori.core.color import (
     convert_colors,
     get_color_property,
 )
-from tori.systems.rainbow_smoke.rainbow_smoke_helper import (
+from vir.systems.rainbow_smoke.rainbow_smoke_helper import (
     get_color_reorder,
     is_legacy_color_order,
 )

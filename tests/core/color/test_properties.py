@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from tori.core.color import (
+from vir.core.color import (
     ColorArray,
     ColorProperty,
     ColorRepresentation,

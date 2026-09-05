@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from numba import config
 
-from tori.core.color import ColorArray, ColorRepresentation, convert_colors
+from vir.core.color import ColorArray, ColorRepresentation, convert_colors
 
 _PALETTE_COLOR_COUNT = 256
 _PALETTE_MAX_SECONDS = 250e-6

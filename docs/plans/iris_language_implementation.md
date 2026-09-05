@@ -16,7 +16,7 @@ This plan changes no language semantics. The specification stays normative; wher
 
 ## Starting point
 
-The repository already has the structural half of the public surface: the array and division data model (`VectorArray`, `StructuredVectorArray`, `Division`, `AtomShape`, `EntrySpan`), the tagged-array and array-structure notation parsers and printers, the structural `ParenthesisGroupingFrame`, grouping delimiter and square/parenthesis ambiguity validation, and the Color domain's boundary onto `tori.core.color`. The compile entry points validate their arguments, resolve the environment, and return identity or zero-filled placeholder results; `classify_source` raises.
+The repository already has the structural half of the public surface: the array and division data model (`VectorArray`, `StructuredVectorArray`, `Division`, `AtomShape`, `EntrySpan`), the tagged-array and array-structure notation parsers and printers, the structural `ParenthesisGroupingFrame`, grouping delimiter and square/parenthesis ambiguity validation, and the Color domain's boundary onto `vir.core.color`. The compile entry points validate their arguments, resolve the environment, and return identity or zero-filled placeholder results; `classify_source` raises.
 
 Nothing that processes Iris source exists: no lexer, parser, analyzer, evaluator, or randomness. The conformance suite holds 727 hand-written cases across the two environments, of which 718 have no expected results and are collected as skips.
 
@@ -71,8 +71,8 @@ Fixture format version 1 cannot express expected warnings, so cases covering the
 
 ### Boundaries
 
-- `tori.systems.iris` owns the language: lexing, parsing, analysis, evaluation, public arrays, environments and domains, diagnostics, and call-site key derivation.
-- Dependencies flow one way. Iris depends on `tori.core.color` and `tori.core.random`; neither depends on Iris.
+- `vir.systems.iris` owns the language: lexing, parsing, analysis, evaluation, public arrays, environments and domains, diagnostics, and call-site key derivation.
+- Dependencies flow one way. Iris depends on `vir.core.color` and `vir.core.random`; neither depends on Iris.
 - Execution treats every input as read-only, returns fresh non-aliasing storage for values and index arrays alike, and requires input dtypes to match the compilation result's `value_dtype` and `count_dtype` exactly.
 - The `.iristest` harness delegates to the production notation parsers, so the fixtures and the shipped printer cannot disagree about what an array means.
 

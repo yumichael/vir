@@ -1,1 +1,0 @@
-from tori.systems.rainbow_smoke.rainbow_smoke_play import rainbow_smoke, rainbow_smoke_specs

@@ -12,7 +12,7 @@ from iristest import (
     run_iristest_case,
 )
 
-from tori.systems.iris import ColorDomain, CompileKind, DigitsDomain, StructuredVectorArray, VectorArray
+from vir.systems.iris import ColorDomain, CompileKind, DigitsDomain, StructuredVectorArray, VectorArray
 
 FIXTURE = Path(__file__).parent / "fixtures" / "digits" / "smoke.iristest"
 

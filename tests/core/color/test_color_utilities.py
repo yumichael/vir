@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from tori.core.color import ColorArray, ColorRepresentation
-from tori.core.color.color_utilities import get_colorspace_cycle_color_walks, sort_colors_generalized
+from vir.core.color import ColorArray, ColorRepresentation
+from vir.core.color.color_utilities import get_colorspace_cycle_color_walks, sort_colors_generalized
 
 
 def test_sort_colors_generalized_preserves_representation():

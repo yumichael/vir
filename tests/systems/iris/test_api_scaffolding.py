@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from tori.systems.iris import (
+from vir.systems.iris import (
     CompileKind,
     CompileSettings,
     DigitsDomain,

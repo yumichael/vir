@@ -7,7 +7,7 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: tori (3.12.x)
+#     display_name: vir (3.12.x)
 #     language: python
 #     name: python3
 # ---
@@ -41,10 +41,10 @@ Big breaking changes TODOs:
 # %autoreload 3
 
 # %%
-from tori.studio import *
+from vir.studio import *
 
 # %%
-output_root = Path('~/Documents/archive/art/tori output/').expanduser()
+output_root = Path('~/Documents/archive/art/vir output/').expanduser()
 
 # %%
 view_toy_grid_trees_result()

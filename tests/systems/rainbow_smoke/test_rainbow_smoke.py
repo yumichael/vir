@@ -1,12 +1,12 @@
 import numpy as np
 import pytest
 
-from tori.core.color import translations as color_translations_module
-from tori.core.color.color_utilities import format_image_255, get_all_rgb_colors
-from tori.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
-from tori.systems.iris import ColorVectorSpace, Policy, VectorArray
-from tori.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_play
-from tori.systems.rainbow_smoke.rainbow_smoke import get_nearest_query
+from vir.core.color import translations as color_translations_module
+from vir.core.color.color_utilities import format_image_255, get_all_rgb_colors
+from vir.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
+from vir.systems.iris import ColorVectorSpace, Policy, VectorArray
+from vir.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_play
+from vir.systems.rainbow_smoke.rainbow_smoke import get_nearest_query
 
 
 def _rainbow_smoke_kwargs():

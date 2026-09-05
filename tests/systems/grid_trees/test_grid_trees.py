@@ -1,7 +1,7 @@
 import numpy as np
 
-from tori.core.color import ColorArray, ColorRepresentation
-from tori.systems.grid_trees import generate_tree_grid_artifacts
+from vir.core.color import ColorArray, ColorRepresentation
+from vir.systems.grid_trees import generate_tree_grid_artifacts
 
 
 def test_tree_maker():

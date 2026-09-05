@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from tori.core.color import ColorArray, ColorProperty, ColorRepresentation, convert_colors
-from tori.systems.iris import ColorDomain, ColorVectorSpace, DigitsDomain, VectorArray
+from vir.core.color import ColorArray, ColorProperty, ColorRepresentation, convert_colors
+from vir.systems.iris import ColorDomain, ColorVectorSpace, DigitsDomain, VectorArray
 
 
 @pytest.mark.parametrize(

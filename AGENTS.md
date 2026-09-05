@@ -6,7 +6,7 @@ This file is the single source of truth for agent instructions. `CLAUDE.md` only
 
 ## Project Overview
 
-Tori is a Python 3.12 generative art toolkit. The core library lives in `src/tori/`, exploratory notebook-style scripts live in `studio/play/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, and `archives/` holds legacy reference code.
+Vir is a Python 3.12 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in `studio/play/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, and `archives/` holds legacy reference code.
 
 ## Environment
 
@@ -17,7 +17,7 @@ Active files are the files that Git does not ignore and that are not under `arch
 - Prefer `uv run ...` for project commands; it needs no activated environment and works wherever that environment lives.
 - The project environment defaults to `.venv` in the repository and may be activated for interactive sessions; `UV_PROJECT_ENVIRONMENT` set to an absolute path relocates it outside.
 - Node.js and npm are optional unless editing active Markdown; run `sh scripts/setup-markdown.sh` once before the first such edit to install the pinned Prettier dependency.
-- `scripts/setup-markdown.sh` may install Prettier outside the repository when `TORI_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `tori.nodeExecutable` and `tori.nodeModules`.
+- `scripts/setup-markdown.sh` may install Prettier outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
 
 ## Common Commands
 
@@ -55,12 +55,12 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 - `.ipynb` files are gitignored.
 - Commit only Jupytext paired `.py` percent-format files; Jupytext pairs the two formats automatically.
 - After editing or formatting a Jupytext-paired `.py` file under `studio/`, run `uv run jupytext --sync <path.py>` as the final notebook step.
-- Notebook-style files in `studio/` intentionally use patterns such as `from tori.studio import *`, cell-separated imports, and bare display expressions; `pyproject.toml` carries matching per-file lint ignores.
+- Notebook-style files in `studio/` intentionally use patterns such as `from vir.studio import *`, cell-separated imports, and bare display expressions; `pyproject.toml` carries matching per-file lint ignores.
 - Editor-specific setup for VS Code and JupyterLab is documented in `README.md`.
 
 ## Tests
 
-- Tests mirror the `src/tori/` structure under `tests/`. There is no test infrastructure for notebooks.
+- Tests mirror the `src/vir/` structure under `tests/`. There is no test infrastructure for notebooks.
 - Use focused tests for narrow changes and broaden coverage when touching shared structures, algorithms, or public workflow.
 - Fast default test command: `uv run poe test`.
 - JIT verification: `uv run poe test-jit`.

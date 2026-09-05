@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from tori.core.color import ColorArray, ColorCoordinateSystem, ColorRepresentation, ColorVectorSpace
+from vir.core.color import ColorArray, ColorCoordinateSystem, ColorRepresentation, ColorVectorSpace
 
 
 def test_color_array_accepts_arbitrary_leading_shape_without_copying():

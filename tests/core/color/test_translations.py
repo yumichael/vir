@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from tori.core.color import ColorArray, ColorRepresentation, ColorTranslations, convert_colors
-from tori.core.color.color_utilities import format_image_255
+from vir.core.color import ColorArray, ColorRepresentation, ColorTranslations, convert_colors
+from vir.core.color.color_utilities import format_image_255
 
 
 def _make_srgb():

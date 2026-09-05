@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from numba.typed import List
 
-from tori.core.structures.priority_queue import (
+from vir.core.structures.priority_queue import (
     get_array_heap_1d_items_jitclass_indirect as get_array_heap_1d_items_jitclass,
 )
 

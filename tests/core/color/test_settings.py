@@ -1,6 +1,6 @@
 import pytest
 
-from tori.core.color import (
+from vir.core.color import (
     DEFAULT_COLOR_CONVERSION_SETTINGS,
     ColorConversionSettings,
     configure_color_conversion,

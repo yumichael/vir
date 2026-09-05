@@ -3,8 +3,8 @@ import colorsys
 import numpy as np
 import pytest
 
-import tori.core.color.conversions as conversion_module
-from tori.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
+import vir.core.color.conversions as conversion_module
+from vir.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
 
 _DIRECT_CONVERSION_EDGES = (
     (ColorRepresentation.SRGB, ColorRepresentation.SRGB_CMY),

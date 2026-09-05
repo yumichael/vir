@@ -1,5 +1,5 @@
 [project]
-name = "tori"
+name = "vir"
 version = "0.1.0"
 description = "Generative art library and studio"
 readme = "README.md"
@@ -88,9 +88,9 @@ formats = "ipynb,py:percent"
 "__init__.py" = ["F401"]
 
 # Intentional re-export module — all imports are public API.
-"src/tori/studio.py" = ["F401"]
+"src/vir/studio.py" = ["F401"]
 
-# Notebook-paired files use `from tori.studio import *` by design.
+# Notebook-paired files use `from vir.studio import *` by design.
 # If you add notebook dirs outside studio/, add them here too.
 "studio/**/*" = [
     # F401/F403/F405/F821: star imports — names resolved at runtime, not statically.

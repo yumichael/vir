@@ -5,9 +5,9 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.5
+#       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: tori (3.12.x)
+#     display_name: vir (3.12.x)
 #     language: python
 #     name: python3
 # ---
@@ -21,7 +21,7 @@
 # %autoreload 3
 
 # %%
-from tori.studio import *
+from vir.studio import *
 
 
 # %%
@@ -34,7 +34,7 @@ def get_filename(play):
 
 
 # %%
-output_root = Path('~/Documents/archive/art/tori output/').expanduser()
+output_root = Path('~/Documents/archive/art/vir output/').expanduser()
 
 # %%
 folder_name = '2026-08-01 native color (breaking change)'

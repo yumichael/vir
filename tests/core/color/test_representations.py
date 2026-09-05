@@ -1,6 +1,6 @@
 import pytest
 
-from tori.core.color import ColorCoordinateSystem, ColorRepresentation, ColorVectorSpace
+from vir.core.color import ColorCoordinateSystem, ColorRepresentation, ColorVectorSpace
 
 
 @pytest.mark.parametrize(

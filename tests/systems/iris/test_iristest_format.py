@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from iristest import ExpectedVector, IrisTestSyntaxError, load_iristest
 
-from tori.systems.iris import AtomShape
+from vir.systems.iris import AtomShape
 
 
 def test_iristest_v1_parses_recursive_atoms_and_digits_nan(tmp_path):

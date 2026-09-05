@@ -19,8 +19,8 @@ from numba import njit
 from numba.experimental import jitclass
 from numpy.typing import NDArray
 
-from tori.core.base.misc import set_seed
-from tori.core.structures.nearest_neighbor import (
+from vir.core.base.misc import set_seed
+from vir.core.structures.nearest_neighbor import (
     get_kd_tree_with_labeled_points_aabb_pruning_jitclass,
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
     get_nearest_neighbor_index_jitclass,

@@ -1,6 +1,6 @@
 import pytest
 
-from tori.framework.progress import ProgressReporter
+from vir.framework.progress import ProgressReporter
 
 
 def test_progress_reporter_reports_aligned_start_done_and_timings():

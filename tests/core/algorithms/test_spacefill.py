@@ -1,7 +1,7 @@
 import numpy as np
 
-from tori.core.algorithms._vendor.hilbert import decode
-from tori.core.algorithms.spacefill import (
+from vir.core.algorithms._vendor.hilbert import decode
+from vir.core.algorithms.spacefill import (
     get_3d_corner_walk_free,
     get_3d_moore_walk,
     get_3d_moore_walk_free,
