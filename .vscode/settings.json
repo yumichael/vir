@@ -2,6 +2,7 @@
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
 
   "editor.formatOnSave": true,
+  "notebook.formatOnSave.enabled": true,
 
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,
