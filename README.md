@@ -59,23 +59,15 @@ CI runs `scripts/check-markdown` on every push and pull request, so unformatted 
 
 `.ipynb` files are gitignored. The `.py` percent-format file is the source of truth and the only thing committed. Jupytext pairs them — edits to either file sync to the other automatically.
 
-**VS Code:** Install the recommended extensions (prompted on first open, or via the Extensions panel). The Jupytext extension renders `.py` files as live notebooks with full image/output display, and the Ruff extension formats each cell on save.
+**VS Code:** Install the recommended extensions (prompted on first open, or via the Extensions panel). The workspace settings enable Ruff formatting on notebook save, and [Jupytext Sync](https://github.com/caenrigen/vscode-jupytext-sync) automatically synchronizes the pair when either file is saved. The `studio/` Ruff rules accommodate notebook conventions in the synchronized `.py` files.
 
-**JupyterLab:**
+**Daily workflow (VS Code):**
 
-```sh
-uv run jupyter lab
-```
+1. Open the `.ipynb`, or use **Jupytext: Open paired Notebook via Jupytext** from its `.py` file.
+2. Run cells, iterate, and save the notebook. Ruff formats it before Jupytext Sync updates the `.py`.
+3. Resolve any remaining Ruff diagnostics and commit the `.py`.
 
-Open any `.py` file in `studio/` — Jupytext's server extension (installed with dev dependencies) renders it as a notebook and syncs changes back to `.py` on save. Format-on-save is not automatic; run `uv run ruff format <file>.py` before committing.
-
-**Daily workflow:**
-
-1. Open a `.py` notebook file in VS Code or JupyterLab.
-2. Run cells, view outputs, iterate.
-3. Commit the `.py`. The `.ipynb` stays local and git never sees it.
-
-**Creating a new notebook:** create a `.py` file with a percent-format header:
+**Creating a new notebook:** create a `.py` file under `studio/` with percent-format cell markers, then open it using the workflow above:
 
 ```python
 # %% [markdown]
@@ -85,7 +77,26 @@ Open any `.py` file in `studio/` — Jupytext's server extension (installed with
 import numpy as np
 ```
 
-No pairing setup needed — commit the `.py` directly.
+**Starting from an existing `.ipynb`:** save it in VS Code to generate its matching `.py` using the repository's pairing configuration. To create the pair from the command line, run this from the repository root:
+
+```sh
+uv run jupytext --set-formats ipynb,py:percent studio/play/my_notebook.ipynb
+```
+
+**JupyterLab:**
+
+```sh
+uv run jupyter lab
+```
+
+Open a `.py` file in `studio/` with **Open With → Notebook**. Jupytext synchronizes the pair on save. This setup does not configure notebook formatting in JupyterLab; use the command-line steps below before committing.
+
+**Command-line formatting and sync:** when editing outside the VS Code workflow, format the `.py` and sync it back to the notebook:
+
+```sh
+uv run ruff format studio/play/my_notebook.py
+uv run jupytext --sync studio/play/my_notebook.py
+```
 
 **Archiving a notebook:**
 
