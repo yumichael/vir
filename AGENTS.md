@@ -14,10 +14,11 @@ Active files are the files that Git does not ignore and that are not under `arch
 
 - Use `uv` for dependency management.
 - Run `sh setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.
-- Prefer `uv run ...` for project commands; it needs no activated environment and works wherever that environment lives.
+- Prefer `uv run ...` for project commands; it needs no activated environment and discovers it through `UV_PROJECT_ENVIRONMENT` or `.venv`, which may be a symbolic link.
 - The project environment defaults to `.venv` in the repository and may be activated for interactive sessions; `UV_PROJECT_ENVIRONMENT` set to an absolute path relocates it outside.
 - Node.js and npm are optional unless editing active Markdown; run `sh scripts/setup-markdown.sh` once before the first such edit to install the pinned Prettier dependency.
 - `scripts/setup-markdown.sh` may install Prettier outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
+- Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links; ensure `VIR_NPM_PREFIX` is set to the existing prefix whenever rerunning Markdown setup.
 
 ## Common Commands
 

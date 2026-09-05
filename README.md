@@ -6,6 +6,8 @@ Generative art toolkit — a monorepo for `rainbow_smoke`, `grid_trees`, and rel
 
 Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are optional unless you commit active Markdown.
 
+If the repository is in a cloud-synced folder, follow [Installing dependencies outside the repository](docs/external_dependencies.md) before running setup. It covers external Python and npm installations, local symbolic links, optional direnv configuration, editors and coding agents, and migrating an existing installation.
+
 ```sh
 sh setup-dev.sh
 ```
@@ -18,21 +20,21 @@ Before editing active Markdown for the first time, install [Node.js with npm](ht
 sh scripts/setup-markdown.sh
 ```
 
-This installs the exact Prettier version recorded by the repository and records the Node executable and Prettier installation in local Git configuration. Set the optional `VIR_NPM_PREFIX` environment variable to a dedicated absolute directory before running it to keep the installed packages outside the repository; setup creates an ignored `node_modules` symbolic link so the VS Code extension still discovers the pinned version. The hook then works from Git clients such as VS Code even when they do not inherit the repository's shell environment.
+This installs the exact Prettier version recorded by the repository and records the Node executable and Prettier installation in local Git configuration. To install outside the repository, ensure `VIR_NPM_PREFIX` is set to a dedicated absolute directory every time you run this script; [direnv can load it automatically](docs/external_dependencies.md#optional-automatic-environment-loading-with-direnv). Setup creates an ignored `node_modules` symbolic link so the VS Code extension still discovers the pinned version. The hook then works from Git clients such as VS Code even when they do not inherit the repository's shell environment.
 
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/` — exactly what Ruff, Prettier, and the pre-commit hook check. Active Markdown and active Python are its Markdown and Python subsets.
 
 The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, and invokes Prettier only when active Markdown is staged. Both formatters receive staged content directly via `git show`, so unstaged edits are never stashed or modified.
 
-`uv run ...` needs no activated environment and does not care where that environment lives, so it is the reliable way to run project commands. Activating is a convenience for interactive sessions:
+`uv run ...` needs no activated environment. It uses `UV_PROJECT_ENVIRONMENT` when set, otherwise `.venv`, which can be a symbolic link to an external environment. Activating is a convenience for interactive sessions:
 
 ```sh
 source .venv/bin/activate
 ```
 
-`uv` creates the environment as `.venv` inside the repository by default. Set the optional `UV_PROJECT_ENVIRONMENT` environment variable to an absolute path before running `sh setup-dev.sh` to keep it outside — worth doing when the working copy sits on a synced or shared drive, because a virtualenv records absolute paths and architecture-specific binaries and cannot be shared between machines.
+`uv` creates the environment as `.venv` inside the repository by default. The [external dependency setup](docs/external_dependencies.md) uses `UV_PROJECT_ENVIRONMENT` to create it outside the repository and adds a `.venv` symbolic link so later commands can find it without the variable.
 
-When this repo is open as a VS Code workspace and the environment is the default `.venv`, VS Code activates it in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`) and uses `.venv/bin/python` as the interpreter (configured in [`.vscode/settings.json`](.vscode/settings.json)). With the environment outside the repository, choose it once with "Python: Select Interpreter" instead.
+When this repo is open as a VS Code workspace, the default interpreter location is `.venv` (configured in [`.vscode/settings.json`](.vscode/settings.json)), including when it is a symbolic link. VS Code activates the selected environment in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`). If you omit the link or VS Code has already selected another interpreter, choose the external environment with "Python: Select Interpreter".
 
 VS Code is optional. Ruff is the source of truth for Python formatting and linting. Prettier is the source of truth for active Markdown, using [`.prettierrc.mjs`](.prettierrc.mjs) and [`.prettierignore`](.prettierignore). The recommended VS Code extension is the workspace default for Markdown and discovers the exact version pinned in `package-lock.json` after the optional Markdown setup. Its bundled fallback may differ from that version and is not authoritative.
 
