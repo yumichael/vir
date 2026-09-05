@@ -111,7 +111,7 @@ This loads the local environment for that command, including the npm prefix and 
 
 VS Code's workspace configuration points at `.venv`, so the Python link preserves that location. If VS Code has already selected a different interpreter, use "Python: Select Interpreter" and choose the external environment's `bin/python`. The `node_modules` link lets the Prettier extension discover the installed version.
 
-With the Python link in place, coding agents can use `uv run ...` without extra environment settings. If you prefer to omit the link, set `UV_PROJECT_ENVIRONMENT` in every terminal or tool that runs uv, including Git clients, and select the external interpreter explicitly in your editor. Keep this variable scoped to this project rather than exporting one shared environment for all projects.
+With the Python link in place, coding agents can use `uv run ...` without extra environment settings. If you prefer to omit the link, set `UV_PROJECT_ENVIRONMENT` in every terminal or tool that runs uv, including Git clients, select the external interpreter explicitly in your editor, and override VS Code's `jupytextSync.pythonExecutable` with the external environment's `bin/python`. Keep this variable scoped to this project rather than exporting one shared environment for all projects.
 
 For Claude Code, merge this into the repository's `.claude/settings.local.json`, which is already ignored by Git:
 

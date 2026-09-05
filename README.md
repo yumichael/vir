@@ -59,7 +59,7 @@ CI runs `scripts/check-markdown` on every push and pull request, so unformatted 
 
 `.ipynb` files are gitignored. The `.py` percent-format file is the source of truth and the only thing committed. Jupytext pairs them — edits to either file sync to the other automatically.
 
-**VS Code:** Install the recommended extensions (prompted on first open, or via the Extensions panel). The workspace settings enable Ruff formatting on notebook save, and [Jupytext Sync](https://github.com/caenrigen/vscode-jupytext-sync) automatically synchronizes the pair when either file is saved. The `studio/` Ruff rules accommodate notebook conventions in the synchronized `.py` files.
+**VS Code:** Install the recommended extensions (prompted on first open, or via the Extensions panel). The workspace settings select the project's `.venv` for [Jupytext Sync](https://github.com/caenrigen/vscode-jupytext-sync) and enable Ruff formatting on notebook save. Jupytext Sync automatically synchronizes the pair when either file is saved. The `studio/` Ruff rules accommodate notebook conventions in the synchronized `.py` files.
 
 **Daily workflow (VS Code):**
 

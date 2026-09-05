@@ -1,5 +1,6 @@
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "jupytextSync.pythonExecutable": "${workspaceFolder}/.venv/bin/python",
 
   "editor.formatOnSave": true,
   "notebook.formatOnSave.enabled": true,
