@@ -49,9 +49,10 @@ def lint_staged(root: Path, paths: list[str]) -> int:
     if not active:
         return 0
     staged = set(paths)
-    for path in sorted(active):
-        scope = 'staged Markdown formatting and lint' if path in staged else 'indexed Markdown links'
-        print(f'Checking {scope} (rumdl): {path}', flush=True)
+    for path in sorted(active & staged):
+        print(f'Checking staged Markdown formatting and lint (rumdl): {path}', flush=True)
+    if active - staged:
+        print('Checking Markdown links in unchanged files (rumdl)', flush=True)
     payload = bytearray()
     for path, content in documents.items():
         if b'\0' in content:

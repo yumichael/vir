@@ -60,7 +60,10 @@ def test_ignores_unstaged_edits_and_unchanged_diagnostics(indexed_repo, capsys):
     (root / 'README.md').write_text(unstaged)
 
     assert gate.lint_staged(root, ['README.md']) == 0
-    assert '[MD' not in capsys.readouterr().out
+    assert capsys.readouterr().out.splitlines() == [
+        'Checking staged Markdown formatting and lint (rumdl): README.md',
+        'Checking Markdown links in unchanged files (rumdl)',
+    ]
     assert (root / 'README.md').read_text() == unstaged
     assert not (root / '.rumdl_cache').exists()
 
@@ -74,7 +77,7 @@ def test_unchanged_markdown_rejects_a_changed_heading(indexed_repo, capsys, sour
 
     assert gate.lint_staged(root, ['target.md']) == 1
     output = capsys.readouterr().out
-    assert f'Checking indexed Markdown links (rumdl): {source}' in output
+    assert 'Checking Markdown links in unchanged files (rumdl)' in output
     assert f'{source}:3:' in output
     assert '[MD051]' in output
     assert (root / 'target.md').read_text() == '# Original\n'
@@ -326,7 +329,7 @@ def test_hook_checks_unchanged_links_after_target_deletion_or_rename(hook_repo, 
     result = run_hook(root, env, documents, staged_paths=staged_paths)
 
     assert result.returncode == 1, result.stdout + result.stderr
-    assert 'Checking indexed Markdown links (rumdl): README.md' in result.stdout
+    assert 'Checking Markdown links in unchanged files (rumdl)' in result.stdout
     assert 'README.md:3:' in result.stdout
     assert '[MD057]' in result.stdout
     assert (root / 'README.md').read_text() == '# Title\n'
