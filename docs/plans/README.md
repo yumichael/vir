@@ -7,13 +7,14 @@ Implementation plans coordinate multi-step repository changes. They record inten
 | Plan                                                                                            | Status    | Outcome                                                                                                                |
 | ----------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
 | [Custom random-number generation](custom_random_number_generation.md)                           | Planned   | Introduce a versioned, Numba-compatible keyed RNG service, migrate Rainbow Smoke, and provide Iris's RNG foundation.   |
+| [Formatting and linting coverage](formatting_and_linting_coverage.md)                           | On hold   | Extend correctness checks to shell scripts and configuration files, with compatible VS Code support.                   |
 | [Iris language implementation](iris_language_implementation.md)                                 | Planned   | Compile and execute Iris source in the Digits and Color environments, with the conformance suite authored and passing. |
 | [Native color representations and conversions](native_color_representations_and_conversions.md) | Completed | Replace third-party runtime color conversion with tagged color arrays and native Numba kernels.                        |
 
 ## Convention
 
 - Keep plans directly in `docs/plans/` with stable, descriptive, `snake_case` filenames. Add subject subdirectories only if the flat directory becomes difficult to scan.
-- Give every plan one lifecycle status: `Planned`, `In progress`, `Completed`, or `Superseded`.
+- Give every plan one lifecycle status: `Planned`, `On hold`, `In progress`, `Completed`, or `Superseded`. `On hold` preserves deferred work and research without scheduling implementation; resume it when the repository owner reprioritizes it.
 - Record who wrote a plan when it was not written by the repository owner, naming a model together with its effort level as the [specification reviews](../systems/iris/spec/README.md#reviews) do.
 - Use the common sections `Outcome`, `Decisions`, `Milestones`, and `Completion criteria`. Add other sections only when they materially help execution.
 - Keep milestones large enough to represent meaningful integration points. Detailed task tracking belongs in the working task or pull request rather than the plan.
