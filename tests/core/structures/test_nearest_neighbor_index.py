@@ -535,13 +535,14 @@ NN_ATOL = 0.0
 W_CORRECTNESS = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
 W_BENCHMARK = np.array([0.25, 0.25, 0.25, 0.0, 0.25, 0.0], dtype=np.float64)
 
-# Every test below covers both pruning strategies and the optional tight-bound maintenance mode.
+# Every test below covers both pruning strategies and their optional subtree-maintenance modes.
 NN_INDEX_FACTORIES = (
     get_kd_tree_with_labeled_points_aabb_pruning_jitclass,
     partial(get_kd_tree_with_labeled_points_aabb_pruning_jitclass, maintain_tight_bounds=True),
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
+    partial(get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass, prune_empty_subtrees=True),
 )
-NN_INDEX_IDS = ('aabb', 'aabb_tight', 'hyperplane')
+NN_INDEX_IDS = ('aabb', 'aabb_tight', 'hyperplane', 'hyperplane_live')
 parametrize_index = pytest.mark.parametrize('index_factory', NN_INDEX_FACTORIES, ids=NN_INDEX_IDS)
 
 

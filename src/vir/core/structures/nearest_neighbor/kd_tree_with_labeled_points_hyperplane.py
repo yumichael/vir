@@ -61,7 +61,9 @@ def _build_tree_recursive_njit(points, tree_data, indices, depth, dim, count_typ
 
 
 @cache
-def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coordinate_type, label_type):
+def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
+    count_type, coordinate_type, label_type, *, prune_empty_subtrees=False
+):
     """
     Factory to create a specialized JIT-compiled KD-Tree class.
 
@@ -69,6 +71,10 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
         count_type: Dtype for internal indexing (e.g., np.int32).
         coordinate_type: Dtype for point coordinates (e.g., np.float32 or np.float64).
         label_type: Dtype for external labels (e.g., np.int32).
+        prune_empty_subtrees: Track whether each subtree contains live points, so queries can skip empty branches.
+
+    Empty-subtree pruning adds one parent index and one boolean per storage slot. It retains the original
+    split-plane distance tests. The default allocates no subtree-tracking storage per slot.
     """
 
     # Rebuild constant: Trigger rebuild if next_free_idx / num_active > REBUILD_RATIO
@@ -98,6 +104,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
         ('tree_labels', label_type_numba[:]),
         # (max_size, 4) - Combined tree data: [left, right, axis, valid]
         ('tree_data', count_type_numba[:, :]),
+        # Optional live-subtree tracking; empty arrays when disabled.
+        ('tree_parents', count_type_numba[:]),
+        ('subtree_has_live_points', nb.boolean[:]),
         # --- Tree State ---
         ('root', count_type_numba),
         ('next_free_idx', count_type_numba),
@@ -137,6 +146,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
             self.tree_data = np.zeros((max_size, 4), dtype=count_type)
             self.tree_data[:, IDX_LEFT] = -1
             self.tree_data[:, IDX_RIGHT] = -1
+            tracking_capacity = max_size if prune_empty_subtrees else 0
+            self.tree_parents = np.full(tracking_capacity, -1, dtype=count_type)
+            self.subtree_has_live_points = np.zeros(tracking_capacity, dtype=np.bool_)
 
             # Initialize Direct Array Map
             self.label_to_index_map = np.full(max_label_size, -1, dtype=count_type)
@@ -196,6 +208,31 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 self.points, self.tree_data, indices, 0, self.dim, count_type, coordinate_type
             )
 
+            if prune_empty_subtrees:
+                # Rebuilding compacts to live points, so every rebuilt subtree is nonempty.
+                self.subtree_has_live_points[: self.next_free_idx] = True
+                self.tree_parents[self.root] = -1
+                for idx in range(self.next_free_idx):
+                    for side in (IDX_LEFT, IDX_RIGHT):
+                        child = self.tree_data[idx, side]
+                        if child != -1:
+                            self.tree_parents[child] = idx
+
+        def _refresh_live_subtrees(self, idx):
+            """Propagate changed liveness through the first unchanged ancestor."""
+            while idx != -1:
+                has_live_points = self.tree_data[idx, IDX_VALID] == 1
+                if not has_live_points:
+                    for side in (IDX_LEFT, IDX_RIGHT):
+                        child = self.tree_data[idx, side]
+                        if child != -1 and self.subtree_has_live_points[child]:
+                            has_live_points = True
+                            break
+                if has_live_points == self.subtree_has_live_points[idx]:
+                    break
+                self.subtree_has_live_points[idx] = has_live_points
+                idx = self.tree_parents[idx]
+
         def __setitem__(self, label: label_type, point: Sequence[coordinate_type]):
             if label < 0 or label >= self.max_label_size:
                 raise IndexError("Label out of bounds for direct mapping.")
@@ -204,6 +241,8 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
             if existing_idx != -1:
                 self.tree_data[existing_idx, IDX_VALID] = 0
                 self.num_active -= 1
+                if prune_empty_subtrees:
+                    self._refresh_live_subtrees(existing_idx)
 
             rebuild_needed = self.next_free_idx >= self.capacity or self.next_free_idx > self.num_active * REBUILD_RATIO
             if rebuild_needed:
@@ -221,6 +260,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
             self.tree_data[idx, IDX_VALID] = 1
             self.tree_data[idx, IDX_LEFT] = -1
             self.tree_data[idx, IDX_RIGHT] = -1
+            if prune_empty_subtrees:
+                self.tree_parents[idx] = -1
+                self.subtree_has_live_points[idx] = True
 
             self._map_put(label, idx)
             self.num_active += 1
@@ -238,6 +280,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     if next_node == -1:
                         self.tree_data[curr, IDX_LEFT] = idx
                         self.tree_data[idx, IDX_AXIS] = (axis + 1) % self.dim
+                        if prune_empty_subtrees:
+                            self.tree_parents[idx] = curr
+                            self._refresh_live_subtrees(curr)
                         break
                     curr = next_node
                 else:
@@ -245,6 +290,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     if next_node == -1:
                         self.tree_data[curr, IDX_RIGHT] = idx
                         self.tree_data[idx, IDX_AXIS] = (axis + 1) % self.dim
+                        if prune_empty_subtrees:
+                            self.tree_parents[idx] = curr
+                            self._refresh_live_subtrees(curr)
                         break
                     curr = next_node
 
@@ -255,6 +303,8 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
             self.tree_data[idx, IDX_VALID] = 0
             self._map_delete(label)
             self.num_active -= 1
+            if prune_empty_subtrees:
+                self._refresh_live_subtrees(idx)
 
         def nearest(self, reference_point: Sequence[coordinate_type]) -> tuple[label_type, NDArray[coordinate_type]]:
             '''Return the nearest point's label and coordinates as measured from the reference point.
@@ -297,10 +347,14 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
                 far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
 
-                if far_child != -1 and diff * diff <= min_dist_sq:
+                if (
+                    far_child != -1
+                    and (not prune_empty_subtrees or self.subtree_has_live_points[far_child])
+                    and diff * diff <= min_dist_sq
+                ):
                     stack[stack_top] = far_child
                     stack_top += 1
-                if near_child != -1:
+                if near_child != -1 and (not prune_empty_subtrees or self.subtree_has_live_points[near_child]):
                     stack[stack_top] = near_child
                     stack_top += 1
 
@@ -352,10 +406,14 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
 
                 # Use <= so that a subtree exactly at the current best radius is still searched: it may hold a tied
                 # point with a smaller label.
-                if far_child != -1 and axis_gap_measure(diff, metric_code, p) <= min_measure:
+                if (
+                    far_child != -1
+                    and (not prune_empty_subtrees or self.subtree_has_live_points[far_child])
+                    and axis_gap_measure(diff, metric_code, p) <= min_measure
+                ):
                     stack[stack_top] = far_child
                     stack_top += 1
-                if near_child != -1:
+                if near_child != -1 and (not prune_empty_subtrees or self.subtree_has_live_points[near_child]):
                     stack[stack_top] = near_child
                     stack_top += 1
 
@@ -433,10 +491,14 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
                 far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
 
-                if far_child != -1 and abs(diff) <= min_dist + self.atol:
+                if (
+                    far_child != -1
+                    and (not prune_empty_subtrees or self.subtree_has_live_points[far_child])
+                    and abs(diff) <= min_dist + self.atol
+                ):
                     stack[stack_top] = far_child
                     stack_top += 1
-                if near_child != -1:
+                if near_child != -1 and (not prune_empty_subtrees or self.subtree_has_live_points[near_child]):
                     stack[stack_top] = near_child
                     stack_top += 1
 
@@ -486,12 +548,14 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
                 far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
 
-                if far_child != -1 and (
-                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol)
+                if (
+                    far_child != -1
+                    and (not prune_empty_subtrees or self.subtree_has_live_points[far_child])
+                    and (diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol))
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
-                if near_child != -1:
+                if near_child != -1 and (not prune_empty_subtrees or self.subtree_has_live_points[near_child]):
                     stack[stack_top] = near_child
                     stack_top += 1
 
@@ -543,13 +607,17 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
                 far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
 
-                if near_child != -1:
+                if near_child != -1 and (not prune_empty_subtrees or self.subtree_has_live_points[near_child]):
                     stack[stack_top] = near_child
                     stack_top += 1
 
                 # Strict pruning in phase 1
-                if far_child != -1 and (
-                    diff * diff < min_dist_sq and not np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol)
+                if (
+                    far_child != -1
+                    and (not prune_empty_subtrees or self.subtree_has_live_points[far_child])
+                    and (
+                        diff * diff < min_dist_sq and not np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol)
+                    )
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
@@ -589,13 +657,15 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                 near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
                 far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
 
-                if near_child != -1:
+                if near_child != -1 and (not prune_empty_subtrees or self.subtree_has_live_points[near_child]):
                     stack[stack_top] = near_child
                     stack_top += 1
 
                 # Tie-safe pruning in phase 2
-                if far_child != -1 and (
-                    diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol)
+                if (
+                    far_child != -1
+                    and (not prune_empty_subtrees or self.subtree_has_live_points[far_child])
+                    and (diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=0.0, atol=self.atol))
                 ):
                     stack[stack_top] = far_child
                     stack_top += 1
