@@ -37,7 +37,7 @@ The syntax tree is domain-independent, and every domain-dependent decision belon
 
 A runtime value is a value kind, a dense values array, a vector-space tag for vector values, a `Division`, and an input lineage. The public `Division` is the only structure representation; the evaluator gains the operations it needs there rather than growing a parallel internal model that can drift from the one callers see.
 
-Evaluation is ordinary NumPy over dense arrays first. Numba kernels come later and stay behind the public API, following the rule the [native color work](native_color_representations_and_conversions.md) established: public objects are ordinary Python and kernels are an internal detail. Semantics must not depend on JIT, because the default test pass sets `NUMBA_DISABLE_JIT=1`.
+Evaluation is ordinary NumPy over dense arrays first. Numba kernels come later and stay behind the public API, following the rule the [native color work](2026-08-01_native_color_representations_and_conversions.md) established: public objects are ordinary Python and kernels are an internal detail. Semantics must not depend on JIT, because the default test pass sets `NUMBA_DISABLE_JIT=1`.
 
 Static analysis proves at least what the conformance suite requires to be a compile error, and defers everything else to emitted runtime checks. The specification permits implementations to differ in what they prove, so later strengthening may move a diagnostic earlier but must not change which programs are accepted.
 
@@ -57,7 +57,7 @@ The specification leaves the observable diagnostic surface implementation-define
 
 ### Randomness
 
-Iris derives one key per expanded random call site from the execution `rng_key` and the ordered call-site ID path, over the keyed service described in the [custom RNG plan](custom_random_number_generation.md). Every Iris construct reaches randomness through a single internal source interface, so the provisional backend used before RNG-v1 is frozen can be replaced without touching construct implementations.
+Iris derives one key per expanded random call site from the execution `rng_key` and the ordered call-site ID path, over the keyed service described in the [custom RNG plan](2026-08-02_custom_random_number_generation.md). Every Iris construct reaches randomness through a single internal source interface, so the provisional backend used before RNG-v1 is frozen can be replaced without touching construct implementations.
 
 The conformance suite does not wait on that freeze. Its random cases are built to be backend-independent — forced outcomes, small sets of acceptable alternatives, and comparisons that turn on stream identity rather than on drawn values — so they are authored and passed with the constructs that implement them. What waits is any golden result that pins a particular stream, and the suite deliberately contains none.
 
