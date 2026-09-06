@@ -240,3 +240,47 @@ def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypa
     expected = (get_all_rgb_colors(1) * 128).astype(np.uint8)[::-1]
     np.testing.assert_array_equal(_colors_in_paint_order(result), expected)
     assert result["params_aliased"]["o"] == "<[1':]"
+
+
+@pytest.mark.parametrize(
+    ('parameters', 'invalid_parameter'),
+    [
+        (dict(a=0, nra='a'), 'neighborhood_representative_algorithm'),
+        (dict(a=0, pd=2), 'pixel_distance_metric'),
+        (dict(a=1, fcp=np.inf), 'frontier_choice_power'),
+        (dict(a=1, pd=2), 'pixel_distance_metric'),
+        (dict(a=2, fcp=0), 'frontier_choice_power'),
+        (dict(a=2, nra='a'), 'neighborhood_representative_algorithm'),
+    ],
+)
+def test_incompatible_algorithm_options_fail_before_rainbow_smoke_starts(monkeypatch, parameters, invalid_parameter):
+    def reject_start(*args, **kwargs):
+        pytest.fail('Parameter validation must finish before rainbow_smoke starts')
+
+    monkeypatch.setattr(rainbow_smoke_play, 'ProgressReporter', reject_start)
+
+    with pytest.raises(ValueError, match=f"'{invalid_parameter}' may only be supplied for algorithm"):
+        rainbow_smoke(x=0, z=(2, 4), q=0, s='b_t', **parameters)
+
+
+@pytest.mark.parametrize(
+    'parameters',
+    [
+        dict(a=0),
+        dict(a=1),
+        dict(a=2),
+        dict(algorithm='grow_by_best_neighbor_from_ordered_colors', fcp=0),
+        dict(algorithm='average_neighbors_ordered_colors', nra='mn'),
+        dict(algorithm='grow_by_closest_pixel_to_best_from_ordered_colors', pd=1),
+    ],
+)
+def test_each_algorithm_paints_with_default_or_matching_explicit_options(parameters):
+    arguments = dict(x=0, z=(2, 4), q=0, s='b_t') | parameters
+
+    result = rainbow_smoke(**arguments)
+
+    np.testing.assert_array_equal(np.sort(result['paint']), np.arange(8))
+    assert result['image'].shape == (2, 4, 3)
+    assert result['image'].dtype == np.dtype(np.uint8)
+    assert len(np.unique(result['image'].reshape((-1, 3)), axis=0)) == 8
+    assert result['params'] == arguments

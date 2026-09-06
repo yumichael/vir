@@ -25,10 +25,12 @@ class _NoDefault:
 
 
 class ParamAliasHelper:
-    def __init__(self, specs):
+    def __init__(self, specs, *, validators=()):
+        '''Configure parameter aliases, defaults, and validators; see the examples in this file.
+
+        Validators run in order as validator(values, supplied). Values contains canonical names and values with defaults filled; supplied is a frozenset of canonical names explicitly passed by the caller. Validators must leave their inputs unchanged and raise ValueError when a condition fails.
         '''
-        Look at example usage in this file.
-        '''
+        self.validators = tuple(validators)
         self.alias_to_parameter_names = {}
         self.specs = {}
         for name, data in specs.items():
@@ -85,22 +87,32 @@ class ParamAliasHelper:
 
         @wraps(function)
         def wrapper(**parameters):
-            canonical = self.convert_to_canonical(**parameters)
-            for name, data in self.specs.items():
-                if name not in canonical:
-                    assert data['default'] is not _NoDefault, f"'{name}' parameter is required"
-                    canonical[name] = data['default']
+            canonical = self.resolve(**parameters)
             return function(parameters, **canonical)
 
         return wrapper
 
+    def resolve(self, **parameters):
+        '''Canonicalize parameters, fill defaults, check required parameters, and run validators.'''
+        canonical = self.convert_to_canonical(**parameters)
+        supplied = frozenset(canonical)
+        for name, data in self.specs.items():
+            if name not in canonical:
+                assert data['default'] is not _NoDefault, f"'{name}' parameter is required"
+                canonical[name] = data['default']
+        for validator in self.validators:
+            validator(canonical, supplied)
+        return canonical
+
     def convert_to_canonical(self, **parameters):
+        '''Convert supplied names and values without filling defaults or running validators.'''
         return {
             self.get_canonical_name(name): self.get_canonical_value(self.get_canonical_name(name), value)
             for name, value in parameters.items()
         }
 
     def convert_to_alias(self, **parameters):
+        '''Convert supplied names and values to preferred aliases without filling defaults or running validators.'''
         return {
             self.get_alias_name(name): self.get_alias_value(self.get_canonical_name(name), value)
             for name, value in parameters.items()
@@ -167,7 +179,12 @@ if __name__ == '__main__':
             default='canonical_long_value',  # The default value is used exactly as is if parameter is not provided
         ),
     )
-    parameter_helper = ParamAliasHelper(specs)
+
+    def validate_parameters(values, supplied):
+        if values['another_param'] == -1 and 'final_param_canonical_name' in supplied:
+            raise ValueError("'final_param_canonical_name' must not be supplied when 'another_param' is -1")
+
+    parameter_helper = ParamAliasHelper(specs, validators=[validate_parameters])
 
     @parameter_helper
     def function(parameters, /, *, my_param, another_param, final_param_canonical_name):

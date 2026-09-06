@@ -38,6 +38,18 @@ def is_int_2tuple(z):
     return isinstance(z, tuple) and len(z) == 2 and isinstance(z[0], int) and isinstance(z[1], int)
 
 
+def _validate_algorithm_parameters(values, supplied):
+    algorithm = values['algorithm']
+    algorithm_by_parameter = dict(
+        frontier_choice_power='grow_by_best_neighbor_from_ordered_colors',
+        neighborhood_representative_algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
+        pixel_distance_metric='grow_by_closest_pixel_to_best_from_ordered_colors',
+    )
+    for name, allowed_algorithm in algorithm_by_parameter.items():
+        if name in supplied and algorithm != allowed_algorithm:
+            raise ValueError(f"'{name}' may only be supplied for algorithm '{allowed_algorithm}' (got '{algorithm}')")
+
+
 rainbow_smoke_specs = ParamAliasHelper(
     dict(
         seed=dict(alias='x', type=int, allow=lambda seed: seed >= 0),
@@ -143,7 +155,8 @@ rainbow_smoke_specs = ParamAliasHelper(
         ),
         int_type=dict(alias='int', values=(np.int64, np.int32), default=np.int64),
         float_type=dict(alias='float', values=(np.float64, np.float32), default=np.float64),
-    )
+    ),
+    validators=[_validate_algorithm_parameters],
 )
 
 

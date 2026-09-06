@@ -170,12 +170,6 @@ def rainbow_smoke_internal_factory(
 
     match algorithm_name:
         case 'grow_by_best_neighbor_from_ordered_colors':
-            # # The commented out asserts below are in the right spirit but it scatters the default value information if we allow them to get passed down as None.
-            # assert frontier_choice_power is not None, 'frontier_choice_power is required for this algorithm'
-            # assert neighborhood_representative_algorithm is None, (
-            #     'neighborhood_representative_algorithm is not used in this algorithm'
-            # )
-            # assert pixel_distance_metric is None, 'pixel_distance_metric is not used in this algorithm'
 
             @njit
             def grow(*, rng, canvas, paint, starts, colors):
@@ -224,13 +218,6 @@ def rainbow_smoke_internal_factory(
                 return paint
 
         case 'grow_by_best_neighborhood_representative_from_ordered_colors':
-            # # The commented out asserts below are in the right spirit but it scatters the default value information if we allow them to get passed down as None.
-            # assert frontier_choice_power is None, 'frontier_choice_power is not used in this algorithm'
-            # assert neighborhood_representative_algorithm is not None, (
-            #     'neighborhood_representative_algorithm is required for this algorithm'
-            # )
-            # assert pixel_distance_metric is None, 'pixel_distance_metric is not used in this algorithm'
-
             compute_representative_color = get_neighborhood_representative_algorithm(
                 neighborhood_representative_algorithm
             )
@@ -281,13 +268,6 @@ def rainbow_smoke_internal_factory(
                 return paint
 
         case 'grow_by_closest_pixel_to_best_from_ordered_colors':
-            # # The commented out asserts below are in the right spirit but it scatters the default value information if we allow them to get passed down as None.
-            # assert frontier_choice_power is None, 'frontier_choice_power is not used in this algorithm'
-            # assert neighborhood_representative_algorithm is None, (
-            #     'neighborhood_representative_algorithm is not used in this algorithm'
-            # )
-            # assert pixel_distance_metric is not None, 'pixel_distance_metric is required for this algorithm'
-
             nearest_pixel = get_nearest_query(pixel_distance_metric)
 
             @njit

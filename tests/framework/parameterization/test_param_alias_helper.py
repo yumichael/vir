@@ -67,11 +67,12 @@ def example_function(example_helper):
         ),
     ],
 )
-def test_documented_function_calls(example_function, parameters, expected):
+def test_documented_function_calls(example_helper, example_function, parameters, expected):
     original, canonical = example_function(**parameters)
 
     assert original == parameters
     assert canonical == expected
+    assert example_helper.resolve(**parameters) == expected
 
 
 @pytest.mark.parametrize(
@@ -246,3 +247,116 @@ def test_aliased_values_builds_groups_from_plain_tuples():
 def test_aliased_values_rejects_explicit_aliased_value_groups():
     with pytest.raises(AssertionError, match='already implicitly denotes an AliasedValue'):
         AliasedValues(AliasedValue('canonical', 'alias'))
+
+
+@pytest.fixture
+def conditional_helper():
+    def validate_offset(values, supplied):
+        if values['mode'] == 'automatic' and 'offset' in supplied:
+            raise ValueError("'offset' must not be supplied in automatic mode")
+
+    return ParamAliasHelper(
+        dict(
+            mode=dict(
+                alias='m',
+                values=AliasedValues(('automatic', 'a'), ('manual', 'm')),
+                default='automatic',
+            ),
+            offset=dict(alias='o', type=int | None, default=None),
+        ),
+        validators=[validate_offset],
+    )
+
+
+def test_validators_receive_canonical_values_with_defaults_and_explicit_names(example_specs):
+    calls = []
+
+    def first(values, supplied):
+        calls.append(('first', values.copy(), supplied))
+
+    def second(values, supplied):
+        calls.append(('second', values.copy(), supplied))
+
+    helper = ParamAliasHelper(example_specs, validators=[first, second])
+    expected = dict(my_param='one_option', another_param=-1, final_param_canonical_name='canonical_long_value')
+
+    assert helper.resolve(another_param='invalid', fp='zero') == expected
+    assert calls == [
+        ('first', expected, frozenset({'another_param', 'final_param_canonical_name'})),
+        ('second', expected, frozenset({'another_param', 'final_param_canonical_name'})),
+    ]
+    assert all(isinstance(supplied, frozenset) for _, _, supplied in calls)
+
+
+def test_conditional_validation_uses_defaults_and_tracks_presence_per_call(conditional_helper):
+    assert conditional_helper.resolve(m='m', o=5) == dict(mode='manual', offset=5)
+    assert conditional_helper.resolve() == dict(mode='automatic', offset=None)
+    assert conditional_helper.resolve(mode='manual', offset=None) == dict(mode='manual', offset=None)
+
+
+@pytest.mark.parametrize('parameters', [dict(offset=0), dict(o=None), dict(m='a', o=5)])
+def test_conditions_reject_explicit_values_including_defaults(conditional_helper, parameters):
+    with pytest.raises(ValueError, match="'offset' must not be supplied in automatic mode"):
+        conditional_helper.resolve(**parameters)
+
+
+def test_decorator_validates_and_preserves_original_parameters(conditional_helper):
+    @conditional_helper
+    def function(parameters, /, *, mode, offset):
+        return parameters, mode, offset
+
+    assert function(m='m', o=5) == (dict(m='m', o=5), 'manual', 5)
+    with pytest.raises(ValueError, match="'offset' must not be supplied in automatic mode"):
+        function(o=None)
+
+
+def test_validator_errors_stop_later_validators_and_the_decorated_function():
+    error = ValueError('invalid parameter combination')
+    calls = []
+
+    def first(values, supplied):
+        calls.append('first')
+
+    def reject(values, supplied):
+        calls.append('reject')
+        raise error
+
+    def last(values, supplied):
+        pytest.fail('Validators after a failed condition must not run')
+
+    helper = ParamAliasHelper({}, validators=[first, reject, last])
+
+    @helper
+    def function(parameters, /):
+        pytest.fail('The decorated function must not run after validation fails')
+
+    with pytest.raises(ValueError, match='invalid parameter combination') as caught:
+        function()
+
+    assert caught.value is error
+    assert calls == ['first', 'reject']
+
+
+@pytest.mark.parametrize(
+    ('parameters', 'message'),
+    [
+        ({}, "'another_param' parameter is required"),
+        (dict(another_param='unknown'), 'Given value not one of the allowed ones'),
+        (dict(unknown=0), 'does not match any alias for a parameter name: unknown'),
+    ],
+)
+def test_resolution_checks_individual_parameters_before_running_validators(example_specs, parameters, message):
+    def validator(values, supplied):
+        pytest.fail('Validators require valid, complete parameters')
+
+    helper = ParamAliasHelper(example_specs, validators=[validator])
+
+    with pytest.raises(AssertionError, match=message):
+        helper.resolve(**parameters)
+
+
+def test_converters_allow_partial_parameters_and_skip_cross_parameter_conditions(conditional_helper):
+    assert conditional_helper.convert_to_canonical(o=0) == dict(offset=0)
+    assert conditional_helper.convert_to_alias(offset=None) == dict(o=None)
+    assert conditional_helper.convert_to_canonical(m='a', o=5) == dict(mode='automatic', offset=5)
+    assert conditional_helper.convert_to_alias(mode='automatic', offset=5) == dict(m='a', o=5)
