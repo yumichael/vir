@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import numpy as np
 import pytest
 
@@ -68,13 +70,15 @@ def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(monkeypat
         'grow',
         'render_image',
     ]
-    assert output[0] == (
-        '[rainbow_smoke]  phase=-                    event=start  elapsed_s=        - total_s=    0.000'
+    assert all(message.startswith('[rainbow_smoke]  time=') for message in output)
+    assert all(
+        datetime.fromisoformat(message.split()[1].removeprefix('time=')).tzinfo is not None for message in output
     )
-    assert output[-1].startswith(
-        '[rainbow_smoke]  phase=-                    event=done   elapsed_s=        - total_s='
+    assert output[0].split(' phase=', 1)[1] == '-                    event=start  elapsed_s=        - total_s=    0.000'
+    assert (
+        output[-1].split(' phase=', 1)[1].startswith('-                    event=done   elapsed_s=        - total_s=')
     )
-    assert [message.split()[1].removeprefix('phase=') for message in output[1:-1:2]] == phases
+    assert [message.split()[2].removeprefix('phase=') for message in output[1:-1:2]] == phases
     assert all('event=start' in message for message in output[1:-1:2])
     assert all('event=done' in message for message in output[2:-1:2])
     assert list(result['timings']) == phases

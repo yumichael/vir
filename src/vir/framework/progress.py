@@ -1,6 +1,7 @@
 import sys
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
+from datetime import datetime
 from time import perf_counter
 
 _REPORTER_WIDTH = 16
@@ -29,7 +30,9 @@ class ProgressReporter:
     Reporter and phase names are snake-case identifiers. Every reporter and phase
     emits a start record and a terminal ``done`` or ``failed`` record. Completed
     phases include both phase-local ``elapsed_s`` and reporter-wide ``total_s``
-    durations. Constructor width options are minimums and never truncate values.
+    durations measured by a monotonic clock. Every record includes the local
+    absolute ``time`` with its UTC offset. Constructor width options are minimums
+    and never truncate values.
     """
 
     def __init__(
@@ -38,6 +41,7 @@ class ProgressReporter:
         *,
         output: Callable[[str], None] = _print_progress,
         clock=perf_counter,
+        wall_clock=datetime.now,
         reporter_width=_REPORTER_WIDTH,
         phase_width=_PHASE_WIDTH,
         event_width=_EVENT_WIDTH,
@@ -58,6 +62,7 @@ class ProgressReporter:
         self.name = name
         self.output = output
         self.clock = clock
+        self.wall_clock = wall_clock
         self.reporter_width = reporter_width
         self.phase_width = phase_width
         self.event_width = event_width
@@ -111,6 +116,7 @@ class ProgressReporter:
     def _report(self, *, event, total, phase=None, elapsed=None, error=None):
         fields = [
             f'[{self.name}]'.ljust(self.reporter_width),
+            f'time={self.wall_clock().astimezone().isoformat(timespec="seconds")}',
             f'phase={phase or "-":<{self.phase_width}}',
             f'event={event:<{self.event_width}}',
             f'elapsed_s={_format_seconds(elapsed, self.elapsed_width)}',
