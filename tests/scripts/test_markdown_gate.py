@@ -1,8 +1,9 @@
-"""Exercise the real rumdl gate against a read-only, simulated Git index."""
+"""Check indexed Markdown and hook contracts without repeated full-tool pipelines."""
 
 import importlib.util
 import json
 import os
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -68,19 +69,39 @@ def test_ignores_unstaged_edits_and_unchanged_diagnostics(indexed_repo, capsys):
     assert not (root / '.rumdl_cache').exists()
 
 
-@pytest.mark.parametrize('source', ['README.md', 'docs/guide.markdown', 'docs/guide.mdx'])
-def test_unchanged_markdown_rejects_a_changed_heading(indexed_repo, capsys, source):
+@pytest.mark.parametrize(
+    ('source', 'target', 'indexed_content', 'rule'),
+    [
+        ('README.md', 'target.md', b'# Renamed\n', 'MD051'),
+        ('docs/guide.markdown', 'target.md', None, 'MD057'),
+        ('docs/guide.mdx', 'target.md', b'# Renamed\n', 'MD051'),
+        ('README.md', 'archives/old.md', b'# Renamed\n', 'MD051'),
+        ('README.md', 'assets/image.png', None, 'MD057'),
+        ('README.md', 'assets/', None, 'MD057'),
+    ],
+)
+def test_unchanged_markdown_rejects_changed_or_deleted_targets(
+    indexed_repo, capsys, source, target, indexed_content, rule
+):
     root, documents = indexed_repo
-    target = 'target.md' if source == 'README.md' else '../target.md'
-    documents.update({source: f'# Guide\n\n[Target]({target}#original)\n'.encode(), 'target.md': b'# Renamed\n'})
-    (root / 'target.md').write_text('# Original\n')
+    link = target if source == 'README.md' else f'../{target}'
+    if indexed_content is not None:
+        documents[target] = indexed_content
+        link += '#original'
+    documents[source] = f'# Guide\n\n[Target]({link})\n'.encode()
+    worktree_target = root / target
+    worktree_target.parent.mkdir(parents=True, exist_ok=True)
+    if target.endswith('/'):
+        worktree_target.mkdir()
+    else:
+        worktree_target.write_text('# Original\n')
 
-    assert gate.lint_staged(root, ['target.md']) == 1
+    assert gate.lint_staged(root, [target] if indexed_content is not None else []) == 1
     output = capsys.readouterr().out
     assert 'Checking Markdown links in unchanged files (rumdl)' in output
     assert f'{source}:3:' in output
-    assert '[MD051]' in output
-    assert (root / 'target.md').read_text() == '# Original\n'
+    assert f'[{rule}]' in output
+    assert worktree_target.exists()
 
 
 @pytest.mark.parametrize('source', ['archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md'])
@@ -100,36 +121,40 @@ def test_inactive_markdown_only_supplies_link_targets(indexed_repo, capsys, sour
 
 
 @pytest.mark.parametrize('worktree_target', [None, '# Unstaged heading\n'])
-@pytest.mark.parametrize('suffix', gate.MARKDOWN_SUFFIXES)
-def test_link_anchors_use_indexed_targets(indexed_repo, worktree_target, suffix):
+def test_link_anchors_use_indexed_targets(indexed_repo, worktree_target):
     root, documents = indexed_repo
-    target = f'docs/target{suffix}'
-    documents.update(
-        {
-            'README.md': f'# Title\n\n[Documentation]({target}#staged-heading)\n'.encode(),
-            target: b'# Staged heading\n',
-        }
-    )
+    targets = [f'docs/target{suffix}' for suffix in gate.MARKDOWN_SUFFIXES]
+    documents['README.md'] = (
+        '# Title\n\n' + '\n'.join(f'[Documentation]({t}#staged-heading)\n' for t in targets)
+    ).encode()
+    documents.update(dict.fromkeys(targets, b'# Staged heading\n'))
+    documents['docs/target.mdx'] += b'\n<Component value={1 > 0 ? "yes" : "no"} />\n'
     if worktree_target is not None:
         (root / 'docs').mkdir()
-        (root / target).write_text(worktree_target)
+        for target in targets:
+            (root / target).write_text(worktree_target)
 
-    assert gate.lint_staged(root, ['README.md']) == 0
+    assert gate.lint_staged(root, list(documents)) == 0
 
 
 @pytest.mark.parametrize('indexed_target', [None, b'# Different heading\n'])
-@pytest.mark.parametrize('suffix', gate.MARKDOWN_SUFFIXES)
-def test_worktree_target_cannot_hide_a_broken_indexed_link(indexed_repo, capsys, indexed_target, suffix):
+def test_worktree_target_cannot_hide_a_broken_indexed_link(indexed_repo, capsys, indexed_target):
     root, documents = indexed_repo
-    target = f'target{suffix}'
-    documents['README.md'] = f'# Title\n\n[Documentation]({target}#expected-heading)\n'.encode()
+    targets = [f'target{suffix}' for suffix in gate.MARKDOWN_SUFFIXES]
+    documents['README.md'] = (
+        '# Title\n\n' + '\n'.join(f'[Documentation]({t}#expected-heading)\n' for t in targets)
+    ).encode()
     if indexed_target is not None:
-        documents[target] = indexed_target
-    (root / target).write_text('# Expected heading\n')
+        documents.update(dict.fromkeys(targets, indexed_target))
+    for target in targets:
+        (root / target).write_text('# Expected heading\n')
 
     assert gate.lint_staged(root, ['README.md']) == 1
     expected_rule = 'MD057' if indexed_target is None else 'MD051'
-    assert f'[{expected_rule}]' in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert output.count(f'[{expected_rule}]') == len(targets)
+    for target in targets:
+        assert target in output
 
 
 def test_link_targets_include_binary_files_directories_and_excluded_markdown(indexed_repo):
@@ -165,14 +190,15 @@ def test_config_errors_fail_even_without_staged_diagnostics(indexed_repo):
     assert gate.lint_staged(root, ['README.md']) == 1
 
 
-@pytest.mark.parametrize('suffix', gate.MARKDOWN_SUFFIXES)
-def test_markdown_gate_checks_formatting(indexed_repo, capsys, suffix):
+def test_markdown_gate_checks_formatting(indexed_repo, capsys):
     root, documents = indexed_repo
-    path = f'README{suffix}'
-    documents[path] = b'# Title\n\n* First item  \n* Second item\n\n~~~\nExample\n~~~\n'
+    for suffix in gate.MARKDOWN_SUFFIXES:
+        documents[f'README{suffix}'] = b'# Title\n\n* First item  \n* Second item\n\n~~~\nExample\n~~~\n'
 
-    assert gate.lint_staged(root, [path]) == 1
-    assert '[MD004]' in capsys.readouterr().out
+    assert gate.lint_staged(root, list(documents)) == 1
+    output = capsys.readouterr().out
+    for path in documents:
+        assert f'{path}:3:1: [MD004]' in output
 
 
 def test_directory_scan_matches_the_active_file_boundary(tmp_path):
@@ -202,195 +228,169 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path):
     assert {diagnostic['file'] for diagnostic in json.loads(result.stdout)} == active
 
 
-@pytest.fixture
-def hook_repo(tmp_path):
-    # Git is simulated so these tests never stage files or change any Git state.
-    scripts = tmp_path / 'scripts'
-    scripts.mkdir()
-    for filename in ('lint_staged_markdown.py', 'run-prettier'):
-        shutil.copy2(ROOT / 'scripts' / filename, scripts / filename)
-    for filename in ('.rumdl.toml', '.prettierrc.mjs', '.prettierignore', '.gitignore', 'pyproject.toml'):
-        shutil.copyfile(ROOT / filename, tmp_path / filename)
-    commands = {
-        'git': '''
-import json, sys
-from pathlib import Path, PurePosixPath
-index = json.load(open('index.json'))
-args = sys.argv[1:]
-if args == ['--no-pager', 'diff', '--cached', '--check']:
-    sys.exit(0)
-if args == ['rev-parse', '--show-toplevel']:
-    print(Path.cwd())
-elif args[:3] == ['diff', '--cached', '--name-only']:
-    sys.stdout.write(''.join(path + '\\0' for path in json.load(open('staged_paths.json'))))
-elif args[0] == 'ls-files':
-    paths = index
-    if '--ignored' in args:
-        paths = [path for path in paths if path.startswith('scratch/')]
-    sys.stdout.write(''.join(path + '\\0' for path in paths))
-elif args[0] == 'check-ignore' or (args[0] == '-c' and args[2] == 'check-ignore'):
-    parts = PurePosixPath(args[-1]).parts
-    sys.exit(0 if parts[0] in ('archives', 'scratch') or '_vendor' in parts else 1)
-elif args[0] == 'show':
-    sys.stdout.write(index[args[1][1:]])
-else:
-    sys.exit('Unexpected Git operation: ' + repr(args))
-''',
-        'uv': '''
-import os, sys
-assert sys.argv[1] == 'run', sys.argv
-if sys.argv[2] == 'python':
-    os.execv(sys.executable, [sys.executable, *sys.argv[3:]])
-else:
-    assert sys.argv[2] == 'ruff', sys.argv
-    os.execvp('ruff', ['ruff', *sys.argv[3:]])
-''',
-    }
-    for name, body in commands.items():
-        executable = scripts / name
-        executable.write_text(f'#!/usr/bin/env python3\n{body}')
-        executable.chmod(0o755)
-    env = {
-        **os.environ,
-        'PATH': f'{scripts}{os.pathsep}{os.environ["PATH"]}',
-        'VIR_NODE': str(tmp_path / 'missing-node'),
-        'VIR_NODE_MODULES': str(tmp_path / 'missing-node-modules'),
-    }
-    return tmp_path, env
-
-
-def run_hook(root, env, documents, *, staged_paths=None):
-    (root / 'index.json').write_text(json.dumps(documents))
-    (root / 'staged_paths.json').write_text(json.dumps(list(documents) if staged_paths is None else staged_paths))
-    result = subprocess.run(
-        ['bash', str(ROOT / 'scripts/hooks/pre-commit')], cwd=root, env=env, capture_output=True, text=True
-    )
-    assert 'Unexpected Git operation' not in result.stderr
-    assert (root / 'index.json').read_text() == json.dumps(documents)
-    return result
-
-
 @pytest.mark.parametrize(
-    ('path', 'content', 'expected', 'runs_markdown'),
+    ('failure', 'markdown_staged'),
     [
-        ('README.md', '# Title\n', 0, True),
-        ('README.md', '# Title\n\n* Wrong bullet\n', 1, True),
-        *[
-            (f'example{suffix}', '# Title\n\n* Wrong bullet\n', 1, True)
-            for suffix in gate.MARKDOWN_SUFFIXES
-            if suffix != '.md'
-        ],
-        ('example.mdx', '# Title\n\n<Component value={1 > 0 ? "yes" : "no"} />\n', 0, True),
-        ('docs/renamed file.md', '# Title\n\n[Broken](missing.md)\n', 1, True),
-        ('archives/old.md', '# Title\n\n[Broken](missing.md)\n', 0, False),
-        ('src/_vendor/README.md', '# Title\n\n[Broken](missing.md)\n', 0, False),
-        ('archives/old.markdown', '# Title\n\n[Broken](missing.md)\n', 0, False),
-        ('src/_vendor/old.mdx', '# Title\n\n[Broken](missing.md)\n', 0, False),
-        ('scratch/config.json', '{invalid json', 0, False),
-        ('pyproject.toml', '[project]\n', 0, False),
-        ('example.py', 'value = 1\n', 0, False),
-        ('example.py', 'value=1\n', 1, False),
-        ('example.pyi', 'def example(value: int) -> int: ...\n', 0, False),
-        ('example.pyi', 'def example(value: Missing) -> int: ...\n', 1, False),
-        ('example.pyi', 'def example( -> int: ...\n', 1, False),
-        ('src/_vendor/old.pyi', 'def example( -> int: ...\n', 0, False),
+        ('none', True),
+        ('whitespace', True),
+        ('markdown', True),
+        ('markdown', False),
+        ('ruff_format', True),
+        ('ruff_check', True),
+        ('prettier_check', True),
+        ('prettier_missing', True),
     ],
 )
-def test_hook_without_node(hook_repo, path, content, expected, runs_markdown):
-    root, env = hook_repo
-    result = run_hook(root, env, {path: content})
-
-    assert result.returncode == expected, result.stdout + result.stderr
-    assert ('Checking staged Markdown formatting and lint (rumdl)' in result.stdout) is runs_markdown
-    assert 'Prettier is unavailable' not in result.stderr
-    assert 'All checks passed!' not in result.stdout
-    if path in ('example.py', 'example.pyi') and expected == 0:
-        assert f'Python lint checks passed (Ruff): {path}' in result.stdout
-    if 'Missing' in content:
-        assert 'F821' in result.stdout
-
-
-@pytest.mark.parametrize('target', ['target.md', 'assets/image.png', 'src/example.py', 'assets/'])
-@pytest.mark.parametrize('renamed', [False, True])
-def test_hook_checks_unchanged_links_after_target_deletion_or_rename(hook_repo, target, renamed):
-    root, env = hook_repo
-    documents = {'README.md': f'# Title\n\n[Target]({target})\n'}
-    staged_paths = []
-    if renamed:
-        replacement = f'renamed/{target}'
-        if replacement.endswith('/'):
-            replacement += 'image.png'
-        documents[replacement] = '# Target\n' if target.endswith('.md') else ''
-        staged_paths.append(replacement)
-    # Unstaged repairs and old targets left on disk must not hide the broken link.
-    (root / 'README.md').write_text('# Title\n')
-    old_target = root / target
-    if target.endswith('/'):
-        old_target.mkdir(parents=True)
-    else:
-        old_target.parent.mkdir(parents=True, exist_ok=True)
-        old_target.write_text('# Target\n')
-
-    result = run_hook(root, env, documents, staged_paths=staged_paths)
-
-    assert result.returncode == 1, result.stdout + result.stderr
-    assert 'Checking Markdown links in unchanged files (rumdl)' in result.stdout
-    assert 'README.md:3:' in result.stdout
-    assert '[MD057]' in result.stdout
-    assert (root / 'README.md').read_text() == '# Title\n'
-    assert old_target.exists()
-
-
-def test_hook_accepts_a_renamed_target_when_incoming_links_are_updated(hook_repo):
-    root, env = hook_repo
-    documents = {'README.md': '# Title\n\n[Target](renamed.md#target)\n', 'renamed.md': '# Target\n'}
-    (root / 'README.md').write_text('# Title\n\n[Target](old.md#target)\n')
-
-    result = run_hook(root, env, documents)
-
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert (root / 'README.md').read_text() == '# Title\n\n[Target](old.md#target)\n'
-
-
-def test_hook_checks_incoming_links_when_only_an_inactive_target_changes(hook_repo):
-    root, env = hook_repo
+def test_hook_routes_indexed_content_and_propagates_failures(tmp_path, failure, markdown_staged):
+    # The hook's contract is dispatch, stdin forwarding, and failure propagation.
+    # Test those with shell functions; the helper and formatter get real-tool
+    # checks separately, without an interpreter launch for every fake Git call.
     documents = {
-        'README.md': '# Title\n\n[Legacy](archives/old.md#original)\n',
-        'archives/old.md': '# Renamed\n',
+        **{f'guide{suffix}': '# Indexed title\n' for suffix in gate.MARKDOWN_SUFFIXES},
+        'docs/spaces and 雨\nnewline.md': '# Indexed title\n',
+        'example.py': 'value = 1\n',
+        'example.pyi': 'def example(value: int) -> int: ...\n',
+        'settings.json': '{"indexed": true}\n',
+        'archives/old.md': 'Excluded\n',
+        'src/_vendor/old.pyi': 'Excluded\n',
+        'scratch/ignored.json': 'Ignored\n',
+        'pyproject.toml': '[project]\n',
     }
+    staged_paths = list(documents) if markdown_staged else ['example.py']
+    for name in documents:
+        file = tmp_path / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text('Unstaged edits must remain untouched.\n')
+    trace = tmp_path / 'trace'
+    trace.mkdir()
+    show_cases = '\n'.join(
+        f'{shlex.quote(":" + name)}) printf %s {shlex.quote(content)} ;;' for name, content in documents.items()
+    )
+    shell = r"""
+git() {
+  case "$*" in
+    '--no-pager diff --cached --check') [ "$VIR_TEST_FAILURE" != whitespace ] ;;
+    'diff --cached --name-only -z --diff-filter=ACMR') printf '%s\0' STAGED_PATHS ;;
+    'check-ignore --no-index -q -- scratch/ignored.json') return 0 ;;
+    'check-ignore '*|'-c '*) return 1 ;;
+    'show :'*)
+      case "$2" in
+        SHOW_CASES
+        *) return 99 ;;
+      esac ;;
+    *) printf 'Unexpected Git operation: %s\n' "$*" >&2; return 99 ;;
+  esac
+}
+uv() {
+  printf '%s\0' "$@" >> "$VIR_TEST_TRACE/uv_args"
+  if [ "$1" != run ]; then return 99; fi
+  if [ "$2" = python ]; then
+    [ "$VIR_TEST_FAILURE" != markdown ]
+  elif [ "$2" = ruff ]; then
+    IFS= read -r -d '' content || true
+    printf '%s\0' "$content" >> "$VIR_TEST_TRACE/ruff_stdin"
+    if [ "$VIR_TEST_FAILURE" = "ruff_$3" ]; then
+      printf 'Simulated Ruff diagnostic\n' >&2
+      return 1
+    fi
+  else
+    return 99
+  fi
+}
+scripts/run-prettier() {
+  case "$1" in
+    --supports-path) [ "$2" = settings.json ] ;;
+    --version) [ "$VIR_TEST_FAILURE" != prettier_missing ] ;;
+    --check-stdin)
+      printf '%s\0' "$@" >> "$VIR_TEST_TRACE/prettier_args"
+      IFS= read -r -d '' content || true
+      printf '%s\0' "$content" >> "$VIR_TEST_TRACE/prettier_stdin"
+      [ "$VIR_TEST_FAILURE" != prettier_check ] ;;
+    *) return 99 ;;
+  esac
+}
+source "$VIR_TEST_HOOK"
+""".replace('STAGED_PATHS', shlex.join(staged_paths)).replace('SHOW_CASES', show_cases)
+    result = subprocess.run(
+        ['bash', '-c', shell],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            'VIR_TEST_HOOK': str(ROOT / 'scripts/hooks/pre-commit'),
+            'VIR_TEST_TRACE': str(trace),
+            'VIR_TEST_FAILURE': failure,
+        },
+        capture_output=True,
+        text=True,
+    )
 
-    result = run_hook(root, env, documents, staged_paths=['archives/old.md'])
-
-    assert result.returncode == 1, result.stdout + result.stderr
-    assert '[MD051]' in result.stdout
-    assert 'Checking staged Markdown' not in result.stdout
-
-
-@pytest.mark.parametrize('staged_clean', [True, False])
-def test_python_stub_gate_uses_indexed_content(hook_repo, staged_clean):
-    root, env = hook_repo
-    clean = 'def example(value: int) -> int: ...\n'
-    dirty = 'def example( value:int )->int:...\n'
-    staged, worktree = (clean, dirty) if staged_clean else (dirty, clean)
-    file = root / 'example.pyi'
-    file.write_text(worktree)
-
-    result = run_hook(root, env, {'example.pyi': staged})
-
-    assert result.returncode == (0 if staged_clean else 1), result.stdout + result.stderr
-    assert 'Python lint checks passed (Ruff): example.pyi' in result.stdout
-    assert file.read_text() == worktree
-
-
-def test_prettier_files_require_the_formatter(hook_repo):
-    root, env = hook_repo
-    result = run_hook(root, env, {'settings.json': '{}\n'})
-
-    assert result.returncode == 1
-    assert 'Prettier is unavailable' in result.stderr
+    assert result.returncode == (0 if failure == 'none' else 1), result.stdout + result.stderr
+    assert 'Unexpected Git operation' not in result.stderr
+    assert 'All checks passed!' not in result.stdout
+    expected_args = ['run', 'python', 'scripts/lint_staged_markdown.py']
+    if markdown_staged:
+        expected_args += [*documents][: len(gate.MARKDOWN_SUFFIXES) + 1]
+    python_paths = ['example.py', 'example.pyi'] if markdown_staged else ['example.py']
+    for name in python_paths:
+        expected_args += ['run', 'ruff', 'format', '--check', '--stdin-filename', name, '-']
+        expected_args += ['run', 'ruff', 'check', '--quiet', '--stdin-filename', name, '-']
+        assert (f'Python lint checks passed (Ruff): {name}' in result.stdout) is (failure != 'ruff_check')
+    assert (trace / 'uv_args').read_bytes().split(b'\0')[:-1] == [arg.encode() for arg in expected_args]
+    assert (trace / 'ruff_stdin').read_bytes() == b''.join(
+        (documents[name].encode() + b'\0') * 2 for name in python_paths
+    )
+    if failure.startswith('ruff_'):
+        assert 'Simulated Ruff diagnostic' in result.stderr
+    if markdown_staged and failure != 'prettier_missing':
+        assert (trace / 'prettier_args').read_bytes() == b'--check-stdin\0settings.json\0'
+        assert (trace / 'prettier_stdin').read_bytes() == documents['settings.json'].encode() + b'\0'
+        assert 'Checking staged formatting (Prettier): settings.json' in result.stdout
+    else:
+        assert not (trace / 'prettier_args').exists()
+    if failure == 'prettier_missing':
+        assert 'Prettier is unavailable' in result.stderr
+    for name in documents:
+        assert (tmp_path / name).read_text() == 'Unstaged edits must remain untouched.\n'
 
 
-@pytest.fixture
+def test_prettier_file_selection():
+    supported = [
+        'config.json',
+        '.vscode/settings.json',
+        'config.jsonc',
+        'config.json5',
+        'project.code-workspace',
+        'python.code-snippets',
+        '.github/workflows/ci.yml',
+        'config.yaml',
+        'tool.mjs',
+        'tool.ts',
+        'style.css',
+        'page.html',
+        '.prettierrc',
+    ]
+    unsupported = ['pyproject.toml', 'example.py', 'example.pyi', *[f'guide{s}' for s in gate.MARKDOWN_SUFFIXES]]
+    # Source each query in a subshell so the script's early exit does not end
+    # the loop. No new interpreter or formatter is launched for each filename.
+    result = subprocess.run(
+        [
+            'bash',
+            '-c',
+            'for path; do if (source "$VIR_TEST_RUNNER" --supports-path "$path"); '
+            'then printf "%s\\0" "$path"; fi; done',
+            'file-selection',
+            *supported,
+            *unsupported,
+        ],
+        env={**os.environ, 'VIR_TEST_RUNNER': str(ROOT / 'scripts/run-prettier')},
+        capture_output=True,
+        check=True,
+    )
+
+    assert result.stdout.split(b'\0')[:-1] == [path.encode() for path in supported]
+
+
+@pytest.fixture(scope='module')
 def prettier_env():
     modules = ROOT / 'node_modules'
     saved_node = subprocess.run(
@@ -399,64 +399,36 @@ def prettier_env():
     node = os.environ.get('VIR_NODE') or saved_node or shutil.which('node')
     if not node or not Path(node).is_file() or not (modules / 'prettier/bin/prettier.cjs').is_file():
         pytest.skip('Prettier integration requires the optional npm setup')
-    return {'VIR_NODE': node, 'VIR_NODE_MODULES': str(modules)}
+    return {**os.environ, 'VIR_NODE': node, 'VIR_NODE_MODULES': str(modules)}
 
 
 @pytest.mark.parametrize(
-    ('path', 'dirty'),
+    ('path', 'content', 'expected'),
     [
-        ('config.json', '{"value":1}\n'),
-        ('.vscode/settings.json', '// Keep this comment.\n{"value":1,}\n'),
-        ('config.jsonc', '// Keep this comment.\n{"value":1,}\n'),
-        ('.github/workflows/test.yml', 'name:    Example\n'),
-        ('config.yaml', 'name:    Example\n'),
-        ('tool.mjs', 'const value={a:1}\n'),
-        ('tool.ts', 'const value:number=1\n'),
-        ('style.css', 'a{color:red}\n'),
-        ('page.html', '<div   class="demo"><span>Example</span></div>\n'),
+        ('config.json', '{"value": }\n', 2),
+        ('.vscode/settings.json', '// Keep this comment.\n{\n  "value": 1,\n}\n', 0),
+        ('.vscode/settings.json', '// Keep this comment.\n{"value":1,}\n', 1),
     ],
 )
-@pytest.mark.parametrize('staged_clean', [True, False])
-def test_prettier_gate_uses_indexed_content(hook_repo, prettier_env, path, dirty, staged_clean):
-    root, env = hook_repo
-    env.update(prettier_env)
-    formatted = subprocess.run(
-        [str(ROOT / 'scripts/run-prettier'), '--stdin-filepath', path],
+def test_prettier_stdin_contract(prettier_env, path, content, expected):
+    # Cover our JSONC override and the CLI parse-error exit-code regression;
+    # formatting every language is Prettier's responsibility.
+    result = subprocess.run(
+        [str(ROOT / 'scripts/run-prettier'), '--check-stdin', path],
         cwd=ROOT,
-        env={**os.environ, **prettier_env},
-        input=dirty,
+        env=prettier_env,
+        input=content,
         capture_output=True,
         text=True,
-        check=True,
-    ).stdout
-    assert formatted != dirty
-    if '// Keep this comment.' in dirty:
-        assert '// Keep this comment.' in formatted
-    staged, worktree = (formatted, dirty) if staged_clean else (dirty, formatted)
-    file = root / path
-    file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(worktree)
+    )
 
-    result = run_hook(root, env, {path: staged})
-
-    assert result.returncode == (0 if staged_clean else 1), result.stdout + result.stderr
-    assert 'Checking staged formatting (Prettier)' in result.stdout
-    assert 'Checking staged Markdown' not in result.stdout
-    assert file.read_text() == worktree
+    assert result.returncode == expected, result.stdout + result.stderr
+    if expected == 2:
+        assert 'SyntaxError' in result.stderr
 
 
-def test_prettier_rejects_invalid_json(hook_repo, prettier_env):
-    root, env = hook_repo
-    env.update(prettier_env)
-    result = run_hook(root, env, {'config.json': '{"value": }\n'})
-
-    assert result.returncode == 1
-    assert 'SyntaxError' in result.stderr
-
-
-def test_prettier_bulk_check_excludes_markdown_and_inactive_files(hook_repo, prettier_env):
-    root, env = hook_repo
-    env.update(prettier_env)
+def test_prettier_bulk_check_excludes_markdown_and_inactive_files(tmp_path, prettier_env):
+    shutil.copyfile(ROOT / '.prettierignore', tmp_path / '.prettierignore')
     files = {
         'config.json': '{}\n',
         'README.md': 'This would fail Markdown formatting.\n',
@@ -465,16 +437,31 @@ def test_prettier_bulk_check_excludes_markdown_and_inactive_files(hook_repo, pre
         'scratch/config.json': '{broken',
     }
     for path, content in files.items():
-        file = root / path
+        file = tmp_path / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(content)
-    (root / 'index.json').write_text(json.dumps(files))
-
+    shell = r"""
+git() {
+  case "$*" in
+    'rev-parse --show-toplevel') printf '%s\n' "$PWD" ;;
+    'ls-files --cached --others --exclude-standard -z') printf '%s\0' INDEX_PATHS ;;
+    'check-ignore --no-index -q -- scratch/config.json') return 0 ;;
+    'check-ignore '*) return 1 ;;
+    *) printf 'Unexpected Git operation: %s\n' "$*" >&2; return 99 ;;
+  esac
+}
+source "$VIR_TEST_RUNNER" --check-repo
+""".replace('INDEX_PATHS', shlex.join(files))
     result = subprocess.run(
-        [str(root / 'scripts/run-prettier'), '--check-repo'], cwd=root, env=env, capture_output=True, text=True
+        ['bash', '-c', shell],
+        cwd=tmp_path,
+        env={**prettier_env, 'VIR_TEST_RUNNER': str(ROOT / 'scripts/run-prettier')},
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
+    assert 'Unexpected Git operation' not in result.stderr
 
 
 def test_rumdl_normalizes_paragraphs_and_preserves_dot_numbered_lists(tmp_path):
