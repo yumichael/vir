@@ -7,5 +7,6 @@
     "ms-toolsai.jupyter",
     "caenrigen.jupytext-sync",
     "tamasfe.even-better-toml",
+    "github.vscode-github-actions",
   ],
 }
