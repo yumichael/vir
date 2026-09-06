@@ -34,9 +34,9 @@ The `~` in `_h~` or descending-chroma order only shuffles equal primary-key valu
 
 The archive contains 203 algorithm-2 timing filenames. Examples at 4096×4096 include 13m32.2s for center-seeded RGB hue order, 100m54.3s for center-seeded Oklab-a order with RGB distance, 118m54.9s for its descending counterpart, and 208m17.1s for descending RGB chroma with 25 seeds. Current preparation took about 12–13 seconds in the two full-size runs below; the ordering/preparation stage does not explain the archived multi-hour durations. The filename uses the notebook's total `play['time']`, which includes preparation and rendering and can include cold JIT compilation. [Parsed archive inventory](results/archive_a2_timings.json).
 
-**A tested exact RGB specialization.** [rgb_lattice.py](experiments/rgb_lattice.py) replaces the placed-color k-d tree with a dense int32 table indexed by the original RGB lattice coordinates. It probes nearby offsets in increasing squared distance. To preserve Vir's result with jitter, it checks every occupied color on the first occupied integer-distance shell and compares the original float64 colors, including the smallest-pixel-label tie rule. If a radius-16 search finds nothing, it scans the already placed prefix exactly. It retains the existing frontier algorithm and pixel-distance query.
+**A tested exact RGB specialization.** [rgb_lattice.py](experiments/rgb_lattice.py) replaces the placed-color k-d tree with a dense int32 table indexed by the original RGB lattice coordinates. It probes nearby offsets in increasing distance under the selected metric, using squared distance for Euclidean queries. To preserve Vir's result with jitter, it checks every occupied color on the first occupied integer-distance shell and compares the original float64 colors, including the smallest-pixel-label tie rule. If a radius-16 search under that metric finds nothing, it scans the already placed prefix exactly. It retains the existing frontier algorithm and pixel-distance query.
 
-The prototype is specifically for `allrgb`, RGB Euclidean color distance, and the tested jitter 1e-9. Different integer distance shells cannot exchange order at that jitter: the minimum squared shell gap is at least 1/255², whereas a conservative two-candidate perturbation bound is 12J + 6J² with J=1e-9. A production dispatcher should explicitly validate this condition, the representation, metric, palette, and integer range, and fall back to the general index otherwise. Merely rounding away jitter and accepting the first integer tie would change the artwork.
+The prototype supports `allrgb`, q=0, and cd=1, 2, or inf, with a conservative jitter guard for each metric. The following full-size measurements use cd=2 and jitter 1e-9. Different Euclidean integer-distance shells cannot exchange order at that jitter: the minimum squared shell gap is at least 1/255², whereas a conservative two-candidate perturbation bound is 12J + 6J² with J=1e-9. The caller must supply the stated palette, representation, and jitter amplitude; the factory does not infer those properties from arbitrary input arrays. A production dispatcher should validate these properties and the integer range, and fall back to the general index otherwise. Merely rounding away jitter and accepting the first integer tie would change the artwork.
 
 The full-size prototype also omits a redundant full label-map reset during frontier rebuilds. Both images contained every color once and matched the corresponding archived RGB PNG with zero differing pixels:
 
@@ -49,6 +49,8 @@ These are historical-versus-current timings with slightly different stage bounda
 
 The shuffled full-size run averaged 16.35 offset visits per color query, including tie-shell checks and out-of-bounds offsets. Only 1,100 queries used the exact fallback, for 1.28 million total fallback point comparisons. Descending chroma averaged 7.05 offsets and used 26 fallbacks. The structured orders that hurt this particular k-d tree can work very well with discrete RGB lookup.
 
+The RGB table is itself a spatial index: the query enumerates nearby addresses in precomputed distance order, with constant-time occupancy lookup at each address. Its scan length depends on how far away the nearest placed color is. Shuffling is not required for short searches. A color order can keep the next query beside an already processed region even while most of the RGB cube is empty, as the ordered cases' low probe counts demonstrate.
+
 Controlled current-code comparisons at 512×512, excluding preparation and JIT compilation, also preserved the entire paint permutation:
 
 | Order, q=0 | Original growth | RGB table + omitted map reset | Speedup |
@@ -60,6 +62,29 @@ Controlled current-code comparisons at 512×512, excluding preparation and JIT c
 | ``ok_`A``  |          4.070s |                        0.260s |   15.6× |
 
 [Raw timings](results/lattice_512.jsonl), [comparison script](experiments/compare_rgb.py). RGB-table runs retaining the original map reset were also tested; most of the gain in this table comes from replacing the color lookup.
+
+**Manhattan and Chebyshev color distance.** The metric extension orders offsets by `abs(dr) + abs(dg) + abs(db)` for cd=1 and `max(abs(dr), abs(dg), abs(db))` for cd=inf, and uses that same metric for actual jittered-distance comparisons. Both searches remain exact under their jitter bounds. A positive integer-radius shell contains 4r² + 2 points for cd=1 and 24r² + 2 for cd=inf, before clipping to the palette. Their radius-1 shells therefore contain only 6 and 26 neighbors. Euclidean shell counts vary with radius: radius √2 has 12 points, and radius √14 has 48.
+
+A follow-up 512×512 comparison used the same five orders, q=0, four pixel neighbors, center seed, pixel distance 2, jitter 1e-9, and seed 0. Both variants retain the original frontier map reset, so this comparison isolates replacing the color index. These are median growth times from three repetitions, alternating variant order and excluding preparation and JIT compilation:
+
+| cd  | Order     | Current tree | RGB lattice | Speedup | Mean grid offsets |
+| --- | --------- | -----------: | ----------: | ------: | ----------------: |
+| 1   | `~`       |       1.353s |      0.392s |    3.5× |             17.57 |
+| 1   | `_h~`     |       1.514s |      0.383s |    4.0× |              7.55 |
+| 1   | ``_`C~``  |       7.558s |      0.253s |   29.9× |              7.39 |
+| 1   | `ok_a`    |       5.152s |      0.321s |   16.1× |              7.02 |
+| 1   | ``ok_`A`` |       6.104s |      0.279s |   21.9× |              7.00 |
+| inf | `~`       |       1.136s |      0.417s |    2.7× |             40.08 |
+| inf | `_h~`     |       1.319s |      0.399s |    3.3× |             27.90 |
+| inf | ``_`C~``  |       5.357s |      0.288s |   18.6× |             29.18 |
+| inf | `ok_a`    |       3.854s |      0.295s |   13.0× |             27.14 |
+| inf | ``ok_`A`` |       4.450s |      0.310s |   14.3× |             27.00 |
+
+Grid offsets include empty cells and out-of-bounds checks; fallback comparisons are recorded separately. The batch also reran cd=2 after the extension. All 90 growth runs preserved the baseline's complete paint permutation. The larger cd=inf shell increases query work, but the observed 27–40 offsets per query are still cheap enough to improve every tested order. These speedups compare with Vir's current tree; they do not establish superiority over every possible maintained tree or extrapolate to full-size images. [Raw timings and source hashes](results/lattice_metrics_512.jsonl), [comparison script](experiments/compare_rgb_metrics.py).
+
+The jitter bounds are more permissive for these metrics. Let h be the normalized channel spacing and let each point's component jitter lie in [0, J), as in Vir. The change in a point-to-query difference is at most J per coordinate, so its L1 distance changes by at most 3J and its Linf distance by at most J. Consecutive integer shells are h apart. Sufficient conditions to keep the first occupied shell nearest are therefore 6J < h for cd=1 and 2J < h for cd=inf. Both also preserve recovery of the original lattice coordinates by rounding. At full 8-bit spacing h=1/255, the thresholds are approximately 0.000653595 and 0.001960784 respectively. They are conservative sufficient bounds; the implementation subtracts a small floating-point margin from the shell gap.
+
+Zero-jitter 64×64 growth checks matched all five orders under all three metrics. A separate full 8-bit grid check compared 6,885 queries with exhaustive distances, using sparse and clustered points, palette boundaries, and randomized pixel labels. Every query matched, including J=0.0005 for cd=1 and J=0.0015 for cd=inf. It also exercised fallback searches and rejected amplitudes outside the prototype's guard. These larger-jitter checks validate query correctness; their timings are not used as growth benchmarks. [Zero-jitter results](results/lattice_metrics_zero_jitter_64.jsonl), [exhaustive query checks](results/lattice_metric_queries.jsonl), [query verification script](experiments/verify_rgb_metric_queries.py).
 
 **A general solution for Oklab and other color sets.** All input colors are known before painting starts. The general prototype builds a balanced color tree once, initially marks every point inactive, and activates each color only when it is placed. It maintains bounding boxes of active points along parent paths. Future colors therefore cannot be returned by a query. The geometry stays balanced independently of color order. This is implemented by `make_grow(static=True, ...)` in [benchmark.py](experiments/benchmark.py).
 
@@ -82,19 +107,21 @@ Deletion only marks nodes invalid, leaving old bounding boxes until a rebuild. I
 
 Rebuilding the entire placed-color tree every 8,192 insertions helped some sorted 512×512 cases but made shuffled growth more than twice as slow. Repeated full rebuilds at a fixed interval also scale poorly. A maintained general index could instead use depth-triggered subtree rebuilding; for algorithm 2, knowing the complete color set makes the prebuilt inactive tree a particularly natural option.
 
-Recommended implementation order: add an explicitly guarded exact RGB-lattice path for `allrgb`/q=0/cd=2; add the balanced inactive-color tree for supported general cases; then reduce frontier allocation/reset costs and tune deletion/pruning behavior. The RGB path works with Oklab-derived ordering strings when q remains 0. Oklab distance itself needs the general path. The demonstrated improvements preserve the color order, jitter, distance metric, and exact output.
+Recommended implementation order: add an explicitly guarded exact RGB-lattice path for `allrgb`/q=0 with cd=1, 2, or inf; add the balanced inactive-color tree for supported general cases; then reduce frontier allocation/reset costs and tune deletion/pruning behavior. The RGB path works with Oklab-derived ordering strings when q remains 0. Oklab distance itself needs the general path. The demonstrated improvements preserve the color order, jitter, distance metric, and exact output.
 
 ## Reproduction
 
 Run commands from the repository root using the [project environment](../../../README.md#setup). The scripts locate the checkout relative to their own files, verify the recorded source hashes, and create generated modules in a process-local temporary directory. A changed baseline requires reviewing the source transformations and provenance before rerunning. Numba JIT must be enabled.
 
-| Script                                                 | Purpose                                               | Recorded results                                                                                        |
-| ------------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [benchmark.py](experiments/benchmark.py)               | Shared harness and baseline operation counters        | [growth_instrumented.jsonl](results/growth_instrumented.jsonl)                                          |
-| [compare_trees.py](experiments/compare_trees.py)       | Compare tree strategies                               | [comparison_512.jsonl](results/comparison_512.jsonl), [partial larger run](results/comparison_2m.jsonl) |
-| [compare_rgb.py](experiments/compare_rgb.py)           | Compare RGB lattice lookup and map-reset variants     | [lattice_512.jsonl](results/lattice_512.jsonl)                                                          |
-| [compare_oklab.py](experiments/compare_oklab.py)       | Compare general trees with Oklab distance             | [oklab_512.jsonl](results/oklab_512.jsonl)                                                              |
-| [verify_full_size.py](experiments/verify_full_size.py) | Compare the two full-size RGB images with the archive | [full_size.jsonl](results/full_size.jsonl)                                                              |
+| Script                                                                   | Purpose                                                   | Recorded results                                                                                                                   |
+| ------------------------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [benchmark.py](experiments/benchmark.py)                                 | Shared harness and baseline operation counters            | [growth_instrumented.jsonl](results/growth_instrumented.jsonl)                                                                     |
+| [compare_trees.py](experiments/compare_trees.py)                         | Compare tree strategies                                   | [comparison_512.jsonl](results/comparison_512.jsonl), [partial larger run](results/comparison_2m.jsonl)                            |
+| [compare_rgb.py](experiments/compare_rgb.py)                             | Compare RGB lattice lookup and map-reset variants         | [lattice_512.jsonl](results/lattice_512.jsonl)                                                                                     |
+| [compare_rgb_metrics.py](experiments/compare_rgb_metrics.py)             | Compare cd=1, 2, and inf with identical frontier behavior | [lattice_metrics_512.jsonl](results/lattice_metrics_512.jsonl), [zero-jitter checks](results/lattice_metrics_zero_jitter_64.jsonl) |
+| [verify_rgb_metric_queries.py](experiments/verify_rgb_metric_queries.py) | Compare full 8-bit grid queries with exhaustive distances | [lattice_metric_queries.jsonl](results/lattice_metric_queries.jsonl)                                                               |
+| [compare_oklab.py](experiments/compare_oklab.py)                         | Compare general trees with Oklab distance                 | [oklab_512.jsonl](results/oklab_512.jsonl)                                                                                         |
+| [verify_full_size.py](experiments/verify_full_size.py)                   | Compare the two full-size RGB images with the archive     | [full_size.jsonl](results/full_size.jsonl)                                                                                         |
 
 [rgb_lattice.py](experiments/rgb_lattice.py) supplies the RGB prototype. The records retain the original measurements; script paths and command-line interfaces were adapted when this research was added to the repository. New measurements are emitted as JSON Lines on standard output, and a paint or archive mismatch produces a failing exit status. Run timing experiments serially and direct new output to a separate file.
 
@@ -102,6 +129,7 @@ The default comparison size is 512×512:
 
 ```sh
 uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb.py
+uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py
 uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_trees.py
 uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_oklab.py
 ```
@@ -110,6 +138,13 @@ Use `--shape HEIGHT WIDTH` to select a canvas that fits an `allrgb` palette and 
 
 ```sh
 uv run python docs/research/2026-09-06_sand_circles_performance/experiments/benchmark.py --shape 64 64 --orders '~' 'ok_a'
+```
+
+The metric comparison accepts `--metrics 1 2 inf`, `--repeats N`, and `--jitter J`. Its default is three repetitions at jitter 1e-9. Reproduce the additional correctness checks with:
+
+```sh
+uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py --shape 64 64 --jitter 0 --repeats 1
+uv run python docs/research/2026-09-06_sand_circles_performance/experiments/verify_rgb_metric_queries.py
 ```
 
 The completed cases from the larger tree comparison can be repeated with:

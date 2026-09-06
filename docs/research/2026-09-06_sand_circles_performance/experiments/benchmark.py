@@ -96,7 +96,7 @@ class InputsCaptured(Exception):
     pass
 
 
-def inputs(side, order, q=0, start='center', int_type=np.int64, float_type=np.float64):
+def inputs(side, order, q=0, start='center', int_type=np.int64, float_type=np.float64, *, cd=2.0, cj=1e-9):
     verify_source()
     shape = (side, side) if isinstance(side, int) else tuple(side)
     saved = {}
@@ -112,7 +112,7 @@ def inputs(side, order, q=0, start='center', int_type=np.int64, float_type=np.fl
     try:
         with contextlib.redirect_stderr(io.StringIO()):
             play.rainbow_smoke(
-                z=shape, a=2, o=order, q=q, g='f', cd=2, cj=1e-9, x=0, int=int_type, float=float_type, **start_kwargs
+                z=shape, a=2, o=order, q=q, g='f', cd=cd, cj=cj, x=0, int=int_type, float=float_type, **start_kwargs
             )
     except InputsCaptured:
         pass
@@ -223,7 +223,7 @@ def tree_factory(instrument=False, pop_prune=False, static=False, map_reset=True
     return module.get_kd_tree_with_labeled_points_aabb_pruning_jitclass
 
 
-def make_grow(instrument=False, rebuild_interval=0, pop_prune=False, static=False, map_reset=True):
+def make_grow(instrument=False, rebuild_interval=0, pop_prune=False, static=False, map_reset=True, cd=2.0):
     if static and rebuild_interval:
         raise ValueError('The inactive prebuilt tree does not support periodic rebuilding.')
     tree_getter = tree_factory(instrument, pop_prune, static, map_reset)
@@ -254,7 +254,7 @@ def make_grow(instrument=False, rebuild_interval=0, pop_prune=False, static=Fals
         int_type=np.int64,
         float_type=np.float64,
         algorithm_name='grow_by_closest_pixel_to_best_from_ordered_colors',
-        color_distance_metric=2.0,
+        color_distance_metric=float(cd),
         pixel_distance_metric=2.0,
     )
 
