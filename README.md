@@ -138,3 +138,5 @@ docs/            # specifications, public API contracts, and contributor documen
 archives/        # legacy / reference code
 assets/          # saved media, possibly external sources
 ```
+
+[Research investigations](docs/research/README.md) collect findings, reproducible experiments, and measured results.

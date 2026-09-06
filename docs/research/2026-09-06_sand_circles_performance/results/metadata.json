@@ -1,0 +1,15 @@
+{
+  "python": "3.12.13 (main, Jul 23 2026, 14:33:47) [Clang 22.1.3 ]",
+  "executable": "/Users/michaelyu/.venvs/vir/bin/python3",
+  "machine": "arm64",
+  "numba": "0.61.2",
+  "numpy": "2.2.6",
+  "jit_disabled": 0,
+  "vir_commit": "fe96beb793acd179cbb0378a49d725af38b70859",
+  "source_sha256": {
+    "src/vir/systems/rainbow_smoke/rainbow_smoke.py": "f30c1572b3a4ceb6fde38354814c06f0f2958d0f5340f8b8a4d55ee1269ce16c",
+    "src/vir/systems/rainbow_smoke/rainbow_smoke_play.py": "794ece08479ca3786908aed24dc59efea533dcf1a6a9f933d764b8b2363fac48",
+    "src/vir/systems/rainbow_smoke/rainbow_smoke_helper.py": "bfb83d70221329aaeb5342fecfaf4f96b97500872415bbd554a7d7ffa1ae4297",
+    "src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py": "a9a2395c9ee127cf20d3c89dd0257bbcfc3f867f6dfd4a7ac693129a6531dce5"
+  }
+}
