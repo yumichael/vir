@@ -554,6 +554,109 @@ def test_default_index_is_covered():
     assert get_nearest_neighbor_index_jitclass in NN_INDEX_FACTORIES
 
 
+def _assert_index_contents(nn_index, expected):
+    assert len(nn_index) == len(expected)
+    np.testing.assert_array_equal(np.flatnonzero(nn_index.label_to_index_map >= 0), sorted(expected))
+    for label, point in expected.items():
+        mapped_index = nn_index.label_to_index_map[label]
+        assert nn_index.tree_labels[mapped_index] == label
+        np.testing.assert_array_equal(nn_index.points[mapped_index], point)
+        result_label, result_point = nn_index.nearest(point)
+        assert result_label == label
+        np.testing.assert_array_equal(result_point, point)
+
+
+@parametrize_index
+@pytest.mark.parametrize('int_type', [np.int32, np.int64])
+def test_rebuild_preserves_sparse_labels_and_capacity_failure(index_factory, int_type):
+    nn_index = index_factory(int_type, np.float64, int_type)(3, 2, 1024)
+    expected = {997: np.array([0.0, 0.0]), 3: np.array([1.0, 1.0]), 700: np.array([2.0, 2.0])}
+    for label, point in expected.items():
+        nn_index[label] = point
+
+    nn_index.remove(997)
+    del expected[997]
+    expected[51] = np.array([3.0, 3.0])
+    nn_index[51] = expected[51]  # Exhausted storage forces compaction of the surviving labels.
+    _assert_index_contents(nn_index, expected)
+    with pytest.raises(KeyError):
+        nn_index.remove(997)
+
+    with pytest.raises(IndexError, match='capacity full'):
+        nn_index[901] = np.array([4.0, 4.0])
+    _assert_index_contents(nn_index, expected)
+
+    nn_index.remove(3)
+    del expected[3]
+    expected[997] = np.array([5.0, 5.0])
+    nn_index[997] = expected[997]
+    _assert_index_contents(nn_index, expected)
+
+
+@parametrize_index
+@pytest.mark.parametrize('int_type', [np.int32, np.int64])
+@pytest.mark.parametrize('capacity', [1, 3], ids=['empty_rebuild', 'nonempty_rebuild'])
+def test_replacement_rebuild_preserves_label_mappings(index_factory, int_type, capacity):
+    nn_index = index_factory(int_type, np.float64, int_type)(capacity, 2, 1024)
+    expected = {label: np.full(2, float(i)) for i, label in enumerate((997, 3, 700)[:capacity])}
+    for label, point in expected.items():
+        nn_index[label] = point
+
+    for coordinate in (10.0, 20.0, 30.0):
+        expected[997] = np.full(2, coordinate)
+        # Rebuild runs after invalidating the old entry, before inserting its replacement.
+        nn_index[997] = expected[997]
+        _assert_index_contents(nn_index, expected)
+
+    nn_index.remove(997)
+    del expected[997]
+    expected[901] = np.array([40.0, 40.0])
+    nn_index[901] = expected[901]
+    _assert_index_contents(nn_index, expected)
+    with pytest.raises(KeyError):
+        nn_index.remove(997)
+
+
+@parametrize_index
+@pytest.mark.parametrize('int_type', [np.int32, np.int64])
+def test_failed_replacement_after_rebuild_keeps_label_unmapped(index_factory, int_type):
+    nn_index = index_factory(int_type, np.float64, int_type)(1, 2, 1024)
+    nn_index[997] = np.array([1.0, 2.0])
+
+    with pytest.raises(ValueError):
+        nn_index[997] = np.array([3.0, 4.0, 5.0])
+    _assert_index_contents(nn_index, {})
+    with pytest.raises(KeyError):
+        nn_index.remove(997)
+
+    expected = {51: np.array([6.0, 7.0])}
+    nn_index[51] = expected[51]
+    _assert_index_contents(nn_index, expected)
+
+
+@parametrize_index
+@pytest.mark.parametrize('int_type', [np.int32, np.int64])
+def test_empty_rebuild_keeps_deleted_labels_unmapped(index_factory, int_type):
+    nn_index = index_factory(int_type, np.float64, int_type)(3, 2, 1024)
+    for label in (3, 997):
+        nn_index[label] = np.full(2, float(label))
+    for label in (3, 997):
+        nn_index.remove(label)
+
+    nn_index._rebuild()
+    _assert_index_contents(nn_index, {})
+    with pytest.raises(ValueError, match='empty'):
+        nn_index.nearest(np.zeros(2))
+    for label in (3, 997):
+        with pytest.raises(KeyError):
+            nn_index.remove(label)
+
+    expected = {997: np.array([1.0, 2.0]), 51: np.array([3.0, 4.0])}
+    for label, point in expected.items():
+        nn_index[label] = point
+    _assert_index_contents(nn_index, expected)
+
+
 @parametrize_index
 def test_nearest_with_tolerance_returns_label_then_point(index_factory):
     nn_index = index_factory(*NN_TYPES)(8, 2, 8)
