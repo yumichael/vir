@@ -51,11 +51,9 @@ def test_default_color_permuter_preserves_allrgb_uint8_order():
     np.testing.assert_array_equal(_colors_in_paint_order(result), expected)
 
 
-def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(monkeypatch):
-    output = []
-    monkeypatch.setattr(rainbow_smoke_play, '_print_progress', output.append)
-
+def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(capsys):
     result = rainbow_smoke(**_rainbow_smoke_kwargs())
+    output = capsys.readouterr().err.splitlines()
 
     phases = [
         'validate_parameters',

@@ -1,5 +1,3 @@
-import sys
-
 import numpy as np
 from numba import njit
 
@@ -173,7 +171,7 @@ def rainbow_smoke(
     int_type,
     float_type,
 ):
-    progress = ProgressReporter('rainbow_smoke', output=_print_progress)
+    progress = ProgressReporter('rainbow_smoke')
     with progress.phase('validate_parameters'):
         if isinstance(hue_offset, int):
             hue_offset = hue_offset / 360.0
@@ -304,7 +302,3 @@ def rainbow_smoke(
         time_internal=progress.timings['grow'],
         time=total_time,
     )
-
-
-def _print_progress(message):
-    print(message, file=sys.stderr, flush=True)
