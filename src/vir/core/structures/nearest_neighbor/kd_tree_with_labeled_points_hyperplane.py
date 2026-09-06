@@ -172,7 +172,6 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
             if self.num_active == 0:
                 self.root = -1
                 self.next_free_idx = 0
-                self.label_to_index_map[:] = -1
                 return
 
             write_ptr = 0
@@ -184,7 +183,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
                     write_ptr += 1
 
             self.next_free_idx = write_ptr
-            self.label_to_index_map[:] = -1
+            # Deleted labels are already unmapped; remap only the compacted live labels.
             for i in range(self.next_free_idx):
                 lbl = self.tree_labels[i]
                 self._map_put(lbl, i)
@@ -208,6 +207,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(count_type, coor
 
             rebuild_needed = self.next_free_idx >= self.capacity or self.next_free_idx > self.num_active * REBUILD_RATIO
             if rebuild_needed:
+                # Unmap the pending replacement even if inserting its new point fails after the rebuild.
+                if existing_idx != -1:
+                    self._map_delete(label)
                 self._rebuild()
                 if self.next_free_idx >= self.capacity:
                     raise IndexError("KdTreeWithLabeledPoints capacity full.")
