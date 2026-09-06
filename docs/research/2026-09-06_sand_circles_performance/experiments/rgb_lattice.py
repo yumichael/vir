@@ -97,7 +97,7 @@ def make_nearest_lattice(cd):
     return nearest_lattice
 
 
-def make_lattice_grow(map_reset=False, instrument=False, cd=2.0, cj=1e-9):
+def make_lattice_grow(map_reset=False, instrument=False, cd=2.0, cj=1e-9, pop_prune=False):
     verify_source()
     validate_jitter(cd, cj)
     source = GROW_PATH.read_text()
@@ -126,7 +126,9 @@ def make_lattice_grow(map_reset=False, instrument=False, cd=2.0, cj=1e-9):
     part = part.replace('                return paint', '                return paint, counters, frontier')
     source = source[:begin] + part
     module = module_from_source(f'grow_lattice_m{int(map_reset)}_i{int(instrument)}', source)
-    module.get_nearest_neighbor_index_jitclass = tree_factory(map_reset=map_reset, instrument=instrument)
+    module.get_nearest_neighbor_index_jitclass = tree_factory(
+        map_reset=map_reset, instrument=instrument, pop_prune=pop_prune
+    )
     module.nearest_lattice = make_nearest_lattice(float(cd))
     module.DELTA, module.DELTA_SHELL = offsets(cd=cd)
     return module.rainbow_smoke_internal_factory(

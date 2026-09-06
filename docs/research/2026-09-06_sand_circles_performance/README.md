@@ -6,6 +6,8 @@ The Rust implementation exploits the discrete RGB lattice to make nearest-color 
 
 An experimental RGB implementation reproduced two archived 4096×4096 images exactly. Shuffled RGB took 65.59 seconds for setup and growth; descending RGB chroma took 77.42 seconds. Their archived filename durations are 3m20.2s and 208m17.1s respectively. Production source and Git state were not changed.
 
+For choosing between the proposed solutions, a direct 512×512 comparison found the RGB lattice 1.95–4.53× faster than the prebuilt balanced color tree across all five orders and cd=1, 2, and inf. At 1024×2048, the shuffled and descending-chroma cases improved by 4.04–5.15×. Both candidates used the same frontier pruning and map-reset options, and every paint permutation matched. The larger speedups against the current insertion-built tree measure improvement over the existing implementation.
+
 **Measurements and limits.** Measurements were taken on September 6, 2026 using the existing arm64 Vir environment: Python 3.12.13, Numba 0.61.2, NumPy 2.2.6, JIT enabled, and the default int64/float64 types. [metadata.json](results/metadata.json) records the checkout commit and source hashes. Benchmarks ran serially after a small JIT warmup; they are single observations, not statistical performance estimates. Counters were collected in separate instrumented copies. The Rust source was inspected at commit `9b69be92c6be340039dfee5b46060d9ba636991f`; its checkout had no built binary, and no Rust toolchain was available. Its README's 4m30s timing was last edited in July 2017 and cannot establish a controlled Rust-versus-Numba ratio on the measurement machine.
 
 **What Rust actually searches.** In [find_target_cell_and_frontier](https://github.com/yumichael/sand-circles/blob/9b69be92c6be340039dfee5b46060d9ba636991f/src/main.rs#L240), Rust enumerates precomputed integer RGB offsets ordered by squared Euclidean distance, probes `assigned_colors`, and stops at the first occupied color. It does not compare the new color with every painted pixel. Randomly placed colors make nearby lattice cells likely to be occupied: ignoring duplicate offsets and boundary effects, a fill fraction p suggests roughly 1/p distinct valid probes until a hit. This is a heuristic explanation of the cheap queries, not a measured Rust instruction count. Offset generation and sorting are paid once.
@@ -80,7 +82,7 @@ A follow-up 512×512 comparison used the same five orders, q=0, four pixel neigh
 | inf | `ok_a`    |       3.854s |      0.295s |   13.0× |             27.14 |
 | inf | ``ok_`A`` |       4.450s |      0.310s |   14.3× |             27.00 |
 
-Grid offsets include empty cells and out-of-bounds checks; fallback comparisons are recorded separately. The batch also reran cd=2 after the extension. All 90 growth runs preserved the baseline's complete paint permutation. The larger cd=inf shell increases query work, but the observed 27–40 offsets per query are still cheap enough to improve every tested order. These speedups compare with Vir's current tree; they do not establish superiority over every possible maintained tree or extrapolate to full-size images. [Raw timings and source hashes](results/lattice_metrics_512.jsonl), [comparison script](experiments/compare_rgb_metrics.py).
+Grid offsets include empty cells and out-of-bounds checks; fallback comparisons are recorded separately. The batch also reran cd=2 after the extension. All 90 growth runs preserved the baseline's complete paint permutation. The larger cd=inf shell increases query work, but the observed 27–40 offsets per query are still cheap enough to improve every tested order. These speedups compare with Vir's current tree. The direct balanced-tree comparison below measures the additional gain from specializing the index. [Raw timings and source hashes](results/lattice_metrics_512.jsonl), [comparison script](experiments/compare_rgb_metrics.py).
 
 The jitter bounds are more permissive for these metrics. Let h be the normalized channel spacing and let each point's component jitter lie in [0, J), as in Vir. The change in a point-to-query difference is at most J per coordinate, so its L1 distance changes by at most 3J and its Linf distance by at most J. Consecutive integer shells are h apart. Sufficient conditions to keep the first occupied shell nearest are therefore 6J < h for cd=1 and 2J < h for cd=inf. Both also preserve recovery of the original lattice coordinates by rounding. At full 8-bit spacing h=1/255, the thresholds are approximately 0.000653595 and 0.001960784 respectively. They are conservative sufficient bounds; the implementation subtracts a small floating-point margin from the shell gap.
 
@@ -101,6 +103,43 @@ Thus the tested slow Oklab-distance orders improved by about 3–5×, while shuf
 
 The larger baseline batch's descending-chroma case did not complete; the process exited with code 139 after an interruption attempt. That unfinished experimental run contributes no timing or speedup to this report. The full-size RGB-table runs subsequently completed normally. The interrupted exit was not separately diagnosed.
 
+**Balanced color tree versus RGB lattice.** The relevant comparison for choosing between the proposed solutions uses `make_grow(static=True, pop_prune=True, map_reset=False)` against the lattice with the same frontier options. Both use Euclidean pop-time pruning for the pixel frontier and omit its full-map reset. The balanced candidate's color pop-time pruning applies to cd=2; its cd=1 and cd=inf queries use the existing metric-specific AABB traversal. This compares the proposed implementations, including their index allocations and updates.
+
+These 512×512 measurements use allrgb/q=0, jitter 1e-9, center seed, four pixel neighbors, pixel distance 2, and seed 0. Times are medians of three repetitions with alternating variant order. Per-image index construction, including the balanced build, is timed along with growth. Common palette preparation, JIT compilation, and the reusable lattice-offset precomputation are excluded.
+
+| cd  | Order     | Balanced tree | RGB lattice | Lattice speedup |
+| --- | --------- | ------------: | ----------: | --------------: |
+| 1   | `~`       |        1.608s |      0.355s |           4.53× |
+| 1   | `_h~`     |        0.775s |      0.371s |           2.09× |
+| 1   | ``_`C~``  |        0.772s |      0.226s |           3.42× |
+| 1   | `ok_a`    |        0.761s |      0.301s |           2.52× |
+| 1   | ``ok_`A`` |        0.701s |      0.246s |           2.85× |
+| 2   | `~`       |        1.484s |      0.354s |           4.19× |
+| 2   | `_h~`     |        0.753s |      0.386s |           1.95× |
+| 2   | ``_`C~``  |        0.686s |      0.222s |           3.09× |
+| 2   | `ok_a`    |        0.678s |      0.284s |           2.39× |
+| 2   | ``ok_`A`` |        0.660s |      0.259s |           2.55× |
+| inf | `~`       |        1.489s |      0.389s |           3.83× |
+| inf | `_h~`     |        0.759s |      0.380s |           2.00× |
+| inf | ``_`C~``  |        0.769s |      0.260s |           2.95× |
+| inf | `ok_a`    |        0.676s |      0.264s |           2.56× |
+| inf | ``ok_`A`` |        0.703s |      0.284s |           2.47× |
+
+All 90 growth runs produced identical paint permutations. The lattice retained an additional 1.95–4.53× advantage over the balanced candidate. The earlier large improvements on ordered inputs combine avoiding the current tree's degeneration with the additional benefit of direct RGB lookup; they are not the speedup over the balanced proposal. [Direct comparison records](results/balanced_rgb_512.jsonl).
+
+At 1024×2048, with the same remaining settings and three repetitions, the shuffled and descending-chroma cases retained or increased this advantage:
+
+| cd  | Order    | Balanced tree | RGB lattice | Lattice speedup |
+| --- | -------- | ------------: | ----------: | --------------: |
+| 1   | `~`      |       20.744s |      4.027s |           5.15× |
+| 1   | ``_`C~`` |       10.281s |      2.306s |           4.46× |
+| 2   | `~`      |       18.342s |      3.998s |           4.59× |
+| 2   | ``_`C~`` |        9.232s |      2.286s |           4.04× |
+| inf | `~`      |       19.154s |      4.492s |           4.26× |
+| inf | ``_`C~`` |       10.157s |      2.513s |           4.04× |
+
+All 36 larger growth runs also matched, giving 126 matching runs across the two sizes. The lattice remains the faster measured candidate for these supported RGB configurations. Balancing removes the insertion-order problem but still requires building the tree, traversing it for each color query, and updating active bounds along ancestor paths; the lattice uses direct table updates and short local searches. The general balanced candidate also supports color sets outside this lattice specialization. [Larger direct comparison records](results/balanced_rgb_2m.jsonl).
+
 **Secondary costs and priorities.** [Frontier rebuild](../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py) clears a label map whose length is the whole canvas, even when only a small frontier is live. Deletion already clears removed labels, and rebuilding rewrites live labels, so the full clear is redundant in the tested algorithm-2 path. Avoid it after validating the broader index's update/remove invariants. Both k-d trees also reserve arrays for the full final pixel count. At 4096×4096 with default dtypes, the two constructors reserve approximately 4.125 GiB of NumPy array payload, before the graph, colors, and other inputs. This is reserved array storage, not a measurement of resident memory; zero/empty allocations may be backed lazily.
 
 Deletion only marks nodes invalid, leaving old bounding boxes until a rebuild. In the instrumented shuffled run, 54% of frontier query visits were to deleted nodes; hue order increased that to 81%. The nearest query also tests child bounds when pushing them onto the stack but does not recheck a queued node after a better candidate is found. Adding a pop-time bound check preserved results but was a small or inconsistent performance improvement. These are secondary targets after the color index.
@@ -113,15 +152,16 @@ Recommended implementation order: add an explicitly guarded exact RGB-lattice pa
 
 Run commands from the repository root using the [project environment](../../../README.md#setup). The scripts locate the checkout relative to their own files, verify the recorded source hashes, and create generated modules in a process-local temporary directory. A changed baseline requires reviewing the source transformations and provenance before rerunning. Numba JIT must be enabled.
 
-| Script                                                                   | Purpose                                                   | Recorded results                                                                                                                   |
-| ------------------------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [benchmark.py](experiments/benchmark.py)                                 | Shared harness and baseline operation counters            | [growth_instrumented.jsonl](results/growth_instrumented.jsonl)                                                                     |
-| [compare_trees.py](experiments/compare_trees.py)                         | Compare tree strategies                                   | [comparison_512.jsonl](results/comparison_512.jsonl), [partial larger run](results/comparison_2m.jsonl)                            |
-| [compare_rgb.py](experiments/compare_rgb.py)                             | Compare RGB lattice lookup and map-reset variants         | [lattice_512.jsonl](results/lattice_512.jsonl)                                                                                     |
-| [compare_rgb_metrics.py](experiments/compare_rgb_metrics.py)             | Compare cd=1, 2, and inf with identical frontier behavior | [lattice_metrics_512.jsonl](results/lattice_metrics_512.jsonl), [zero-jitter checks](results/lattice_metrics_zero_jitter_64.jsonl) |
-| [verify_rgb_metric_queries.py](experiments/verify_rgb_metric_queries.py) | Compare full 8-bit grid queries with exhaustive distances | [lattice_metric_queries.jsonl](results/lattice_metric_queries.jsonl)                                                               |
-| [compare_oklab.py](experiments/compare_oklab.py)                         | Compare general trees with Oklab distance                 | [oklab_512.jsonl](results/oklab_512.jsonl)                                                                                         |
-| [verify_full_size.py](experiments/verify_full_size.py)                   | Compare the two full-size RGB images with the archive     | [full_size.jsonl](results/full_size.jsonl)                                                                                         |
+| Script                                                                       | Purpose                                                   | Recorded results                                                                                                                   |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [benchmark.py](experiments/benchmark.py)                                     | Shared harness and baseline operation counters            | [growth_instrumented.jsonl](results/growth_instrumented.jsonl)                                                                     |
+| [compare_trees.py](experiments/compare_trees.py)                             | Compare tree strategies                                   | [comparison_512.jsonl](results/comparison_512.jsonl), [partial larger run](results/comparison_2m.jsonl)                            |
+| [compare_rgb.py](experiments/compare_rgb.py)                                 | Compare RGB lattice lookup and map-reset variants         | [lattice_512.jsonl](results/lattice_512.jsonl)                                                                                     |
+| [compare_rgb_metrics.py](experiments/compare_rgb_metrics.py)                 | Compare cd=1, 2, and inf with identical frontier behavior | [lattice_metrics_512.jsonl](results/lattice_metrics_512.jsonl), [zero-jitter checks](results/lattice_metrics_zero_jitter_64.jsonl) |
+| [compare_rgb_metrics.py --tree balanced](experiments/compare_rgb_metrics.py) | Compare the proposed balanced tree with RGB lattice       | [balanced_rgb_512.jsonl](results/balanced_rgb_512.jsonl), [balanced_rgb_2m.jsonl](results/balanced_rgb_2m.jsonl)                   |
+| [verify_rgb_metric_queries.py](experiments/verify_rgb_metric_queries.py)     | Compare full 8-bit grid queries with exhaustive distances | [lattice_metric_queries.jsonl](results/lattice_metric_queries.jsonl)                                                               |
+| [compare_oklab.py](experiments/compare_oklab.py)                             | Compare general trees with Oklab distance                 | [oklab_512.jsonl](results/oklab_512.jsonl)                                                                                         |
+| [verify_full_size.py](experiments/verify_full_size.py)                       | Compare the two full-size RGB images with the archive     | [full_size.jsonl](results/full_size.jsonl)                                                                                         |
 
 [rgb_lattice.py](experiments/rgb_lattice.py) supplies the RGB prototype. The records retain the original measurements; script paths and command-line interfaces were adapted when this research was added to the repository. New measurements are emitted as JSON Lines on standard output, and a paint or archive mismatch produces a failing exit status. Run timing experiments serially and direct new output to a separate file.
 
@@ -145,6 +185,13 @@ The metric comparison accepts `--metrics 1 2 inf`, `--repeats N`, and `--jitter 
 ```sh
 uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py --shape 64 64 --jitter 0 --repeats 1
 uv run python docs/research/2026-09-06_sand_circles_performance/experiments/verify_rgb_metric_queries.py
+```
+
+Select `--tree balanced --optimized-frontier` for the direct comparison between the proposed solutions. The frontier flag enables Euclidean pop-time pruning and removes full-map resets in both candidates:
+
+```sh
+uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py --tree balanced --optimized-frontier
+uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py --tree balanced --optimized-frontier --shape 1024 2048 --orders '~' '_`C~'
 ```
 
 The completed cases from the larger tree comparison can be repeated with:

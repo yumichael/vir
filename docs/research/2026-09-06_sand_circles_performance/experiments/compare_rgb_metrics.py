@@ -1,7 +1,8 @@
-"""Compare exact RGB lattice and current tree growth under cd=1, 2, and inf.
+"""Compare exact RGB lattice with current or balanced tree growth under cd=1, 2, and inf.
 
-Both variants retain the original frontier map reset. Repeats alternate variant
-order and exclude preparation and JIT compilation from growth timings.
+Both variants share frontier pruning and map-reset options. Repeats alternate
+variant order and exclude preparation and JIT compilation from growth timings.
+Per-image index construction, including the balanced build, is timed.
 """
 
 import argparse
@@ -23,6 +24,12 @@ def main():
     parser.add_argument('--metrics', nargs='+', type=float, choices=(1.0, 2.0, np.inf), default=(1.0, 2.0, np.inf))
     parser.add_argument('--jitter', type=float, default=1e-9)
     parser.add_argument('--repeats', type=int, default=3)
+    parser.add_argument('--tree', choices=('current', 'balanced'), default='current')
+    parser.add_argument(
+        '--optimized-frontier',
+        action='store_true',
+        help='Enable pop-time frontier pruning and omit full-map resets in both variants.',
+    )
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error('--repeats must be positive.')
@@ -56,14 +63,22 @@ def main():
             seed=0,
             jitter=args.jitter,
             repeats=args.repeats,
+            tree=args.tree,
+            frontier_pop_prune=args.optimized_frontier,
+            frontier_map_reset=not args.optimized_frontier,
+            per_image_index_construction_timed=True,
         )
     )
     for cd in args.metrics:
         metric_name = 'inf' if cd == np.inf else int(cd)
         warm, _ = inputs(8, '~', cd=cd, cj=args.jitter)
+        common_options = dict(map_reset=not args.optimized_frontier, pop_prune=args.optimized_frontier)
         variants = [
-            ('baseline', make_grow(cd=cd)),
-            ('lattice', make_lattice_grow(map_reset=True, cd=cd, cj=args.jitter)),
+            (
+                'balanced' if args.tree == 'balanced' else 'baseline',
+                make_grow(static=args.tree == 'balanced', cd=cd, **common_options),
+            ),
+            ('lattice', make_lattice_grow(cd=cd, cj=args.jitter, **common_options)),
         ]
         warm_baseline = None
         for name, grow in variants:
