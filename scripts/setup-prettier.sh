@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Install the optional pinned Markdown formatter and record it for Git hooks.
+# Install the pinned Prettier formatter and record it for Git hooks.
 # Requires Node.js and npm.
 
 set -e
@@ -8,18 +8,18 @@ vir_repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$vir_repo_root"
 
 command -v node >/dev/null 2>&1 || {
-  echo "Error: Node.js is required for the optional Markdown tooling."
+  echo "Error: Node.js is required for Prettier."
   echo "Install from: https://nodejs.org/"
   exit 1
 }
 
 command -v npm >/dev/null 2>&1 || {
-  echo "Error: npm is required for the optional Markdown tooling."
+  echo "Error: npm is required for Prettier."
   echo "Install Node.js from: https://nodejs.org/"
   exit 1
 }
 
-echo "Installing Markdown tooling..."
+echo "Installing Prettier..."
 
 if [ -n "${VIR_NPM_PREFIX:-}" ]; then
   case "$VIR_NPM_PREFIX" in
@@ -55,4 +55,4 @@ git config --local vir.nodeExecutable "$(command -v node)"
 git config --local vir.nodeModules "$vir_node_modules"
 chmod +x scripts/run-prettier
 
-echo "Done. Markdown tooling installed."
+echo "Done. Prettier installed."

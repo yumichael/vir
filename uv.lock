@@ -1955,6 +1955,21 @@ wheels = [
 ]
 
 [[package]]
+name = "rumdl"
+version = "0.2.66"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b1/54/18880e8e82a62d6a9241a14a3f0d4bf7dbeaec40cdc509fee310de5e95df/rumdl-0.2.66.tar.gz", hash = "sha256:bbe3d6d658eec43dfc02ebbde532a50379cfc487243660fe44f5c792a9ffbe9a", size = 4620379, upload-time = "2026-09-05T14:07:54.001Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/75/1f/d489ecf69bbe896c75261a5843acce94c4464198e74ea412839481119619/rumdl-0.2.66-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:625b08c4debcd0d93cb4fa6bb14401e77ee041799754852f4852626d94fa590a", size = 6674017, upload-time = "2026-09-05T14:07:47.256Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/c9/4f9154e37b82b469bfd3b755cc28070538493842ca59b953ecded1463eed/rumdl-0.2.66-py3-none-macosx_11_0_arm64.whl", hash = "sha256:c4ba0eef143fd883b630cb6e2cb7839c65d77cd832d7fa02637fb147d55c9e1f", size = 6275226, upload-time = "2026-09-05T14:07:41.998Z" },
+    { url = "https://files.pythonhosted.org/packages/64/bd/bb0f05ebd6ad1a0ec99903aba58cfa4fa65ddd40d3c48be52a6da82bf74b/rumdl-0.2.66-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:bb9a74a83790db6cfdcc4dc4ece57631caac3f9da7673f7cd250446e98ab0b0f", size = 6415070, upload-time = "2026-09-05T14:07:43.947Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/94/ae383b0ee050b824cd137603acb0d89db92d0dce396ef867232ff370063e/rumdl-0.2.66-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:9394bc43e0eaaafe761cdb5e2fdfdc803c0e6ec42e5593dcf984b3a2f627a998", size = 6874314, upload-time = "2026-09-05T14:07:50.883Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/e7/84a589e078ccf5db98bebba92e369261b6ff70a68afe7a82fa68dd69d0e9/rumdl-0.2.66-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:699995c19d0796416c37c5cefbb0b79be1b56a76736e25b388b3410f6fbcf550", size = 6409860, upload-time = "2026-09-05T14:07:45.726Z" },
+    { url = "https://files.pythonhosted.org/packages/67/74/47590c30e03260e86f2042f8cdb55eff069437d69b8b6de9f49b62ec7e64/rumdl-0.2.66-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:2b095eeda8d67c75c5c1f0677b866f9f19e2d34f35a2d07ac75c795e583df7c6", size = 6856522, upload-time = "2026-09-05T14:07:52.368Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/84/ced76fff6f4cf930f48281cf037ebf0cf07cbf7e3187167ff3bf2ba2b3ac/rumdl-0.2.66-py3-none-win_amd64.whl", hash = "sha256:d2c05da6cbd45f1bbe68d0391b154473748149a9e2b2c514c41b0f095e5adb82", size = 6847344, upload-time = "2026-09-05T14:07:49.157Z" },
+]
+
+[[package]]
 name = "send2trash"
 version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2031,49 +2046,6 @@ wheels = [
 ]
 
 [[package]]
-name = "vir"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "cmasher" },
-    { name = "imageio" },
-    { name = "matplotlib" },
-    { name = "numba" },
-    { name = "numpy" },
-    { name = "pillow" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "ipykernel" },
-    { name = "jupyter" },
-    { name = "jupytext" },
-    { name = "poethepoet" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cmasher", specifier = ">=1.9" },
-    { name = "imageio", specifier = ">=2.37" },
-    { name = "matplotlib", specifier = ">=3.10" },
-    { name = "numba", specifier = ">=0.61,<0.62" },
-    { name = "numpy", specifier = ">=2.0" },
-    { name = "pillow", specifier = ">=11.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "ipykernel", specifier = ">=6.29" },
-    { name = "jupyter", specifier = ">=1.1" },
-    { name = "jupytext", specifier = ">=1.16" },
-    { name = "poethepoet", specifier = ">=0.44.0" },
-    { name = "pytest", specifier = ">=8.0" },
-    { name = "ruff", specifier = ">=0.11" },
-]
-
-[[package]]
 name = "tornado"
 version = "6.5.5"
 source = { registry = "https://pypi.org/simple" }
@@ -2133,6 +2105,51 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c7/24/5f1b3bdffd70275f6661c76461e25f024d5a38a46f04aaca912426a2b1d3/urllib3-2.6.3.tar.gz", hash = "sha256:1b62b6884944a57dbe321509ab94fd4d3b307075e0c2eae991ac71ee15ad38ed", size = 435556, upload-time = "2026-01-07T16:24:43.925Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/39/08/aaaad47bc4e9dc8c725e68f9d04865dbcb2052843ff09c97b08904852d84/urllib3-2.6.3-py3-none-any.whl", hash = "sha256:bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4", size = 131584, upload-time = "2026-01-07T16:24:42.685Z" },
+]
+
+[[package]]
+name = "vir"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "cmasher" },
+    { name = "imageio" },
+    { name = "matplotlib" },
+    { name = "numba" },
+    { name = "numpy" },
+    { name = "pillow" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "ipykernel" },
+    { name = "jupyter" },
+    { name = "jupytext" },
+    { name = "poethepoet" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "rumdl" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cmasher", specifier = ">=1.9" },
+    { name = "imageio", specifier = ">=2.37" },
+    { name = "matplotlib", specifier = ">=3.10" },
+    { name = "numba", specifier = ">=0.61,<0.62" },
+    { name = "numpy", specifier = ">=2.0" },
+    { name = "pillow", specifier = ">=11.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ipykernel", specifier = ">=6.29" },
+    { name = "jupyter", specifier = ">=1.1" },
+    { name = "jupytext", specifier = ">=1.16" },
+    { name = "poethepoet", specifier = ">=0.44.0" },
+    { name = "pytest", specifier = ">=8.0" },
+    { name = "ruff", specifier = ">=0.11" },
+    { name = "rumdl", specifier = ">=0.2.66" },
 ]
 
 [[package]]

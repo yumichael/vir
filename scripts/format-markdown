@@ -1,11 +1,12 @@
 #!/usr/bin/env sh
 # Format every active Markdown file in the repository.
-# Runs from the repository root, so the result does not depend on the caller's
-# working directory. Pass extra Prettier flags as arguments; to target specific
-# paths, call scripts/run-prettier directly.
+# Optional arguments select paths. Structural repairs remain manual.
 
 set -e
 
 cd "$(git rev-parse --show-toplevel)"
 
-exec scripts/run-prettier --write "**/*.md" "$@"
+if [ "$#" -eq 0 ]; then
+  set -- .
+fi
+exec uv run rumdl check --fix --deny-config-warnings "$@"

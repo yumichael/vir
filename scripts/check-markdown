@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
-# Check that every active Markdown file in the repository is Prettier-clean.
-# Runs from the repository root, so the result does not depend on the caller's
-# working directory. Pass extra Prettier flags as arguments; to target specific
-# paths, call scripts/run-prettier directly.
+# Check formatting and lint for active Markdown. Optional arguments select paths.
 
 set -e
 
 cd "$(git rev-parse --show-toplevel)"
 
-exec scripts/run-prettier --check "**/*.md" "$@"
+if [ "$#" -eq 0 ]; then
+  set -- .
+fi
+exec uv run rumdl check --deny-config-warnings "$@"

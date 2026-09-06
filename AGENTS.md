@@ -10,15 +10,15 @@ Vir is a Python 3.12 generative art toolkit. The core library lives in `src/vir/
 
 ## Environment
 
-Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. They are exactly the files that Ruff, Prettier, and the pre-commit hook check. Active Markdown and active Python are its Markdown and Python subsets.
+Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its Markdown and Python subsets.
 
 - Use `uv` for dependency management.
 - Run `sh setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.
 - Prefer `uv run ...` for project commands; it needs no activated environment and discovers it through `UV_PROJECT_ENVIRONMENT` or `.venv`, which may be a symbolic link.
 - The project environment defaults to `.venv` in the repository and may be activated for interactive sessions; `UV_PROJECT_ENVIRONMENT` set to an absolute path relocates it outside.
-- Node.js and npm are optional unless editing active Markdown; run `sh scripts/setup-markdown.sh` once before the first such edit to install the pinned Prettier dependency.
-- `scripts/setup-markdown.sh` may install Prettier outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
-- Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links; ensure `VIR_NPM_PREFIX` is set to the existing prefix whenever rerunning Markdown setup.
+- Node.js and npm are optional unless editing Prettier files as defined in [README.md](README.md#setup); run `sh scripts/setup-prettier.sh` once before the first such edit to install the pinned Prettier dependency.
+- `scripts/setup-prettier.sh` may install Prettier outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
+- Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links; ensure `VIR_NPM_PREFIX` is set to the existing prefix whenever rerunning Prettier setup.
 
 ## Common Commands
 
@@ -28,6 +28,8 @@ uv run ruff format .
 uv run ruff check .
 scripts/format-markdown
 scripts/check-markdown
+scripts/run-prettier --write-repo
+scripts/run-prettier --check-repo
 uv run poe test
 uv run poe test-jit
 uv run poe test-large
@@ -38,9 +40,10 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 ## Code Style
 
 - Ruff is the source of truth for Python formatting and linting, and both are enforced by the pre-commit hook and by CI.
-- The inactive paths are declared in `[tool.ruff] exclude` and in `.prettierignore`; neither repeats `.gitignore`, which both tools already read.
+- The inactive paths are declared in `[tool.ruff] exclude`, `.prettierignore`, and `.rumdl.toml`; these do not repeat `.gitignore`, which all three tools already read.
 - `archives/` holds legacy/reference code and `_vendor/` holds vendored code; avoid cleanup or edits in either unless the task specifically requires it.
-- Prettier is the source of truth for active Markdown, and it is enforced by the pre-commit hook and by CI; fix with `scripts/format-markdown`.
+- rumdl is the source of truth for active Markdown formatting and linting, configured in `.rumdl.toml`; fix with `scripts/format-markdown` and resolve remaining diagnostics manually. Paragraph normalization automatically joins wrapped paragraph lines; use `1.` list markers because rumdl 0.2.66 can merge `1)`/`2)` list items during reflow.
+- Prettier formats Prettier files using `.prettierrc.mjs` and `.prettierignore`; fix with `scripts/run-prettier --write-repo`. Its scope is shared by the bulk commands and hook through `scripts/run-prettier`. Both Markdown and Prettier checks are enforced by the commit hook and CI.
 
 ## Specifications And Design Documents
 
@@ -78,6 +81,6 @@ git config core.hooksPath scripts/hooks
 
 Because the hook is versioned in the repository, updates to it propagate on `git pull` without anyone re-running setup.
 
-The hook first runs `git diff --cached --check`, then checks staged active Python with `ruff format --check` and `ruff check`, and invokes the pinned Prettier installation recorded by `scripts/setup-markdown.sh` only when active Markdown is staged. Both formatters receive indexed content through `git show :<path>` and an stdin filename, so the hook checks precisely what will be committed without touching the working tree; unstaged edits are never stashed or modified.
+The hook runs `git diff --cached --check`, checks staged active Python with `ruff format --check` and `ruff check`, checks staged active Markdown with rumdl, and checks staged Prettier files with Prettier. Prettier uses the installation recorded by `scripts/setup-prettier.sh`; rumdl is installed through uv development dependencies, with its exact version recorded in `uv.lock`. The checkers receive indexed content through `git show :<path>`; Ruff and Prettier also receive an stdin filename. `scripts/lint_staged_markdown.py` supplies rumdl with indexed Markdown content and file paths so relative links and heading anchors resolve against the index, including newly staged targets. Only diagnostics in staged active Markdown block the commit. Unstaged edits are never stashed or modified.
 
 **Why we don't use the pre-commit framework:** the framework stashes unstaged changes before running hooks (so hooks see only staged content), then restores them afterward. For a check-only hook like ours, the stash-restore round-trip adds risk with no benefit — if the process is killed mid-restore, edits are stranded in a patch file. The `git show` approach achieves the same accuracy without any working-tree involvement.

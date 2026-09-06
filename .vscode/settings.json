@@ -9,34 +9,40 @@
   "files.trimTrailingWhitespace": true,
 
   "[python]": {
-    "editor.defaultFormatter": "charliermarsh.ruff"
+    "editor.defaultFormatter": "charliermarsh.ruff",
   },
 
   "[markdown]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "rvben.rumdl",
+  },
+
+  "rumdl.server.path": ".venv/bin/rumdl",
+
+  "[json][jsonc][json5][yaml][javascript][javascriptreact][typescript][typescriptreact][css][scss][less][html][vue][handlebars][graphql]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
   },
 
   "ruff.enable": true,
 
   "python.analysis.diagnosticSeverityOverrides": {
-    "reportInvalidTypeForm": "none"
+    "reportInvalidTypeForm": "none",
   },
 
   "editor.codeActionsOnSave": {
     "source.fixAll.ruff": "explicit",
-    "source.organizeImports.ruff": "explicit"
+    "source.organizeImports.ruff": "explicit",
   },
 
   "files.exclude": {
     "**/__pycache__": true,
-    "**/*.pyc": true
+    "**/*.pyc": true,
   },
 
   "files.readonlyInclude": {
-    "**/*": true
+    "**/*": false,
   },
 
   "search.exclude": {
-    "archives/**": true
-  }
+    "archives/**": true,
+  },
 }

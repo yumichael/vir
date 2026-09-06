@@ -1,14 +1,13 @@
 export default {
   endOfLine: 'auto',
   jsxSingleQuote: true,
-  proseWrap: 'never',
   singleQuote: true,
   trailingComma: 'all',
   overrides: [
     {
-      files: '**/*.md',
+      files: ['**/*.jsonc', '**/.vscode/*.json'],
       options: {
-        printWidth: Number.POSITIVE_INFINITY,
+        parser: 'jsonc',
       },
     },
   ],

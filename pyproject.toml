@@ -24,6 +24,7 @@ dev = [
     "ipykernel>=6.29",
     "jupytext>=1.16",
     "ruff>=0.11",
+    "rumdl>=0.2.66",
 ]
 
 [build-system]

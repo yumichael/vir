@@ -1,42 +1,55 @@
 #!/usr/bin/env bash
-# Reads staged Python and Markdown content via `git show :<path>` and pipes it
-# to the relevant checkers over stdin. The working tree is never touched, so
-# unstaged edits are never stashed — they stay exactly where you left them.
+# Check indexed content without stashing or modifying working-tree files.
 
+set -o pipefail
 unset VIRTUAL_ENV
 
 failed=0
-
 if ! git --no-pager diff --cached --check; then
   failed=1
 fi
 
 markdown_files=()
-while IFS= read -r f; do
-  markdown_files+=("$f")
-done < <(git diff --cached --name-only --diff-filter=ACM | grep -E '\.md$')
-
-checkable_markdown_files=()
-for f in "${markdown_files[@]}"; do
-  if git -c core.excludesFile="$PWD/.prettierignore" check-ignore --no-index -q -- "$f"; then
+python_files=()
+prettier_files=()
+while IFS= read -r -d '' f; do
+  case "$f" in
+    archives/*|_vendor/*|*/_vendor/*) continue ;;
+  esac
+  if git check-ignore --no-index -q -- "$f"; then
     continue
   fi
-  checkable_markdown_files+=("$f")
-done
+  case "$f" in
+    *.md) markdown_files+=("$f") ;;
+    *.py) python_files+=("$f") ;;
+    *)
+      if scripts/run-prettier --supports-path "$f" &&
+        ! git -c core.excludesFile="$PWD/.prettierignore" check-ignore --no-index -q -- "$f"; then
+        prettier_files+=("$f")
+      fi
+      ;;
+  esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
 
-if [ ${#checkable_markdown_files[@]} -gt 0 ]; then
-  if [ ! -x scripts/run-prettier ]; then
-    echo "Error: scripts/run-prettier is unavailable or not executable." >&2
+if [ ${#markdown_files[@]} -gt 0 ]; then
+  echo "Checking staged Markdown formatting and lint (rumdl)"
+  if ! uv run python scripts/lint_staged_markdown.py "${markdown_files[@]}"; then
+    echo "Error: staged Markdown failed rumdl checks." >&2
+    echo "Run 'scripts/format-markdown' and resolve any remaining lint diagnostics." >&2
     failed=1
-  elif ! scripts/run-prettier --version >/dev/null 2>&1; then
-    echo "Error: Markdown is staged, but the optional Markdown tooling is unavailable." >&2
-    echo "Install Node.js and npm, then run 'sh scripts/setup-markdown.sh'." >&2
+  fi
+fi
+
+if [ ${#prettier_files[@]} -gt 0 ]; then
+  if ! scripts/run-prettier --version >/dev/null 2>&1; then
+    echo "Error: Prettier files are staged, but Prettier is unavailable." >&2
+    echo "Install Node.js and npm, then run 'sh scripts/setup-prettier.sh'." >&2
     failed=1
   else
-    for f in "${checkable_markdown_files[@]}"; do
-      echo "Checking staged Markdown formatting: $f"
-      if ! git show ":$f" | scripts/run-prettier --check --stdin-filepath "$f"; then
-        echo "Error: staged Markdown is not formatted: $f" >&2
+    for f in "${prettier_files[@]}"; do
+      echo "Checking staged formatting (Prettier): $f"
+      if ! git show ":$f" | scripts/run-prettier --check-stdin "$f"; then
+        echo "Error: staged file failed Prettier: $f" >&2
         echo "Format it with: scripts/run-prettier --write '$f'" >&2
         failed=1
       fi
@@ -44,16 +57,7 @@ if [ ${#checkable_markdown_files[@]} -gt 0 ]; then
   fi
 fi
 
-files=()
-while IFS= read -r f; do
-  files+=("$f")
-done < <(git diff --cached --name-only --diff-filter=ACM | grep -E '\.py$')
-
-if [ ${#files[@]} -eq 0 ]; then
-  exit $failed
-fi
-
-for f in "${files[@]}"; do
+for f in "${python_files[@]}"; do
   if ! git show ":$f" | uv run ruff format --check --stdin-filename "$f" -; then
     failed=1
   fi

@@ -1,6 +1,6 @@
 # Installing dependencies outside the repository
 
-Keep Python packages and optional Markdown tooling in directories outside your cloud sync service's folders. The repository can then contain the source and lockfiles while each machine has its own dependency installations. Git ignore rules do not control cloud syncing.
+Keep Python packages and optional Prettier tooling in directories outside your cloud sync service's folders. The repository can then contain the source and lockfiles while each machine has its own dependency installations. Git ignore rules do not control cloud syncing.
 
 The commands below are for macOS and Linux shells, run from the repository root. They use `$HOME/.venvs/vir` for Python and `$HOME/.local/share/vir/npm` for npm. Choose absolute paths outside every synced folder, with a separate pair of directories for each checkout so dependency updates stay independent.
 
@@ -8,7 +8,7 @@ This setup leaves `.venv` and `node_modules` symbolic links in the repository. C
 
 ## Initial setup
 
-Install [uv](https://docs.astral.sh/uv/). Install [Node.js with npm](https://nodejs.org/) if you edit active Markdown, as defined in the [README](../README.md#setup).
+Install [uv](https://docs.astral.sh/uv/). Install [Node.js with npm](https://nodejs.org/) if you edit Prettier files, as defined in the [README](../README.md#setup).
 
 These commands assume `.venv` and `node_modules` do not exist. For an existing installation, follow [Migrating an existing checkout](#migrating-an-existing-checkout) first. If the links already point to your intended installations, go to [Verify the setup](#verify-the-setup).
 
@@ -20,13 +20,13 @@ sh setup-dev.sh
 ln -s "$UV_PROJECT_ENVIRONMENT" .venv
 ```
 
-`setup-dev.sh` installs Python dependencies at the path selected by [`UV_PROJECT_ENVIRONMENT`](https://docs.astral.sh/uv/concepts/projects/config/#project-environment-path) and configures the repository's Git hook. It does not create the `.venv` link; the final command adds that link so tools can discover the environment at the usual repository path.
+`setup-dev.sh` installs Python dependencies, including the rumdl Markdown formatter and linter, at the path selected by [`UV_PROJECT_ENVIRONMENT`](https://docs.astral.sh/uv/concepts/projects/config/#project-environment-path) and configures the repository's Git hook. It does not create the `.venv` link; the final command adds that link so tools can discover the environment at the usual repository path.
 
-### Markdown tooling (optional)
+### Prettier tooling (optional)
 
 ```sh
 export VIR_NPM_PREFIX="$HOME/.local/share/vir/npm"
-sh scripts/setup-markdown.sh
+sh scripts/setup-prettier.sh
 ```
 
 The script copies `package.json` and `package-lock.json` to the external prefix, installs the pinned Prettier dependency there with `npm ci`, and creates the `node_modules` link. It also records the Node executable and module directory in local Git configuration so formatter commands and Git hooks can find them from GUI applications. Maintain the package manifests in the repository; the external copies are setup inputs.
@@ -49,12 +49,13 @@ uv sync
 uv run poe test
 scripts/format-markdown
 scripts/check-markdown
+scripts/run-prettier --check-repo
 ```
 
-The Markdown commands use the saved installation and do not need `VIR_NPM_PREFIX` in every shell. When installing or updating Markdown dependencies, pass the prefix again:
+rumdl uses the Python environment and updates through `uv sync`. The Prettier commands use the saved npm installation and do not need `VIR_NPM_PREFIX` in every shell. When installing or updating Prettier, pass the prefix again:
 
 ```sh
-VIR_NPM_PREFIX="$HOME/.local/share/vir/npm" sh scripts/setup-markdown.sh
+VIR_NPM_PREFIX="$HOME/.local/share/vir/npm" sh scripts/setup-prettier.sh
 ```
 
 Ensure `VIR_NPM_PREFIX` is set whenever rerunning that setup script, either explicitly as above or through direnv. Without it, the script replaces the `node_modules` link with an installation inside the repository. Use this setup script after `package-lock.json` changes so the external install matches the repository's pinned versions.
@@ -80,7 +81,7 @@ export VIR_NPM_PREFIX="$HOME/.local/share/vir/npm"
 PATH_add "$VIR_NPM_PREFIX/node_modules/.bin"
 ```
 
-`UV_PROJECT_ENVIRONMENT` explicitly selects the environment for uv; the `.venv` link already provides discovery when that variable is absent. `VIRTUAL_ENV` and the Python `PATH_add` make the environment visible to other tools and put its commands on `PATH`. The npm `PATH_add` makes commands such as `prettier` available directly, while the repository's formatter scripts use their saved paths. Omit the npm lines if you do not use Markdown tooling.
+`UV_PROJECT_ENVIRONMENT` explicitly selects the environment for uv; the `.venv` link already provides discovery when that variable is absent. `VIRTUAL_ENV` and the Python `PATH_add` make the environment visible to other tools and put its commands on `PATH`. The npm `PATH_add` makes commands such as `prettier` available directly, while the repository's formatter scripts use their saved paths. Omit the npm lines if you do not use Prettier.
 
 If you keep downloaded Node distributions under `$HOME/.local/share/node/versions`, you can also add this to `.envrc` to select an installed Node 24 version for the shell and setup scripts:
 
@@ -97,12 +98,12 @@ Keep `.envrc` in your personal Git excludes, such as `.git/info/exclude` in a no
 direnv allow .
 ```
 
-Direnv selects existing installations; run the setup scripts to create or update the dependencies. In a shell where this `.envrc` is loaded, `sh scripts/setup-markdown.sh` automatically receives `VIR_NPM_PREFIX`.
+Direnv selects existing installations; run the setup scripts to create or update the dependencies. In a shell where this `.envrc` is loaded, `sh scripts/setup-prettier.sh` automatically receives `VIR_NPM_PREFIX`.
 
 Automatic loading depends on the shell hook running. GUI applications and noninteractive tool shells may not run that hook, and later shell startup code can change `PATH` order. Prefer `uv run ...` for Python project commands. When a command needs the full `.envrc` environment, use [`direnv exec`](https://direnv.net/man/direnv.1.html#commands) explicitly:
 
 ```sh
-direnv exec . sh scripts/setup-markdown.sh
+direnv exec . sh scripts/setup-prettier.sh
 ```
 
 This loads the local environment for that command, including the npm prefix and optional Node selection. The symbolic links and saved formatter configuration remain useful for tools launched outside a hooked shell.
@@ -152,14 +153,14 @@ env -u UV_PROJECT_ENVIRONMENT -u VIRTUAL_ENV uv run --no-sync python -c 'from pa
 
 The resolved path should be your external environment directory. If you intentionally omitted `.venv`, run the Python command with `UV_PROJECT_ENVIRONMENT` set instead of clearing it.
 
-If you installed Markdown tooling, check the link, saved paths, and formatter:
+If you installed Prettier, check the link, saved paths, and formatter:
 
 ```sh
 ls -ld node_modules
 git config --local --get vir.nodeExecutable
 git config --local --get vir.nodeModules
 env -u VIR_NPM_PREFIX -u VIR_NODE_MODULES -u VIR_NODE scripts/run-prettier --version
-scripts/check-markdown
+scripts/run-prettier --check-repo
 ```
 
 The module directory should be outside the synced checkout, and the formatter version should match `package.json`. These checks confirm tool discovery; use your sync client's activity or web interface to confirm that dependency contents are not being uploaded.

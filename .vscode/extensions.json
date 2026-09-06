@@ -1,10 +1,11 @@
 {
   "recommendations": [
     "charliermarsh.ruff",
+    "rvben.rumdl",
     "esbenp.prettier-vscode",
     "ms-python.python",
     "ms-toolsai.jupyter",
     "caenrigen.jupytext-sync",
-    "tamasfe.even-better-toml"
-  ]
+    "tamasfe.even-better-toml",
+  ],
 }

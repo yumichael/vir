@@ -4,7 +4,7 @@ Generative art toolkit — a monorepo for `rainbow_smoke`, `grid_trees`, and rel
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are optional unless you commit active Markdown.
+Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are needed only for Prettier files, defined below.
 
 If the repository is in a cloud-synced folder, follow [Installing dependencies outside the repository](docs/external_dependencies.md) before running setup. It covers external Python and npm installations, local symbolic links, optional direnv configuration, editors and coding agents, and migrating an existing installation.
 
@@ -12,19 +12,25 @@ If the repository is in a cloud-synced folder, follow [Installing dependencies o
 sh setup-dev.sh
 ```
 
-This installs the Python development dependencies and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/) (run once after cloning — not needed on subsequent terminal sessions). Developers who never commit active Markdown do not need Node.js.
+This installs the Python development dependencies, including Ruff and rumdl, and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/). Run it once after cloning; use `uv sync` for later dependency updates. Python and Markdown development need only the uv environment.
 
-Before editing active Markdown for the first time, install [Node.js with npm](https://nodejs.org/) and run:
+Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Each checker selects its file types from that set:
+
+| Files            | Formatter and checker     |
+| ---------------- | ------------------------- |
+| Python (`.py`)   | Ruff formatting and lint  |
+| Markdown (`.md`) | rumdl formatting and lint |
+| Prettier files   | Prettier formatting       |
+
+Prettier files comprise JSON (including JSONC/JSON5 and VS Code workspace/snippet files), YAML, JavaScript/TypeScript, CSS/SCSS/Less/PostCSS, HTML/Vue/Handlebars/MJML, GraphQL, and selected configuration filenames. The exact file-type selection is maintained in [scripts/run-prettier](scripts/run-prettier) and shared by the bulk commands and commit hook. Other file types, including TOML, have no formatter gate here.
+
+Before editing Prettier files for the first time, install [Node.js with npm](https://nodejs.org/) and run:
 
 ```sh
-sh scripts/setup-markdown.sh
+sh scripts/setup-prettier.sh
 ```
 
-This installs the exact Prettier version recorded by the repository and records the Node executable and Prettier installation in local Git configuration. To install outside the repository, ensure `VIR_NPM_PREFIX` is set to a dedicated absolute directory every time you run this script; [direnv can load it automatically](docs/external_dependencies.md#optional-automatic-environment-loading-with-direnv). Setup creates an ignored `node_modules` symbolic link so the VS Code extension still discovers the pinned version. The hook then works from Git clients such as VS Code even when they do not inherit the repository's shell environment.
-
-Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/` — exactly what Ruff, Prettier, and the pre-commit hook check. Active Markdown and active Python are its Markdown and Python subsets.
-
-The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, and invokes Prettier only when active Markdown is staged. Both formatters receive staged content directly via `git show`, so unstaged edits are never stashed or modified.
+This installs the version in `package-lock.json` and records the Node executable and Prettier installation in local Git configuration. To install outside the repository, set `VIR_NPM_PREFIX` to a dedicated absolute directory every time you run this script; [direnv can load it automatically](docs/external_dependencies.md#optional-automatic-environment-loading-with-direnv). Setup creates an ignored `node_modules` symbolic link so the VS Code extension discovers the same installation. Saved paths let the hook find Prettier from Git clients that do not inherit the shell environment.
 
 `uv run ...` needs no activated environment. It uses `UV_PROJECT_ENVIRONMENT` when set, otherwise `.venv`, which can be a symbolic link to an external environment. Activating is a convenience for interactive sessions:
 
@@ -32,28 +38,26 @@ The hook always runs `git diff --cached --check`, checks staged active Python th
 source .venv/bin/activate
 ```
 
-`uv` creates the environment as `.venv` inside the repository by default. The [external dependency setup](docs/external_dependencies.md) uses `UV_PROJECT_ENVIRONMENT` to create it outside the repository and adds a `.venv` symbolic link so later commands can find it without the variable.
+`uv` creates `.venv` inside the repository by default. The [external dependency setup](docs/external_dependencies.md) relocates it and adds a `.venv` symbolic link so later commands can find it without the variable. VS Code uses `.venv` for Python and `.venv/bin/rumdl` for Markdown; select the external interpreter with "Python: Select Interpreter" if VS Code has retained another selection.
 
-When this repo is open as a VS Code workspace, the default interpreter location is `.venv` (configured in [`.vscode/settings.json`](.vscode/settings.json)), including when it is a symbolic link. VS Code activates the selected environment in new integrated terminals (`python.terminal.activateEnvironment` defaults to `true`). If you omit the link or VS Code has already selected another interpreter, choose the external environment with "Python: Select Interpreter".
+The recommended VS Code extensions select Ruff for Python, rumdl for Markdown, and Prettier for its supported languages. Prettier uses [`.prettierrc.mjs`](.prettierrc.mjs) and [`.prettierignore`](.prettierignore); VS Code settings files are parsed as JSONC so comments and trailing commas are supported. Markdown is excluded from Prettier.
 
-VS Code is optional. Ruff is the source of truth for Python formatting and linting. Prettier is the source of truth for active Markdown, using [`.prettierrc.mjs`](.prettierrc.mjs) and [`.prettierignore`](.prettierignore). The recommended VS Code extension is the workspace default for Markdown and discovers the exact version pinned in `package-lock.json` after the optional Markdown setup. Its bundled fallback may differ from that version and is not authoritative.
+rumdl uses the repository's [`.rumdl.toml`](.rumdl.toml) for both formatting and linting. It follows rumdl's default rule set, including new default rules when the dependency is upgraded, and adds opt-in checks for table formatting, nested code fences, and heading-anchor collisions. Fenced code blocks may omit a language label. Structural repairs remain manual. Paragraph normalization (MD013) automatically joins wrapped source lines so each ordinary paragraph occupies one line. In rumdl 0.2.66, reflow can merge `1)`/`2)` numbered-list items; use `1.`/`2.` markers. Embedded-language formatters are not enabled for fenced code blocks.
 
-The hook runs three checks, each shown as the hook itself invokes it so you can reproduce a failure verbatim:
-
-- `git diff --cached --check` — rejects whitespace errors in staged changes.
-- `uv run ruff format --check` / `uv run ruff check` — rejects commits with unformatted or unlinted staged active Python.
-- `scripts/run-prettier --check` — rejects commits with staged active Markdown that does not follow the repository configuration.
-
-Format or check active Markdown from the command line with:
+Format or check active files from the repository with:
 
 ```sh
 scripts/format-markdown
 scripts/check-markdown
+scripts/run-prettier --write-repo
+scripts/run-prettier --check-repo
 ```
 
-Both cover the whole repository and need nothing on `PATH`. For a single file, or for any other Prettier invocation, call `scripts/run-prettier` directly — it passes its arguments straight through to Prettier.
+The Markdown commands accept specific paths, such as `scripts/format-markdown README.md`. For a single Prettier file, use `scripts/run-prettier --write .vscode/settings.json` or its `--check` equivalent. `scripts/format-markdown` applies permitted fixes and exits with an error if any lint issues remain.
 
-CI runs `scripts/check-markdown` on every push and pull request, so unformatted active Markdown fails the build even when the hook was skipped or the optional Markdown tooling was never installed locally.
+The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, staged active Markdown through rumdl, and staged Prettier files through Prettier. Each tool runs only when its files are staged. The checkers receive indexed content through `git show`, so unstaged edits are never stashed or modified. rumdl also receives indexed link targets and Markdown headings; an untracked file or unstaged heading change cannot make a staged broken link pass. Only diagnostics in staged Markdown block that part of the commit gate.
+
+CI runs the Ruff checks, `scripts/check-markdown`, and `scripts/run-prettier --check-repo`, so formatting and lint violations fail the build even when the hook was skipped. Invalid rumdl configuration also fails the gate.
 
 ## Notebooks
 

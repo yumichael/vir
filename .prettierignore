@@ -1,3 +1,19 @@
 # Prettier already skips everything .gitignore covers; list only tracked paths here.
 **/_vendor/
 archives/
+
+# Markdown is formatted and linted by rumdl.
+*.md
+*.markdown
+*.mdown
+*.mdwn
+*.mkd
+*.mkdn
+*.mkdown
+*.mdx
+*.livemd
+*.ronn
+*.scd
+*.workbook
+README
+**/contents.lr
