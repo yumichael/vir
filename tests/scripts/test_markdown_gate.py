@@ -303,6 +303,11 @@ def test_hook_without_node(hook_repo, path, content, expected, runs_markdown):
     assert result.returncode == expected, result.stdout + result.stderr
     assert ('Checking staged Markdown formatting and lint (rumdl)' in result.stdout) is runs_markdown
     assert 'Prettier is unavailable' not in result.stderr
+    assert 'All checks passed!' not in result.stdout
+    if path in ('example.py', 'example.pyi') and expected == 0:
+        assert f'Python lint checks passed (Ruff): {path}' in result.stdout
+    if 'Missing' in content:
+        assert 'F821' in result.stdout
 
 
 @pytest.mark.parametrize('target', ['target.md', 'assets/image.png', 'src/example.py', 'assets/'])
@@ -373,6 +378,7 @@ def test_python_stub_gate_uses_indexed_content(hook_repo, staged_clean):
     result = run_hook(root, env, {'example.pyi': staged})
 
     assert result.returncode == (0 if staged_clean else 1), result.stdout + result.stderr
+    assert 'Python lint checks passed (Ruff): example.pyi' in result.stdout
     assert file.read_text() == worktree
 
 
