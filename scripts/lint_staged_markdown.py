@@ -1,4 +1,4 @@
-"""Check indexed Markdown formatting and lint, including indexed link targets."""
+"""Check staged Markdown formatting and lint, plus links throughout the index."""
 
 import json
 import subprocess
@@ -7,6 +7,8 @@ from pathlib import Path, PurePosixPath
 
 # Match rumdl's native directory discovery and the hook's Markdown selection.
 MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdown', '.mdwn', '.mkd', '.mkdn', '.mdx', '.qmd', '.rmd')
+# These rules resolve heading anchors and relative file links against other files.
+LINK_RULES = {'MD051', 'MD057'}
 
 
 def index_documents(root: Path) -> dict[str, bytes]:
@@ -32,6 +34,24 @@ def lint_staged(root: Path, paths: list[str]) -> int:
     missing = set(paths) - documents.keys()
     if missing:
         raise ValueError(f'Staged Markdown missing from index: {", ".join(sorted(missing))}')
+    ignored_names = subprocess.check_output(
+        ['git', 'ls-files', '--cached', '--ignored', '--exclude-standard', '-z'], cwd=root
+    )
+    ignored = {name.decode('utf-8') for name in ignored_names.split(b'\0') if name}
+    active = {
+        path
+        for path in documents
+        if path.endswith(MARKDOWN_SUFFIXES)
+        and not path.startswith('archives/')
+        and '_vendor' not in PurePosixPath(path).parts
+        and path not in ignored
+    }
+    if not active:
+        return 0
+    staged = set(paths)
+    for path in sorted(active):
+        scope = 'staged Markdown formatting and lint' if path in staged else 'indexed Markdown links'
+        print(f'Checking {scope} (rumdl): {path}', flush=True)
     payload = bytearray()
     for path, content in documents.items():
         if b'\0' in content:
@@ -58,12 +78,11 @@ def lint_staged(root: Path, paths: list[str]) -> int:
     if result.returncode not in (0, 1):
         print(result.stdout.decode('utf-8', errors='replace'), file=sys.stderr, end='')
         return 1
-    # The batch also contains unchanged and excluded files for link resolution.
-    # Only diagnostics for the staged active Markdown files block this commit.
-    staged = set(paths)
+    # Inactive files supply link targets only. Check links in unchanged active
+    # Markdown too, since editing or deleting a target can break those documents.
     failed = False
     for diagnostic in json.loads(result.stdout):
-        if diagnostic['file'] in staged:
+        if diagnostic['file'] in active and (diagnostic['file'] in staged or diagnostic['rule'] in LINK_RULES):
             print(
                 f'{diagnostic["file"]}:{diagnostic["line"]}:{diagnostic["column"]}: '
                 f'[{diagnostic["rule"]}] {diagnostic["message"]}'

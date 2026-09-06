@@ -24,6 +24,8 @@ def indexed_repo(tmp_path, monkeypatch):
         assert cwd == tmp_path
         if args == ['git', 'ls-files', '--cached', '-z']:
             return b''.join(path.encode() + b'\0' for path in documents)
+        if args == ['git', 'ls-files', '--cached', '--ignored', '--exclude-standard', '-z']:
+            return b''.join(path.encode() + b'\0' for path in documents if path.startswith('scratch/'))
         if args[:2] == ['git', 'show']:
             return documents[args[2][1:]]
         pytest.fail(f'Unexpected Git operation: {args}')
@@ -58,9 +60,40 @@ def test_ignores_unstaged_edits_and_unchanged_diagnostics(indexed_repo, capsys):
     (root / 'README.md').write_text(unstaged)
 
     assert gate.lint_staged(root, ['README.md']) == 0
-    assert capsys.readouterr().out == ''
+    assert '[MD' not in capsys.readouterr().out
     assert (root / 'README.md').read_text() == unstaged
     assert not (root / '.rumdl_cache').exists()
+
+
+@pytest.mark.parametrize('source', ['README.md', 'docs/guide.markdown', 'docs/guide.mdx'])
+def test_unchanged_markdown_rejects_a_changed_heading(indexed_repo, capsys, source):
+    root, documents = indexed_repo
+    target = 'target.md' if source == 'README.md' else '../target.md'
+    documents.update({source: f'# Guide\n\n[Target]({target}#original)\n'.encode(), 'target.md': b'# Renamed\n'})
+    (root / 'target.md').write_text('# Original\n')
+
+    assert gate.lint_staged(root, ['target.md']) == 1
+    output = capsys.readouterr().out
+    assert f'Checking indexed Markdown links (rumdl): {source}' in output
+    assert f'{source}:3:' in output
+    assert '[MD051]' in output
+    assert (root / 'target.md').read_text() == '# Original\n'
+
+
+@pytest.mark.parametrize('source', ['archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md'])
+def test_inactive_markdown_only_supplies_link_targets(indexed_repo, capsys, source):
+    root, documents = indexed_repo
+    documents.update(
+        {
+            'README.md': f'# Title\n\n[Reference]({source}#reference)\n'.encode(),
+            source: b'# Reference\n\n[Broken](missing.md)\n',
+        }
+    )
+
+    assert gate.lint_staged(root, []) == 0
+    output = capsys.readouterr().out
+    assert '[MD' not in output
+    assert f'(rumdl): {source}' not in output
 
 
 @pytest.mark.parametrize('worktree_target', [None, '# Unstaged heading\n'])
@@ -185,8 +218,13 @@ if args == ['--no-pager', 'diff', '--cached', '--check']:
     sys.exit(0)
 if args == ['rev-parse', '--show-toplevel']:
     print(Path.cwd())
-elif args[:3] == ['diff', '--cached', '--name-only'] or args[0] == 'ls-files':
-    sys.stdout.write('\\0'.join(index) + '\\0')
+elif args[:3] == ['diff', '--cached', '--name-only']:
+    sys.stdout.write(''.join(path + '\\0' for path in json.load(open('staged_paths.json'))))
+elif args[0] == 'ls-files':
+    paths = index
+    if '--ignored' in args:
+        paths = [path for path in paths if path.startswith('scratch/')]
+    sys.stdout.write(''.join(path + '\\0' for path in paths))
 elif args[0] == 'check-ignore' or (args[0] == '-c' and args[2] == 'check-ignore'):
     parts = PurePosixPath(args[-1]).parts
     sys.exit(0 if parts[0] in ('archives', 'scratch') or '_vendor' in parts else 1)
@@ -218,8 +256,9 @@ else:
     return tmp_path, env
 
 
-def run_hook(root, env, documents):
+def run_hook(root, env, documents, *, staged_paths=None):
     (root / 'index.json').write_text(json.dumps(documents))
+    (root / 'staged_paths.json').write_text(json.dumps(list(documents) if staged_paths is None else staged_paths))
     result = subprocess.run(
         ['bash', str(ROOT / 'scripts/hooks/pre-commit')], cwd=root, env=env, capture_output=True, text=True
     )
@@ -261,6 +300,62 @@ def test_hook_without_node(hook_repo, path, content, expected, runs_markdown):
     assert result.returncode == expected, result.stdout + result.stderr
     assert ('Checking staged Markdown formatting and lint (rumdl)' in result.stdout) is runs_markdown
     assert 'Prettier is unavailable' not in result.stderr
+
+
+@pytest.mark.parametrize('target', ['target.md', 'assets/image.png', 'src/example.py', 'assets/'])
+@pytest.mark.parametrize('renamed', [False, True])
+def test_hook_checks_unchanged_links_after_target_deletion_or_rename(hook_repo, target, renamed):
+    root, env = hook_repo
+    documents = {'README.md': f'# Title\n\n[Target]({target})\n'}
+    staged_paths = []
+    if renamed:
+        replacement = f'renamed/{target}'
+        if replacement.endswith('/'):
+            replacement += 'image.png'
+        documents[replacement] = '# Target\n' if target.endswith('.md') else ''
+        staged_paths.append(replacement)
+    # Unstaged repairs and old targets left on disk must not hide the broken link.
+    (root / 'README.md').write_text('# Title\n')
+    old_target = root / target
+    if target.endswith('/'):
+        old_target.mkdir(parents=True)
+    else:
+        old_target.parent.mkdir(parents=True, exist_ok=True)
+        old_target.write_text('# Target\n')
+
+    result = run_hook(root, env, documents, staged_paths=staged_paths)
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert 'Checking indexed Markdown links (rumdl): README.md' in result.stdout
+    assert 'README.md:3:' in result.stdout
+    assert '[MD057]' in result.stdout
+    assert (root / 'README.md').read_text() == '# Title\n'
+    assert old_target.exists()
+
+
+def test_hook_accepts_a_renamed_target_when_incoming_links_are_updated(hook_repo):
+    root, env = hook_repo
+    documents = {'README.md': '# Title\n\n[Target](renamed.md#target)\n', 'renamed.md': '# Target\n'}
+    (root / 'README.md').write_text('# Title\n\n[Target](old.md#target)\n')
+
+    result = run_hook(root, env, documents)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (root / 'README.md').read_text() == '# Title\n\n[Target](old.md#target)\n'
+
+
+def test_hook_checks_incoming_links_when_only_an_inactive_target_changes(hook_repo):
+    root, env = hook_repo
+    documents = {
+        'README.md': '# Title\n\n[Legacy](archives/old.md#original)\n',
+        'archives/old.md': '# Renamed\n',
+    }
+
+    result = run_hook(root, env, documents, staged_paths=['archives/old.md'])
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert '[MD051]' in result.stdout
+    assert 'Checking staged Markdown' not in result.stdout
 
 
 @pytest.mark.parametrize('staged_clean', [True, False])
