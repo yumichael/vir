@@ -208,7 +208,7 @@ def rainbow_smoke_internal_factory(
 
                 while boundary:
                     color = colors[color_index]
-                    _, closest_color_node = nearest_color(boundary, color)
+                    closest_color_node, _ = nearest_color(boundary, color)
                     node = choose_frontier_node(
                         rng=rng,
                         canvas=canvas,
@@ -275,7 +275,7 @@ def rainbow_smoke_internal_factory(
 
                 while frontier:
                     color = colors[color_index]
-                    _, node = nearest_color(frontier, color)
+                    node, _ = nearest_color(frontier, color)
                     place_color(node, False)
 
                 return paint
@@ -322,9 +322,9 @@ def rainbow_smoke_internal_factory(
 
                 while frontier:
                     color = colors[color_index]
-                    _, closest_color_node = nearest_color(placed, color)
+                    closest_color_node, _ = nearest_color(placed, color)
                     closest_color_coordinates = canvas.get_coordinates(closest_color_node)
-                    _, closest_pixel_node = nearest_pixel(frontier, closest_color_coordinates)
+                    closest_pixel_node, _ = nearest_pixel(frontier, closest_color_coordinates)
                     place_color(closest_pixel_node, False)
 
                 return paint

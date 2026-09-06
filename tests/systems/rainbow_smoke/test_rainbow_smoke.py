@@ -152,9 +152,10 @@ def test_color_distance_metric_selects_matching_index_query(color_distance_metri
     for label, color in enumerate(METRIC_PROBE_COLORS):
         index[label] = color
 
-    _, label = nearest_color(index, np.zeros(3))
+    label, point = nearest_color(index, np.zeros(3))
 
     assert label == expected_label
+    np.testing.assert_array_equal(point, METRIC_PROBE_COLORS[expected_label])
 
 
 def test_color_distance_metric_rejects_unsupported_specifications():

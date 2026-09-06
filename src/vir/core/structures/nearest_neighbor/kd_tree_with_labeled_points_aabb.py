@@ -381,8 +381,8 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(count_type, coordinate
             self._map_delete(label)
             self.num_active -= 1
 
-        def nearest(self, reference_point: Sequence[coordinate_type]) -> tuple[NDArray[coordinate_type], label_type]:
-            '''Return the nearest point and its label as measured from the reference point using AABB pruning.
+        def nearest(self, reference_point: Sequence[coordinate_type]) -> tuple[label_type, NDArray[coordinate_type]]:
+            '''Return the nearest point's label and coordinates as measured from the reference point using AABB pruning.
             In case of ties (dist_sq == min_dist_sq), returns the point with the smallest label.
             Tolerance (self.atol) is IGNORED.'''
             if self.root == -1 or self.num_active == 0:
@@ -445,11 +445,11 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(count_type, coordinate
                         stack[stack_top] = near_child
                         stack_top += 1
 
-            return self.points[best_idx], self.tree_labels[best_idx]
+            return self.tree_labels[best_idx], self.points[best_idx]
 
         def _nearest_metric(
             self, reference_point: Sequence[coordinate_type], metric_code: int, p: float
-        ) -> tuple[NDArray[coordinate_type], label_type]:
+        ) -> tuple[label_type, NDArray[coordinate_type]]:
             '''Shared traversal behind the non-Euclidean queries, comparing distances in the measure space of
             metric_code (see vir.core.structures.nearest_neighbor.metrics).
 
@@ -514,24 +514,24 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(count_type, coordinate
                         stack[stack_top] = near_child
                         stack_top += 1
 
-            return self.points[best_idx], self.tree_labels[best_idx]
+            return self.tree_labels[best_idx], self.points[best_idx]
 
-        def nearest_l1(self, reference_point: Sequence[coordinate_type]) -> tuple[NDArray[coordinate_type], label_type]:
-            '''Return the nearest point and its label under the L1 (Manhattan) distance.
+        def nearest_l1(self, reference_point: Sequence[coordinate_type]) -> tuple[label_type, NDArray[coordinate_type]]:
+            '''Return the nearest point's label and coordinates under the L1 (Manhattan) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_L1, 0.0)
 
         def nearest_linf(
             self, reference_point: Sequence[coordinate_type]
-        ) -> tuple[NDArray[coordinate_type], label_type]:
-            '''Return the nearest point and its label under the L-infinity (Chebyshev) distance.
+        ) -> tuple[label_type, NDArray[coordinate_type]]:
+            '''Return the nearest point's label and coordinates under the L-infinity (Chebyshev) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_LINF, 0.0)
 
         def nearest_lp(
             self, reference_point: Sequence[coordinate_type], p: float
-        ) -> tuple[NDArray[coordinate_type], label_type]:
-            '''Return the nearest point and its label under the Lp distance, for any p >= 1.
+        ) -> tuple[label_type, NDArray[coordinate_type]]:
+            '''Return the nearest point's label and coordinates under the Lp distance, for any p >= 1.
             In case of ties, return the point with the smallest label.
 
             Costs a pow per coordinate for the node distances and for both child box bounds, so prefer nearest,
@@ -546,10 +546,10 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(count_type, coordinate
 
         def nearest_with_tolerance(
             self, reference_point: Sequence[coordinate_type]
-        ) -> tuple[NDArray[coordinate_type], label_type]:
+        ) -> tuple[label_type, NDArray[coordinate_type]]:
             '''!!! Legacy function. Not kept up to date.
 
-            Return the nearest point and its label as measured from the reference point.
+            Return the nearest point's label and coordinates as measured from the reference point.
             In case of ties (within tolerance), return the point with the smallest label.'''
             if self.root == -1 or self.num_active == 0:
                 raise ValueError("Tree is empty.")
@@ -600,7 +600,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(count_type, coordinate
                     stack[stack_top] = near_child
                     stack_top += 1
 
-            return self.points[best_idx], self.tree_labels[best_idx]
+            return self.tree_labels[best_idx], self.points[best_idx]
 
         # One pass algorithm, worse if many ties can occur at all levels in the tree
         def nearest_ties_labels_assign(

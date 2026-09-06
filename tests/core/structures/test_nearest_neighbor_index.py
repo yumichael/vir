@@ -340,7 +340,7 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
                         ref_point, oracle_points, label_sampler, oracle_labels_buffer, metric_code, p
                     )
 
-                    res_point, res_label = query_nearest(nn_index, ref_point, metric_code, p)
+                    res_label, res_point = query_nearest(nn_index, ref_point, metric_code, p)
 
                     # Check distance is correct
                     measure = point_measure(res_point, ref_point, DIM, metric_code, p)
@@ -447,7 +447,7 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
 
             elif op == OP_QUERY_NEAREST:
                 ref_point = make_random_point(rng)
-                _res_point, _res_label = nn_index.nearest(ref_point)
+                _res_label, _res_point = nn_index.nearest(ref_point)
 
             elif op == OP_QUERY_ALL:
                 assert False, 'Not supported anymore'
@@ -499,7 +499,7 @@ def check_tie_breaking_ordering(index_factory, count_type, coord_type, label_typ
     ref_point = np.array([0.5, 0.5], dtype=coord_type)
     for m in range(len(METRIC_CODES)):
         metric_code = METRIC_CODES[m]
-        _, result_label = query_nearest(nn_index, ref_point, metric_code, METRIC_EXPONENTS[m])
+        result_label, _ = query_nearest(nn_index, ref_point, metric_code, METRIC_EXPONENTS[m])
 
         if result_label != 1:
             return False, f"Expected label 1 (smallest) under metric {m}, got {result_label}"
@@ -508,7 +508,7 @@ def check_tie_breaking_ordering(index_factory, count_type, coord_type, label_typ
     nn_index[10] = np.array([0.500001, 0.5], dtype=coord_type)
 
     # Query again - should return label 10 if it's clearly closer
-    _, result_label = nn_index.nearest(ref_point)
+    result_label, _ = nn_index.nearest(ref_point)
     # Depending on tolerance, could be 1 or 10
     # Let's add a clearly different point
     nn_index[20] = np.array([0.6, 0.6], dtype=coord_type)
@@ -518,7 +518,7 @@ def check_tie_breaking_ordering(index_factory, count_type, coord_type, label_typ
     ref_point2 = np.array([0.50000001, 0.50000001], dtype=coord_type)
     for m in range(len(METRIC_CODES)):
         metric_code = METRIC_CODES[m]
-        _, result_label2 = query_nearest(nn_index, ref_point2, metric_code, METRIC_EXPONENTS[m])
+        result_label2, _ = query_nearest(nn_index, ref_point2, metric_code, METRIC_EXPONENTS[m])
 
         if result_label2 != 1:
             return False, f"Expected label 1 from near cluster under metric {m}, got {result_label2}"
@@ -552,6 +552,19 @@ def _make_rng():
 def test_default_index_is_covered():
     """Guard against the exported default drifting to an implementation these tests never exercise."""
     assert get_nearest_neighbor_index_jitclass in NN_INDEX_FACTORIES
+
+
+@parametrize_index
+def test_nearest_with_tolerance_returns_label_then_point(index_factory):
+    nn_index = index_factory(*NN_TYPES)(8, 2, 8)
+    nn_index.set_absolute_tolerance(0.0)
+    nn_index[5] = np.array([1.0, 0.0])
+    nn_index[2] = np.array([0.0, 1.0])
+
+    label, point = nn_index.nearest_with_tolerance(np.zeros(2))
+
+    assert label == 2
+    np.testing.assert_array_equal(point, [0.0, 1.0])
 
 
 @parametrize_index
