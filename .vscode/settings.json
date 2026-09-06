@@ -39,7 +39,7 @@
   },
 
   "files.readonlyInclude": {
-    "**/*": false,
+    "**/*": true,
   },
 
   "search.exclude": {
