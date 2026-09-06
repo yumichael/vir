@@ -1,0 +1,159 @@
+import numpy as np
+import pytest
+
+from vir.systems.rainbow_smoke import rainbow_smoke_specs
+
+
+def test_notebook_parameters_convert_to_canonical_values_and_preferred_aliases():
+    # The first rainbow_smoke call in studio/play/play_rainbow_smoke.py.
+    parameters = dict(
+        canvas_shape=(512, 512),
+        algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
+        color_permuter='_c~',
+        colorspace='rgb',
+        color_distance_metric=2,
+        connectivity='knight',
+        neighborhood_representative_algorithm='mn',
+        starts=[(256, 256)],
+        color_jitter=1e-9,
+        seed=0,
+    )
+    canonical = parameters | dict(
+        color_distance_metric=2.0,
+        neighborhood_representative_algorithm='coordinate_minimum',
+    )
+    aliased = dict(z=(512, 512), a=1, o='_c~', q=0, cd=2, g='k', nra='mn', ss=[(256, 256)], cj=1e-9, x=0)
+
+    result = rainbow_smoke_specs.convert_to_canonical(**parameters)
+
+    assert result == canonical
+    assert type(result['color_distance_metric']) is float
+    assert rainbow_smoke_specs.convert_to_alias(**parameters) == aliased
+    assert rainbow_smoke_specs.convert_to_canonical(**aliased) == canonical
+    assert rainbow_smoke_specs.convert_to_alias(**canonical) == aliased
+
+
+def test_required_aliases_and_defaults_are_passed_to_the_decorated_function():
+    @rainbow_smoke_specs
+    def function(parameters, /, **canonical):
+        return parameters, canonical
+
+    original, canonical = function(x=0, z=(2, 4), a=0, q=0)
+
+    assert original == dict(x=0, z=(2, 4), a=0, q=0)
+    assert canonical == dict(
+        seed=0,
+        canvas_shape=(2, 4),
+        algorithm='grow_by_best_neighbor_from_ordered_colors',
+        connectivity='four',
+        color_generator='allrgb',
+        frontier_choice_power=np.inf,
+        neighborhood_representative_algorithm='arithmetic_mean',
+        color_distance_metric=2.0,
+        pixel_distance_metric=2.0,
+        color_permuter=None,
+        colorspace='rgb',
+        hue_offset=0.0,
+        start='',
+        starts=None,
+        starts_count=None,
+        color_jitter=0.0,
+        int_type=np.int64,
+        float_type=np.float64,
+    )
+
+
+@pytest.mark.parametrize(
+    ('parameters', 'canonical', 'aliased'),
+    [
+        (
+            dict(a='minimum_neighbor_ordered_colors'),
+            dict(algorithm='grow_by_best_neighbor_from_ordered_colors'),
+            dict(a=0),
+        ),
+        (
+            dict(a='average_neighbors_ordered_colors'),
+            dict(algorithm='grow_by_best_neighborhood_representative_from_ordered_colors'),
+            dict(a=1),
+        ),
+        (dict(a=2), dict(algorithm='grow_by_closest_pixel_to_best_from_ordered_colors'), dict(a=2)),
+        (dict(color_set='s<J'), dict(color_generator='s<J'), dict(c='s<J')),
+        (dict(color_order="<[1':]"), dict(color_permuter="<[1':]"), dict(o="<[1':]")),
+        (dict(co='_rgb'), dict(color_permuter='_rgb'), dict(o='_rgb')),
+        (dict(cs=1), dict(colorspace='oklab'), dict(q=1)),
+        (dict(g='k32'), dict(connectivity='knight_3_2'), dict(g='k32')),
+        (
+            dict(o=None, ss=None, sn=None),
+            dict(color_permuter=None, starts=None, starts_count=None),
+            dict(o=None, ss=None, sn=None),
+        ),
+        (
+            dict(int=np.int32, float=np.float32),
+            dict(int_type=np.int32, float_type=np.float32),
+            dict(int=np.int32, float=np.float32),
+        ),
+    ],
+)
+def test_rainbow_smoke_aliases_and_pass_through_values(parameters, canonical, aliased):
+    assert rainbow_smoke_specs.convert_to_canonical(**parameters) == canonical
+    assert rainbow_smoke_specs.convert_to_alias(**parameters) == aliased
+
+
+@pytest.mark.parametrize('name', ['cd', 'pd'])
+@pytest.mark.parametrize(
+    ('value', 'canonical', 'aliased'),
+    [(1, 1.0, 1), (2.0, 2.0, 2), (8, 8.0, 8), (1.5, 1.5, 1.5), (9, 9, 9), (np.inf, np.inf, np.inf)],
+)
+def test_distance_metrics_prefer_explicit_numeric_aliases_over_the_allow_predicate(name, value, canonical, aliased):
+    canonical_name = rainbow_smoke_specs.get_canonical_name(name)
+    result = rainbow_smoke_specs.convert_to_canonical(**{name: value})[canonical_name]
+    alias_result = rainbow_smoke_specs.convert_to_alias(**{name: value})[name]
+
+    assert result == canonical
+    assert type(result) is type(canonical)
+    assert alias_result == aliased
+    assert type(alias_result) is type(aliased)
+
+
+@pytest.mark.parametrize('name', ['fcp', 'cj'])
+@pytest.mark.parametrize('value', [0, 0.0])
+def test_float_parameters_accept_the_explicit_integer_zero_alias(name, value):
+    canonical_name = rainbow_smoke_specs.get_canonical_name(name)
+    canonical = rainbow_smoke_specs.convert_to_canonical(**{name: value})[canonical_name]
+    aliased = rainbow_smoke_specs.convert_to_alias(**{name: value})[name]
+
+    assert canonical == 0.0
+    assert type(canonical) is float
+    assert aliased == 0
+    assert type(aliased) is int
+
+
+@pytest.mark.parametrize(
+    'parameters',
+    [
+        dict(x=-1),
+        dict(x=0.0),
+        dict(z=(2.0, 4)),
+        dict(z=(2,)),
+        dict(a=1.0),
+        dict(a=3),
+        dict(q=2),
+        dict(cd=0.5),
+        dict(pd='2'),
+        dict(fcp=1),
+        dict(cj=1),
+        dict(cj=-0.1),
+        dict(h=360),
+        dict(h=1.0),
+        dict(o=0),
+        dict(ss=[]),
+        dict(ss=[(0, 0.0)]),
+        dict(sn=0),
+        dict(int=np.int16),
+        dict(float=np.float16),
+    ],
+)
+@pytest.mark.parametrize('method', ['convert_to_canonical', 'convert_to_alias'])
+def test_invalid_rainbow_smoke_parameters_are_rejected(method, parameters):
+    with pytest.raises(AssertionError, match='Given value not one of the allowed ones'):
+        getattr(rainbow_smoke_specs, method)(**parameters)
