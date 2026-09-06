@@ -10,7 +10,7 @@ Vir is a Python 3.12 generative art toolkit. The core library lives in `src/vir/
 
 ## Environment
 
-Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its Markdown and Python subsets.
+Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its subsets defined in [README.md](README.md#setup), including Markdown variants and Python type stubs.
 
 - Use `uv` for dependency management.
 - Run `sh setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.

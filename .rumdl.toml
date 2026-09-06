@@ -11,9 +11,9 @@ extend-enable = [
 ]
 disable = ["MD040"] # Allow fenced code blocks without a language label.
 
+# Leave include unset to use rumdl's native Markdown extensions.
 # Match the active-file boundary in Ruff and .prettierignore.
 exclude = ["archives/**", "**/_vendor/**"]
-include = ["**/*.md"]
 respect-gitignore = true
 
 # These structural repairs need a human decision even in an explicit --fix run.

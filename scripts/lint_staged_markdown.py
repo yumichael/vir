@@ -5,6 +5,9 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
+# Match rumdl's native directory discovery and the hook's Markdown selection.
+MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdown', '.mdwn', '.mkd', '.mkdn', '.mdx', '.qmd', '.rmd')
+
 
 def index_documents(root: Path) -> dict[str, bytes]:
     """Supply all indexed paths as link targets, with Markdown content for anchors."""
@@ -14,7 +17,9 @@ def index_documents(root: Path) -> dict[str, bytes]:
         if not name:
             continue
         path = name.decode('utf-8')
-        content = subprocess.check_output(['git', 'show', f':{path}'], cwd=root) if path.endswith('.md') else b''
+        content = (
+            subprocess.check_output(['git', 'show', f':{path}'], cwd=root) if path.endswith(MARKDOWN_SUFFIXES) else b''
+        )
         documents[path] = content
         # Git tracks files, but Markdown can also link to their parent directories.
         for parent in PurePosixPath(path).parents:

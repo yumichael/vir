@@ -64,28 +64,32 @@ def test_ignores_unstaged_edits_and_unchanged_diagnostics(indexed_repo, capsys):
 
 
 @pytest.mark.parametrize('worktree_target', [None, '# Unstaged heading\n'])
-def test_link_anchors_use_indexed_targets(indexed_repo, worktree_target):
+@pytest.mark.parametrize('suffix', gate.MARKDOWN_SUFFIXES)
+def test_link_anchors_use_indexed_targets(indexed_repo, worktree_target, suffix):
     root, documents = indexed_repo
+    target = f'docs/target{suffix}'
     documents.update(
         {
-            'README.md': b'# Title\n\n[Documentation](docs/target.md#staged-heading)\n',
-            'docs/target.md': b'# Staged heading\n',
+            'README.md': f'# Title\n\n[Documentation]({target}#staged-heading)\n'.encode(),
+            target: b'# Staged heading\n',
         }
     )
     if worktree_target is not None:
         (root / 'docs').mkdir()
-        (root / 'docs/target.md').write_text(worktree_target)
+        (root / target).write_text(worktree_target)
 
     assert gate.lint_staged(root, ['README.md']) == 0
 
 
 @pytest.mark.parametrize('indexed_target', [None, b'# Different heading\n'])
-def test_worktree_target_cannot_hide_a_broken_indexed_link(indexed_repo, capsys, indexed_target):
+@pytest.mark.parametrize('suffix', gate.MARKDOWN_SUFFIXES)
+def test_worktree_target_cannot_hide_a_broken_indexed_link(indexed_repo, capsys, indexed_target, suffix):
     root, documents = indexed_repo
-    documents['README.md'] = b'# Title\n\n[Documentation](target.md#expected-heading)\n'
+    target = f'target{suffix}'
+    documents['README.md'] = f'# Title\n\n[Documentation]({target}#expected-heading)\n'.encode()
     if indexed_target is not None:
-        documents['target.md'] = indexed_target
-    (root / 'target.md').write_text('# Expected heading\n')
+        documents[target] = indexed_target
+    (root / target).write_text('# Expected heading\n')
 
     assert gate.lint_staged(root, ['README.md']) == 1
     expected_rule = 'MD057' if indexed_target is None else 'MD051'
@@ -125,11 +129,13 @@ def test_config_errors_fail_even_without_staged_diagnostics(indexed_repo):
     assert gate.lint_staged(root, ['README.md']) == 1
 
 
-def test_markdown_gate_checks_formatting(indexed_repo, capsys):
+@pytest.mark.parametrize('suffix', gate.MARKDOWN_SUFFIXES)
+def test_markdown_gate_checks_formatting(indexed_repo, capsys, suffix):
     root, documents = indexed_repo
-    documents['README.md'] = b'# Title\n\n* First item  \n* Second item\n\n~~~\nExample\n~~~\n'
+    path = f'README{suffix}'
+    documents[path] = b'# Title\n\n* First item  \n* Second item\n\n~~~\nExample\n~~~\n'
 
-    assert gate.lint_staged(root, ['README.md']) == 1
+    assert gate.lint_staged(root, [path]) == 1
     assert '[MD004]' in capsys.readouterr().out
 
 
@@ -137,7 +143,13 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path):
     shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
     (tmp_path / '.gitignore').write_text('scratch/\n')
     active = {'README.md', '.guides/active.md', 'nested/active.md'}
+    active.update(f'{prefix}active{suffix}' for prefix in ('', 'nested/') for suffix in gate.MARKDOWN_SUFFIXES)
     inactive = {'archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md'}
+    inactive.update(
+        f'{prefix}/old{suffix}'
+        for prefix in ('archives', 'src/_vendor', 'scratch')
+        for suffix in gate.MARKDOWN_SUFFIXES
+    )
     for path in active | inactive:
         file = tmp_path / path
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -221,13 +233,25 @@ def run_hook(root, env, documents):
     [
         ('README.md', '# Title\n', 0, True),
         ('README.md', '# Title\n\n* Wrong bullet\n', 1, True),
+        *[
+            (f'example{suffix}', '# Title\n\n* Wrong bullet\n', 1, True)
+            for suffix in gate.MARKDOWN_SUFFIXES
+            if suffix != '.md'
+        ],
+        ('example.mdx', '# Title\n\n<Component value={1 > 0 ? "yes" : "no"} />\n', 0, True),
         ('docs/renamed file.md', '# Title\n\n[Broken](missing.md)\n', 1, True),
         ('archives/old.md', '# Title\n\n[Broken](missing.md)\n', 0, False),
         ('src/_vendor/README.md', '# Title\n\n[Broken](missing.md)\n', 0, False),
+        ('archives/old.markdown', '# Title\n\n[Broken](missing.md)\n', 0, False),
+        ('src/_vendor/old.mdx', '# Title\n\n[Broken](missing.md)\n', 0, False),
         ('scratch/config.json', '{invalid json', 0, False),
         ('pyproject.toml', '[project]\n', 0, False),
         ('example.py', 'value = 1\n', 0, False),
         ('example.py', 'value=1\n', 1, False),
+        ('example.pyi', 'def example(value: int) -> int: ...\n', 0, False),
+        ('example.pyi', 'def example(value: Missing) -> int: ...\n', 1, False),
+        ('example.pyi', 'def example( -> int: ...\n', 1, False),
+        ('src/_vendor/old.pyi', 'def example( -> int: ...\n', 0, False),
     ],
 )
 def test_hook_without_node(hook_repo, path, content, expected, runs_markdown):
@@ -237,6 +261,21 @@ def test_hook_without_node(hook_repo, path, content, expected, runs_markdown):
     assert result.returncode == expected, result.stdout + result.stderr
     assert ('Checking staged Markdown formatting and lint (rumdl)' in result.stdout) is runs_markdown
     assert 'Prettier is unavailable' not in result.stderr
+
+
+@pytest.mark.parametrize('staged_clean', [True, False])
+def test_python_stub_gate_uses_indexed_content(hook_repo, staged_clean):
+    root, env = hook_repo
+    clean = 'def example(value: int) -> int: ...\n'
+    dirty = 'def example( value:int )->int:...\n'
+    staged, worktree = (clean, dirty) if staged_clean else (dirty, clean)
+    file = root / 'example.pyi'
+    file.write_text(worktree)
+
+    result = run_hook(root, env, {'example.pyi': staged})
+
+    assert result.returncode == (0 if staged_clean else 1), result.stdout + result.stderr
+    assert file.read_text() == worktree
 
 
 def test_prettier_files_require_the_formatter(hook_repo):

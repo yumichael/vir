@@ -11,6 +11,8 @@ archives/
 *.mkdn
 *.mkdown
 *.mdx
+*.qmd
+*.rmd
 *.livemd
 *.ronn
 *.scd

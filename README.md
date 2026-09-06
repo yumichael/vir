@@ -16,11 +16,13 @@ This installs the Python development dependencies, including Ruff and rumdl, and
 
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Each checker selects its file types from that set:
 
-| Files            | Formatter and checker     |
-| ---------------- | ------------------------- |
-| Python (`.py`)   | Ruff formatting and lint  |
-| Markdown (`.md`) | rumdl formatting and lint |
-| Prettier files   | Prettier formatting       |
+| Files                  | Formatter and checker     |
+| ---------------------- | ------------------------- |
+| Python (`.py`, `.pyi`) | Ruff formatting and lint  |
+| Markdown files         | rumdl formatting and lint |
+| Prettier files         | Prettier formatting       |
+
+Markdown files use rumdl's native extensions: `.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd`, `.mkdn`, `.mdx`, `.qmd`, and `.rmd`. The hook, indexed link-target loading, and bulk checks cover this same set. rumdl automatically selects the MDX or Quarto flavor for the relevant extensions; embedded-language checking remains disabled.
 
 Prettier files comprise JSON (including JSONC/JSON5 and VS Code workspace/snippet files), YAML, JavaScript/TypeScript, CSS/SCSS/Less/PostCSS, HTML/Vue/Handlebars/MJML, GraphQL, and selected configuration filenames. The exact file-type selection is maintained in [scripts/run-prettier](scripts/run-prettier) and shared by the bulk commands and commit hook. Other file types, including TOML, have no formatter gate here.
 

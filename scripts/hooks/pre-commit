@@ -20,8 +20,9 @@ while IFS= read -r -d '' f; do
     continue
   fi
   case "$f" in
-    *.md) markdown_files+=("$f") ;;
-    *.py) python_files+=("$f") ;;
+    *.md|*.markdown|*.mdown|*.mdwn|*.mkd|*.mkdn|*.mdx|*.qmd|*.rmd)
+      markdown_files+=("$f") ;;
+    *.py|*.pyi) python_files+=("$f") ;;
     *)
       if scripts/run-prettier --supports-path "$f" &&
         ! git -c core.excludesFile="$PWD/.prettierignore" check-ignore --no-index -q -- "$f"; then
