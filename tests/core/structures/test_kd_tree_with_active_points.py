@@ -1,0 +1,317 @@
+"""Fixed balanced geometry, changing membership, and exact queries over active points."""
+
+import numpy as np
+import pytest
+from numba import njit
+
+from vir.core.base.misc import set_seed
+from vir.core.structures.nearest_neighbor import get_kd_tree_with_active_points_jitclass
+
+
+@pytest.fixture(params=[np.int32, np.int64])
+def int_type(request):
+    return request.param
+
+
+@pytest.fixture(params=[np.float32, np.float64])
+def float_type(request):
+    return request.param
+
+
+@njit
+def _brute_force(points, active, labels, reference, metric, p):
+    best = -1
+    best_measure = np.inf
+    for row in range(len(points)):
+        if not active[row]:
+            continue
+        measure = 0.0
+        for d in range(points.shape[1]):
+            gap = abs(points[row, d] - reference[d])
+            if metric == 0:
+                measure = max(measure, gap)
+            elif metric == 1:
+                measure += gap
+            elif metric == 2:
+                measure += gap * gap
+            else:
+                measure += gap**p
+        if (
+            best == -1
+            or measure < best_measure
+            or (
+                measure == best_measure and (labels[row] < labels[best] or (labels[row] == labels[best] and row < best))
+            )
+        ):
+            best = row
+            best_measure = measure
+    return best
+
+
+def _assert_queries(index, active, labels, reference):
+    for method, metric, p in (
+        ('nearest_linf', 0, 0.0),
+        ('nearest_l1', 1, 0.0),
+        ('nearest', 2, 0.0),
+        ('nearest_lp', 3, 1.0),
+        ('nearest_lp', 3, 1.5),
+        ('nearest_lp', 3, 2.0),
+        ('nearest_lp', 3, 3.0),
+    ):
+        query = getattr(index, method)
+        args = (reference, p) if metric == 3 else (reference,)
+        if not active.any():
+            with pytest.raises(ValueError, match='empty'):
+                query(*args)
+        else:
+            row = _brute_force(index.points, active, labels, reference, metric, p)
+            label, point = query(*args)
+            assert label == labels[row], (method, p, reference)
+            np.testing.assert_array_equal(point, index.points[row])
+
+
+def _assert_tree(index, active, labels):
+    seen = set()
+
+    def visit(node, parent, depth):
+        assert node not in seen
+        seen.add(node)
+        assert index.tree_parents[node] == parent
+        children = [[], []]
+        rows = [node]
+        for side in (0, 1):
+            child = index.tree_children[node, side]
+            if child == -1:
+                continue
+            child_rows = visit(child, node, depth + 1)
+            children[side] = child_rows
+            rows.extend(child_rows)
+            axis = depth % index.dim
+            values = index.points[child_rows, axis]
+            assert (
+                np.all(values <= index.points[node, axis]) if side == 0 else np.all(values >= index.points[node, axis])
+            )
+        assert abs(len(children[0]) - len(children[1])) <= 1
+        live_rows = [row for row in rows if active[row]]
+        if live_rows:
+            np.testing.assert_array_equal(index.tree_bounds[node, :, 0], index.points[live_rows].min(axis=0))
+            np.testing.assert_array_equal(index.tree_bounds[node, :, 1], index.points[live_rows].max(axis=0))
+        else:
+            assert np.all(index.tree_bounds[node, :, 0] == np.inf)
+            assert np.all(index.tree_bounds[node, :, 1] == -np.inf)
+        return rows
+
+    if len(index.points):
+        visit(index.root, -1, 0)
+    else:
+        assert index.root == -1
+    assert len(seen) == len(index.points)
+    assert len(index) == active.sum()
+    np.testing.assert_array_equal(index.active, active)
+    np.testing.assert_array_equal(index.tree_labels[active], labels[active])
+    assert len(index._query_stack) == max(1, len(index.points).bit_length())
+
+
+@pytest.mark.parametrize('order', ['ascending', 'descending', 'duplicates', 'clusters'])
+def test_build_balances_ordered_and_repeated_points(int_type, float_type, order):
+    rng = np.random.default_rng(18)
+    points = rng.normal(size=(127, 3)).astype(float_type)
+    if order == 'duplicates':
+        points[:] = 0
+    elif order == 'clusters':
+        points[:] = np.arange(len(points))[:, None] % 4
+    else:
+        points = points[np.argsort(points[:, 0])]
+        if order == 'descending':
+            points = points[::-1]
+    tree = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)
+    index = tree(points)
+    np.testing.assert_array_equal(index.points, points)
+    _assert_tree(index, np.zeros(len(points), dtype=np.bool_), np.zeros(len(points), dtype=int_type))
+    points[:] = 123
+    assert not np.any(index.points == 123)  # Caller mutations must not change the stored geometry.
+
+
+def test_build_topology_is_independent_of_random_seed(int_type, float_type):
+    points = np.random.default_rng(18).integers(0, 4, size=(63, 3)).astype(float_type)
+    tree = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)
+    set_seed(27)
+    first = tree(points)
+    set_seed(99)
+    second = tree(points)
+    assert first.root == second.root
+    np.testing.assert_array_equal(first.tree_children, second.tree_children)
+    np.testing.assert_array_equal(first.tree_parents, second.tree_parents)
+
+
+@pytest.mark.parametrize('size', [0, 1, 8])
+def test_activate_deactivate_and_reactivate(int_type, float_type, size):
+    points = np.repeat(np.arange(size, dtype=float_type), 3).reshape(size, 3)
+    index = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)(points)
+    topology = index.tree_children.copy()
+    parents = index.tree_parents.copy()
+    active = np.zeros(size, dtype=np.bool_)
+    labels = np.arange(size, dtype=int_type)[::-1].copy() * 17 + 7
+    reference = np.zeros(3, dtype=float_type)
+    _assert_tree(index, active, labels)
+    _assert_queries(index, active, labels, reference)
+    for row in range(size):
+        index.activate(row, labels[row])
+        active[row] = True
+        _assert_tree(index, active, labels)
+        _assert_queries(index, active, labels, reference)
+    for row in range(size):
+        index.deactivate(row)
+        active[row] = False
+        _assert_tree(index, active, labels)
+        _assert_queries(index, active, labels, reference)
+    for row in reversed(range(size)):
+        labels[row] += 300
+        index.activate(row, labels[row])
+        active[row] = True
+        _assert_tree(index, active, labels)
+        _assert_queries(index, active, labels, reference)
+    np.testing.assert_array_equal(index.tree_children, topology)
+    np.testing.assert_array_equal(index.tree_parents, parents)
+
+
+def test_ties_use_active_labels_and_then_input_rows(int_type, float_type):
+    points = np.array([[0, 8], [-1, 0], [1, 0], [-1, 0], [0, 0]], dtype=float_type)
+    index = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)(points)
+    active = np.zeros(len(points), dtype=np.bool_)
+    labels = np.array([100, 80, 7, 3, 0], dtype=int_type)
+    reference = np.zeros(2, dtype=float_type)
+    # Row 4 would be the nearest point, but it must stay invisible while inactive.
+    for row in (0, 1, 2, 3):
+        index.activate(row, labels[row])
+        active[row] = True
+    _assert_queries(index, active, labels, reference)
+    assert index.nearest(reference)[0] == 3
+    index.deactivate(3)
+    active[3] = False
+    _assert_queries(index, active, labels, reference)
+    assert index.nearest(reference)[0] == 7
+    labels[3] = 7
+    index.activate(3, labels[3])
+    active[3] = True
+    _assert_queries(index, active, labels, reference)
+    np.testing.assert_array_equal(index.nearest(reference)[1], points[2])
+    _assert_tree(index, active, labels)
+
+
+@pytest.mark.parametrize('p', [1, 2, 3, np.float32(1.5), np.float32(2.0)])
+def test_float32_lp_bounds_preserve_ties_for_integer_and_float32_exponents(p):
+    points = np.tile(np.array([0.1, 0.2, 0.3], dtype=np.float32), (3, 1))
+    index = get_kd_tree_with_active_points_jitclass(np.int32, np.float32, np.int32)(points)
+    labels = np.array([3, 20, 7], dtype=np.int32)
+    for row in range(3):
+        index.activate(row, labels[row])
+    label, point = index.nearest_lp(np.zeros(3, dtype=np.float32), p)
+    assert label == 3
+    np.testing.assert_array_equal(point, points[0])
+
+
+@pytest.mark.parametrize('dim', [1, 3, 5])
+def test_random_membership_changes_match_exhaustive_search(int_type, float_type, dim):
+    rng = np.random.default_rng(97)
+    points = rng.normal(size=(40, dim)).astype(float_type)
+    points[20:30] = points[:10]
+    index = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)(points)
+    active = np.zeros(len(points), dtype=np.bool_)
+    labels = np.zeros(len(points), dtype=int_type)
+    for step in range(200):
+        row = int(rng.integers(len(points)))
+        if active[row]:
+            index.deactivate(row)
+            active[row] = False
+        else:
+            labels[row] = rng.integers(-100, 101)
+            index.activate(row, labels[row])
+            active[row] = True
+        reference = points[row] if step % 7 == 0 else rng.normal(size=dim).astype(float_type)
+        _assert_queries(index, active, labels, reference)
+        if step % 17 == 0:
+            _assert_tree(index, active, labels)
+    _assert_tree(index, active, labels)
+
+
+def test_invalid_membership_operations_preserve_state(int_type, float_type):
+    index = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)(np.zeros((2, 1), dtype=float_type))
+    for row in (-1, 2):
+        with pytest.raises(IndexError, match='index'):
+            index.activate(row, 7)
+        with pytest.raises(IndexError, match='index'):
+            index.deactivate(row)
+    with pytest.raises(KeyError, match='not active'):
+        index.deactivate(0)
+    index.activate(0, 7)
+    with pytest.raises(ValueError, match='already active'):
+        index.activate(0, 9)
+    with pytest.raises(KeyError, match='not active'):
+        index.deactivate(1)
+    _assert_tree(index, np.array([True, False]), np.array([7, 0], dtype=int_type))
+
+
+@pytest.mark.parametrize('label_type', [np.int32, np.int64])
+def test_label_dtype_is_independent_of_point_index_dtype(label_type):
+    int_type = np.int64 if label_type == np.int32 else np.int32
+    index = get_kd_tree_with_active_points_jitclass(int_type, np.float32, label_type)(np.ones((2, 1), dtype=np.float64))
+    low, high = np.iinfo(label_type).min, np.iinfo(label_type).max
+    index.activate(0, high)
+    index.activate(1, low)
+    assert index.nearest(np.zeros(1, dtype=np.float32))[0] == low
+    assert index.tree_labels.dtype == label_type
+    assert index.points.dtype == np.float32
+    index.deactivate(1)
+    assert index.nearest(np.zeros(1, dtype=np.float32))[0] == high
+
+
+def test_out_of_range_labels_do_not_activate_points():
+    index = get_kd_tree_with_active_points_jitclass(np.int32, np.float64, np.int32)(np.zeros((1, 1)))
+    for label in (np.iinfo(np.int32).min - 1, np.iinfo(np.int32).max + 1):
+        with pytest.raises(IndexError, match='Label'):
+            index.activate(0, label)
+        assert not index.active.any()
+        assert len(index) == 0
+
+
+@pytest.mark.parametrize('points', [np.empty((0, 0)), np.zeros(3), np.array([[np.nan]]), np.array([[np.inf]])])
+def test_invalid_point_arrays_are_rejected(points):
+    tree = get_kd_tree_with_active_points_jitclass(np.int64, np.float64, np.int64)
+    with pytest.raises(ValueError):
+        tree(points)
+
+
+def test_invalid_queries_are_rejected():
+    index = get_kd_tree_with_active_points_jitclass(np.int64, np.float64, np.int64)(np.zeros((1, 1)))
+    index.activate(0, 0)
+    for query in (index.nearest, index.nearest_l1, index.nearest_linf):
+        for point in (np.zeros(2), np.array([np.nan]), np.array([np.inf])):
+            with pytest.raises(ValueError):
+                query(point)
+    for p in (0.5, np.nan, np.inf):
+        with pytest.raises(ValueError, match='finite p'):
+            index.nearest_lp(np.zeros(1), p)
+
+
+@njit
+def _activate_large_subset(index):
+    for row in range(0, len(index.points), 2):
+        index.activate(row, len(index.points) - row)
+    for row in range(0, len(index.points), 4):
+        index.deactivate(row)
+
+
+@pytest.mark.large
+def test_large_ordered_palette():
+    size = 2**18
+    points = np.repeat(np.arange(size, dtype=np.float64), 3).reshape(size, 3)
+    index = get_kd_tree_with_active_points_jitclass(np.int32, np.float64, np.int32)(points)
+    _activate_large_subset(index)
+    assert len(index) == size // 4
+    assert len(index._query_stack) == size.bit_length()
+    for row in range(2, size, 4096):
+        for query in (index.nearest, index.nearest_l1, index.nearest_linf):
+            label, point = query(points[row])
+            assert label == size - row
+            np.testing.assert_array_equal(point, points[row])

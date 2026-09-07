@@ -238,7 +238,10 @@ def _compute_live_counts(data, counts, idx):
 
 '''
             source = _replace(
-                source, "@njit(inline='always')\ndef _less_than", helper + "@njit(inline='always')\ndef _less_than", 1
+                source,
+                "@njit(inline='always')\ndef _aabb_dist_sq",
+                helper + "@njit(inline='always')\ndef _aabb_dist_sq",
+                1,
             )
             begin, end = source.index('        def _refit_up('), source.index('        def __setitem__(')
             method = '''            _compute_live_counts(self.tree_data, self.live_counts, self.root)
