@@ -1250,11 +1250,9 @@ Grouping overrides this precedence as usual.
 
 Three top-level compile entry points return compilation-result objects. The execution shapes below describe each result's semantic inputs and output; they do not require the result itself to be callable or prescribe the concrete Python method used to execute it.
 
-Every compilation result reports the same two things about length, described here because all three modes share them. A **static length constraint** is a length requirement that follows from the source and the compile settings alone, with no runtime value. The inexact-index policy participates, because it is fixed at code generation: a ratio position that must be exactly integral under `error` constrains length, and the same position under `allow` does not. A requirement that turns on a value not known until execution is not a static length constraint. Both derive from exactly these. For a transformer or permuter, each is stated against an input carrying the default division, which is the common case of passing an array without attached division data.
+Every compilation result provides the same length query, described here because all three modes share it. A **static length constraint** is a length requirement that follows from the source and the compile settings alone, with no runtime value. The inexact-index policy participates, because it is fixed at code generation: a ratio position that must be exactly integral under `error` constrains length, and the same position under `allow` does not. A requirement that turns on a value not known until execution is not a static length constraint. For a transformer or permuter, length assessment assumes an input carrying the default division, which is the common case of passing an array without attached division data.
 
-The first is a metadata structure, `length_guarantee`, with fields `minimum` and `step`. The lengths `minimum`, `minimum + step`, `minimum + 2 × step`, and so on each satisfy every static length constraint. `step` is the least positive integer for which some such `minimum` exists, and `minimum` is then the least one for that `step`. It is a sufficient condition and not a necessary one: a length outside the progression may still be valid, since marker clamping can admit shorter lengths and lengths off the step. The structure is `None` when no progression qualifies, and an implementation may also leave it `None` whenever it cannot establish one, so a value is a guarantee and `None` is not a claim that no progression exists.
-
-The second is the query `assess_length(n: int) → invalid | indeterminate | valid`, which answers for one length rather than a class. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither, which is the answer whenever a constraint turns on values not known until execution. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`. _Length summary_ collects how the two differ per mode and why neither replaces the other.
+The query `assess_length(n: int) → invalid | indeterminate | valid` answers for one length. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither, which is the answer whenever a constraint turns on values not known until execution. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`. _Length summary_ collects the query's scope per mode and examples of length-dependent checks.
 
 ### `compile_generator` — 0-ary
 
@@ -1264,9 +1262,9 @@ The source must begin with a named root wrap, such as `s<…`. Empty-name wraps 
 
 The root wrap and any later named open wrap form the output-tail chain. The innermost open wrap selects the final output space. A vector result is returned tagged with that space; a scalar result is broadcast there.
 
-`length` must be nonnegative and representable by `count_dtype`; zero is allowed. Every expression preserves partition entry count, so output length equals requested length. Neither answer carries a division caveat for a generator: the virtual input always has the default division and a caller cannot supply another.
+`length` must be nonnegative and representable by `count_dtype`; zero is allowed. Every expression preserves partition entry count, so output length equals requested length. For a generator, length assessment uses the virtual input's default division.
 
-Compilation-result metadata: `length_guarantee : {minimum: int, step: int} | None`; `output_vector_space`, a registered vector-space name.
+Compilation-result metadata: `output_vector_space`, a registered vector-space name.
 
 ### `compile_transformer` — 1-ary
 
@@ -1281,17 +1279,14 @@ Compilation validates the source independently for every registered input vector
 
 The innermost open wrap on the output-tail chain determines output tagging. An empty-name innermost wrap means `same_as_input`; a named one means that fixed space. Closed wraps remain temporary conversion boundaries.
 
-Every expression preserves partition entry count, so output length equals input length. Under the default division that `length_guarantee` and `assess_length` both assume, one atom holds one entry, so a constraint on atom count is a constraint on length.
+Every expression preserves partition entry count, so output length equals input length. The default input division assumed by `assess_length` has one atom per entry.
 
-For example, `<#2` gives a `length_guarantee` of `{minimum: 0, step: 2}`, and `assess_length(3)` is `invalid`, because a default-division input of length `3` has three current atoms. The same source still accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, which is why neither answer is a promise about a division the caller supplies.
+For example, `<#2` gives `invalid` for `assess_length(3)`, because a default-division input of length `3` has three current atoms. The same source accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, illustrating why the assessment is scoped to the default division.
 
 Compilation-result metadata:
 
-- `length_guarantee : {minimum: int, step: int} | None`;
 - `output_vector_space` — a registered vector-space name, or `same_as_input`;
 - `accepted_input_vector_spaces` — the registered tag set for which specialization succeeded.
-
-`length_guarantee` gives one answer across all accepted specializations. Static length constraints do not depend on the input vector space, and every specialization of one compilation shares a domain and one set of compile settings, so the specializations cannot disagree.
 
 ### `compile_permuter` — permutation-only
 
@@ -1320,10 +1315,7 @@ Value-changing operations remain legal in control-only paths. Every output-contr
 
 A compile-time proof may omit runtime validation. Otherwise the compilation result validates the final provenance bijection during execution. Division follows ordinary output evaluation and is returned alongside that index array. The transformer specialization model also applies: `accepted_input_vector_spaces` contains the input tags for which all control reads and mappings are valid.
 
-Compilation-result metadata:
-
-- `length_guarantee : {minimum: int, step: int} | None`;
-- `accepted_input_vector_spaces`.
+Compilation-result metadata: `accepted_input_vector_spaces`.
 
 ### `classify_source`
 
@@ -1335,7 +1327,7 @@ The classification result may include accepted input-space specialization metada
 
 ### Length summary
 
-`length_guarantee` and `assess_length` are both described under _Compilation APIs_. They differ per mode only in what they answer against:
+`assess_length` is described under _Compilation APIs_. Its scope differs per mode:
 
 | API         | Input and output length | Static-constraint scope                         |
 | ----------- | ----------------------- | ----------------------------------------------- |
@@ -1343,14 +1335,12 @@ The classification result may include accepted input-space specialization metada
 | Transformer | input-array length      | holds only for default-division inputs          |
 | Permuter    | input-array length      | holds only for default-division inputs          |
 
-The guarantee and `assess_length` are complementary rather than redundant, because the guarantee expresses one arithmetic progression and the valid lengths need not form one. They depart from it in two ways that a progression cannot absorb:
+Length assessment accounts for marker clamping and resequence entry-count preservation. With the default input division:
 
-- Clamping can leave short lengths valid below the `minimum` or off the `step`. `[;3;#2]` needs `N - 3` to be even once a partition holds more than three atoms, giving a `minimum` of `1` and a `step` of `2`, but `0` and `2` are valid as well, because there the marker clamps to the atom count and the second slot receives nothing.
-- The valid lengths can be too few to form a progression at all, leaving `length_guarantee` as `None` while `assess_length` still answers exactly for each length. `[5,:5]` selects atom `5` and then atoms `[0,5)`, so it holds at exactly six atoms and nowhere else.
+- `[;3;#2]` accepts lengths `0`, `1`, `2`, and every odd length. For an input length `N <= 3`, the second slot is atomless; for `N > 3`, it requires `N - 3` to be even.
+- `[5,:5]` accepts exactly length `6`: it selects atom `5` followed by atoms `[0,5)`, so it preserves entry count only at that length.
 
 A piecewise body adds no length constraint through the ordering check when all its literal markers use the same position form, because each form is monotone in its own value at every `N`, and the source-form requirement under _Piecewise_ has already required those markers to be nondecreasing. Boundaries drawn from different forms can cross at some lengths and not others: `[a;3;b;1/2;c]` fixes its first boundary at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs; and `[a;3;b;1';c]` compiles but is valid only at `N = 0` and `N >= 4`.
-
-Setting `inexact_index_policy = error` narrows the gap sharply. When every ratio position in a source is a direct structural fraction, no surviving conversion rounds, so the constraints reduce to linear congruences and thresholds: past some length the valid lengths are exactly one progression, and `length_guarantee` is complete as well as sufficient from its `minimum` onward, or only finitely many lengths are valid and it is `None`. Rounding under `allow` or `warn` can leave a union of progressions instead, and a decimal literal reaches the conversion through `value_dtype`, where integrality is a floating-point test rather than a divisibility one. The _Design rationale_ appendix derives both.
 
 ### Dtype parameters
 
@@ -1860,16 +1850,6 @@ The alternative is to evaluate the exact path in unbounded-precision integers, w
 _Piecewise_ orders literal markers by the position each denotes at large `N` rather than by the positions they compute, because the computed positions cannot carry a compile-time check. Every marker clamps to `[0, N]`, so a body's boundaries collapse to equal values at any `N` below the smallest of them, and `N = 0` flattens every body. A decrease therefore holds at some lengths and not others wherever it holds at all, which leaves the statically provable case empty except where an earlier construct fixes the atom count.
 
 Comparing source forms instead rejects the bodies that are wrong at every length worth writing them for. `[a;5;b;3;c]` and `[a;1';b;3;c]` put their boundaries in the wrong order once a partition is large enough, and the only lengths at which they still compute are short ones where that order has not yet taken hold. A body whose crossing is a real consequence of clamping, such as `[a;3;b;1/2;c]`, keeps compiling and is decided per partition at runtime.
-
-### When the valid lengths form one progression
-
-Under `inexact_index_policy = error` no surviving ratio conversion rounds, because a nonintegral product is rejected rather than rounded, and past the largest constant in its markers no position is clamped either. Every position is then exactly linear in the length: `k`, `N + k`, `aN/b`, or `N + aN/b`. Each ratio literal `a/b` contributes the congruence `b | N`. Each slot count is a difference of two positions and so has the form `αN + β`, and a block or stride argument inside that slot requires `m | (αN + β)`; writing `N = Bt` for `B` the lowest common multiple of the denominators turns that into `m | (pt + β)`, whose solutions are one residue class or none. Intersecting single congruences leaves one class or none, and a comparison between two linear positions is true for every large length or false for every large length. What survives is therefore exactly one congruence class, unless an entry-count equality pins the length to finitely many values, which is the `None` case.
-
-Rounding is what breaks the property. Under `allow` or `warn`, `offset` rounds ties to even, and a rounded ratio of the length is not linear in the length. Both markers of `[a;1/2;b;1/2';c]` key to `(0.5, 0)`, so the body compiles; their positions coincide on even lengths and separate on odd ones, admitting every length except those congruent to `3` modulo `4`, which is three residue classes rather than one.
-
-A decimal literal breaks it even under `error`, because it is not a direct structural fraction and so reaches the conversion through `value_dtype`, where the test is whether the floating product is integral rather than whether the exact one is. Storing the decimal gives `f = q(1 + δ)` for the nearest representable value. At a count whose exact product is the integer `k`, the computed product lies within `k|δ|` of `k`, and it rounds back to `k` exactly when that gap is at most half the spacing between representable values there. Writing `k` as `2^e × μ` with `μ` in `[1, 2)`, and `2^-p` for the largest relative error the type can incur, the conversion is rejected exactly when `μ|δ| > 2^-p`. Because `μ` is below `2`, a decimal whose own error is at most half that maximum can never be rejected; above it, the threshold `μ > 2^-p / |δ|` falls inside `[1, 2)` and some multiple reaches it. That safe side is wider than the exactly representable decimals: `.1` is not one, and under `float64` its error lands exactly at half the maximum, so its threshold of `μ > 2` is beyond every `μ` and the integrality test accepts it at exactly the counts where the exact product is an integer.
-
-Under `float64` that puts `.7` at a threshold of `μ > 1.752`. The counts `10`, `20`, `40`, and `80` give the products `7`, `14`, `28`, and `56`, each with `μ = 1.75` and each accepted, while `90` gives `63 = 2^5 × 1.969` and is rejected even though exact arithmetic makes that product `63`. The accepted counts are therefore the multiples of ten with irregular gaps. Twenty-two of the ninety-nine two-digit decimals behave like `.7`, and nothing about how one is written predicts which. Writing `7/10` instead puts the position on the exact path and restores the progression. Neither case threatens `length_guarantee`, which claims only that its progression is valid and never that it is complete.
 
 ### Why in-source helpers have no third row
 
