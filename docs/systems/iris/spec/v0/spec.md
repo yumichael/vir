@@ -867,7 +867,7 @@ A literal marker is domain-evaluated and then uses its signed-literal position f
 
 A nonliteral marker always uses the signed-ratio position for its value and `N`, regardless of whether that value happens to be integral. A literal marker `3` is therefore the absolute atom index 3, while a nonliteral marker evaluating to `3` is `offset(3, N)`, which clamps to the end of the partition.
 
-Each literal marker's signed-literal position is eventually linear in the parent partition's atom count. Writing that position as `c × N + d` with `0 <= c <= 1` gives four **position forms**, each with its own pair:
+For source-order checking, each literal marker has one of four **position forms**, with the following key `(c, d)`:
 
 | Literal marker               | `(c, d)`     |
 | ---------------------------- | ------------ |
@@ -876,7 +876,7 @@ Each literal marker's signed-literal position is eventually linear in the parent
 | fraction or decimal `q >= 0` | `(q, 0)`     |
 | fraction or decimal `q < 0`  | `(1 + q, 0)` |
 
-Taken in source order, the literal markers of one piecewise body must be nondecreasing under the lexicographic order on these pairs, and a body whose literal markers decrease under it is rejected at compile time. A nonliteral marker has no source form and is exempt, and it does not relax the requirement on a pair of literal markers it separates. The _Design rationale_ appendix explains why this check compares source forms rather than computed positions.
+Taken in source order, the literal markers of one piecewise body must be nondecreasing under the lexicographic order on these pairs, and a body whose literal markers decrease under it is rejected at compile time. The key order matches the order of the ideal affine expressions `c × N + d` at sufficiently large `N`; integer offsets can reverse their order at smaller counts. A nonliteral marker has no such key and is exempt, and it does not relax the requirement on a pair of literal markers it separates.
 
 All marker forms are computed separately per parent partition, clamped to `[0, partition_atom_count]`, and then checked for nondecreasing order. A decrease is unconditionally invalid: compilation fails when statically provable and otherwise evaluation fails at runtime. Equal adjacent boundaries are valid and make the intervening slot empty. The resulting possibly empty slices add segmentation as specified by the enclosing grouping.
 
@@ -1250,9 +1250,7 @@ Grouping overrides this precedence as usual.
 
 Three top-level compile entry points return compilation-result objects. The execution shapes below describe each result's semantic inputs and output; they do not require the result itself to be callable or prescribe the concrete Python method used to execute it.
 
-Every compilation result provides the same length query, described here because all three modes share it. A **static length constraint** is a length requirement that follows from the source and the compile settings alone, with no runtime value. The inexact-index policy participates, because it is fixed at code generation: a ratio position that must be exactly integral under `error` constrains length, and the same position under `allow` does not. A requirement that turns on a value not known until execution is not a static length constraint. For a transformer or permuter, length assessment assumes an input carrying the default division, which is the common case of passing an array without attached division data.
-
-The query `assess_length(n: int) → invalid | indeterminate | valid` answers for one length. An unrepresentable or negative `n` is `invalid`. Otherwise, `invalid` means length validity is statically disproved, `valid` means every length-dependent constraint is statically guaranteed, and `indeterminate` means neither, which is the answer whenever a constraint turns on values not known until execution. For a result with multiple accepted input-space specializations, the same claims must hold for all of them; a mixed result is `indeterminate`. Runtime errors unrelated to length or division cardinality remain possible after `valid`. _Length summary_ collects the query's scope per mode and examples of length-dependent checks.
+Every compilation result provides the query `assess_length`, defined under _Length assessment_.
 
 ### `compile_generator` — 0-ary
 
@@ -1262,7 +1260,7 @@ The source must begin with a named root wrap, such as `s<…`. Empty-name wraps 
 
 The root wrap and any later named open wrap form the output-tail chain. The innermost open wrap selects the final output space. A vector result is returned tagged with that space; a scalar result is broadcast there.
 
-`length` must be nonnegative and representable by `count_dtype`; zero is allowed. Every expression preserves partition entry count, so output length equals requested length. For a generator, length assessment uses the virtual input's default division.
+`length` must be nonnegative and representable by `count_dtype`; zero is allowed. Every expression preserves partition entry count, so output length equals requested length.
 
 Compilation-result metadata: `output_vector_space`, a registered vector-space name.
 
@@ -1279,7 +1277,7 @@ Compilation validates the source independently for every registered input vector
 
 The innermost open wrap on the output-tail chain determines output tagging. An empty-name innermost wrap means `same_as_input`; a named one means that fixed space. Closed wraps remain temporary conversion boundaries.
 
-Every expression preserves partition entry count, so output length equals input length. The default input division assumed by `assess_length` has one atom per entry.
+Every expression preserves partition entry count, so output length equals input length.
 
 For example, `<#2` gives `invalid` for `assess_length(3)`, because a default-division input of length `3` has three current atoms. The same source accepts a length-`3` array whose attached division gives one partition two atoms with entry counts `1` and `2`, illustrating why the assessment is scoped to the default division.
 
@@ -1325,22 +1323,38 @@ Generator validity requires a named root wrap and rejects empty-name wraps. Tran
 
 The classification result may include accepted input-space specialization metadata for Transformer and Permuter.
 
-### Length summary
+### Length assessment
 
-`assess_length` is described under _Compilation APIs_. Its scope differs per mode:
+The query `assess_length(n: int) → invalid | indeterminate | valid` assesses one length. For a generator, `n` is the requested length of the virtual input; for a transformer or permuter, it is the input-array length. Assessment assumes the default division.
 
-| API         | Input and output length | Static-constraint scope                         |
-| ----------- | ----------------------- | ----------------------------------------------- |
-| Generator   | caller's `length`       | exact; virtual input is always default-division |
-| Transformer | input-array length      | holds only for default-division inputs          |
-| Permuter    | input-array length      | holds only for default-division inputs          |
+A **length constraint** is a requirement on division structure or on a structural numeric argument used to compute a count or position. This includes count-representability, index bounds, marker ordering, block divisibility, availability of required structural representatives, atom-layout compatibility, and partition entry-count preservation.
 
-Length assessment accounts for marker clamping and resequence entry-count preservation. With the default input division:
+For a nonnegative `n` representable by `count_dtype`, assessment applies the following required analysis:
+
+1. Start with the default division at length `n`. After in-source helper-callable expansion, follow the structural effects of evaluated expressions, including helper-value definitions and argument expressions.
+1. Use numeric-literal primaries directly in structural argument slots as known values under their argument contracts. A nonliteral argument supplies a runtime-dependent numeric value, including when its expression is a grouped literal or a reference to a constant helper. Registry defaults supply known values where their contracts provide them.
+1. Propagate counts, positions, atom layouts, and division shapes using the specified division rules and required resolution inference. Nonliteral sort keys and random choices introduce runtime dependence into the structural results they determine. Retain facts that an operation preserves or fixes independently of those results.
+
+A **static length constraint** has all its required inputs known under this analysis. A **runtime length condition** has a runtime-dependent input or applicability. Checks skipped at `n` under _Entry-empty division units_ or the empty-scope rule of _Generalized parenthesis grouping_ contribute neither kind of constraint. The analysis uses the compilation's domain and settings; optional value or uniformity proofs do not change these classifications.
+
+The result is:
+
+- `invalid` when `n` is negative or unrepresentable, or at least one static length constraint fails;
+- `indeterminate` when every static length constraint passes and at least one runtime length condition remains;
+- `valid` when every static length constraint passes and no runtime length condition remains.
+
+Runtime errors unrelated to length constraints remain possible after `valid`.
+
+For example, `<#{r}` is `valid` at length `0`, where the nonliteral block-size read is skipped, and `indeterminate` at every positive representable length. `<#{2}` is also `indeterminate` at positive representable lengths because its argument is nonliteral.
+
+At length `4`, `<!r(#2)` is `indeterminate`: `#2` acts on the sort's runtime-dependent tie segments. In `<!r#2`, blocking instead uses the partition's preserved atom count, so its length assessment is the same as `<#2`.
+
+Literal structure can impose constraints on particular lengths. With the default input division:
 
 - `[;3;#2]` accepts lengths `0`, `1`, `2`, and every odd length. For an input length `N <= 3`, the second slot is atomless; for `N > 3`, it requires `N - 3` to be even.
 - `[5,:5]` accepts exactly length `6`: it selects atom `5` followed by atoms `[0,5)`, so it preserves entry count only at that length.
 
-A piecewise body adds no length constraint through the ordering check when all its literal markers use the same position form, because each form is monotone in its own value at every `N`, and the source-form requirement under _Piecewise_ has already required those markers to be nondecreasing. Boundaries drawn from different forms can cross at some lengths and not others: `[a;3;b;1/2;c]` fixes its first boundary at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs; and `[a;3;b;1';c]` compiles but is valid only at `N = 0` and `N >= 4`.
+Piecewise markers can be ordered at some lengths and not others: `[a;3;b;1/2;c]` fixes its first boundary at atom `3` while the second tracks `N`, so under `inexact_index_policy = allow` the two are nondecreasing only for `N = 0` and `N >= 6`, while under `error` the odd lengths fail the conversion before the ordering check runs; and `[a;3;b;1';c]` compiles but is valid only at `N = 0` and `N >= 4`.
 
 ### Dtype parameters
 
@@ -1844,12 +1858,6 @@ _Ratio-to-count conversion_ fixes how the exact rational product is evaluated ra
 Dividing before multiplying keeps every intermediate within `count_dtype`: `am` is bounded by the result, which is already required to be representable, and `|ar|` is below the product of `|a|` and `b` that the compile-time check bounds. Forming `aN` first is not covered by that check, since `N` is bounded only by `count_dtype` itself. With the default `int64` the intermediate would need a count near `10^18` to overflow, which no materialized division reaches, but under `int32` a count in the hundreds of millions with a small numerator already exceeds the type.
 
 The alternative is to evaluate the exact path in unbounded-precision integers, which admits fractions the bound rejects. That was not taken: it places arbitrary-precision arithmetic inside every ratio conversion in order to accept numerators and denominators far larger than source short enough to serve as a filename would contain.
-
-### Checking marker order on source form
-
-_Piecewise_ orders literal markers by the position each denotes at large `N` rather than by the positions they compute, because the computed positions cannot carry a compile-time check. Every marker clamps to `[0, N]`, so a body's boundaries collapse to equal values at any `N` below the smallest of them, and `N = 0` flattens every body. A decrease therefore holds at some lengths and not others wherever it holds at all, which leaves the statically provable case empty except where an earlier construct fixes the atom count.
-
-Comparing source forms instead rejects the bodies that are wrong at every length worth writing them for. `[a;5;b;3;c]` and `[a;1';b;3;c]` put their boundaries in the wrong order once a partition is large enough, and the only lengths at which they still compute are short ones where that order has not yet taken hold. A body whose crossing is a real consequence of clamping, such as `[a;3;b;1/2;c]`, keeps compiling and is decided per partition at runtime.
 
 ### Why in-source helpers have no third row
 
