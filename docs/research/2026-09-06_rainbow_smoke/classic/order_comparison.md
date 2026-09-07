@@ -1,5 +1,7 @@
 # Rainbow Smoke classic algorithms: color-order performance
 
+For 25 random starts, interleaved hue bands and RGB-corner orders, Grid128/256, and octrees, see the [cross-algorithm extension](../hue_bands_and_octrees.md). This report records the preceding cohort and its settings.
+
 Created: 2026-09-07. Part of the [Rainbow Smoke research project](../README.md). This expands the [lattice comparison](lattice_comparison.md) for the classic algorithms (`a=0`, `a=1`) around `allrgb`, cd=2, four-neighbor growth, and hue/chroma permutations. It evaluates the proposed trees directly, including their per-image construction and maintenance. Production code is unchanged.
 
 The previous recommendation to use trees generally was a robustness proposal, not a demonstrated general speed advantage. Its strongest counterexamples to grids used Linf/border growth for algorithm 0 or Oklab/knight growth for algorithm 1. Those cases do not establish which backend is fastest for Euclidean four-neighbor growth. The expanded comparison therefore measures both ordinary orders and deliberately discontinuous orders before choosing a default.

@@ -1,0 +1,260 @@
+[
+  {
+    "id": "a0_a_q0_shuffle__grid256",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["balanced", "grid256"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a0_a_q1_shuffle__grid256",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["balanced", "grid256"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a1_a_q0_oklab_hue__grid128",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a1_mn_q0_oklab_hue__grid128",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a1_mn_q0_oklab_hue__lattice",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "lattice"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a1_a_q1_oklab_hue__grid128",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a1_mn_q1_oklab_hue__grid128",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a1_mn_q1_oklab_hue__grid256",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid256"],
+    "selection_reasons": [
+      "Target fine-grid and lattice scaling on random order and smooth hue; the full factorial and 512 comparisons already cover the wider order matrix."
+    ]
+  },
+  {
+    "id": "a1_a_q0_shuffle__grid128",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Check finer buckets for the common random-order shortcut with 25 starts."
+    ]
+  },
+  {
+    "id": "a1_mn_q0_shuffle__grid128",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Check finer buckets for the common random-order shortcut with 25 starts."
+    ]
+  },
+  {
+    "id": "a1_a_q1_shuffle__grid128",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Check finer buckets for the common random-order shortcut with 25 starts."
+    ]
+  },
+  {
+    "id": "a1_mn_q1_shuffle__grid128",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["tight", "grid128"],
+    "selection_reasons": [
+      "Check finer buckets for the common random-order shortcut with 25 starts."
+    ]
+  },
+  {
+    "id": "a2_a_q1_shuffle__octree_depths",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["balanced", "octree128", "octree256", "heap256"],
+    "selection_reasons": [
+      "Compare finer octrees with the fine grids at two million points; fixed Octree64 alone would conflate traversal and bucket population."
+    ]
+  },
+  {
+    "id": "a2_a_q1_oklab_hue__octree_depths",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["balanced", "octree128", "octree256", "heap256"],
+    "selection_reasons": [
+      "Compare finer octrees with the fine grids at two million points; fixed Octree64 alone would conflate traversal and bucket population."
+    ]
+  },
+  {
+    "id": "a2_a_q1_corners_rankings_toward_binary__octree_depths",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["balanced", "octree128", "octree256", "heap256"],
+    "selection_reasons": [
+      "Compare finer octrees with the fine grids at two million points; fixed Octree64 alone would conflate traversal and bucket population."
+    ]
+  }
+]

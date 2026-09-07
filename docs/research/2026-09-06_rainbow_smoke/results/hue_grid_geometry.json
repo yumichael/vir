@@ -1,0 +1,205 @@
+{
+  "method": "One-dimensional unjittered generator levels; no image growth or full cubic palette allocation.",
+  "rows": [
+    {
+      "palette_side": 16,
+      "grid_side": 32,
+      "generator_spacing": 0.06274509803921569,
+      "bucket_width": 0.029411764705882353,
+      "same_integer_addresses": false,
+      "occupied_cells": 4096,
+      "populated_fraction": 0.125,
+      "head_bytes": 131072
+    },
+    {
+      "palette_side": 16,
+      "grid_side": 64,
+      "generator_spacing": 0.06274509803921569,
+      "bucket_width": 0.014705882352941176,
+      "same_integer_addresses": false,
+      "occupied_cells": 4096,
+      "populated_fraction": 0.015625,
+      "head_bytes": 1048576
+    },
+    {
+      "palette_side": 16,
+      "grid_side": 128,
+      "generator_spacing": 0.06274509803921569,
+      "bucket_width": 0.007352941176470588,
+      "same_integer_addresses": false,
+      "occupied_cells": 4096,
+      "populated_fraction": 0.001953125,
+      "head_bytes": 8388608
+    },
+    {
+      "palette_side": 16,
+      "grid_side": 256,
+      "generator_spacing": 0.06274509803921569,
+      "bucket_width": 0.003676470588235294,
+      "same_integer_addresses": false,
+      "occupied_cells": 4096,
+      "populated_fraction": 0.000244140625,
+      "head_bytes": 67108864
+    },
+    {
+      "palette_side": 32,
+      "grid_side": 32,
+      "generator_spacing": 0.03137254901960784,
+      "bucket_width": 0.030392156862745098,
+      "same_integer_addresses": true,
+      "occupied_cells": 32768,
+      "populated_fraction": 1.0,
+      "head_bytes": 131072
+    },
+    {
+      "palette_side": 32,
+      "grid_side": 64,
+      "generator_spacing": 0.03137254901960784,
+      "bucket_width": 0.015196078431372549,
+      "same_integer_addresses": false,
+      "occupied_cells": 32768,
+      "populated_fraction": 0.125,
+      "head_bytes": 1048576
+    },
+    {
+      "palette_side": 32,
+      "grid_side": 128,
+      "generator_spacing": 0.03137254901960784,
+      "bucket_width": 0.007598039215686274,
+      "same_integer_addresses": false,
+      "occupied_cells": 32768,
+      "populated_fraction": 0.015625,
+      "head_bytes": 8388608
+    },
+    {
+      "palette_side": 32,
+      "grid_side": 256,
+      "generator_spacing": 0.03137254901960784,
+      "bucket_width": 0.003799019607843137,
+      "same_integer_addresses": false,
+      "occupied_cells": 32768,
+      "populated_fraction": 0.001953125,
+      "head_bytes": 67108864
+    },
+    {
+      "palette_side": 64,
+      "grid_side": 32,
+      "generator_spacing": 0.01568627450980392,
+      "bucket_width": 0.030882352941176472,
+      "same_integer_addresses": false,
+      "occupied_cells": 32768,
+      "populated_fraction": 1.0,
+      "head_bytes": 131072
+    },
+    {
+      "palette_side": 64,
+      "grid_side": 64,
+      "generator_spacing": 0.01568627450980392,
+      "bucket_width": 0.015441176470588236,
+      "same_integer_addresses": true,
+      "occupied_cells": 262144,
+      "populated_fraction": 1.0,
+      "head_bytes": 1048576
+    },
+    {
+      "palette_side": 64,
+      "grid_side": 128,
+      "generator_spacing": 0.01568627450980392,
+      "bucket_width": 0.007720588235294118,
+      "same_integer_addresses": false,
+      "occupied_cells": 262144,
+      "populated_fraction": 0.125,
+      "head_bytes": 8388608
+    },
+    {
+      "palette_side": 64,
+      "grid_side": 256,
+      "generator_spacing": 0.01568627450980392,
+      "bucket_width": 0.003860294117647059,
+      "same_integer_addresses": false,
+      "occupied_cells": 262144,
+      "populated_fraction": 0.015625,
+      "head_bytes": 67108864
+    },
+    {
+      "palette_side": 128,
+      "grid_side": 32,
+      "generator_spacing": 0.00784313725490196,
+      "bucket_width": 0.031127450980392157,
+      "same_integer_addresses": false,
+      "occupied_cells": 32768,
+      "populated_fraction": 1.0,
+      "head_bytes": 131072
+    },
+    {
+      "palette_side": 128,
+      "grid_side": 64,
+      "generator_spacing": 0.00784313725490196,
+      "bucket_width": 0.015563725490196079,
+      "same_integer_addresses": false,
+      "occupied_cells": 262144,
+      "populated_fraction": 1.0,
+      "head_bytes": 1048576
+    },
+    {
+      "palette_side": 128,
+      "grid_side": 128,
+      "generator_spacing": 0.00784313725490196,
+      "bucket_width": 0.007781862745098039,
+      "same_integer_addresses": true,
+      "occupied_cells": 2097152,
+      "populated_fraction": 1.0,
+      "head_bytes": 8388608
+    },
+    {
+      "palette_side": 128,
+      "grid_side": 256,
+      "generator_spacing": 0.00784313725490196,
+      "bucket_width": 0.0038909313725490197,
+      "same_integer_addresses": false,
+      "occupied_cells": 2097152,
+      "populated_fraction": 0.125,
+      "head_bytes": 67108864
+    },
+    {
+      "palette_side": 256,
+      "grid_side": 32,
+      "generator_spacing": 0.00392156862745098,
+      "bucket_width": 0.03125,
+      "same_integer_addresses": false,
+      "occupied_cells": 32768,
+      "populated_fraction": 1.0,
+      "head_bytes": 131072
+    },
+    {
+      "palette_side": 256,
+      "grid_side": 64,
+      "generator_spacing": 0.00392156862745098,
+      "bucket_width": 0.015625,
+      "same_integer_addresses": false,
+      "occupied_cells": 262144,
+      "populated_fraction": 1.0,
+      "head_bytes": 1048576
+    },
+    {
+      "palette_side": 256,
+      "grid_side": 128,
+      "generator_spacing": 0.00392156862745098,
+      "bucket_width": 0.0078125,
+      "same_integer_addresses": false,
+      "occupied_cells": 2097152,
+      "populated_fraction": 1.0,
+      "head_bytes": 8388608
+    },
+    {
+      "palette_side": 256,
+      "grid_side": 256,
+      "generator_spacing": 0.00392156862745098,
+      "bucket_width": 0.00390625,
+      "same_integer_addresses": true,
+      "occupied_cells": 16777216,
+      "populated_fraction": 1.0,
+      "head_bytes": 67108864
+    }
+  ]
+}

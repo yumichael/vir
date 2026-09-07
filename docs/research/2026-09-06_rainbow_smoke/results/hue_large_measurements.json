@@ -1,0 +1,4251 @@
+{
+  "event": "merged_measurements",
+  "inputs": [
+    "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl",
+    "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl",
+    "docs/research/2026-09-06_rainbow_smoke/results/hue_key_repeats_2m.jsonl"
+  ],
+  "cases": [
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 3,
+        "index_int": 32,
+        "id": "a0_a_q0_shuffle",
+        "a": 0,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64",
+          "lattice"
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q0_shuffle",
+        "seconds": 1.3836548749823123,
+        "colors_sha256": "8766953982fbb04feab47bc638ab9265c930b1f74925972d189d43bbcbf1c677",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [
+            11.36555883300025, 11.145063958014362, 11.125988584011793
+          ],
+          "median": 11.145063958014362,
+          "min": 11.125988584011793,
+          "max": 11.36555883300025,
+          "repeats": 3,
+          "array_bytes": 186646792,
+          "paint_sha256": "fb24f5f5fb8b9120c32637382412438789c525fc719fff46816f6550b8427817",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.328614042024128, 3.3308531659422442, 3.342647875077091],
+          "median": 3.3308531659422442,
+          "min": 3.328614042024128,
+          "max": 3.342647875077091,
+          "repeats": 3,
+          "array_bytes": 234881024,
+          "paint_sha256": "fb24f5f5fb8b9120c32637382412438789c525fc719fff46816f6550b8427817",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [1.21336329204496, 1.209071458899416, 1.2298667499562725],
+          "median": 1.21336329204496,
+          "min": 1.209071458899416,
+          "max": 1.2298667499562725,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "fb24f5f5fb8b9120c32637382412438789c525fc719fff46816f6550b8427817",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [
+            1.5542240829672664, 1.5671554580330849, 1.5352217080071568
+          ],
+          "median": 1.5542240829672664,
+          "min": 1.5352217080071568,
+          "max": 1.5671554580330849,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "fb24f5f5fb8b9120c32637382412438789c525fc719fff46816f6550b8427817",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [4.760238750022836, 4.70559054100886, 4.7574711659690365],
+          "median": 4.7574711659690365,
+          "min": 4.70559054100886,
+          "max": 4.760238750022836,
+          "repeats": 3,
+          "array_bytes": 109052040,
+          "paint_sha256": "fb24f5f5fb8b9120c32637382412438789c525fc719fff46816f6550b8427817",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [
+            3.2090688749449328, 3.1918822498992085, 3.182617124984972
+          ],
+          "median": 3.1918822498992085,
+          "min": 3.182617124984972,
+          "max": 3.2090688749449328,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "fb24f5f5fb8b9120c32637382412438789c525fc719fff46816f6550b8427817",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "lattice": {
+          "seconds": [
+            2.9882389159174636, 2.9193322499049827, 2.978038499946706
+          ],
+          "median": 2.978038499946706,
+          "min": 2.9193322499049827,
+          "max": 2.9882389159174636,
+          "repeats": 3,
+          "array_bytes": 109052040,
+          "paint_sha256": "fb24f5f5fb8b9120c32637382412438789c525fc719fff46816f6550b8427817",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 3,
+        "index_int": 32,
+        "id": "a1_a_q0_shuffle",
+        "a": 1,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64"
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q0_shuffle",
+        "seconds": 0.8020803750259802,
+        "colors_sha256": "8766953982fbb04feab47bc638ab9265c930b1f74925972d189d43bbcbf1c677",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [4.791603874997236, 4.777797416085377, 4.771862166002393],
+          "median": 4.777797416085377,
+          "min": 4.771862166002393,
+          "max": 4.791603874997236,
+          "repeats": 3,
+          "array_bytes": 243269632,
+          "paint_sha256": "b042ed84de4a01714296c04c226198de31dc8283e1442114d5ed1e2bc31afd31",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [
+            2.0714760828996077, 2.2471114579821005, 2.1023675409378484
+          ],
+          "median": 2.1023675409378484,
+          "min": 2.0714760828996077,
+          "max": 2.2471114579821005,
+          "repeats": 3,
+          "array_bytes": 100679816,
+          "paint_sha256": "b042ed84de4a01714296c04c226198de31dc8283e1442114d5ed1e2bc31afd31",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [
+            1.4497089999495074, 1.4512363750254735, 1.455640917061828
+          ],
+          "median": 1.4512363750254735,
+          "min": 1.4497089999495074,
+          "max": 1.455640917061828,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "b042ed84de4a01714296c04c226198de31dc8283e1442114d5ed1e2bc31afd31",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [
+            1.6071443749824539, 1.6253858340205625, 1.6088026670040563
+          ],
+          "median": 1.6088026670040563,
+          "min": 1.6071443749824539,
+          "max": 1.6253858340205625,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "b042ed84de4a01714296c04c226198de31dc8283e1442114d5ed1e2bc31afd31",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [
+            2.9809500420233235, 2.983947957982309, 3.1161050830269232
+          ],
+          "median": 2.983947957982309,
+          "min": 2.9809500420233235,
+          "max": 3.1161050830269232,
+          "repeats": 3,
+          "array_bytes": 75635945,
+          "paint_sha256": "b042ed84de4a01714296c04c226198de31dc8283e1442114d5ed1e2bc31afd31",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [3.4287827500374988, 3.650842332979664, 3.336626874981448],
+          "median": 3.4287827500374988,
+          "min": 3.336626874981448,
+          "max": 3.650842332979664,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "b042ed84de4a01714296c04c226198de31dc8283e1442114d5ed1e2bc31afd31",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 3,
+        "index_int": 32,
+        "id": "a1_mn_q0_shuffle",
+        "a": 1,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64"
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q0_shuffle",
+        "seconds": 0.8046612499747425,
+        "colors_sha256": "8766953982fbb04feab47bc638ab9265c930b1f74925972d189d43bbcbf1c677",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [5.463732332922518, 5.300405957968906, 5.2788084170315415],
+          "median": 5.300405957968906,
+          "min": 5.2788084170315415,
+          "max": 5.463732332922518,
+          "repeats": 3,
+          "array_bytes": 243269632,
+          "paint_sha256": "ddf730f35164c1411a0aa1f7fc8757cb84ce66a2d4a725ce0235dc7600effd85",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [
+            2.6977388750528917, 2.7341387920314446, 2.9500629999674857
+          ],
+          "median": 2.7341387920314446,
+          "min": 2.6977388750528917,
+          "max": 2.9500629999674857,
+          "repeats": 3,
+          "array_bytes": 100679816,
+          "paint_sha256": "ddf730f35164c1411a0aa1f7fc8757cb84ce66a2d4a725ce0235dc7600effd85",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [
+            1.858378165983595, 1.8249709580559283, 1.8366565420292318
+          ],
+          "median": 1.8366565420292318,
+          "min": 1.8249709580559283,
+          "max": 1.858378165983595,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "ddf730f35164c1411a0aa1f7fc8757cb84ce66a2d4a725ce0235dc7600effd85",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [2.04115079191979, 1.931935166940093, 1.9521942499559373],
+          "median": 1.9521942499559373,
+          "min": 1.931935166940093,
+          "max": 2.04115079191979,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "ddf730f35164c1411a0aa1f7fc8757cb84ce66a2d4a725ce0235dc7600effd85",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [3.3732267909217626, 3.382846958003938, 3.605567582999356],
+          "median": 3.382846958003938,
+          "min": 3.3732267909217626,
+          "max": 3.605567582999356,
+          "repeats": 3,
+          "array_bytes": 75635945,
+          "paint_sha256": "ddf730f35164c1411a0aa1f7fc8757cb84ce66a2d4a725ce0235dc7600effd85",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [
+            3.750106375082396, 3.8143466250039637, 3.8001879160292447
+          ],
+          "median": 3.8001879160292447,
+          "min": 3.750106375082396,
+          "max": 3.8143466250039637,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "ddf730f35164c1411a0aa1f7fc8757cb84ce66a2d4a725ce0235dc7600effd85",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 3,
+        "index_int": 32,
+        "id": "a2_a_q0_shuffle",
+        "a": 2,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": [
+          "balanced",
+          "grid32",
+          "grid64",
+          "grid128",
+          "grid256",
+          "octree64",
+          "lattice"
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q0_shuffle",
+        "seconds": 0.792965832981281,
+        "colors_sha256": "8766953982fbb04feab47bc638ab9265c930b1f74925972d189d43bbcbf1c677",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [12.80603474995587, 12.869169167010114, 12.85197962494567],
+          "median": 12.85197962494567,
+          "min": 12.80603474995587,
+          "max": 12.869169167010114,
+          "repeats": 3,
+          "array_bytes": 186646792,
+          "paint_sha256": "bbef855e9d0cd0ba9e2eea8e9a2ee309197b9c73b2a2070e7a432646a1b2b2f3",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [50.199556292034686, 50.98432829207741, 54.58823045901954],
+          "median": 50.98432829207741,
+          "min": 50.199556292034686,
+          "max": 54.58823045901954,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "bbef855e9d0cd0ba9e2eea8e9a2ee309197b9c73b2a2070e7a432646a1b2b2f3",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [8.79402874992229, 8.953608916956, 10.770083250012249],
+          "median": 8.953608916956,
+          "min": 8.79402874992229,
+          "max": 10.770083250012249,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "bbef855e9d0cd0ba9e2eea8e9a2ee309197b9c73b2a2070e7a432646a1b2b2f3",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [5.971853125025518, 5.854888541973196, 6.493008582969196],
+          "median": 5.971853125025518,
+          "min": 5.854888541973196,
+          "max": 6.493008582969196,
+          "repeats": 3,
+          "array_bytes": 109052040,
+          "paint_sha256": "bbef855e9d0cd0ba9e2eea8e9a2ee309197b9c73b2a2070e7a432646a1b2b2f3",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [7.311441165977158, 7.310624249977991, 8.471579416072927],
+          "median": 7.311441165977158,
+          "min": 7.310624249977991,
+          "max": 8.471579416072927,
+          "repeats": 3,
+          "array_bytes": 167772296,
+          "paint_sha256": "bbef855e9d0cd0ba9e2eea8e9a2ee309197b9c73b2a2070e7a432646a1b2b2f3",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [9.118265666998923, 9.195860957959667, 10.369508625008166],
+          "median": 9.195860957959667,
+          "min": 9.118265666998923,
+          "max": 10.369508625008166,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "bbef855e9d0cd0ba9e2eea8e9a2ee309197b9c73b2a2070e7a432646a1b2b2f3",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "lattice": {
+          "seconds": [4.2478792909532785, 4.27886004105676, 4.3731512079248205],
+          "median": 4.27886004105676,
+          "min": 4.2478792909532785,
+          "max": 4.3731512079248205,
+          "repeats": 3,
+          "array_bytes": 83886080,
+          "paint_sha256": "bbef855e9d0cd0ba9e2eea8e9a2ee309197b9c73b2a2070e7a432646a1b2b2f3",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 3,
+        "index_int": 32,
+        "id": "a0_a_q1_shuffle",
+        "a": 0,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64"
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q1_shuffle",
+        "seconds": 0.9990207080263644,
+        "colors_sha256": "f6b9ca412421e9325cc1ffe26e060469f5d5ab7a7f63405ff0d86d379a503ee3",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [12.74673662497662, 12.5987709579058, 12.436086916946806],
+          "median": 12.5987709579058,
+          "min": 12.436086916946806,
+          "max": 12.74673662497662,
+          "repeats": 3,
+          "array_bytes": 186646792,
+          "paint_sha256": "8c64d238d69816d6a4ff8b18cfb0daa1bdb1f872d5ef545e9d356940d8ab54d9",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.6659502499969676, 3.682801750022918, 3.599724542000331],
+          "median": 3.6659502499969676,
+          "min": 3.599724542000331,
+          "max": 3.682801750022918,
+          "repeats": 3,
+          "array_bytes": 234881024,
+          "paint_sha256": "8c64d238d69816d6a4ff8b18cfb0daa1bdb1f872d5ef545e9d356940d8ab54d9",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [
+            2.6089215419488028, 2.913391833077185, 2.5617004580562934
+          ],
+          "median": 2.6089215419488028,
+          "min": 2.5617004580562934,
+          "max": 2.913391833077185,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "8c64d238d69816d6a4ff8b18cfb0daa1bdb1f872d5ef545e9d356940d8ab54d9",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [
+            1.5480414170306176, 1.4714206249918789, 1.5139157079393044
+          ],
+          "median": 1.5139157079393044,
+          "min": 1.4714206249918789,
+          "max": 1.5480414170306176,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "8c64d238d69816d6a4ff8b18cfb0daa1bdb1f872d5ef545e9d356940d8ab54d9",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [
+            1.4962937920354307, 1.4421712920302525, 1.479378208052367
+          ],
+          "median": 1.479378208052367,
+          "min": 1.4421712920302525,
+          "max": 1.4962937920354307,
+          "repeats": 3,
+          "array_bytes": 109052040,
+          "paint_sha256": "8c64d238d69816d6a4ff8b18cfb0daa1bdb1f872d5ef545e9d356940d8ab54d9",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [3.099695667042397, 2.993293041945435, 3.111024959012866],
+          "median": 3.099695667042397,
+          "min": 2.993293041945435,
+          "max": 3.111024959012866,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "8c64d238d69816d6a4ff8b18cfb0daa1bdb1f872d5ef545e9d356940d8ab54d9",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid128",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 3,
+        "index_int": 32,
+        "id": "a1_a_q1_shuffle",
+        "a": 1,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": ["tight", "grid32", "grid64", "octree32", "octree64"]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q1_shuffle",
+        "seconds": 0.8071035420289263,
+        "colors_sha256": "f6b9ca412421e9325cc1ffe26e060469f5d5ab7a7f63405ff0d86d379a503ee3",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [5.156616666004993, 5.915915665915236, 5.044267208082601],
+          "median": 5.156616666004993,
+          "min": 5.044267208082601,
+          "max": 5.915915665915236,
+          "repeats": 3,
+          "array_bytes": 243269632,
+          "paint_sha256": "c2efe6081924e643c255846d84c645a8f6c84693bf73d06b8d4d4e8274434239",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [
+            3.121083165984601, 3.3833450839156285, 3.0749462499516085
+          ],
+          "median": 3.121083165984601,
+          "min": 3.0749462499516085,
+          "max": 3.3833450839156285,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "c2efe6081924e643c255846d84c645a8f6c84693bf73d06b8d4d4e8274434239",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [
+            1.8985176660353318, 1.8851895830594003, 1.7308610419277102
+          ],
+          "median": 1.8851895830594003,
+          "min": 1.7308610419277102,
+          "max": 1.8985176660353318,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "c2efe6081924e643c255846d84c645a8f6c84693bf73d06b8d4d4e8274434239",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [
+            3.0703651671065018, 3.1516663749935105, 2.8719769589370117
+          ],
+          "median": 3.0703651671065018,
+          "min": 2.8719769589370117,
+          "max": 3.1516663749935105,
+          "repeats": 3,
+          "array_bytes": 75635945,
+          "paint_sha256": "c2efe6081924e643c255846d84c645a8f6c84693bf73d06b8d4d4e8274434239",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [
+            3.2854718329617754, 3.2910058749839664, 3.093345500063151
+          ],
+          "median": 3.2854718329617754,
+          "min": 3.093345500063151,
+          "max": 3.2910058749839664,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "c2efe6081924e643c255846d84c645a8f6c84693bf73d06b8d4d4e8274434239",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 3,
+        "index_int": 32,
+        "id": "a1_mn_q1_shuffle",
+        "a": 1,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": ["tight", "grid32", "grid64", "octree32", "octree64"]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q1_shuffle",
+        "seconds": 0.6440181670477614,
+        "colors_sha256": "f6b9ca412421e9325cc1ffe26e060469f5d5ab7a7f63405ff0d86d379a503ee3",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [6.565653541940264, 7.716507041011937, 8.456096083973534],
+          "median": 7.716507041011937,
+          "min": 6.565653541940264,
+          "max": 8.456096083973534,
+          "repeats": 3,
+          "array_bytes": 243269632,
+          "paint_sha256": "d1d50df3a126b87b0210cf6aba82c810662e40e79290798fe01ed0b7327729cd",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [7.601072667050175, 7.864421540987678, 10.766129249939695],
+          "median": 7.864421540987678,
+          "min": 7.601072667050175,
+          "max": 10.766129249939695,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "d1d50df3a126b87b0210cf6aba82c810662e40e79290798fe01ed0b7327729cd",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [3.719263167004101, 3.830246999976225, 4.857859250041656],
+          "median": 3.830246999976225,
+          "min": 3.719263167004101,
+          "max": 4.857859250041656,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "d1d50df3a126b87b0210cf6aba82c810662e40e79290798fe01ed0b7327729cd",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [4.294085750007071, 4.694715542020276, 5.566961000091396],
+          "median": 4.694715542020276,
+          "min": 4.294085750007071,
+          "max": 5.566961000091396,
+          "repeats": 3,
+          "array_bytes": 75635945,
+          "paint_sha256": "d1d50df3a126b87b0210cf6aba82c810662e40e79290798fe01ed0b7327729cd",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [4.101182041922584, 4.052599041024223, 4.559933874988928],
+          "median": 4.101182041922584,
+          "min": 4.052599041024223,
+          "max": 4.559933874988928,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "d1d50df3a126b87b0210cf6aba82c810662e40e79290798fe01ed0b7327729cd",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q1_shuffle",
+        "a": 2,
+        "order": {
+          "id": "shuffle",
+          "kind": "legacy",
+          "o": "~"
+        },
+        "variants": ["balanced", "grid128", "grid256", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q1_shuffle",
+        "seconds": 1.706433708081022,
+        "colors_sha256": "f6b9ca412421e9325cc1ffe26e060469f5d5ab7a7f63405ff0d86d379a503ee3",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [14.465681666973978],
+          "median": 14.465681666973978,
+          "min": 14.465681666973978,
+          "max": 14.465681666973978,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "4b5cfef503fb868b4f051293d2bb44c27f245e075e351d6c72a177ebf7500737",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [25.536650999914855],
+          "median": 25.536650999914855,
+          "min": 25.536650999914855,
+          "max": 25.536650999914855,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "4b5cfef503fb868b4f051293d2bb44c27f245e075e351d6c72a177ebf7500737",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [8.189667291007936],
+          "median": 8.189667291007936,
+          "min": 8.189667291007936,
+          "max": 8.189667291007936,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "4b5cfef503fb868b4f051293d2bb44c27f245e075e351d6c72a177ebf7500737",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [26.313996625016443],
+          "median": 26.313996625016443,
+          "min": 26.313996625016443,
+          "max": 26.313996625016443,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "4b5cfef503fb868b4f051293d2bb44c27f245e075e351d6c72a177ebf7500737",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid256",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q0_oklab_hue",
+        "a": 0,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64",
+          "lattice"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q0_oklab_hue",
+        "seconds": 1.114817333058454,
+        "colors_sha256": "0ee2355671ad35cabcc628fa27676b769456615fef1ef56014993d6ab86d6172",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [3.1800400000065565],
+          "median": 3.1800400000065565,
+          "min": 3.1800400000065565,
+          "max": 3.1800400000065565,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "b2a496658a16ed5154820028ca9d622d03837625555696d8e369cf3ed3aa8d1a",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [5.500693292007782],
+          "median": 5.500693292007782,
+          "min": 5.500693292007782,
+          "max": 5.500693292007782,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "b2a496658a16ed5154820028ca9d622d03837625555696d8e369cf3ed3aa8d1a",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [1.915767916943878],
+          "median": 1.915767916943878,
+          "min": 1.915767916943878,
+          "max": 1.915767916943878,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "b2a496658a16ed5154820028ca9d622d03837625555696d8e369cf3ed3aa8d1a",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.5322589579736814],
+          "median": 1.5322589579736814,
+          "min": 1.5322589579736814,
+          "max": 1.5322589579736814,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "b2a496658a16ed5154820028ca9d622d03837625555696d8e369cf3ed3aa8d1a",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.6523156249895692],
+          "median": 1.6523156249895692,
+          "min": 1.6523156249895692,
+          "max": 1.6523156249895692,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "b2a496658a16ed5154820028ca9d622d03837625555696d8e369cf3ed3aa8d1a",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [2.3760079169878736],
+          "median": 2.3760079169878736,
+          "min": 2.3760079169878736,
+          "max": 2.3760079169878736,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "b2a496658a16ed5154820028ca9d622d03837625555696d8e369cf3ed3aa8d1a",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "lattice": {
+          "seconds": [1.2342827920801938],
+          "median": 1.2342827920801938,
+          "min": 1.2342827920801938,
+          "max": 1.2342827920801938,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "b2a496658a16ed5154820028ca9d622d03837625555696d8e369cf3ed3aa8d1a",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_a_q0_oklab_hue",
+        "a": 1,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64",
+          "octree128",
+          "heap64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q0_oklab_hue",
+        "seconds": 1.1348826671019197,
+        "colors_sha256": "0ee2355671ad35cabcc628fa27676b769456615fef1ef56014993d6ab86d6172",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [10.33481591695454, 9.59206366701983, 9.355772166978568],
+          "median": 9.59206366701983,
+          "min": 9.355772166978568,
+          "max": 10.33481591695454,
+          "repeats": 3,
+          "array_bytes": 243269632,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [13.90308733296115, 13.7437447499251, 13.644517917069606],
+          "median": 13.7437447499251,
+          "min": 13.644517917069606,
+          "max": 13.90308733296115,
+          "repeats": 3,
+          "array_bytes": 100679816,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [32.48501154198311],
+          "median": 32.48501154198311,
+          "min": 32.48501154198311,
+          "max": 32.48501154198311,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [80.22232249996159],
+          "median": 80.22232249996159,
+          "min": 80.22232249996159,
+          "max": 80.22232249996159,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [2.973226667032577, 2.926950959023088, 2.946140416082926],
+          "median": 2.946140416082926,
+          "min": 2.926950959023088,
+          "max": 2.973226667032577,
+          "repeats": 3,
+          "array_bytes": 75635945,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [
+            3.2408856250112876, 3.3144494999432936, 3.295567666995339
+          ],
+          "median": 3.295567666995339,
+          "min": 3.2408856250112876,
+          "max": 3.3144494999432936,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree128": {
+          "seconds": [3.6188452088972554],
+          "median": 3.6188452088972554,
+          "min": 3.6188452088972554,
+          "max": 3.6188452088972554,
+          "repeats": 1,
+          "array_bytes": 84188409,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "heap64": {
+          "seconds": [5.580349624971859],
+          "median": 5.580349624971859,
+          "min": 5.580349624971859,
+          "max": 5.580349624971859,
+          "repeats": 1,
+          "array_bytes": 76624625,
+          "paint_sha256": "3f4f55f963e95ceaf190f7ca7eea47140d6bc9a7c03c5d4ecae6572c12e92f7f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl",
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_key_repeats_2m.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_mn_q0_oklab_hue",
+        "a": 1,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64",
+          "octree128",
+          "heap64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q0_oklab_hue",
+        "seconds": 1.1353921659756452,
+        "colors_sha256": "0ee2355671ad35cabcc628fa27676b769456615fef1ef56014993d6ab86d6172",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [9.201397291966714],
+          "median": 9.201397291966714,
+          "min": 9.201397291966714,
+          "max": 9.201397291966714,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [24.566550208022818],
+          "median": 24.566550208022818,
+          "min": 24.566550208022818,
+          "max": 24.566550208022818,
+          "repeats": 1,
+          "array_bytes": 100679816,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [47.68891100003384],
+          "median": 47.68891100003384,
+          "min": 47.68891100003384,
+          "max": 47.68891100003384,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [83.2505405000411],
+          "median": 83.2505405000411,
+          "min": 83.2505405000411,
+          "max": 83.2505405000411,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [4.63468554103747],
+          "median": 4.63468554103747,
+          "min": 4.63468554103747,
+          "max": 4.63468554103747,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [4.577711125020869],
+          "median": 4.577711125020869,
+          "min": 4.577711125020869,
+          "max": 4.577711125020869,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree128": {
+          "seconds": [5.186896499944851],
+          "median": 5.186896499944851,
+          "min": 5.186896499944851,
+          "max": 5.186896499944851,
+          "repeats": 1,
+          "array_bytes": 84188409,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "heap64": {
+          "seconds": [9.81822983303573],
+          "median": 9.81822983303573,
+          "min": 9.81822983303573,
+          "max": 9.81822983303573,
+          "repeats": 1,
+          "array_bytes": 76665585,
+          "paint_sha256": "5933e8c7c7063fbe7d26b0c51ad08aba6962c5aa785af3be9373548f7fda224a",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q0_oklab_hue",
+        "a": 2,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": ["balanced", "grid128", "grid256", "lattice"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q0_oklab_hue",
+        "seconds": 1.2298487080261111,
+        "colors_sha256": "0ee2355671ad35cabcc628fa27676b769456615fef1ef56014993d6ab86d6172",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [6.401547124958597],
+          "median": 6.401547124958597,
+          "min": 6.401547124958597,
+          "max": 6.401547124958597,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "79de2cd0c75b0832dca2fa56bb28a4c7580eec4d3022b0d89aa48b97faff4b0c",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [3.966068165958859],
+          "median": 3.966068165958859,
+          "min": 3.966068165958859,
+          "max": 3.966068165958859,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "79de2cd0c75b0832dca2fa56bb28a4c7580eec4d3022b0d89aa48b97faff4b0c",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [4.950329125043936],
+          "median": 4.950329125043936,
+          "min": 4.950329125043936,
+          "max": 4.950329125043936,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "79de2cd0c75b0832dca2fa56bb28a4c7580eec4d3022b0d89aa48b97faff4b0c",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "lattice": {
+          "seconds": [3.329120874986984],
+          "median": 3.329120874986984,
+          "min": 3.329120874986984,
+          "max": 3.329120874986984,
+          "repeats": 1,
+          "array_bytes": 83886080,
+          "paint_sha256": "79de2cd0c75b0832dca2fa56bb28a4c7580eec4d3022b0d89aa48b97faff4b0c",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q1_oklab_hue",
+        "a": 0,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q1_oklab_hue",
+        "seconds": 1.1645779580576345,
+        "colors_sha256": "868dee07b0a7f7c6fdb7495a2931328a5cb701ef4d4ef260ad668665ca99b593",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [3.0975242499262094],
+          "median": 3.0975242499262094,
+          "min": 3.0975242499262094,
+          "max": 3.0975242499262094,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "222ffddd6a54811658cfbe0bc103fa31cbb0b61ba45b837e2673750ed5a64296",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.7702976670116186],
+          "median": 3.7702976670116186,
+          "min": 3.7702976670116186,
+          "max": 3.7702976670116186,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "222ffddd6a54811658cfbe0bc103fa31cbb0b61ba45b837e2673750ed5a64296",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [3.754220874980092],
+          "median": 3.754220874980092,
+          "min": 3.754220874980092,
+          "max": 3.754220874980092,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "222ffddd6a54811658cfbe0bc103fa31cbb0b61ba45b837e2673750ed5a64296",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.6548103330424055],
+          "median": 1.6548103330424055,
+          "min": 1.6548103330424055,
+          "max": 1.6548103330424055,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "222ffddd6a54811658cfbe0bc103fa31cbb0b61ba45b837e2673750ed5a64296",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.1082119590137154],
+          "median": 1.1082119590137154,
+          "min": 1.1082119590137154,
+          "max": 1.1082119590137154,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "222ffddd6a54811658cfbe0bc103fa31cbb0b61ba45b837e2673750ed5a64296",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [1.6509511669864878],
+          "median": 1.6509511669864878,
+          "min": 1.6509511669864878,
+          "max": 1.6509511669864878,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "222ffddd6a54811658cfbe0bc103fa31cbb0b61ba45b837e2673750ed5a64296",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid128",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_a_q1_oklab_hue",
+        "a": 1,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": [
+          "tight",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64",
+          "octree128",
+          "heap64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q1_oklab_hue",
+        "seconds": 0.9319432500051335,
+        "colors_sha256": "868dee07b0a7f7c6fdb7495a2931328a5cb701ef4d4ef260ad668665ca99b593",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [9.272086499957368],
+          "median": 9.272086499957368,
+          "min": 9.272086499957368,
+          "max": 9.272086499957368,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "69a6d192b1d445b25258a7c07994e51252625f3c40d54523d0576af8862e8a52",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [15.300734208081849],
+          "median": 15.300734208081849,
+          "min": 15.300734208081849,
+          "max": 15.300734208081849,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "69a6d192b1d445b25258a7c07994e51252625f3c40d54523d0576af8862e8a52",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [13.801429125014693],
+          "median": 13.801429125014693,
+          "min": 13.801429125014693,
+          "max": 13.801429125014693,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "69a6d192b1d445b25258a7c07994e51252625f3c40d54523d0576af8862e8a52",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [4.106900124927051],
+          "median": 4.106900124927051,
+          "min": 4.106900124927051,
+          "max": 4.106900124927051,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "69a6d192b1d445b25258a7c07994e51252625f3c40d54523d0576af8862e8a52",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [2.410847624996677],
+          "median": 2.410847624996677,
+          "min": 2.410847624996677,
+          "max": 2.410847624996677,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "69a6d192b1d445b25258a7c07994e51252625f3c40d54523d0576af8862e8a52",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree128": {
+          "seconds": [2.416588042047806],
+          "median": 2.416588042047806,
+          "min": 2.416588042047806,
+          "max": 2.416588042047806,
+          "repeats": 1,
+          "array_bytes": 84188409,
+          "paint_sha256": "69a6d192b1d445b25258a7c07994e51252625f3c40d54523d0576af8862e8a52",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "heap64": {
+          "seconds": [3.2416549999034032],
+          "median": 3.2416549999034032,
+          "min": 3.2416549999034032,
+          "max": 3.2416549999034032,
+          "repeats": 1,
+          "array_bytes": 76593905,
+          "paint_sha256": "69a6d192b1d445b25258a7c07994e51252625f3c40d54523d0576af8862e8a52",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_mn_q1_oklab_hue",
+        "a": 1,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": [
+          "tight",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64",
+          "octree128",
+          "heap64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q1_oklab_hue",
+        "seconds": 1.350912458030507,
+        "colors_sha256": "868dee07b0a7f7c6fdb7495a2931328a5cb701ef4d4ef260ad668665ca99b593",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [10.172234541969374, 8.898894791956991, 9.758475334034301],
+          "median": 9.758475334034301,
+          "min": 8.898894791956991,
+          "max": 10.172234541969374,
+          "repeats": 3,
+          "array_bytes": 243269632,
+          "paint_sha256": "5190846176c24f6c2a340ae27ceed19a6800cf980ec11e25f867cf1cd4c9421f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [
+            26.058966999989934, 23.131067875074223, 24.64201499999035
+          ],
+          "median": 24.64201499999035,
+          "min": 23.131067875074223,
+          "max": 26.058966999989934,
+          "repeats": 3,
+          "array_bytes": 100794504,
+          "paint_sha256": "5190846176c24f6c2a340ae27ceed19a6800cf980ec11e25f867cf1cd4c9421f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [20.48406495898962],
+          "median": 20.48406495898962,
+          "min": 20.48406495898962,
+          "max": 20.48406495898962,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "5190846176c24f6c2a340ae27ceed19a6800cf980ec11e25f867cf1cd4c9421f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [7.022741249995306, 7.958072624984197, 7.880884040961973],
+          "median": 7.880884040961973,
+          "min": 7.022741249995306,
+          "max": 7.958072624984197,
+          "repeats": 3,
+          "array_bytes": 75635945,
+          "paint_sha256": "5190846176c24f6c2a340ae27ceed19a6800cf980ec11e25f867cf1cd4c9421f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [
+            3.754590041935444, 3.8807418330106884, 4.0988320000469685
+          ],
+          "median": 3.8807418330106884,
+          "min": 3.754590041935444,
+          "max": 4.0988320000469685,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "5190846176c24f6c2a340ae27ceed19a6800cf980ec11e25f867cf1cd4c9421f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree128": {
+          "seconds": [3.4444883750984445],
+          "median": 3.4444883750984445,
+          "min": 3.4444883750984445,
+          "max": 3.4444883750984445,
+          "repeats": 1,
+          "array_bytes": 84188409,
+          "paint_sha256": "5190846176c24f6c2a340ae27ceed19a6800cf980ec11e25f867cf1cd4c9421f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "heap64": {
+          "seconds": [5.593416917021386],
+          "median": 5.593416917021386,
+          "min": 5.593416917021386,
+          "max": 5.593416917021386,
+          "repeats": 1,
+          "array_bytes": 76604145,
+          "paint_sha256": "5190846176c24f6c2a340ae27ceed19a6800cf980ec11e25f867cf1cd4c9421f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree128",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl",
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_key_repeats_2m.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q1_oklab_hue",
+        "a": 2,
+        "order": {
+          "id": "oklab_hue",
+          "kind": "legacy",
+          "o": "ok_h~"
+        },
+        "variants": ["balanced", "grid128", "grid256", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q1_oklab_hue",
+        "seconds": 1.0851067090407014,
+        "colors_sha256": "868dee07b0a7f7c6fdb7495a2931328a5cb701ef4d4ef260ad668665ca99b593",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [6.347272999933921],
+          "median": 6.347272999933921,
+          "min": 6.347272999933921,
+          "max": 6.347272999933921,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "6039d802d52f1676bc1c610473ab65c85d5b628d2842e0e4d4b138e862a78426",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [7.067075208062306],
+          "median": 7.067075208062306,
+          "min": 7.067075208062306,
+          "max": 7.067075208062306,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "6039d802d52f1676bc1c610473ab65c85d5b628d2842e0e4d4b138e862a78426",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [4.825662957970053],
+          "median": 4.825662957970053,
+          "min": 4.825662957970053,
+          "max": 4.825662957970053,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "6039d802d52f1676bc1c610473ab65c85d5b628d2842e0e4d4b138e862a78426",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [7.171680208994076],
+          "median": 7.171680208994076,
+          "min": 7.171680208994076,
+          "max": 7.171680208994076,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "6039d802d52f1676bc1c610473ab65c85d5b628d2842e0e4d4b138e862a78426",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid256",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+        "a": 0,
+        "order": {
+          "id": "hsv_b8_population_ascending_interleave_w0_b0",
+          "kind": "hue_bands",
+          "space": "hsv",
+          "bands": 8,
+          "partition": "population",
+          "direction": "ascending",
+          "schedule": "interleave",
+          "shuffle_within": false,
+          "shuffle_bands": false
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64",
+          "lattice"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+        "seconds": 1.1559057080885395,
+        "colors_sha256": "8a63696f2767042360de53bf037403177b43d25612f8f778d079911ca920170f",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [5.013556290999986],
+          "median": 5.013556290999986,
+          "min": 5.013556290999986,
+          "max": 5.013556290999986,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "877c4fb45a7c0a92364a8dc031a5b00e26b324dddb7958a69af572c4edd91762",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [2.9686499580275267],
+          "median": 2.9686499580275267,
+          "min": 2.9686499580275267,
+          "max": 2.9686499580275267,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "877c4fb45a7c0a92364a8dc031a5b00e26b324dddb7958a69af572c4edd91762",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [1.229608750087209],
+          "median": 1.229608750087209,
+          "min": 1.229608750087209,
+          "max": 1.229608750087209,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "877c4fb45a7c0a92364a8dc031a5b00e26b324dddb7958a69af572c4edd91762",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.0085749580757692],
+          "median": 1.0085749580757692,
+          "min": 1.0085749580757692,
+          "max": 1.0085749580757692,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "877c4fb45a7c0a92364a8dc031a5b00e26b324dddb7958a69af572c4edd91762",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.7004215000197291],
+          "median": 1.7004215000197291,
+          "min": 1.7004215000197291,
+          "max": 1.7004215000197291,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "877c4fb45a7c0a92364a8dc031a5b00e26b324dddb7958a69af572c4edd91762",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [2.315054750069976],
+          "median": 2.315054750069976,
+          "min": 2.315054750069976,
+          "max": 2.315054750069976,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "877c4fb45a7c0a92364a8dc031a5b00e26b324dddb7958a69af572c4edd91762",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "lattice": {
+          "seconds": [1.003366915974766],
+          "median": 1.003366915974766,
+          "min": 1.003366915974766,
+          "max": 1.003366915974766,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "877c4fb45a7c0a92364a8dc031a5b00e26b324dddb7958a69af572c4edd91762",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+        "a": 2,
+        "order": {
+          "id": "hsv_b8_population_ascending_interleave_w0_b0",
+          "kind": "hue_bands",
+          "space": "hsv",
+          "bands": 8,
+          "partition": "population",
+          "direction": "ascending",
+          "schedule": "interleave",
+          "shuffle_within": false,
+          "shuffle_bands": false
+        },
+        "variants": ["balanced", "grid128", "grid256", "lattice"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+        "seconds": 1.0732300829840824,
+        "colors_sha256": "8a63696f2767042360de53bf037403177b43d25612f8f778d079911ca920170f",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [8.313499749987386],
+          "median": 8.313499749987386,
+          "min": 8.313499749987386,
+          "max": 8.313499749987386,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "7a23a7b877bd120b015cc48df93f2c8d3bb2660ba70400d3cdec232ff581ed6f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [4.210476125008427],
+          "median": 4.210476125008427,
+          "min": 4.210476125008427,
+          "max": 4.210476125008427,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "7a23a7b877bd120b015cc48df93f2c8d3bb2660ba70400d3cdec232ff581ed6f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [5.356384125072509],
+          "median": 5.356384125072509,
+          "min": 5.356384125072509,
+          "max": 5.356384125072509,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "7a23a7b877bd120b015cc48df93f2c8d3bb2660ba70400d3cdec232ff581ed6f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "lattice": {
+          "seconds": [3.5444875829853117],
+          "median": 3.5444875829853117,
+          "min": 3.5444875829853117,
+          "max": 3.5444875829853117,
+          "repeats": 1,
+          "array_bytes": 83886080,
+          "paint_sha256": "7a23a7b877bd120b015cc48df93f2c8d3bb2660ba70400d3cdec232ff581ed6f",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+        "a": 0,
+        "order": {
+          "id": "hsv_b8_population_ascending_interleave_w0_b0",
+          "kind": "hue_bands",
+          "space": "hsv",
+          "bands": 8,
+          "partition": "population",
+          "direction": "ascending",
+          "schedule": "interleave",
+          "shuffle_within": false,
+          "shuffle_bands": false
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+        "seconds": 0.8653218749677762,
+        "colors_sha256": "af6fe10318ddf630e1e22553dd48e7297dc79530f68a002ec99373429102fadc",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [5.13054095802363, 5.572365915984847, 5.08533070795238],
+          "median": 5.13054095802363,
+          "min": 5.08533070795238,
+          "max": 5.572365915984847,
+          "repeats": 3,
+          "array_bytes": 186646792,
+          "paint_sha256": "00706ef8205c95f81f54dfb2514bfe0f6a4ff1cac8950abd3a9c70e58dc67b10",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.039787458954379],
+          "median": 3.039787458954379,
+          "min": 3.039787458954379,
+          "max": 3.039787458954379,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "00706ef8205c95f81f54dfb2514bfe0f6a4ff1cac8950abd3a9c70e58dc67b10",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [2.336355375009589],
+          "median": 2.336355375009589,
+          "min": 2.336355375009589,
+          "max": 2.336355375009589,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "00706ef8205c95f81f54dfb2514bfe0f6a4ff1cac8950abd3a9c70e58dc67b10",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [
+            1.3919443340273574, 1.5084414590382949, 1.478729083086364
+          ],
+          "median": 1.478729083086364,
+          "min": 1.3919443340273574,
+          "max": 1.5084414590382949,
+          "repeats": 3,
+          "array_bytes": 101712008,
+          "paint_sha256": "00706ef8205c95f81f54dfb2514bfe0f6a4ff1cac8950abd3a9c70e58dc67b10",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.072020124993287, 1.274992375052534, 1.1678133340319619],
+          "median": 1.1678133340319619,
+          "min": 1.072020124993287,
+          "max": 1.274992375052534,
+          "repeats": 3,
+          "array_bytes": 109052040,
+          "paint_sha256": "00706ef8205c95f81f54dfb2514bfe0f6a4ff1cac8950abd3a9c70e58dc67b10",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [
+            2.1246134999673814, 2.5002887920709327, 2.8039548750966787
+          ],
+          "median": 2.5002887920709327,
+          "min": 2.1246134999673814,
+          "max": 2.8039548750966787,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "00706ef8205c95f81f54dfb2514bfe0f6a4ff1cac8950abd3a9c70e58dc67b10",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid128",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl",
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_key_repeats_2m.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+        "a": 2,
+        "order": {
+          "id": "hsv_b8_population_ascending_interleave_w0_b0",
+          "kind": "hue_bands",
+          "space": "hsv",
+          "bands": 8,
+          "partition": "population",
+          "direction": "ascending",
+          "schedule": "interleave",
+          "shuffle_within": false,
+          "shuffle_bands": false
+        },
+        "variants": ["balanced", "grid128", "grid256", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+        "seconds": 1.0799608340021223,
+        "colors_sha256": "af6fe10318ddf630e1e22553dd48e7297dc79530f68a002ec99373429102fadc",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [8.7466084160842],
+          "median": 8.7466084160842,
+          "min": 8.7466084160842,
+          "max": 8.7466084160842,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "2e6f87f2de735501c9332791f2da953fa75336b94acfdbb0779bb09f4991cff8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [10.224501541000791],
+          "median": 10.224501541000791,
+          "min": 10.224501541000791,
+          "max": 10.224501541000791,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "2e6f87f2de735501c9332791f2da953fa75336b94acfdbb0779bb09f4991cff8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [5.28251316701062],
+          "median": 5.28251316701062,
+          "min": 5.28251316701062,
+          "max": 5.28251316701062,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "2e6f87f2de735501c9332791f2da953fa75336b94acfdbb0779bb09f4991cff8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [10.280666708014905],
+          "median": 10.280666708014905,
+          "min": 10.280666708014905,
+          "max": 10.280666708014905,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "2e6f87f2de735501c9332791f2da953fa75336b94acfdbb0779bb09f4991cff8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid256",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 0,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64",
+          "lattice"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 0.9759887090185657,
+        "colors_sha256": "5932b35b902f5f4edebe25573c6ebb8fbf61dc4fb2b2aa4b0e1ebb8d9e459da5",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [10.172697582980618],
+          "median": 10.172697582980618,
+          "min": 10.172697582980618,
+          "max": 10.172697582980618,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "afe847285f51a76163ea5251cb4f5435098d61b0de09007aec1bd8a0a60d9335",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.288927291985601],
+          "median": 3.288927291985601,
+          "min": 3.288927291985601,
+          "max": 3.288927291985601,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "afe847285f51a76163ea5251cb4f5435098d61b0de09007aec1bd8a0a60d9335",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [1.1528746669646353],
+          "median": 1.1528746669646353,
+          "min": 1.1528746669646353,
+          "max": 1.1528746669646353,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "afe847285f51a76163ea5251cb4f5435098d61b0de09007aec1bd8a0a60d9335",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.3250464589800686],
+          "median": 1.3250464589800686,
+          "min": 1.3250464589800686,
+          "max": 1.3250464589800686,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "afe847285f51a76163ea5251cb4f5435098d61b0de09007aec1bd8a0a60d9335",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [3.7380199580220506],
+          "median": 3.7380199580220506,
+          "min": 3.7380199580220506,
+          "max": 3.7380199580220506,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "afe847285f51a76163ea5251cb4f5435098d61b0de09007aec1bd8a0a60d9335",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [2.994844540953636],
+          "median": 2.994844540953636,
+          "min": 2.994844540953636,
+          "max": 2.994844540953636,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "afe847285f51a76163ea5251cb4f5435098d61b0de09007aec1bd8a0a60d9335",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "lattice": {
+          "seconds": [2.1407515419414267],
+          "median": 2.1407515419414267,
+          "min": 2.1407515419414267,
+          "max": 2.1407515419414267,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "afe847285f51a76163ea5251cb4f5435098d61b0de09007aec1bd8a0a60d9335",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 1,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 1.0010660829721019,
+        "colors_sha256": "5932b35b902f5f4edebe25573c6ebb8fbf61dc4fb2b2aa4b0e1ebb8d9e459da5",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [4.698164458037354],
+          "median": 4.698164458037354,
+          "min": 4.698164458037354,
+          "max": 4.698164458037354,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "635d306734cc4370abb02b4856af82a21de5178bd5e4d22e26581efebd533a18",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [2.182896624901332],
+          "median": 2.182896624901332,
+          "min": 2.182896624901332,
+          "max": 2.182896624901332,
+          "repeats": 1,
+          "array_bytes": 100679816,
+          "paint_sha256": "635d306734cc4370abb02b4856af82a21de5178bd5e4d22e26581efebd533a18",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [1.4539476670324802],
+          "median": 1.4539476670324802,
+          "min": 1.4539476670324802,
+          "max": 1.4539476670324802,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "635d306734cc4370abb02b4856af82a21de5178bd5e4d22e26581efebd533a18",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [1.5260154580464587],
+          "median": 1.5260154580464587,
+          "min": 1.5260154580464587,
+          "max": 1.5260154580464587,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "635d306734cc4370abb02b4856af82a21de5178bd5e4d22e26581efebd533a18",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [2.903311542002484],
+          "median": 2.903311542002484,
+          "min": 2.903311542002484,
+          "max": 2.903311542002484,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "635d306734cc4370abb02b4856af82a21de5178bd5e4d22e26581efebd533a18",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [3.1700272080488503],
+          "median": 3.1700272080488503,
+          "min": 3.1700272080488503,
+          "max": 3.1700272080488503,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "635d306734cc4370abb02b4856af82a21de5178bd5e4d22e26581efebd533a18",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_mn_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 1,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 0.9782834160141647,
+        "colors_sha256": "5932b35b902f5f4edebe25573c6ebb8fbf61dc4fb2b2aa4b0e1ebb8d9e459da5",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [5.090642833034508],
+          "median": 5.090642833034508,
+          "min": 5.090642833034508,
+          "max": 5.090642833034508,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "c0212ab8f49086d6aec5aa23225680dc04bef8a27f4f14703f2de6de587960f8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [2.8251052090199664],
+          "median": 2.8251052090199664,
+          "min": 2.8251052090199664,
+          "max": 2.8251052090199664,
+          "repeats": 1,
+          "array_bytes": 100679816,
+          "paint_sha256": "c0212ab8f49086d6aec5aa23225680dc04bef8a27f4f14703f2de6de587960f8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [1.8489536660490558],
+          "median": 1.8489536660490558,
+          "min": 1.8489536660490558,
+          "max": 1.8489536660490558,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "c0212ab8f49086d6aec5aa23225680dc04bef8a27f4f14703f2de6de587960f8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [2.2663590000011027],
+          "median": 2.2663590000011027,
+          "min": 2.2663590000011027,
+          "max": 2.2663590000011027,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "c0212ab8f49086d6aec5aa23225680dc04bef8a27f4f14703f2de6de587960f8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [3.225514499936253],
+          "median": 3.225514499936253,
+          "min": 3.225514499936253,
+          "max": 3.225514499936253,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "c0212ab8f49086d6aec5aa23225680dc04bef8a27f4f14703f2de6de587960f8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [3.4761929170927033],
+          "median": 3.4761929170927033,
+          "min": 3.4761929170927033,
+          "max": 3.4761929170927033,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "c0212ab8f49086d6aec5aa23225680dc04bef8a27f4f14703f2de6de587960f8",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 2,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": ["balanced", "grid128", "grid256", "lattice"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 0.9866636249935254,
+        "colors_sha256": "5932b35b902f5f4edebe25573c6ebb8fbf61dc4fb2b2aa4b0e1ebb8d9e459da5",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [12.646666332962923],
+          "median": 12.646666332962923,
+          "min": 12.646666332962923,
+          "max": 12.646666332962923,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "30871b0aa348307b93c369c83a98bdbff3524aa3bb15b5cdc0b0dbad373e5d1d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [6.179445124929771],
+          "median": 6.179445124929771,
+          "min": 6.179445124929771,
+          "max": 6.179445124929771,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "30871b0aa348307b93c369c83a98bdbff3524aa3bb15b5cdc0b0dbad373e5d1d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [7.181176290963776],
+          "median": 7.181176290963776,
+          "min": 7.181176290963776,
+          "max": 7.181176290963776,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "30871b0aa348307b93c369c83a98bdbff3524aa3bb15b5cdc0b0dbad373e5d1d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "lattice": {
+          "seconds": [4.325243250001222],
+          "median": 4.325243250001222,
+          "min": 4.325243250001222,
+          "max": 4.325243250001222,
+          "repeats": 1,
+          "array_bytes": 83886080,
+          "paint_sha256": "30871b0aa348307b93c369c83a98bdbff3524aa3bb15b5cdc0b0dbad373e5d1d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 0,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 1.0108647079905495,
+        "colors_sha256": "5fa868819fb0f32460f0c81bade14f5c408edc4e078caa39806857aea4deb864",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [10.659560916945338],
+          "median": 10.659560916945338,
+          "min": 10.659560916945338,
+          "max": 10.659560916945338,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "4c3837d45b3c35e778981f9f13f40159ed8487976c227ca8e99f6f992cb4308c",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.3721029999433085],
+          "median": 3.3721029999433085,
+          "min": 3.3721029999433085,
+          "max": 3.3721029999433085,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "4c3837d45b3c35e778981f9f13f40159ed8487976c227ca8e99f6f992cb4308c",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [2.5086043749470264],
+          "median": 2.5086043749470264,
+          "min": 2.5086043749470264,
+          "max": 2.5086043749470264,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "4c3837d45b3c35e778981f9f13f40159ed8487976c227ca8e99f6f992cb4308c",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.8229394579539075],
+          "median": 1.8229394579539075,
+          "min": 1.8229394579539075,
+          "max": 1.8229394579539075,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "4c3837d45b3c35e778981f9f13f40159ed8487976c227ca8e99f6f992cb4308c",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.4520615000510588],
+          "median": 1.4520615000510588,
+          "min": 1.4520615000510588,
+          "max": 1.4520615000510588,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "4c3837d45b3c35e778981f9f13f40159ed8487976c227ca8e99f6f992cb4308c",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [3.1713471659459174],
+          "median": 3.1713471659459174,
+          "min": 3.1713471659459174,
+          "max": 3.1713471659459174,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "4c3837d45b3c35e778981f9f13f40159ed8487976c227ca8e99f6f992cb4308c",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid128",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 1,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": ["tight", "grid32", "grid64", "octree32", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 1.243372416938655,
+        "colors_sha256": "5fa868819fb0f32460f0c81bade14f5c408edc4e078caa39806857aea4deb864",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [5.019087958033197],
+          "median": 5.019087958033197,
+          "min": 5.019087958033197,
+          "max": 5.019087958033197,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "36529d1edcd9e130c0a19b59c01c05e29b16d4ed47ecbf1392ef1e468553cf2d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [3.341212625033222],
+          "median": 3.341212625033222,
+          "min": 3.341212625033222,
+          "max": 3.341212625033222,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "36529d1edcd9e130c0a19b59c01c05e29b16d4ed47ecbf1392ef1e468553cf2d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [1.9339268329786137],
+          "median": 1.9339268329786137,
+          "min": 1.9339268329786137,
+          "max": 1.9339268329786137,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "36529d1edcd9e130c0a19b59c01c05e29b16d4ed47ecbf1392ef1e468553cf2d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [2.8581576249562204],
+          "median": 2.8581576249562204,
+          "min": 2.8581576249562204,
+          "max": 2.8581576249562204,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "36529d1edcd9e130c0a19b59c01c05e29b16d4ed47ecbf1392ef1e468553cf2d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [2.924190624966286],
+          "median": 2.924190624966286,
+          "min": 2.924190624966286,
+          "max": 2.924190624966286,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "36529d1edcd9e130c0a19b59c01c05e29b16d4ed47ecbf1392ef1e468553cf2d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_mn_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 1,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": ["tight", "grid32", "grid64", "octree32", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 0.9843208329984918,
+        "colors_sha256": "5fa868819fb0f32460f0c81bade14f5c408edc4e078caa39806857aea4deb864",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [6.420209957985207],
+          "median": 6.420209957985207,
+          "min": 6.420209957985207,
+          "max": 6.420209957985207,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "3e4160b1872ee8c01206803e1e2f3669227c3eacf49be3887d3c391785a54803",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [6.584626832976937],
+          "median": 6.584626832976937,
+          "min": 6.584626832976937,
+          "max": 6.584626832976937,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "3e4160b1872ee8c01206803e1e2f3669227c3eacf49be3887d3c391785a54803",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [3.7803525420604274],
+          "median": 3.7803525420604274,
+          "min": 3.7803525420604274,
+          "max": 3.7803525420604274,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "3e4160b1872ee8c01206803e1e2f3669227c3eacf49be3887d3c391785a54803",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [3.8226720000384375],
+          "median": 3.8226720000384375,
+          "min": 3.8226720000384375,
+          "max": 3.8226720000384375,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "3e4160b1872ee8c01206803e1e2f3669227c3eacf49be3887d3c391785a54803",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [3.753095042076893],
+          "median": 3.753095042076893,
+          "min": 3.753095042076893,
+          "max": 3.753095042076893,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "3e4160b1872ee8c01206803e1e2f3669227c3eacf49be3887d3c391785a54803",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "a": 2,
+        "order": {
+          "id": "oklab_b8_angle_descending_interleave_w1_b1",
+          "kind": "hue_bands",
+          "space": "oklab",
+          "bands": 8,
+          "partition": "angle",
+          "direction": "descending",
+          "schedule": "interleave",
+          "shuffle_within": true,
+          "shuffle_bands": true
+        },
+        "variants": ["balanced", "grid128", "grid256", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "seconds": 1.0322249160381034,
+        "colors_sha256": "5fa868819fb0f32460f0c81bade14f5c408edc4e078caa39806857aea4deb864",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [13.447843416943215],
+          "median": 13.447843416943215,
+          "min": 13.447843416943215,
+          "max": 13.447843416943215,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "321a2165d4398f8ca70df9b67cc6a291d0f74d80b548cd64a22d53669283b331",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [22.10086870798841],
+          "median": 22.10086870798841,
+          "min": 22.10086870798841,
+          "max": 22.10086870798841,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "321a2165d4398f8ca70df9b67cc6a291d0f74d80b548cd64a22d53669283b331",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [8.123544625006616],
+          "median": 8.123544625006616,
+          "min": 8.123544625006616,
+          "max": 8.123544625006616,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "321a2165d4398f8ca70df9b67cc6a291d0f74d80b548cd64a22d53669283b331",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [26.022504499997012],
+          "median": 26.022504499997012,
+          "min": 26.022504499997012,
+          "max": 26.022504499997012,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "321a2165d4398f8ca70df9b67cc6a291d0f74d80b548cd64a22d53669283b331",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid256",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q0_corners_nearest_away_binary",
+        "a": 0,
+        "order": {
+          "id": "corners_nearest_away_binary",
+          "kind": "corners",
+          "assignment": "nearest",
+          "direction": "away",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64",
+          "lattice"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q0_corners_nearest_away_binary",
+        "seconds": 1.16037629195489,
+        "colors_sha256": "c2b42a35a8f8cba57af1d777052b2cdf6313f48f3e1210c7ccf320c06a2ad9b1",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [4.595605958020315],
+          "median": 4.595605958020315,
+          "min": 4.595605958020315,
+          "max": 4.595605958020315,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "d3ff36e3785f35247c59803751c48cc9d48a06f9562132b30e5cae69e4663b5f",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.738148416043259],
+          "median": 3.738148416043259,
+          "min": 3.738148416043259,
+          "max": 3.738148416043259,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "d3ff36e3785f35247c59803751c48cc9d48a06f9562132b30e5cae69e4663b5f",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [1.9274810830829665],
+          "median": 1.9274810830829665,
+          "min": 1.9274810830829665,
+          "max": 1.9274810830829665,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "d3ff36e3785f35247c59803751c48cc9d48a06f9562132b30e5cae69e4663b5f",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.3350235839607194],
+          "median": 1.3350235839607194,
+          "min": 1.3350235839607194,
+          "max": 1.3350235839607194,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "d3ff36e3785f35247c59803751c48cc9d48a06f9562132b30e5cae69e4663b5f",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.3561110419686884],
+          "median": 1.3561110419686884,
+          "min": 1.3561110419686884,
+          "max": 1.3561110419686884,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "d3ff36e3785f35247c59803751c48cc9d48a06f9562132b30e5cae69e4663b5f",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [2.757020958000794],
+          "median": 2.757020958000794,
+          "min": 2.757020958000794,
+          "max": 2.757020958000794,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "d3ff36e3785f35247c59803751c48cc9d48a06f9562132b30e5cae69e4663b5f",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "lattice": {
+          "seconds": [0.8694507910404354],
+          "median": 0.8694507910404354,
+          "min": 0.8694507910404354,
+          "max": 0.8694507910404354,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "d3ff36e3785f35247c59803751c48cc9d48a06f9562132b30e5cae69e4663b5f",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q0_corners_nearest_away_binary",
+        "a": 2,
+        "order": {
+          "id": "corners_nearest_away_binary",
+          "kind": "corners",
+          "assignment": "nearest",
+          "direction": "away",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": ["balanced", "grid128", "grid256", "lattice"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q0_corners_nearest_away_binary",
+        "seconds": 1.0063063750276342,
+        "colors_sha256": "c2b42a35a8f8cba57af1d777052b2cdf6313f48f3e1210c7ccf320c06a2ad9b1",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [8.111819082987495],
+          "median": 8.111819082987495,
+          "min": 8.111819082987495,
+          "max": 8.111819082987495,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "4154d810f9496506bf43e8f511df39a68e0d46d56e07f1349712ff29d3d0ed06",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [4.377730165957473],
+          "median": 4.377730165957473,
+          "min": 4.377730165957473,
+          "max": 4.377730165957473,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "4154d810f9496506bf43e8f511df39a68e0d46d56e07f1349712ff29d3d0ed06",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [5.537199749960564],
+          "median": 5.537199749960564,
+          "min": 5.537199749960564,
+          "max": 5.537199749960564,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "4154d810f9496506bf43e8f511df39a68e0d46d56e07f1349712ff29d3d0ed06",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "lattice": {
+          "seconds": [3.432384208077565],
+          "median": 3.432384208077565,
+          "min": 3.432384208077565,
+          "max": 3.432384208077565,
+          "repeats": 1,
+          "array_bytes": 83886080,
+          "paint_sha256": "4154d810f9496506bf43e8f511df39a68e0d46d56e07f1349712ff29d3d0ed06",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q1_corners_nearest_away_binary",
+        "a": 0,
+        "order": {
+          "id": "corners_nearest_away_binary",
+          "kind": "corners",
+          "assignment": "nearest",
+          "direction": "away",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q1_corners_nearest_away_binary",
+        "seconds": 0.9885397499892861,
+        "colors_sha256": "bb65adf440dd331b61fe16c05faa283cd91f6a94d1025c3f9b4659e7e48c9353",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [5.234845250030048],
+          "median": 5.234845250030048,
+          "min": 5.234845250030048,
+          "max": 5.234845250030048,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "5e3899b9887c628449df720987079dc7558de04690bc134f617528a543d8d6db",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.178973500034772],
+          "median": 3.178973500034772,
+          "min": 3.178973500034772,
+          "max": 3.178973500034772,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "5e3899b9887c628449df720987079dc7558de04690bc134f617528a543d8d6db",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [2.9423575829714537],
+          "median": 2.9423575829714537,
+          "min": 2.9423575829714537,
+          "max": 2.9423575829714537,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "5e3899b9887c628449df720987079dc7558de04690bc134f617528a543d8d6db",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.9007470419164747],
+          "median": 1.9007470419164747,
+          "min": 1.9007470419164747,
+          "max": 1.9007470419164747,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "5e3899b9887c628449df720987079dc7558de04690bc134f617528a543d8d6db",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.2454065409256145],
+          "median": 1.2454065409256145,
+          "min": 1.2454065409256145,
+          "max": 1.2454065409256145,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "5e3899b9887c628449df720987079dc7558de04690bc134f617528a543d8d6db",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [2.189732249942608],
+          "median": 2.189732249942608,
+          "min": 2.189732249942608,
+          "max": 2.189732249942608,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "5e3899b9887c628449df720987079dc7558de04690bc134f617528a543d8d6db",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid128",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q1_corners_nearest_away_binary",
+        "a": 2,
+        "order": {
+          "id": "corners_nearest_away_binary",
+          "kind": "corners",
+          "assignment": "nearest",
+          "direction": "away",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": ["balanced", "grid128", "grid256", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q1_corners_nearest_away_binary",
+        "seconds": 0.9827790419803932,
+        "colors_sha256": "bb65adf440dd331b61fe16c05faa283cd91f6a94d1025c3f9b4659e7e48c9353",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [9.431431709090248],
+          "median": 9.431431709090248,
+          "min": 9.431431709090248,
+          "max": 9.431431709090248,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "310a22d97da6b793271f15f7ba5e6b456eb07a1b9aa71e3768d855aac7af8e49",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [9.632530250004493],
+          "median": 9.632530250004493,
+          "min": 9.632530250004493,
+          "max": 9.632530250004493,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "310a22d97da6b793271f15f7ba5e6b456eb07a1b9aa71e3768d855aac7af8e49",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [4.423779292032123],
+          "median": 4.423779292032123,
+          "min": 4.423779292032123,
+          "max": 4.423779292032123,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "310a22d97da6b793271f15f7ba5e6b456eb07a1b9aa71e3768d855aac7af8e49",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [9.089491790975444],
+          "median": 9.089491790975444,
+          "min": 9.089491790975444,
+          "max": 9.089491790975444,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "310a22d97da6b793271f15f7ba5e6b456eb07a1b9aa71e3768d855aac7af8e49",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid256",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q0_corners_rankings_toward_binary",
+        "a": 0,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64",
+          "lattice"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q0_corners_rankings_toward_binary",
+        "seconds": 2.248393916990608,
+        "colors_sha256": "c7d120669c01703d50fdec9e2f9fc78f438f2acb9bc5be61eecdb100f8134fa6",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [5.4085710409563035],
+          "median": 5.4085710409563035,
+          "min": 5.4085710409563035,
+          "max": 5.4085710409563035,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "304147cc49fb15bd8474bc3743abd9c56b2d68ffbf79d5e2df39a02284d1b718",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.450128208962269],
+          "median": 3.450128208962269,
+          "min": 3.450128208962269,
+          "max": 3.450128208962269,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "304147cc49fb15bd8474bc3743abd9c56b2d68ffbf79d5e2df39a02284d1b718",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [1.8648869170574471],
+          "median": 1.8648869170574471,
+          "min": 1.8648869170574471,
+          "max": 1.8648869170574471,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "304147cc49fb15bd8474bc3743abd9c56b2d68ffbf79d5e2df39a02284d1b718",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.3506071249721572],
+          "median": 1.3506071249721572,
+          "min": 1.3506071249721572,
+          "max": 1.3506071249721572,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "304147cc49fb15bd8474bc3743abd9c56b2d68ffbf79d5e2df39a02284d1b718",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.4997015830595046],
+          "median": 1.4997015830595046,
+          "min": 1.4997015830595046,
+          "max": 1.4997015830595046,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "304147cc49fb15bd8474bc3743abd9c56b2d68ffbf79d5e2df39a02284d1b718",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [2.8422455840045586],
+          "median": 2.8422455840045586,
+          "min": 2.8422455840045586,
+          "max": 2.8422455840045586,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "304147cc49fb15bd8474bc3743abd9c56b2d68ffbf79d5e2df39a02284d1b718",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "lattice": {
+          "seconds": [0.9264195840805769],
+          "median": 0.9264195840805769,
+          "min": 0.9264195840805769,
+          "max": 0.9264195840805769,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "304147cc49fb15bd8474bc3743abd9c56b2d68ffbf79d5e2df39a02284d1b718",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_a_q0_corners_rankings_toward_binary",
+        "a": 1,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q0_corners_rankings_toward_binary",
+        "seconds": 2.113706083036959,
+        "colors_sha256": "c7d120669c01703d50fdec9e2f9fc78f438f2acb9bc5be61eecdb100f8134fa6",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [5.927400666987523],
+          "median": 5.927400666987523,
+          "min": 5.927400666987523,
+          "max": 5.927400666987523,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "39c16d56dd877b7b714162975b7eab21d3215f72dcf4de8e0a11580ec63febd9",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [4.855292583000846],
+          "median": 4.855292583000846,
+          "min": 4.855292583000846,
+          "max": 4.855292583000846,
+          "repeats": 1,
+          "array_bytes": 100679816,
+          "paint_sha256": "39c16d56dd877b7b714162975b7eab21d3215f72dcf4de8e0a11580ec63febd9",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [2.875149125000462],
+          "median": 2.875149125000462,
+          "min": 2.875149125000462,
+          "max": 2.875149125000462,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "39c16d56dd877b7b714162975b7eab21d3215f72dcf4de8e0a11580ec63febd9",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [2.6854972079163417],
+          "median": 2.6854972079163417,
+          "min": 2.6854972079163417,
+          "max": 2.6854972079163417,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "39c16d56dd877b7b714162975b7eab21d3215f72dcf4de8e0a11580ec63febd9",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [2.8103725410765037],
+          "median": 2.8103725410765037,
+          "min": 2.8103725410765037,
+          "max": 2.8103725410765037,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "39c16d56dd877b7b714162975b7eab21d3215f72dcf4de8e0a11580ec63febd9",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [2.9902687919093296],
+          "median": 2.9902687919093296,
+          "min": 2.9902687919093296,
+          "max": 2.9902687919093296,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "39c16d56dd877b7b714162975b7eab21d3215f72dcf4de8e0a11580ec63febd9",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_mn_q0_corners_rankings_toward_binary",
+        "a": 1,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": [
+          "tight",
+          "grid16",
+          "grid32",
+          "grid64",
+          "octree32",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q0_corners_rankings_toward_binary",
+        "seconds": 2.1215037499787286,
+        "colors_sha256": "c7d120669c01703d50fdec9e2f9fc78f438f2acb9bc5be61eecdb100f8134fa6",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [10.467926917015575],
+          "median": 10.467926917015575,
+          "min": 10.467926917015575,
+          "max": 10.467926917015575,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "5a94b03a8a57d1d3f41a62afc8e1cf1a7e9c9b02a5a70b32593696651b4f9acc",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid16": {
+          "seconds": [29.243858167086728],
+          "median": 29.243858167086728,
+          "min": 29.243858167086728,
+          "max": 29.243858167086728,
+          "repeats": 1,
+          "array_bytes": 100679816,
+          "paint_sha256": "5a94b03a8a57d1d3f41a62afc8e1cf1a7e9c9b02a5a70b32593696651b4f9acc",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [26.11695591697935],
+          "median": 26.11695591697935,
+          "min": 26.11695591697935,
+          "max": 26.11695591697935,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "5a94b03a8a57d1d3f41a62afc8e1cf1a7e9c9b02a5a70b32593696651b4f9acc",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [45.39649154199287],
+          "median": 45.39649154199287,
+          "min": 45.39649154199287,
+          "max": 45.39649154199287,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "5a94b03a8a57d1d3f41a62afc8e1cf1a7e9c9b02a5a70b32593696651b4f9acc",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [6.666703916969709],
+          "median": 6.666703916969709,
+          "min": 6.666703916969709,
+          "max": 6.666703916969709,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "5a94b03a8a57d1d3f41a62afc8e1cf1a7e9c9b02a5a70b32593696651b4f9acc",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [6.789010665961541],
+          "median": 6.789010665961541,
+          "min": 6.789010665961541,
+          "max": 6.789010665961541,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "5a94b03a8a57d1d3f41a62afc8e1cf1a7e9c9b02a5a70b32593696651b4f9acc",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree32",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 0,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q0_corners_rankings_toward_binary",
+        "a": 2,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": ["balanced", "grid128", "grid256", "lattice"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q0_corners_rankings_toward_binary",
+        "seconds": 2.794727750006132,
+        "colors_sha256": "c7d120669c01703d50fdec9e2f9fc78f438f2acb9bc5be61eecdb100f8134fa6",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [7.916316708084196],
+          "median": 7.916316708084196,
+          "min": 7.916316708084196,
+          "max": 7.916316708084196,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "8a1fe93a0a6a5ff9b7d82a9388f627283bdcca60936ff06d1d0fb220f196910d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [4.2114907500799745],
+          "median": 4.2114907500799745,
+          "min": 4.2114907500799745,
+          "max": 4.2114907500799745,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "8a1fe93a0a6a5ff9b7d82a9388f627283bdcca60936ff06d1d0fb220f196910d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [5.389194332994521],
+          "median": 5.389194332994521,
+          "min": 5.389194332994521,
+          "max": 5.389194332994521,
+          "repeats": 1,
+          "array_bytes": 167772296,
+          "paint_sha256": "8a1fe93a0a6a5ff9b7d82a9388f627283bdcca60936ff06d1d0fb220f196910d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "lattice": {
+          "seconds": [3.270558417076245],
+          "median": 3.270558417076245,
+          "min": 3.270558417076245,
+          "max": 3.270558417076245,
+          "repeats": 1,
+          "array_bytes": 83886080,
+          "paint_sha256": "8a1fe93a0a6a5ff9b7d82a9388f627283bdcca60936ff06d1d0fb220f196910d",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "lattice",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a0_a_q1_corners_rankings_toward_binary",
+        "a": 0,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": [
+          "balanced",
+          "baseline",
+          "grid32",
+          "grid64",
+          "grid128",
+          "octree64"
+        ],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a0_a_q1_corners_rankings_toward_binary",
+        "seconds": 2.074307042057626,
+        "colors_sha256": "155b08f14387816e09bd66bc56b2e2915de2d0d2b8c2299046ed84a78e1eaa8b",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [5.284554332960397],
+          "median": 5.284554332960397,
+          "min": 5.284554332960397,
+          "max": 5.284554332960397,
+          "repeats": 1,
+          "array_bytes": 186646792,
+          "paint_sha256": "a650f8cd3c50b7a7b3384fe65a21e26cee1e91c07a6a730774eee601741cdd6e",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "baseline": {
+          "seconds": [3.226347249932587],
+          "median": 3.226347249932587,
+          "min": 3.226347249932587,
+          "max": 3.226347249932587,
+          "repeats": 1,
+          "array_bytes": 234881024,
+          "paint_sha256": "a650f8cd3c50b7a7b3384fe65a21e26cee1e91c07a6a730774eee601741cdd6e",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid32": {
+          "seconds": [3.162130208918825],
+          "median": 3.162130208918825,
+          "min": 3.162130208918825,
+          "max": 3.162130208918825,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "a650f8cd3c50b7a7b3384fe65a21e26cee1e91c07a6a730774eee601741cdd6e",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid64": {
+          "seconds": [1.8066650419496],
+          "median": 1.8066650419496,
+          "min": 1.8066650419496,
+          "max": 1.8066650419496,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "a650f8cd3c50b7a7b3384fe65a21e26cee1e91c07a6a730774eee601741cdd6e",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "grid128": {
+          "seconds": [1.2416215830016881],
+          "median": 1.2416215830016881,
+          "min": 1.2416215830016881,
+          "max": 1.2416215830016881,
+          "repeats": 1,
+          "array_bytes": 109052040,
+          "paint_sha256": "a650f8cd3c50b7a7b3384fe65a21e26cee1e91c07a6a730774eee601741cdd6e",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        },
+        "octree64": {
+          "seconds": [2.212389791966416],
+          "median": 2.212389791966416,
+          "min": 2.212389791966416,
+          "max": 2.212389791966416,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "a650f8cd3c50b7a7b3384fe65a21e26cee1e91c07a6a730774eee601741cdd6e",
+          "final_rng_sha256": "0c0964b4fe989304a401726f92c719897e812eb136f944fd8c97b7b2cfff6742"
+        }
+      },
+      "best": "grid128",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_a_q1_corners_rankings_toward_binary",
+        "a": 1,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": ["tight", "grid32", "grid64", "octree32", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_a_q1_corners_rankings_toward_binary",
+        "seconds": 2.091031290940009,
+        "colors_sha256": "155b08f14387816e09bd66bc56b2e2915de2d0d2b8c2299046ed84a78e1eaa8b",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [6.43138900003396],
+          "median": 6.43138900003396,
+          "min": 6.43138900003396,
+          "max": 6.43138900003396,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "271095bbc4c7865d525cc819c9dd213b4b4f92075861a2464603d17fcdebbaf0",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [7.769253416918218],
+          "median": 7.769253416918218,
+          "min": 7.769253416918218,
+          "max": 7.769253416918218,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "271095bbc4c7865d525cc819c9dd213b4b4f92075861a2464603d17fcdebbaf0",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [3.677411208045669],
+          "median": 3.677411208045669,
+          "min": 3.677411208045669,
+          "max": 3.677411208045669,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "271095bbc4c7865d525cc819c9dd213b4b4f92075861a2464603d17fcdebbaf0",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [3.3287177089368924],
+          "median": 3.3287177089368924,
+          "min": 3.3287177089368924,
+          "max": 3.3287177089368924,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "271095bbc4c7865d525cc819c9dd213b4b4f92075861a2464603d17fcdebbaf0",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [2.888955125003122],
+          "median": 2.888955125003122,
+          "min": 2.888955125003122,
+          "max": 2.888955125003122,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "271095bbc4c7865d525cc819c9dd213b4b4f92075861a2464603d17fcdebbaf0",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "mn",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a1_mn_q1_corners_rankings_toward_binary",
+        "a": 1,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": ["tight", "grid32", "grid64", "octree32", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a1_mn_q1_corners_rankings_toward_binary",
+        "seconds": 2.096673291991465,
+        "colors_sha256": "155b08f14387816e09bd66bc56b2e2915de2d0d2b8c2299046ed84a78e1eaa8b",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "tight": {
+          "seconds": [10.884049125015736],
+          "median": 10.884049125015736,
+          "min": 10.884049125015736,
+          "max": 10.884049125015736,
+          "repeats": 1,
+          "array_bytes": 243269632,
+          "paint_sha256": "44144f0f8a8e2215e5b503170e8070db66cfbf82f44d3253e9de69769ee369ef",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid32": {
+          "seconds": [32.156947916024365],
+          "median": 32.156947916024365,
+          "min": 32.156947916024365,
+          "max": 32.156947916024365,
+          "repeats": 1,
+          "array_bytes": 100794504,
+          "paint_sha256": "44144f0f8a8e2215e5b503170e8070db66cfbf82f44d3253e9de69769ee369ef",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid64": {
+          "seconds": [16.353287916979752],
+          "median": 16.353287916979752,
+          "min": 16.353287916979752,
+          "max": 16.353287916979752,
+          "repeats": 1,
+          "array_bytes": 101712008,
+          "paint_sha256": "44144f0f8a8e2215e5b503170e8070db66cfbf82f44d3253e9de69769ee369ef",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree32": {
+          "seconds": [10.152715834090486],
+          "median": 10.152715834090486,
+          "min": 10.152715834090486,
+          "max": 10.152715834090486,
+          "repeats": 1,
+          "array_bytes": 75635945,
+          "paint_sha256": "44144f0f8a8e2215e5b503170e8070db66cfbf82f44d3253e9de69769ee369ef",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [5.550693958997726],
+          "median": 5.550693958997726,
+          "min": 5.550693958997726,
+          "max": 5.550693958997726,
+          "repeats": 1,
+          "array_bytes": 76586225,
+          "paint_sha256": "44144f0f8a8e2215e5b503170e8070db66cfbf82f44d3253e9de69769ee369ef",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "octree64",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl"
+      ]
+    },
+    {
+      "case": {
+        "c": "allrgb",
+        "q": 1,
+        "cd": 2,
+        "g": "f",
+        "x": 0,
+        "cj": 1e-9,
+        "fcp": "inf",
+        "pd": 2,
+        "nra": "a",
+        "starts_count": 25,
+        "shape": [1024, 2048],
+        "repeats": 1,
+        "index_int": 32,
+        "id": "a2_a_q1_corners_rankings_toward_binary",
+        "a": 2,
+        "order": {
+          "id": "corners_rankings_toward_binary",
+          "kind": "corners",
+          "assignment": "rankings",
+          "direction": "toward",
+          "corner_order": "binary",
+          "schedule": "interleave"
+        },
+        "variants": ["balanced", "grid128", "grid256", "octree64"],
+        "selection_reasons": [
+          "Continuation after repeated large Grid32 runs proved expensive; retain breadth with one observation, then repeat selected key comparisons."
+        ]
+      },
+      "inputs": {
+        "event": "prepared",
+        "case_id": "a2_a_q1_corners_rankings_toward_binary",
+        "seconds": 2.0835715420544147,
+        "colors_sha256": "155b08f14387816e09bd66bc56b2e2915de2d0d2b8c2299046ed84a78e1eaa8b",
+        "starts_sha256": "03f78f4742769ad6398810ea99c3b8fb9c567066350b0af2d0c77bc65aa77fa3",
+        "initial_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+      },
+      "timings": {
+        "balanced": {
+          "seconds": [8.36529620795045, 7.657999542076141, 7.629129917011596],
+          "median": 7.657999542076141,
+          "min": 7.629129917011596,
+          "max": 8.36529620795045,
+          "repeats": 3,
+          "array_bytes": 186646792,
+          "paint_sha256": "a3c4853abecd56fd02c4fe53250fd9fcc3aef1740747e7e8a07f048120c6fe40",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid128": {
+          "seconds": [9.10827366693411, 8.367534166900441, 8.248898374964483],
+          "median": 8.367534166900441,
+          "min": 8.248898374964483,
+          "max": 9.10827366693411,
+          "repeats": 3,
+          "array_bytes": 109052040,
+          "paint_sha256": "a3c4853abecd56fd02c4fe53250fd9fcc3aef1740747e7e8a07f048120c6fe40",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "grid256": {
+          "seconds": [4.944161457940936, 4.485823749913834, 4.513674749992788],
+          "median": 4.513674749992788,
+          "min": 4.485823749913834,
+          "max": 4.944161457940936,
+          "repeats": 3,
+          "array_bytes": 167772296,
+          "paint_sha256": "a3c4853abecd56fd02c4fe53250fd9fcc3aef1740747e7e8a07f048120c6fe40",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        },
+        "octree64": {
+          "seconds": [9.294745916035026, 8.247941000037827, 8.448570249951445],
+          "median": 8.448570249951445,
+          "min": 8.247941000037827,
+          "max": 9.294745916035026,
+          "repeats": 3,
+          "array_bytes": 76586225,
+          "paint_sha256": "a3c4853abecd56fd02c4fe53250fd9fcc3aef1740747e7e8a07f048120c6fe40",
+          "final_rng_sha256": "a3c65e69f9628f4b95ea13b58faa8bf0c368f94b4ec0cedb61b27a0b7ceb9d9f"
+        }
+      },
+      "best": "grid256",
+      "sources": [
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_continuation.jsonl",
+        "docs/research/2026-09-06_rainbow_smoke/results/hue_key_repeats_2m.jsonl"
+      ]
+    }
+  ]
+}

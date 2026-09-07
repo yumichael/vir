@@ -1,0 +1,79 @@
+[
+  {
+    "id": "a1_a_q0_oklab_hue",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 2,
+    "variants": ["tight", "grid16", "octree32", "octree64"],
+    "selection_reasons": [
+      "Two additional observations of the key large comparisons; combine with the first continuation observation."
+    ]
+  },
+  {
+    "id": "a1_mn_q1_oklab_hue",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "order": {
+      "id": "oklab_hue",
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "shape": [1024, 2048],
+    "repeats": 2,
+    "variants": ["tight", "grid32", "octree32", "octree64"],
+    "selection_reasons": [
+      "Two additional observations of the key large comparisons; combine with the first continuation observation."
+    ]
+  },
+  {
+    "id": "a0_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [1024, 2048],
+    "repeats": 2,
+    "variants": ["balanced", "grid64", "grid128", "octree64"],
+    "selection_reasons": [
+      "Two additional observations of the key large comparisons; combine with the first continuation observation."
+    ]
+  },
+  {
+    "id": "a2_a_q1_corners_rankings_toward_binary",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [1024, 2048],
+    "repeats": 2,
+    "variants": ["balanced", "grid128", "grid256", "octree64"],
+    "selection_reasons": [
+      "Two additional observations of the key large comparisons; combine with the first continuation observation."
+    ]
+  }
+]

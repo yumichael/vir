@@ -1,0 +1,146 @@
+{
+  "counts": {
+    "successful_growth_records": 42003,
+    "growth_records_without_counters": 41918,
+    "brute_force_queries": 16212,
+    "hand_constructed_order_cases": 14,
+    "growth_records_with_counters": 85
+  },
+  "unique_growth_inputs": 4464,
+  "start_configurations": 7,
+  "same_paint_and_rng_for_identical_inputs": true,
+  "starts_independent_of_order": true,
+  "manifest_whitespace_only_changes": ["results/hue_verification_cases.json"],
+  "logs": [
+    {
+      "path": "results/hue_confirm_2m_continuation.jsonl",
+      "growths": 183,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_confirm_2m_initial.jsonl",
+      "growths": 127,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_growth_verification.jsonl",
+      "growths": 568,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_key_repeats_2m.jsonl",
+      "growths": 32,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_medium_32k.jsonl",
+      "growths": 1633,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_palettes_32k.jsonl",
+      "growths": 424,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_profiles_512.jsonl",
+      "growths": 99,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_screen_512.jsonl",
+      "growths": 1713,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_seeds_512.jsonl",
+      "growths": 84,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a0_a_q0_shuffle__grid256.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a0_a_q1_shuffle__grid256.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_a_q0_oklab_hue__grid128.jsonl.gz",
+      "growths": 1,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_a_q0_shuffle__grid128.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_a_q1_oklab_hue__grid128.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_a_q1_shuffle__grid128.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_mn_q0_oklab_hue__grid128.jsonl.gz",
+      "growths": 1,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_mn_q0_oklab_hue__lattice.jsonl.gz",
+      "growths": 1,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_mn_q0_shuffle__grid128.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_mn_q1_oklab_hue__grid128.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_mn_q1_oklab_hue__grid256.jsonl.gz",
+      "growths": 1,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a1_mn_q1_shuffle__grid128.jsonl.gz",
+      "growths": 2,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a2_a_q1_corners_rankings_toward_binary__octree_depths.jsonl.gz",
+      "growths": 4,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a2_a_q1_oklab_hue__octree_depths.jsonl.gz",
+      "growths": 4,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_2m/a2_a_q1_shuffle__octree_depths.jsonl.gz",
+      "growths": 4,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_bounded_control/bounded_runner_control.jsonl.gz",
+      "growths": 1,
+      "source_hashes_match": true
+    },
+    {
+      "path": "results/hue_screen_64.jsonl.gz",
+      "growths": 37107,
+      "source_hashes_match": true
+    }
+  ]
+}

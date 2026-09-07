@@ -1,0 +1,16 @@
+[
+  {
+    "id": "bounded_runner_control",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["balanced", "grid256"]
+  }
+]

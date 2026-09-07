@@ -1,0 +1,1462 @@
+[
+  {
+    "id": "palette_uniform_a0_a_q0_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:uniform",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a0_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:uniform",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a0_a_q0_corners_rankings_toward_binary",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:uniform",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a2_a_q0_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:uniform",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a2_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:uniform",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a2_a_q0_corners_rankings_toward_binary",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:uniform",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a0_a_q1_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:uniform",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a0_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:uniform",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a0_a_q1_corners_rankings_toward_binary",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:uniform",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a2_a_q1_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:uniform",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a2_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:uniform",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_uniform_a2_a_q1_corners_rankings_toward_binary",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:uniform",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a0_a_q0_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a0_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a0_a_q0_corners_rankings_toward_binary",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a1_a_q0_shuffle",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_a_q0_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_mn_q0_shuffle",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_mn_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_mn_q0_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a2_a_q0_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a2_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a2_a_q0_corners_rankings_toward_binary",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a0_a_q1_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a0_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a0_a_q1_corners_rankings_toward_binary",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a1_a_q1_shuffle",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_a_q1_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_mn_q1_shuffle",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_mn_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a1_mn_q1_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_thin_a2_a_q1_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a2_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_thin_a2_a_q1_corners_rankings_toward_binary",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:thin",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a0_a_q0_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a0_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a0_a_q0_corners_rankings_toward_binary",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a1_a_q0_shuffle",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_a_q0_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_mn_q0_shuffle",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_mn_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_mn_q0_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a2_a_q0_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a2_a_q0_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a2_a_q0_corners_rankings_toward_binary",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a0_a_q1_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a0_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a0_a_q1_corners_rankings_toward_binary",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a1_a_q1_shuffle",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_a_q1_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_mn_q1_shuffle",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_mn_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a1_mn_q1_corners_rankings_toward_binary",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": ["tight", "grid32", "grid64", "grid128", "octree64", "heap64"]
+  },
+  {
+    "id": "palette_clusters_a2_a_q1_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a2_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "hsv_b8_population_ascending_interleave_w0_b0",
+      "kind": "hue_bands",
+      "space": "hsv",
+      "bands": 8,
+      "partition": "population",
+      "direction": "ascending",
+      "schedule": "interleave",
+      "shuffle_within": false,
+      "shuffle_bands": false
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_clusters_a2_a_q1_corners_rankings_toward_binary",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:clusters",
+    "order": {
+      "id": "corners_rankings_toward_binary",
+      "kind": "corners",
+      "assignment": "rankings",
+      "direction": "toward",
+      "corner_order": "binary",
+      "schedule": "interleave"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_constant_a0_a_q0_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 0,
+    "c": "research:constant",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_constant_a2_a_q0_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 0,
+    "c": "research:constant",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_constant_a0_a_q1_shuffle",
+    "a": 0,
+    "nra": "a",
+    "q": 1,
+    "c": "research:constant",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "baseline",
+      "tight",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  },
+  {
+    "id": "palette_constant_a2_a_q1_shuffle",
+    "a": 2,
+    "nra": "a",
+    "q": 1,
+    "c": "research:constant",
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "shape": [128, 256],
+    "repeats": 1,
+    "variants": [
+      "balanced",
+      "grid32",
+      "grid64",
+      "grid128",
+      "octree64",
+      "heap64"
+    ]
+  }
+]

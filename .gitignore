@@ -74,6 +74,9 @@ htmlcov/
 !/assets/**/*.avi
 !/assets/**/*.webm
 
+# Keep research figures alongside their reports.
+!/docs/research/**/results/*.png
+
 # Local secrets / env
 .env
 

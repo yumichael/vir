@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-09-07T21:21:05.762781+00:00",
+  "raw": "docs/research/2026-09-06_rainbow_smoke/results/hue_confirm_2m_initial.jsonl",
+  "completed_cases": [
+    "a0_a_q0_shuffle",
+    "a0_a_q1_shuffle",
+    "a1_a_q0_shuffle",
+    "a1_a_q1_shuffle",
+    "a1_mn_q0_shuffle",
+    "a1_mn_q1_shuffle",
+    "a2_a_q0_shuffle"
+  ],
+  "last_growth_started": {
+    "event": "growth_started",
+    "case_id": "a2_a_q1_shuffle",
+    "variant": "grid32",
+    "repeat": 0
+  },
+  "reason": "Stopped during a2 q1 shuffle Grid32 to revise the overly expensive repetition matrix. No time is assigned to the interrupted growth. Completed measurements remain valid; the continuation omits Grid32 for a2 and uses one observation per remaining candidate."
+}
