@@ -1,0 +1,486 @@
+[
+  {
+    "id": "a0_q0_shuffle",
+    "a": 0,
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_hue_up",
+    "a": 0,
+    "q": 0,
+    "o": "_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_chroma_up",
+    "a": 0,
+    "q": 0,
+    "o": "_c~",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_ok_hue_up",
+    "a": 0,
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_ok_hue_down",
+    "a": 0,
+    "q": 0,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_ok_chroma_up",
+    "a": 0,
+    "q": 0,
+    "o": "ok_c",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_ok_chroma_down",
+    "a": 0,
+    "q": 0,
+    "o": "ok_`C",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_chroma_blocks",
+    "a": 0,
+    "q": 0,
+    "o": "ok_c",
+    "family": "block",
+    "shape": [1024, 2048],
+    "order_transform": "block_shuffle",
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_chroma_alternating",
+    "a": 0,
+    "q": 0,
+    "o": "ok_c",
+    "family": "stride",
+    "shape": [1024, 2048],
+    "order_transform": "alternate_halves",
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q0_chroma_modulo",
+    "a": 0,
+    "q": 0,
+    "o": "_c~",
+    "family": "nonlinear",
+    "shape": [1024, 2048],
+    "order_transform": "chroma_modulo",
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q1_shuffle",
+    "a": 0,
+    "q": 1,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_hue_up",
+    "a": 0,
+    "q": 1,
+    "o": "_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_chroma_up",
+    "a": 0,
+    "q": 1,
+    "o": "_c~",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_ok_hue_up",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_ok_hue_down",
+    "a": 0,
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_ok_chroma_up",
+    "a": 0,
+    "q": 1,
+    "o": "ok_c",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_ok_chroma_down",
+    "a": 0,
+    "q": 1,
+    "o": "ok_`C",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_chroma_blocks",
+    "a": 0,
+    "q": 1,
+    "o": "ok_c",
+    "family": "block",
+    "shape": [1024, 2048],
+    "order_transform": "block_shuffle",
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_chroma_alternating",
+    "a": 0,
+    "q": 1,
+    "o": "ok_c",
+    "family": "stride",
+    "shape": [1024, 2048],
+    "order_transform": "alternate_halves",
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q1_chroma_modulo",
+    "a": 0,
+    "q": 1,
+    "o": "_c~",
+    "family": "nonlinear",
+    "shape": [1024, 2048],
+    "order_transform": "chroma_modulo",
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q0_shuffle",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q0_ok_hue_up",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q0_ok_chroma_up",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "o": "ok_c",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q0_ok_chroma_down",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "o": "ok_`C",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q1_shuffle",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q1_ok_hue_up",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q1_ok_chroma_up",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "o": "ok_c",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q1_ok_chroma_down",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "o": "ok_`C",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_mn_q0_shuffle",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a1_mn_q0_ok_hue_up",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a1_mn_q0_ok_chroma_up",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "o": "ok_c",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a1_mn_q0_ok_chroma_down",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "o": "ok_`C",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a1_mn_q1_shuffle",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_up",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_mn_q1_ok_chroma_up",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_c",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_mn_q1_ok_chroma_down",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`C",
+    "family": "chroma",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_mn_q0_ok_hue_down",
+    "a": 1,
+    "nra": "mn",
+    "q": 0,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "adaptive", "grid16", "grid32", "grid64"]
+  }
+]

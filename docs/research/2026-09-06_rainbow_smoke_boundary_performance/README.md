@@ -2,7 +2,7 @@
 
 Created: 2026-09-06. Scope: `a=0` (`grow_by_best_neighbor_from_ordered_colors`) and `a=1` (`grow_by_best_neighborhood_representative_from_ordered_colors`). This follows the [algorithm-2 investigation](../2026-09-06_sand_circles_performance/README.md).
 
-Follow-up: the [September 7 lattice and grid comparison](lattice_comparison.md) benchmarks both algorithms against the now-implemented tight-bounds and balanced-tree backends. The measurements below retain the September 6 baseline.
+Follow-ups: the [lattice and grid comparison](lattice_comparison.md) benchmarks both algorithms against the implemented tight-bounds and balanced-tree backends. The [broader color-order comparison](order_comparison.md) expands the Euclidean four-neighbor evidence, including hue/chroma orders, coordinate minima, larger images, and complete candidate timing tables. The measurements below retain the September 6 baseline.
 
 Algorithm 1 has substantial speedup potential from maintaining tighter bounding boxes when frontier representatives are removed or replaced. At 1024×2048, an exact-output prototype reduced an Oklab/knight case from 875.9 seconds to 26.9 seconds, a 32.5× improvement. Repeated 512×512 comparisons improved the slow Oklab/knight cases by 4.60–6.14× and RGB hue order with four neighbors by 2.48×. Algorithm 0's common settings improved modestly, but its unusually slow Oklab-hue-order/Linf case improved by 2.10× with tighter bounds and additional rebalancing. Maintaining bounds also has a cost: shuffled algorithm-1 cases became about 2–10% slower. These results support a selective optimization, with more work needed to choose a reliable dispatch policy.
 

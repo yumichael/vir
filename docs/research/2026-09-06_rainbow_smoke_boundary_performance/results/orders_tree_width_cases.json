@@ -1,0 +1,145 @@
+[
+  {
+    "id": "a0_q0_shuffle_512",
+    "a": 0,
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [512, 512],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "balanced32",
+      "baseline32",
+      "tight32",
+      "grid32",
+      "grid64"
+    ]
+  },
+  {
+    "id": "a0_q0_ok_hue_up_512",
+    "a": 0,
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "balanced32",
+      "baseline32",
+      "tight32",
+      "grid32",
+      "grid64"
+    ]
+  },
+  {
+    "id": "a0_q1_ok_hue_up_512",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "balanced32",
+      "baseline32",
+      "tight32",
+      "grid32",
+      "grid64"
+    ]
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down_512",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [512, 512],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "baseline32",
+      "tight32",
+      "grid32",
+      "grid64"
+    ]
+  },
+  {
+    "id": "a0_q0_shuffle_2m",
+    "a": 0,
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "balanced32",
+      "baseline32",
+      "tight32",
+      "grid32",
+      "grid64"
+    ]
+  },
+  {
+    "id": "a0_q0_ok_hue_up_2m",
+    "a": 0,
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "balanced32",
+      "baseline32",
+      "tight32",
+      "grid32",
+      "grid64"
+    ]
+  },
+  {
+    "id": "a0_q1_ok_hue_up_2m",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "balanced32",
+      "baseline32",
+      "tight32",
+      "grid32",
+      "grid64"
+    ]
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down_2m",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 3,
+    "variants": ["tight", "tight32"]
+  }
+]

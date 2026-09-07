@@ -1,0 +1,322 @@
+[
+  {
+    "id": "c_uniform_a0_a_q0_shuffle",
+    "c": "research:uniform",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_uniform_a0_a_q0_chroma",
+    "c": "research:uniform",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_uniform_a1_mn_q0_shuffle",
+    "c": "research:uniform",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_uniform_a1_mn_q0_chroma",
+    "c": "research:uniform",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_uniform_a0_a_q1_shuffle",
+    "c": "research:uniform",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_uniform_a0_a_q1_chroma",
+    "c": "research:uniform",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_uniform_a1_mn_q1_shuffle",
+    "c": "research:uniform",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_uniform_a1_mn_q1_chroma",
+    "c": "research:uniform",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a0_a_q0_shuffle",
+    "c": "research:thin",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a0_a_q0_chroma",
+    "c": "research:thin",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a1_mn_q0_shuffle",
+    "c": "research:thin",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a1_mn_q0_chroma",
+    "c": "research:thin",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a0_a_q1_shuffle",
+    "c": "research:thin",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a0_a_q1_chroma",
+    "c": "research:thin",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a1_mn_q1_shuffle",
+    "c": "research:thin",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_thin_a1_mn_q1_chroma",
+    "c": "research:thin",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a0_a_q0_shuffle",
+    "c": "research:clusters",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a0_a_q0_chroma",
+    "c": "research:clusters",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a1_mn_q0_shuffle",
+    "c": "research:clusters",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a1_mn_q0_chroma",
+    "c": "research:clusters",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a0_a_q1_shuffle",
+    "c": "research:clusters",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a0_a_q1_chroma",
+    "c": "research:clusters",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a1_mn_q1_shuffle",
+    "c": "research:clusters",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_cluster_a1_mn_q1_chroma",
+    "c": "research:clusters",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a0_a_q0_shuffle",
+    "c": "research:constant",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a0_a_q0_chroma",
+    "c": "research:constant",
+    "q": 0,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a1_mn_q0_shuffle",
+    "c": "research:constant",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a1_mn_q0_chroma",
+    "c": "research:constant",
+    "q": 0,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a0_a_q1_shuffle",
+    "c": "research:constant",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a0_a_q1_chroma",
+    "c": "research:constant",
+    "q": 1,
+    "a": 0,
+    "nra": "a",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a1_mn_q1_shuffle",
+    "c": "research:constant",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "~",
+    "shape": [128, 256],
+    "family": "palette_control"
+  },
+  {
+    "id": "c_constant_a1_mn_q1_chroma",
+    "c": "research:constant",
+    "q": 1,
+    "a": 1,
+    "nra": "mn",
+    "o": "ok_c",
+    "shape": [128, 256],
+    "family": "palette_control"
+  }
+]

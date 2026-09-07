@@ -1,0 +1,45 @@
+[
+  {
+    "id": "a0_q0_shuffle",
+    "a": 0,
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a0_q0_chroma_blocks",
+    "a": 0,
+    "q": 0,
+    "o": "ok_c",
+    "family": "block",
+    "shape": [1024, 2048],
+    "order_transform": "block_shuffle",
+    "repeats": 1,
+    "variants": ["grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a1_a_q0_ok_hue_up",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [1024, 2048],
+    "repeats": 1,
+    "variants": ["grid32", "grid64"]
+  }
+]

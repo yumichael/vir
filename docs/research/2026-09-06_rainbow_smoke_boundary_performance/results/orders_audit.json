@@ -1,0 +1,94 @@
+{
+  "files": {
+    "orders_border_grid_512.jsonl": {
+      "cases": 2,
+      "growth_runs": 33,
+      "boundscheck": null,
+      "sha256": "c06221f4dd0fc471a14320f90ab94dd564c8cd072c04bed703cb6051559d2a1c"
+    },
+    "orders_confirm_2m.jsonl": {
+      "cases": 38,
+      "growth_runs": 675,
+      "boundscheck": null,
+      "sha256": "0b7416c6988b38326d44dc0897f08f4f386db0ddca06004cec4940a43bc53680"
+    },
+    "orders_crosschecks_512.jsonl": {
+      "cases": 18,
+      "growth_runs": 309,
+      "boundscheck": null,
+      "sha256": "f28a699fabe9a6d0e932d362ee703a17ca2bb91eb556617bf092eb26a836ad14"
+    },
+    "orders_extra_2m.jsonl": {
+      "cases": 2,
+      "growth_runs": 39,
+      "boundscheck": null,
+      "sha256": "9e578c5644468da7794acc6dd1484c8909cf1dd1e24a5d29224a68e44317c014"
+    },
+    "orders_grid_profiles_2m.jsonl": {
+      "cases": 4,
+      "growth_runs": 13,
+      "boundscheck": null,
+      "sha256": "20e0827b2843d2a6c1414a053371bc1bd7d8c532032ffb136c43dc5e989611f4"
+    },
+    "orders_grid_profiles_512.jsonl": {
+      "cases": 5,
+      "growth_runs": 18,
+      "boundscheck": null,
+      "sha256": "d8a2a4723b96eccf6732309ad3ddf86f0e4c5b4e27d42a191b4db15d97137b65"
+    },
+    "orders_growth_verification.jsonl": {
+      "cases": 112,
+      "growth_runs": 653,
+      "boundscheck": 1,
+      "sha256": "d6b2bd3825bad826918dd0d5d456adb71c8fa210a1d0537399bfc4a24a4c785d"
+    },
+    "orders_palette_verification.jsonl": {
+      "cases": 32,
+      "growth_runs": 176,
+      "boundscheck": 1,
+      "sha256": "aafbe3ee92aa89f8fd3e4997afd863afa9e05fb25af08a0584f4fff61763a4a9"
+    },
+    "orders_palettes_32k.jsonl": {
+      "cases": 32,
+      "growth_runs": 176,
+      "boundscheck": null,
+      "sha256": "7a0f5ce82e7f3068963ddc5cc578ce1fb04ec59d8935ab1b7e5f99c025eeccd4"
+    },
+    "orders_screen_32k.jsonl": {
+      "cases": 112,
+      "growth_runs": 653,
+      "boundscheck": null,
+      "sha256": "da610dfcba0d57ceb16576284ae17697ec39f086f5b47393f30c494d6c85f8a8"
+    },
+    "orders_screen_512.jsonl": {
+      "cases": 104,
+      "growth_runs": 611,
+      "boundscheck": null,
+      "sha256": "2c1c46dab1a69746562ecc06a3f10c54e8272e5245326ab666e0153fe5871f52"
+    },
+    "orders_tree_widths.jsonl": {
+      "cases": 8,
+      "growth_runs": 168,
+      "boundscheck": null,
+      "sha256": "fbfa9310487a74db1ecd83e71d93c84e179fa21e1591f2df44b1fe8a39022e30"
+    },
+    "orders_tree_profiles_2m.jsonl": {
+      "cases": 2,
+      "tree_profiles": 8,
+      "sha256": "cd45a10386d6f20165366e60fecc81dcbc23e8ab5264fd7f048d93066c834f6d"
+    },
+    "orders_tree_profiles_512.jsonl": {
+      "cases": 6,
+      "tree_profiles": 21,
+      "sha256": "142f99dd4d130d8233bea406606b5ce91d0b660c84f55f8823df3d96b496f29d"
+    }
+  },
+  "case_observations": 469,
+  "distinct_growth_configurations": 446,
+  "growth_runs": 3524,
+  "tree_profiles": 29,
+  "production_source_files": 29,
+  "production_sources_match_current": true,
+  "cross_file_outputs_match": true,
+  "audited_at": "2026-09-07T19:00:18.760972+00:00"
+}

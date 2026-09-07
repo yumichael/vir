@@ -1,0 +1,32 @@
+[
+  {
+    "id": "a0_q0_random_blocks_sorted",
+    "a": 0,
+    "q": 0,
+    "o": "~",
+    "family": "block",
+    "shape": [1024, 2048],
+    "order_transform": "sort_random_blocks",
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q1_random_blocks_sorted",
+    "a": 0,
+    "q": 1,
+    "o": "~",
+    "family": "block",
+    "shape": [1024, 2048],
+    "order_transform": "sort_random_blocks",
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  }
+]

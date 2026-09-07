@@ -1,0 +1,26 @@
+[
+  {
+    "id": "a0_q0_border_hue",
+    "a": 0,
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "start": "b_~trbl",
+    "fcp": "-inf",
+    "repeats": 3,
+    "variants": ["tight", "balanced", "grid16", "grid32", "grid64", "lattice"]
+  },
+  {
+    "id": "a0_q1_border_hue",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "start": "b_~trbl",
+    "fcp": "-inf",
+    "repeats": 3,
+    "variants": ["tight", "balanced", "grid16", "grid32", "grid64"]
+  }
+]

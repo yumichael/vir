@@ -1,0 +1,208 @@
+[
+  {
+    "id": "a0_q0_shuffle_eight",
+    "a": 0,
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [512, 512],
+    "g": "e",
+    "repeats": 3,
+    "variants": [
+      "baseline",
+      "tight",
+      "balanced",
+      "grid16",
+      "grid32",
+      "grid64",
+      "lattice"
+    ]
+  },
+  {
+    "id": "a0_q1_ok_hue_up_eight",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "g": "e",
+    "repeats": 3,
+    "variants": ["baseline", "tight", "balanced", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_a_q0_ok_hue_up_eight",
+    "a": 1,
+    "nra": "a",
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "g": "e",
+    "repeats": 3,
+    "variants": ["baseline", "tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down_eight",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [512, 512],
+    "g": "e",
+    "repeats": 3,
+    "variants": ["baseline", "tight", "adaptive", "grid16", "grid32", "grid64"]
+  },
+  {
+    "id": "a0_q0_chroma_blocks_seed1",
+    "a": 0,
+    "q": 0,
+    "o": "ok_c",
+    "family": "block",
+    "shape": [512, 512],
+    "order_transform": "block_shuffle",
+    "x": 1,
+    "repeats": 3
+  },
+  {
+    "id": "a0_q0_chroma_blocks_seed42",
+    "a": 0,
+    "q": 0,
+    "o": "ok_c",
+    "family": "block",
+    "shape": [512, 512],
+    "order_transform": "block_shuffle",
+    "x": 42,
+    "repeats": 3
+  },
+  {
+    "id": "a0_q1_ok_hue_up_seed1",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "x": 1,
+    "repeats": 3
+  },
+  {
+    "id": "a0_q1_ok_hue_up_seed42",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "x": 42,
+    "repeats": 3
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down_seed1",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [512, 512],
+    "x": 1,
+    "repeats": 3
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down_seed42",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [512, 512],
+    "x": 42,
+    "repeats": 3
+  },
+  {
+    "id": "a0_q0_border_hue",
+    "a": 0,
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "start": "b_~trbl",
+    "fcp": "-inf",
+    "repeats": 3
+  },
+  {
+    "id": "a0_q0_multiple_hue",
+    "a": 0,
+    "q": 0,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "start": "16",
+    "fcp": 0.0,
+    "h": 0.3333333333333333,
+    "repeats": 3
+  },
+  {
+    "id": "a0_q1_border_hue",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "start": "b_~trbl",
+    "fcp": "-inf",
+    "repeats": 3
+  },
+  {
+    "id": "a0_q1_multiple_hue",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "start": "16",
+    "fcp": 0.0,
+    "h": 0.3333333333333333,
+    "repeats": 3
+  },
+  {
+    "id": "a0_q0_shuffle_hyperplane",
+    "a": 0,
+    "q": 0,
+    "o": "~",
+    "family": "random",
+    "shape": [512, 512],
+    "variants": ["baseline", "tight", "hyperplane", "hyperplane_live"],
+    "repeats": 3
+  },
+  {
+    "id": "a0_q1_ok_hue_up_hyperplane",
+    "a": 0,
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "variants": ["baseline", "tight", "hyperplane", "hyperplane_live"],
+    "repeats": 3
+  },
+  {
+    "id": "a1_a_q1_ok_hue_up_hyperplane",
+    "a": 1,
+    "nra": "a",
+    "q": 1,
+    "o": "ok_h~",
+    "family": "hue",
+    "shape": [512, 512],
+    "variants": ["baseline", "tight", "hyperplane", "hyperplane_live"],
+    "repeats": 3
+  },
+  {
+    "id": "a1_mn_q1_ok_hue_down_hyperplane",
+    "a": 1,
+    "nra": "mn",
+    "q": 1,
+    "o": "ok_`H~",
+    "family": "hue",
+    "shape": [512, 512],
+    "variants": ["baseline", "tight", "hyperplane", "hyperplane_live"],
+    "repeats": 3
+  }
+]
