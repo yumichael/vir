@@ -79,9 +79,10 @@ fi
 
 # Prettier 3.7.4's CLI --check on stdin reports parse errors but exits zero.
 # Its public check API throws those errors, so use it for indexed content.
+# Stream stdin so nonblocking pipes wait for all input.
 if [ "${1:-}" = "--check-stdin" ]; then
   exec "$vir_node" --input-type=module -e '
-    import { readFileSync } from "node:fs";
+    import { text } from "node:stream/consumers";
     import { pathToFileURL } from "node:url";
     const [modulePath, filepath] = process.argv.slice(1);
     try {
@@ -91,7 +92,7 @@ if [ "${1:-}" = "--check-stdin" ]; then
       });
       if (!info.ignored) {
         const options = await prettier.resolveConfig(filepath, { editorconfig: true });
-        if (!(await prettier.check(readFileSync(0, "utf8"), { ...options, filepath }))) {
+        if (!(await prettier.check(await text(process.stdin), { ...options, filepath }))) {
           console.error(`Not formatted: ${filepath}`);
           process.exitCode = 1;
         }

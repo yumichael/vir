@@ -427,6 +427,27 @@ def test_prettier_stdin_contract(prettier_env, path, content, expected):
         assert 'SyntaxError' in result.stderr
 
 
+@pytest.mark.skipif(os.name != 'posix', reason='Nonblocking pipes require POSIX')
+@pytest.mark.parametrize('invalid_suffix', ['', '\n{'])
+def test_prettier_reads_large_nonblocking_stdin(prettier_env, invalid_suffix):
+    content = json.dumps({'value': '雨' * 100_000}, ensure_ascii=False, indent=2) + '\n' + invalid_suffix
+    result = subprocess.run(
+        [str(ROOT / 'scripts/run-prettier'), '--check-stdin', 'config.json'],
+        cwd=ROOT,
+        env=prettier_env,
+        input=content,
+        capture_output=True,
+        text=True,
+        preexec_fn=lambda: os.set_blocking(0, False),
+        timeout=10,
+    )
+
+    assert result.returncode == (2 if invalid_suffix else 0), result.stdout + result.stderr
+    assert 'EAGAIN' not in result.stderr
+    if invalid_suffix:
+        assert 'SyntaxError' in result.stderr
+
+
 def test_prettier_bulk_check_excludes_markdown_and_inactive_files(tmp_path, prettier_env):
     shutil.copyfile(ROOT / '.prettierignore', tmp_path / '.prettierignore')
     files = {
