@@ -26,7 +26,7 @@ from vir.core.structures.nearest_neighbor import get_kd_tree_with_active_points_
 from vir.core.structures.nearest_neighbor import kd_tree_with_labeled_points_aabb as aabb
 from vir.systems.rainbow_smoke import best_neighbor, best_neighborhood_representative
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 STUDY = Path(__file__).resolve().parents[1]
 PLAY = importlib.import_module('vir.systems.rainbow_smoke.rainbow_smoke_play')
 MODULES = (best_neighbor, best_neighborhood_representative)

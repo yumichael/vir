@@ -1,6 +1,6 @@
-# Tree, lattice, and grid performance across color orders
+# Rainbow Smoke classic algorithms: color-order performance
 
-Created: 2026-09-07. This expands the [lattice comparison](lattice_comparison.md) around `allrgb`, cd=2, four-neighbor growth, and hue/chroma permutations. It evaluates the proposed trees directly, including their per-image construction and maintenance. Production code is unchanged.
+Created: 2026-09-07. Part of the [Rainbow Smoke research project](../README.md). This expands the [lattice comparison](lattice_comparison.md) for the classic algorithms (`a=0`, `a=1`) around `allrgb`, cd=2, four-neighbor growth, and hue/chroma permutations. It evaluates the proposed trees directly, including their per-image construction and maintenance. Production code is unchanged.
 
 The previous recommendation to use trees generally was a robustness proposal, not a demonstrated general speed advantage. Its strongest counterexamples to grids used Linf/border growth for algorithm 0 or Oklab/knight growth for algorithm 1. Those cases do not establish which backend is fastest for Euclidean four-neighbor growth. The expanded comparison therefore measures both ordinary orders and deliberately discontinuous orders before choosing a default.
 
@@ -29,7 +29,7 @@ The measurements compare these particular implementations. A uniform grid with a
 
 The main sample includes random order; ascending and descending HSV hue, RGB chroma, Oklab hue and chroma; hue/chroma compound keys; both saturation directions; and RGB lexicographic, Oklab a, and Oklab lightness controls. Hue/chroma/random cases receive most of the coverage. Backticks in recorded legacy strings escape uppercase letters, which select descending keys.
 
-The current [Iris compilation runtime](../../../src/vir/systems/iris/compilation.py) returns identity permutations and zero-valued generated palettes as scaffolding. Consequently, different Iris strings are not evidence of distinct workload coverage yet. The harness implements explicit research-only input transformations for discontinuity tests, before the existing jitter stage, and records them separately from `o`. These are workload probes, not new production permuter syntax or branches selected by parsing a future DSL.
+The current [Iris compilation runtime](../../../../src/vir/systems/iris/compilation.py) returns identity permutations and zero-valued generated palettes as scaffolding. Consequently, different Iris strings are not evidence of distinct workload coverage yet. The harness implements explicit research-only input transformations for discontinuity tests, before the existing jitter stage, and records them separately from `o`. These are workload probes, not new production permuter syntax or branches selected by parsing a future DSL.
 
 | Research transformation   | Starting order and operation                                                            |
 | ------------------------- | --------------------------------------------------------------------------------------- |
@@ -286,13 +286,13 @@ The [manifests](results/orders_2m_cases.json), [comparison harness](experiments/
 For one large algorithm-0 hue case, run from the repository root with bounds checking unset for timing:
 
 ```sh
-env -u NUMBA_BOUNDSCHECK UV_CACHE_DIR=/private/tmp/vir-sand-uv-cache NUMBA_CACHE_DIR=/private/tmp/vir-sand-numba-cache uv run --no-sync python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/compare_boundary_orders.py docs/research/2026-09-06_rainbow_smoke_boundary_performance/results/orders_2m_cases.json --only a0_q0_ok_hue_up > /private/tmp/vir_order_hue_reproduction.jsonl
+env -u NUMBA_BOUNDSCHECK UV_CACHE_DIR=/private/tmp/vir-sand-uv-cache NUMBA_CACHE_DIR=/private/tmp/vir-sand-numba-cache uv run --no-sync python docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_boundary_orders.py docs/research/2026-09-06_rainbow_smoke/classic/results/orders_2m_cases.json --only a0_q0_ok_hue_up > /private/tmp/vir_order_hue_reproduction.jsonl
 ```
 
 Omit `--only` for the full main large study. Substitute `orders_512_cases.json` or `orders_screen_cases.json` for either screening stage. To repeat the small growth verification, use `orders_screen_cases.json --shape 16 32` with `NUMBA_BOUNDSCHECK=1`. The additional controls and profiles run serially through:
 
 ```sh
-UV_CACHE_DIR=/private/tmp/vir-sand-uv-cache NUMBA_CACHE_DIR=/private/tmp/vir-sand-numba-cache uv run --no-sync python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/run_boundary_order_followups.py --output-dir /private/tmp/vir_order_followups_reproduction
+UV_CACHE_DIR=/private/tmp/vir-sand-uv-cache NUMBA_CACHE_DIR=/private/tmp/vir-sand-numba-cache uv run --no-sync python docs/research/2026-09-06_rainbow_smoke/classic/experiments/run_boundary_order_followups.py --output-dir /private/tmp/vir_order_followups_reproduction
 ```
 
 The runner supports `--only` with the job names in its source. It enables bounds checking for verification and removes it for timing. The [complete per-case tables](order_timings.md) cover the 512×512 main screen, repeated large cases, and timing controls; the preliminary 128×256 screen and instrumented counters remain in their linked raw records.

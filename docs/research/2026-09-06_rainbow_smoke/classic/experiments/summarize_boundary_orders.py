@@ -97,7 +97,9 @@ def main():
     args = parser.parse_args()
     all_results = []
     lines = [
-        '# Complete color-order timing tables',
+        '# Rainbow Smoke classic algorithms: timing tables',
+        '',
+        'Part of the [Rainbow Smoke research project](../README.md). See the [color-order comparison](order_comparison.md) for methods, interpretation, and recommendations.',
         '',
         'Generated from the linked JSONL records by [summarize_boundary_orders.py](experiments/summarize_boundary_orders.py). Entries are growth seconds; each section states its repetition count. Timings include index construction and exclude JIT compilation and input preparation. A dash means that candidate was not measured in that case.',
         '',

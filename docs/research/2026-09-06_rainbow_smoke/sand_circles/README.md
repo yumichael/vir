@@ -1,6 +1,6 @@
 # Sand circles performance investigation
 
-Created: 2026-09-06. Scope: Rainbow Smoke algorithm 2, color lookup, and color-order sensitivity.
+Created: 2026-09-06. Part of the [Rainbow Smoke research project](../README.md). Scope: sand circles (`a=2`), color lookup, and color-order sensitivity.
 
 The Rust implementation exploits the discrete RGB lattice to make nearest-color lookup cheap. Vir instead inserts colors into a general k-d tree that never rebalances during algorithm 2. Ordered inputs also produce bounding boxes that prune poorly. These differences explain both the Rust implementation's competitiveness and Vir's extreme sensitivity to color order.
 
@@ -16,7 +16,7 @@ For pixel placement, [Frontier::extract_nearest_neighbor](https://github.com/yum
 
 Numba already compiles Vir's growth loop to native code. The useful comparison is the work and memory traffic performed by each implementation. The Rust and Vir runs additionally differ in seed selection, tie handling, jitter, and supported metrics. [Rust README](https://github.com/yumichael/sand-circles/blob/9b69be92c6be340039dfee5b46060d9ba636991f/README.md#L4) supplies the historical timing.
 
-**The principal Vir bottleneck.** [Algorithm 2](../../../src/vir/systems/rainbow_smoke/rainbow_smoke.py) creates a color tree containing every painted pixel and a coordinate tree containing the frontier. Each pixel requires a query in both trees. The color tree only receives insertions. Its [rebuild trigger](../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py) checks exhausted capacity or a high deleted-to-live ratio. Neither happens before algorithm 2 finishes: allocated capacity is the final pixel count, and there are no color deletions. The placed-color tree never rebuilds.
+**The principal Vir bottleneck.** [Algorithm 2](../../../../src/vir/systems/rainbow_smoke/rainbow_smoke.py) creates a color tree containing every painted pixel and a coordinate tree containing the frontier. Each pixel requires a query in both trees. The color tree only receives insertions. Its [rebuild trigger](../../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py) checks exhausted capacity or a high deleted-to-live ratio. Neither happens before algorithm 2 finishes: allocated capacity is the final pixel count, and there are no color deletions. The placed-color tree never rebuilds.
 
 Insertion follows existing split planes without balancing. Sorted or correlated colors therefore create deeper paths than shuffled colors. Tree depth is only part of the problem: the bounding boxes of these insertion-built subtrees can contain large empty regions of color space, making nearest-neighbor pruning ineffective. Descending chroma, for example, fills outer parts of the RGB cube before its interior. Sorting by an Oklab component while measuring RGB distance produces another structured geometry. The instrumentation shows the extra work is predominantly in the color tree for these cases.
 
@@ -32,7 +32,7 @@ At 512×512, with a center seed, q=0, cd=2, four neighbors, and jitter 1e-9:
 
 Every placed-color tree above had zero rebuilds. Descending chroma needed about 92.8 million color-node visits versus 13.4 million for shuffled colors, while requiring fewer frontier-node visits. This rules out a larger pixel frontier as the main explanation for that case. [Raw counters](results/growth_instrumented.jsonl).
 
-The `~` in `_h~` or descending-chroma order only shuffles equal primary-key values. The [lexicographic sorter](../../../src/vir/systems/rainbow_smoke/rainbow_smoke_helper.py) preserves the global hue/chroma ordering. Likewise, `o='ok_a'` chooses an ordering property; `q` independently chooses the space used for nearest-color distance. Backticks in the archived strings escape uppercase letters for case-insensitive filenames.
+The `~` in `_h~` or descending-chroma order only shuffles equal primary-key values. The [lexicographic sorter](../../../../src/vir/systems/rainbow_smoke/rainbow_smoke_helper.py) preserves the global hue/chroma ordering. Likewise, `o='ok_a'` chooses an ordering property; `q` independently chooses the space used for nearest-color distance. Backticks in the archived strings escape uppercase letters for case-insensitive filenames.
 
 The archive contains 203 algorithm-2 timing filenames. Examples at 4096×4096 include 13m32.2s for center-seeded RGB hue order, 100m54.3s for center-seeded Oklab-a order with RGB distance, 118m54.9s for its descending counterpart, and 208m17.1s for descending RGB chroma with 25 seeds. Current preparation took about 12–13 seconds in the two full-size runs below; the ordering/preparation stage does not explain the archived multi-hour durations. The filename uses the notebook's total `play['time']`, which includes preparation and rendering and can include cold JIT compilation. [Parsed archive inventory](results/archive_a2_timings.json).
 
@@ -140,7 +140,7 @@ At 1024×2048, with the same remaining settings and three repetitions, the shuff
 
 All 36 larger growth runs also matched, giving 126 matching runs across the two sizes. The lattice remains the faster measured candidate for these supported RGB configurations. Balancing removes the insertion-order problem but still requires building the tree, traversing it for each color query, and updating active bounds along ancestor paths; the lattice uses direct table updates and short local searches. The general balanced candidate also supports color sets outside this lattice specialization. [Larger direct comparison records](results/balanced_rgb_2m.jsonl).
 
-**Secondary costs and priorities.** [Frontier rebuild](../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py) clears a label map whose length is the whole canvas, even when only a small frontier is live. Deletion already clears removed labels, and rebuilding rewrites live labels, so the full clear is redundant in the tested algorithm-2 path. Avoid it after validating the broader index's update/remove invariants. Both k-d trees also reserve arrays for the full final pixel count. At 4096×4096 with default dtypes, the two constructors reserve approximately 4.125 GiB of NumPy array payload, before the graph, colors, and other inputs. This is reserved array storage, not a measurement of resident memory; zero/empty allocations may be backed lazily.
+**Secondary costs and priorities.** [Frontier rebuild](../../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py) clears a label map whose length is the whole canvas, even when only a small frontier is live. Deletion already clears removed labels, and rebuilding rewrites live labels, so the full clear is redundant in the tested algorithm-2 path. Avoid it after validating the broader index's update/remove invariants. Both k-d trees also reserve arrays for the full final pixel count. At 4096×4096 with default dtypes, the two constructors reserve approximately 4.125 GiB of NumPy array payload, before the graph, colors, and other inputs. This is reserved array storage, not a measurement of resident memory; zero/empty allocations may be backed lazily.
 
 Deletion only marks nodes invalid, leaving old bounding boxes until a rebuild. In the instrumented shuffled run, 54% of frontier query visits were to deleted nodes; hue order increased that to 81%. The nearest query also tests child bounds when pushing them onto the stack but does not recheck a queued node after a better candidate is found. Adding a pop-time bound check preserved results but was a small or inconsistent performance improvement. These are secondary targets after the color index.
 
@@ -150,7 +150,7 @@ Recommended implementation order: add an explicitly guarded exact RGB-lattice pa
 
 ## Reproduction
 
-Run commands from the repository root using the [project environment](../../../README.md#setup). The scripts locate the checkout relative to their own files, verify the recorded source hashes, and create generated modules in a process-local temporary directory. A changed baseline requires reviewing the source transformations and provenance before rerunning. Numba JIT must be enabled.
+Run commands from the repository root using the [project environment](../../../../README.md#setup). The scripts locate the checkout relative to their own files, verify the recorded source hashes, and create generated modules in a process-local temporary directory. A changed baseline requires reviewing the source transformations and provenance before rerunning. Numba JIT must be enabled.
 
 | Script                                                                       | Purpose                                                   | Recorded results                                                                                                                   |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -168,42 +168,42 @@ Run commands from the repository root using the [project environment](../../../R
 The default comparison size is 512×512:
 
 ```sh
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb.py
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_trees.py
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_oklab.py
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_rgb.py
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_rgb_metrics.py
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_trees.py
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_oklab.py
 ```
 
 Use `--shape HEIGHT WIDTH` to select a canvas that fits an `allrgb` palette and `--orders` to select color orders. For a quick check of the instrumented baseline:
 
 ```sh
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/benchmark.py --shape 64 64 --orders '~' 'ok_a'
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/benchmark.py --shape 64 64 --orders '~' 'ok_a'
 ```
 
 The metric comparison accepts `--metrics 1 2 inf`, `--repeats N`, and `--jitter J`. Its default is three repetitions at jitter 1e-9. Reproduce the additional correctness checks with:
 
 ```sh
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py --shape 64 64 --jitter 0 --repeats 1
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/verify_rgb_metric_queries.py
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_rgb_metrics.py --shape 64 64 --jitter 0 --repeats 1
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/verify_rgb_metric_queries.py
 ```
 
 Select `--tree balanced --optimized-frontier` for the direct comparison between the proposed solutions. The frontier flag enables Euclidean pop-time pruning and removes full-map resets in both candidates:
 
 ```sh
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py --tree balanced --optimized-frontier
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_rgb_metrics.py --tree balanced --optimized-frontier --shape 1024 2048 --orders '~' '_`C~'
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_rgb_metrics.py --tree balanced --optimized-frontier
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_rgb_metrics.py --tree balanced --optimized-frontier --shape 1024 2048 --orders '~' '_`C~'
 ```
 
 The completed cases from the larger tree comparison can be repeated with:
 
 ```sh
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/compare_trees.py --shape 1024 2048 --suite large --orders '~' '_h~'
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_trees.py --shape 1024 2048 --suite large --orders '~' '_h~'
 ```
 
 Full-size verification needs the two RGB PNGs named by the `archive_file` fields in [full_size.jsonl](results/full_size.jsonl). Pass their containing directory explicitly:
 
 ```sh
-uv run python docs/research/2026-09-06_sand_circles_performance/experiments/verify_full_size.py --archive '/path/to/2026-08-01 native color (breaking change)'
+uv run python docs/research/2026-09-06_rainbow_smoke/sand_circles/experiments/verify_full_size.py --archive '/path/to/2026-08-01 native color (breaking change)'
 ```
 
 The verifier checks that the references exist with the recorded dimensions before starting growth. These scripts remain investigation prototypes with the input constraints described above.

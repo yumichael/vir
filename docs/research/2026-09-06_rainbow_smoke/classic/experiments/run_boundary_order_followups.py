@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / 'results'
-ROOT = HERE.parents[3]
+ROOT = HERE.parents[4]
 JOBS = [
     ('orders_tree_widths', 'compare_boundary_tree_widths.py', 'orders_tree_width_cases.json', []),
     ('orders_palette_verification', 'compare_boundary_orders.py', 'orders_palette_cases.json', ['--shape', '16', '32']),

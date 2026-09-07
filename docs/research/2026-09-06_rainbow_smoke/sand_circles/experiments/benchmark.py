@@ -21,7 +21,7 @@ from tempfile import TemporaryDirectory
 import numba as nb
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 RESULTS = Path(__file__).resolve().parents[1] / 'results'
 _GENERATED_MODULES = TemporaryDirectory(prefix='vir_sand_circles_')
 _MODULE_IDS = count()

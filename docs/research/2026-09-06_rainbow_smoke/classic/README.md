@@ -1,14 +1,14 @@
-# Rainbow Smoke boundary algorithm performance
+# Rainbow Smoke classic algorithm performance
 
-Created: 2026-09-06. Scope: `a=0` (`grow_by_best_neighbor_from_ordered_colors`) and `a=1` (`grow_by_best_neighborhood_representative_from_ordered_colors`). This follows the [algorithm-2 investigation](../2026-09-06_sand_circles_performance/README.md).
+Created: 2026-09-06. Part of the [Rainbow Smoke research project](../README.md). Scope: the classic algorithms, `a=0` (`grow_by_best_neighbor_from_ordered_colors`) and `a=1` (`grow_by_best_neighborhood_representative_from_ordered_colors`). This follows the [sand-circles investigation (`a=2`)](../sand_circles/README.md).
 
 Follow-ups: the [lattice and grid comparison](lattice_comparison.md) benchmarks both algorithms against the implemented tight-bounds and balanced-tree backends. The [broader color-order comparison](order_comparison.md) expands the Euclidean four-neighbor evidence, including hue/chroma orders, coordinate minima, larger images, and complete candidate timing tables. The measurements below retain the September 6 baseline.
 
 Algorithm 1 has substantial speedup potential from maintaining tighter bounding boxes when frontier representatives are removed or replaced. At 1024×2048, an exact-output prototype reduced an Oklab/knight case from 875.9 seconds to 26.9 seconds, a 32.5× improvement. Repeated 512×512 comparisons improved the slow Oklab/knight cases by 4.60–6.14× and RGB hue order with four neighbors by 2.48×. Algorithm 0's common settings improved modestly, but its unusually slow Oklab-hue-order/Linf case improved by 2.10× with tighter bounds and additional rebalancing. Maintaining bounds also has a cost: shuffled algorithm-1 cases became about 2–10% slower. These results support a selective optimization, with more work needed to choose a reliable dispatch policy.
 
-**What each algorithm indexes.** [Algorithm 0](../../../src/vir/systems/rainbow_smoke/rainbow_smoke.py) queries the colors of painted boundary pixels, then chooses an adjacent unpainted pixel using `frontier_choice_power`. A painted pixel leaves the index when it has no unpainted neighbors. Algorithm 1 queries the representative colors of unpainted frontier pixels. Painting a pixel removes its frontier entry and changes the representatives of its remaining unpainted neighbors. Each placement can therefore cause several removals and insertions; knight connectivity gives up to eight such neighbor updates.
+**What each algorithm indexes.** [Algorithm 0](../../../../src/vir/systems/rainbow_smoke/rainbow_smoke.py) queries the colors of painted boundary pixels, then chooses an adjacent unpainted pixel using `frontier_choice_power`. A painted pixel leaves the index when it has no unpainted neighbors. Algorithm 1 queries the representative colors of unpainted frontier pixels. Painting a pixel removes its frontier entry and changes the representatives of its remaining unpainted neighbors. Each placement can therefore cause several removals and insertions; knight connectivity gives up to eight such neighbor updates.
 
-Both algorithms use a changing subset of pixels. Their [current k-d tree](../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py) rebuilds when stored entries exceed twice the active count, or storage fills. They already rebalance during growth. Their important weakness is that deletion only invalidates a node: its point continues to influence ancestor bounding boxes until the next rebuild. Queries can traverse subtrees whose bounding boxes look promising because of colors that are no longer active. Algorithm 1 continually produces these obsolete entries as representatives change.
+Both algorithms use a changing subset of pixels. Their [current k-d tree](../../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py) rebuilds when stored entries exceed twice the active count, or storage fills. They already rebalance during growth. Their important weakness is that deletion only invalidates a node: its point continues to influence ancestor bounding boxes until the next rebuild. Queries can traverse subtrees whose bounding boxes look promising because of colors that are no longer active. Algorithm 1 continually produces these obsolete entries as representatives change.
 
 Instrumenting algorithm 1 at 512×512, q=1, cd=2, knight neighbors, center seed, and arithmetic-mean representatives makes the difference clear:
 
@@ -82,13 +82,13 @@ The current index also reserves storage proportional to the whole canvas, even w
 Run from the repository root with its existing uv environment. Output is JSONL; redirect it to a fresh file to retain a measurement. Do not run timing jobs concurrently.
 
 ```sh
-uv run python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/compare_boundary.py --shape 512 512 --variants baseline no_map_reset refit refit_inplace_adaptive --repeats 3
-uv run python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/compare_boundary.py --shape 512 512 --algorithms 1 --orders '~' ok_a ok_b --q 1 --connectivity k --variants baseline no_map_reset live_counts refit refit_inplace_adaptive --repeats 3
-uv run python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/compare_boundary.py --shape 512 512 --algorithms 0 --orders '~' 'ok_h~' --cd inf --fcp=-inf --start 'b_~trbl' --variants baseline no_map_reset live_counts refit refit_inplace_adaptive --repeats 3
-uv run python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/compare_frontier_choice.py
-uv run python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/compare_representative_mean.py
-uv run python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/verify_boundary_indexes.py
-uv run python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/verify_boundary_growth.py
+uv run python docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_boundary.py --shape 512 512 --variants baseline no_map_reset refit refit_inplace_adaptive --repeats 3
+uv run python docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_boundary.py --shape 512 512 --algorithms 1 --orders '~' ok_a ok_b --q 1 --connectivity k --variants baseline no_map_reset live_counts refit refit_inplace_adaptive --repeats 3
+uv run python docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_boundary.py --shape 512 512 --algorithms 0 --orders '~' 'ok_h~' --cd inf --fcp=-inf --start 'b_~trbl' --variants baseline no_map_reset live_counts refit refit_inplace_adaptive --repeats 3
+uv run python docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_frontier_choice.py
+uv run python docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_representative_mean.py
+uv run python docs/research/2026-09-06_rainbow_smoke/classic/experiments/verify_boundary_indexes.py
+uv run python docs/research/2026-09-06_rainbow_smoke/classic/experiments/verify_boundary_growth.py
 ```
 
 For operation counts, add `--instrument` to `compare_boundary.py`; use an allrgb-compatible shape such as 128×256 for a quick profile. The recorded timing jobs used `UV_CACHE_DIR=/private/tmp/vir-sand-uv-cache`, `NUMBA_CACHE_DIR=/private/tmp/vir-sand-numba-cache`, and `uv run --no-sync` to use the installed environment within the sandbox.

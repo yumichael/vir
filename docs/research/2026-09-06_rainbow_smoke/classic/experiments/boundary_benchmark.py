@@ -1,4 +1,4 @@
-"""Shared harness for Rainbow Smoke algorithms 0 and 1.
+"""Shared harness for the Rainbow Smoke classic algorithms (a=0 and a=1).
 
 Capture actual Vir inputs and restore the growth generator before every run.
 The source transformations affect temporary modules, not production files.
@@ -16,8 +16,8 @@ from pathlib import Path
 import numpy as np
 
 STUDY = Path(__file__).resolve().parents[1]
-ROOT = STUDY.parents[2]
-SAND_EXPERIMENTS = STUDY.parent / '2026-09-06_sand_circles_performance/experiments'
+ROOT = STUDY.parents[3]
+SAND_EXPERIMENTS = STUDY.parent / 'sand_circles/experiments'
 sys.path.insert(0, str(SAND_EXPERIMENTS))
 sand = importlib.import_module('benchmark')
 play = sand.play

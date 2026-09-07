@@ -1,14 +1,14 @@
-# Lattice and grid search for Rainbow Smoke algorithms 0 and 1
+# Lattice and grid search for Rainbow Smoke classic algorithms
 
 The [broader color-order comparison](order_comparison.md) extends these measurements with Euclidean four-neighbor growth, 26 algorithm-0 orders, both mean and minimum representatives, and repeated 1024×2048 comparisons. Its results inform the integration recommendations below; the original measurements in this document are retained.
 
-Created: 2026-09-07. This follows the [boundary-tree investigation](README.md) and compares lattice candidates against the tree implementations now available, before production integration. Production code is unchanged by this study.
+Created: 2026-09-07. Part of the [Rainbow Smoke research project](../README.md). This follows the [classic-algorithm tree investigation](README.md) and compares lattice candidates against the tree implementations now available, before production integration. Production code is unchanged by this study.
 
 **The useful distinction is between the original RGB lattice and a coarser spatial grid.** Algorithm 0 can use the RGB lattice with deletions and benefits substantially on structured color orders. Algorithm 1's default arithmetic means can be represented on finer lattices, but searching those sparse lattices is expensive. A coarse grid that retains the original coordinates and computes exact distances is a more promising option for algorithm 1. Bucketing changes how candidates are found; it does not round representative colors or change the artwork.
 
 ## Candidates and comparison method
 
-The [comparison harness](experiments/compare_boundary_lattice.py) captures the actual palette, graph, starts, parameters, and growth-generator state prepared by `rainbow_smoke`. It clones the current [algorithm 0](../../../src/vir/systems/rainbow_smoke/best_neighbor.py) or [algorithm 1](../../../src/vir/systems/rainbow_smoke/best_neighborhood_representative.py) growth function and changes only its index construction and index operations. Representative arithmetic, frontier choice, tie behavior, and the supplied generator's draws remain the same.
+The [comparison harness](experiments/compare_boundary_lattice.py) captures the actual palette, graph, starts, parameters, and growth-generator state prepared by `rainbow_smoke`. It clones the current [algorithm 0](../../../../src/vir/systems/rainbow_smoke/best_neighbor.py) or [algorithm 1](../../../../src/vir/systems/rainbow_smoke/best_neighborhood_representative.py) growth function and changes only its index construction and index operations. Representative arithmetic, frontier choice, tie behavior, and the supplied generator's draws remain the same.
 
 | Variant    | Meaning                                                                                                                                                                          |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ These are research prototypes for the captured three-dimensional float64 inputs.
 Run from the repository root. The [serial study runner](experiments/run_boundary_lattice_study.py) lists the exact main configurations and writes separate JSONL files. Use a fresh output directory to preserve the recorded measurements:
 
 ```sh
-UV_CACHE_DIR=/private/tmp/vir-sand-uv-cache NUMBA_CACHE_DIR=/private/tmp/vir-sand-numba-cache uv run --no-sync python docs/research/2026-09-06_rainbow_smoke_boundary_performance/experiments/run_boundary_lattice_study.py --verify --output-dir /private/tmp/vir_boundary_lattice_reproduction
+UV_CACHE_DIR=/private/tmp/vir-sand-uv-cache NUMBA_CACHE_DIR=/private/tmp/vir-sand-numba-cache uv run --no-sync python docs/research/2026-09-06_rainbow_smoke/classic/experiments/run_boundary_lattice_study.py --verify --output-dir /private/tmp/vir_boundary_lattice_reproduction
 ```
 
 Add `--only lattice_common_512` to select a named comparison. For a custom case, run `compare_boundary_lattice.py` directly and redirect its JSONL output to a fresh file; `--instrument --repeats 1` records operation counters. The runner enables bounds checking only for verification and removes that setting for timing runs. Do not run timing jobs concurrently.
