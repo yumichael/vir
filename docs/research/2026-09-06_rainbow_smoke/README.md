@@ -14,6 +14,8 @@ These differences explain why an index that works well for one algorithm can per
 
 ## Reports
 
+Start with the [experiment guide](experiment_guide.md) for concise descriptions of the data structures, their query and update rules, custom color orders, and synthetic palettes, with examples and source links.
+
 The completed [4096×4096 study](full_resolution.md) records 666 completed measurements across 81 configurations, with serial workers, selected repetitions, difficult-order confirmations, and six 30-minute follow-ups. It favors grids for classic algorithm 0, occupancy octrees for general classic algorithm 1 orders, and the RGB lattice or Grid512 for sand circles. The report specifies the measured settings and literal `~` exceptions; the broader planned sweep was limited by the one-day budget.
 
 Its [timing tables](full_resolution_timing_tables.md), [worst-case report](full_resolution_robustness.md), and [comparison figure](results/full_resolution_tradeoffs.png) give completed runtimes, repeat ranges, shared-workload comparisons, and unresolved timeouts equal prominence. The full-size results change several bucket-size choices and reveal difficult minimum-representative corner cases that favorable orders miss.
