@@ -1,0 +1,29 @@
+[
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 25,
+    "shape": [16, 32],
+    "repeats": 1,
+    "index_int": 32,
+    "id": "a0_a_q0_shuffle",
+    "a": 0,
+    "order": {
+      "id": "shuffle",
+      "kind": "legacy",
+      "o": "~"
+    },
+    "selection_reasons": [
+      "Full-size anchor across all eight algorithm/representative/colorspace configurations",
+      "Replicate the previous 512-square family and outlier cohort at full size",
+      "Prespecified hue/reference coverage and chroma controls"
+    ]
+  }
+]

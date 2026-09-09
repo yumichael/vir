@@ -1,0 +1,14 @@
+{
+  "state": "completed",
+  "supervisor_pid": 52500,
+  "deadline": "2026-09-08T14:55:36.702985+00:00",
+  "plan": "/Users/michaelyu/My Drive (michael.yang2357@gmail.com)/mac/art/vir/docs/research/2026-09-06_rainbow_smoke/results/full_resolution_stress_verification_complete.json",
+  "completed": 3,
+  "attempted": 3,
+  "queued_jobs": 3,
+  "plan_sha256": "2fde8ec00c7e0c826ea208d8e892bd83c04798c1d9af6569ccea28c974dd911b",
+  "manifest_sha256": "421134835a9d8ac4b9224c4a7be72c6e51ce531964c51b10f7b2b09e23cddd3b",
+  "current_job": null,
+  "child_pid": null,
+  "updated_at": "2026-09-08T14:50:46.513994+00:00"
+}

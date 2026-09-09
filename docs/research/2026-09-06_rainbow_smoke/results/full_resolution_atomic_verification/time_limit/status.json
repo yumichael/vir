@@ -1,0 +1,14 @@
+{
+  "state": "completed",
+  "supervisor_pid": 31130,
+  "deadline": "2026-09-08T00:24:35.795939+00:00",
+  "plan": "/Users/michaelyu/My Drive (michael.yang2357@gmail.com)/mac/art/vir/docs/research/2026-09-06_rainbow_smoke/results/full_resolution_atomic_verification_time_limit.json",
+  "completed": 0,
+  "attempted": 1,
+  "queued_jobs": 1,
+  "plan_sha256": "caeddd5aedd1302432c0d09a4902238ec13885220d5a5a8e7ad6f9db61f59711",
+  "manifest_sha256": "421134835a9d8ac4b9224c4a7be72c6e51ce531964c51b10f7b2b09e23cddd3b",
+  "current_job": null,
+  "child_pid": null,
+  "updated_at": "2026-09-08T00:19:35.988216+00:00"
+}

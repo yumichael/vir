@@ -1,0 +1,17 @@
+{
+  "state": "deadline",
+  "supervisor_pid": 74319,
+  "deadline": "2026-09-08T23:22:45+00:00",
+  "plan": "/Users/michaelyu/My Drive (michael.yang2357@gmail.com)/mac/art/vir/docs/research/2026-09-06_rainbow_smoke/results/full_resolution_final_plan.json",
+  "completed": 666,
+  "attempted": 707,
+  "queued_jobs": 1362,
+  "plan_sha256": "0d7f2b1450000c4856d266c27552f3695d94b13b6c56d049a33d6ec4e7d81e2c",
+  "manifest_sha256": "45528ece826c1e20c2b6d5b2c6af1690a1a45df280128f04943ab699c8b96362",
+  "current_job": null,
+  "child_pid": null,
+  "phase": "setup",
+  "rss_bytes": 78413824,
+  "phase_wall_seconds": 0.20277383306529373,
+  "updated_at": "2026-09-08T23:22:45.045413+00:00"
+}

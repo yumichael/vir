@@ -1,0 +1,15 @@
+{
+  "state": "attention",
+  "supervisor_pid": 28954,
+  "deadline": "2026-09-08T00:11:46.368794+00:00",
+  "plan": "/Users/michaelyu/My Drive (michael.yang2357@gmail.com)/mac/art/vir/docs/research/2026-09-06_rainbow_smoke/results/full_resolution_verification_memory_limit.json",
+  "completed": 0,
+  "attempted": 1,
+  "queued_jobs": 1,
+  "plan_sha256": "ba855ab99165cb6940fb7208673f44ae9458f9a03be8b4d7b54b7ab9d288b6d3",
+  "manifest_sha256": "421134835a9d8ac4b9224c4a7be72c6e51ce531964c51b10f7b2b09e23cddd3b",
+  "error": "A worker exceeded the memory budget; investigate before resuming.",
+  "current_job": null,
+  "child_pid": null,
+  "updated_at": "2026-09-08T00:06:46.569759+00:00"
+}

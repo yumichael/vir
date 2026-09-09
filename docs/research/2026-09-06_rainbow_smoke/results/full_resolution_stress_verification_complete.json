@@ -1,0 +1,521 @@
+{
+  "cases_file": "full_resolution_stress_verification_cases.json",
+  "source_sha256": {
+    "docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_boundary_lattice.py": "067e22fee5a8807d20901a3283891269af8524277475a12f6d25b15964054a05",
+    "docs/research/2026-09-06_rainbow_smoke/classic/experiments/lattice_boundary_indexes.py": "c9f80910f4c9c620c0e263fcf2d501a92d9402050e95cb637ce05b312331ec8d",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/bucket_octree.py": "acb46e006413ca72e43449b61732585edc6f20d83967e01eca31367c0ab4e94d",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/color_order_inputs.py": "e4c89508f74f3de8991ecb0d9c765e91540eeb0f4056e41fa0b5c768defc6e18",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/compare_color_orders.py": "022b9272960a85764f1fa0e191e406352cfeccdf53dc9ec5fa272abb737b0b73",
+    "src/vir/core/color/__init__.py": "76c6ed64cb7ae5802521458e27a9e2dc2f2530e4c25455b0e0a3f4a6ce7310f4",
+    "src/vir/core/color/arrays.py": "9754589048eb7fb77d18f57f669bd693c1bd37b012ed14a5dd655ee86c8e30e7",
+    "src/vir/core/color/color_utilities.py": "90d70e217c0a0bd477c2644d6d45aa68c8775d1c634490d435efeeb9654ba4a5",
+    "src/vir/core/color/conversions.py": "bb03d67bde130d30923ee46ee4174ebafced1ef0f933f9a31dabf54f37d6db2d",
+    "src/vir/core/color/properties.py": "cafb1195031ec54c9f16895283d43dac7c43122a1cbbf46df8bcfb5467d156d7",
+    "src/vir/core/color/representations.py": "912f93358295a23b304df4a576ac9492d00c0de554d1358e95c8d0c1aca0aa18",
+    "src/vir/core/color/settings.py": "d3966551f080d8045e7d6405f87a1cd41696fbbd4398c986286b8032671eeba3",
+    "src/vir/core/color/translations.py": "29da8c42296ae984e758a49c51b2553135269d18e7f10a9bb22fc36de1258da5",
+    "src/vir/core/structures/grid/__init__.py": "2c79cba186077ac5d497fd8b888213495c8006ebb87244c9bc711960f5a576f2",
+    "src/vir/core/structures/grid/grid.py": "0120028af75d46600caba418cc1062619b6d7e1764d72f193ed4e6d6a8d56bf7",
+    "src/vir/core/structures/grid/grid_helper.py": "e5c5abff04e19792c4e18219b53dafb1c62a7f9574e2e7303a773d9eb3641e40",
+    "src/vir/core/structures/nearest_neighbor/kd_tree_with_active_points.py": "223701f8e29751afeaac59c8486063cbbf85d4abfe91fd7d5130e300ed6924bb",
+    "src/vir/core/structures/nearest_neighbor/kd_tree_with_labeled_points_aabb.py": "eadb438f35247503c0516a9f20222190ab95e20d725e718d49f77fd919e86cff",
+    "src/vir/core/structures/nearest_neighbor/metrics.py": "b3e3309408a70e7ec10f3b3c2eca3886134964fd57628161f21a95113a8cc804",
+    "src/vir/core/structures/nearest_neighbor/quickselect.py": "11c0bdc71e5743d9e3fce0d82a702e181f94aa9b04c683b229488714e7516f40",
+    "src/vir/core/structures/nearest_neighbor/rgb_lattice.py": "3d28d79f539a2397fe8bd6e6df41f31a95d4bb34c91fbb8dff8279ceb50fb673",
+    "src/vir/systems/iris/__init__.py": "0954893f3dec3668a25a8135db1ce77e701849417b0c25773eead02caf2c615a",
+    "src/vir/systems/iris/array_text.py": "b6a0ae991d9974378a85ae98b495da6ecdfa855b617868749412bd3ac2d13e16",
+    "src/vir/systems/iris/arrays.py": "39eb8dd777124e9f6d6f8718448e3dacd72794558e431766e8cd244ac3fac3c1",
+    "src/vir/systems/iris/compilation.py": "945e1dc4a1447db1149abd719167cb2313e851b92f933d8f50218984bf7f80b3",
+    "src/vir/systems/iris/domains.py": "b43682c8497d20bb656683b391ce3c141565865760a7f93c3345dcf9db1815fd",
+    "src/vir/systems/iris/grouping.py": "a845b116081e5a2b60226d72893f1c60493b23976bc00708945d8e6a195e13bf",
+    "src/vir/systems/iris/syntax.py": "4ac8e7389e304177881bc52c3553eda6a2ae7152e77b67f5e0ade5f311914b36",
+    "src/vir/systems/rainbow_smoke/best_neighbor.py": "41b06a1cee31a2bacc428c955be91e0ec7af6ff1b1e4f47bd0e93765ce5c76f8",
+    "src/vir/systems/rainbow_smoke/best_neighborhood_representative.py": "e69d6ae2563cf1ab0f3b163f39bb9b911ccf20b81b763449c525b7ee017de4ef",
+    "src/vir/systems/rainbow_smoke/closest_pixel_to_best.py": "9f7457e7e7e45378dac98424efc4fdca5e3171ad255f7205b528d67df7fabadb",
+    "src/vir/systems/rainbow_smoke/growth_helpers.py": "8110cdaf2bbdd5ee66d9d096c6ee019c4c8f5489b86f55e13bc174fad504b56d",
+    "src/vir/systems/rainbow_smoke/rainbow_smoke_helper.py": "bfb83d70221329aaeb5342fecfaf4f96b97500872415bbd554a7d7ffa1ae4297",
+    "src/vir/systems/rainbow_smoke/rainbow_smoke_play.py": "794ece08479ca3786908aed24dc59efea533dcf1a6a9f933d764b8b2363fac48",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/full_resolution_worker.py": "cb272978295250b733a0134ac6cc29f1d8cf3efa2dc47837d37bacc0d00b9a9b",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/make_full_resolution_cases.py": "3ed682f0a76498776d5b9078a696a4348b26e2bcd3c67e9dc4082f1dc184007b",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/run_full_resolution.py": "bcfa5a2a01faff746dd3c33d1692801340ede5822a36434381413b79f2a4fa56",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/make_full_resolution_adaptive_plan.py": "05ea550226883a4d6e6703a763f460ef09ff331dacd8892b73daf7c6af53d887",
+    "docs/research/2026-09-06_rainbow_smoke/experiments/make_full_resolution_stress_plan.py": "05ca6988667af31a1878225e54ac849c7029fd7d4c9736a192c72006057d7248"
+  },
+  "shape": [4096, 4096],
+  "starts_count": 25,
+  "memory_limit_gib": 16,
+  "setup_limit_seconds": 900,
+  "core_case_ids": [],
+  "repeat_policy": {
+    "observations": 3,
+    "candidates": 2,
+    "maximum_slowdown": 2.0
+  },
+  "jobs": [
+    {
+      "id": "a0_a_q0_shuffle__grid128__r1",
+      "case_id": "a0_a_q0_shuffle",
+      "variant": "grid128",
+      "repeat": 1,
+      "phase": "stress_repeat",
+      "growth_limit_seconds": 900,
+      "selection_reason": "Repeat full-size largest absolute time for grid128"
+    },
+    {
+      "id": "a0_a_q0_shuffle__grid128__r2",
+      "case_id": "a0_a_q0_shuffle",
+      "variant": "grid128",
+      "repeat": 2,
+      "phase": "stress_repeat",
+      "growth_limit_seconds": 900,
+      "selection_reason": "Repeat full-size largest absolute time for grid128"
+    },
+    {
+      "id": "a0_a_q0_shuffle__lattice__r1",
+      "case_id": "a0_a_q0_shuffle",
+      "variant": "lattice",
+      "repeat": 1,
+      "phase": "stress_repeat",
+      "growth_limit_seconds": 900,
+      "selection_reason": "Repeat full-size largest absolute time for lattice"
+    }
+  ],
+  "resumes_plan": "full_resolution_adaptive_plan.json",
+  "superseded_runner_source": "results/full_resolution_runner_sources/adcce2b8770f72aafcc5e67f1b14202d80db83765aa92496752e794f78e54646.py",
+  "changes": [
+    "Publish completed compressed logs, stderr, and ledger snapshots atomically.",
+    "Exclude the first observation with an empty raw log and rerun that job."
+  ],
+  "adaptation": {
+    "basis": "All 330 calibration/core jobs finished before this change; selected repeats are preserved.",
+    "a0_rgb": "Compare Grid64, Grid128, lattice, and Octree64 in the diversity cohort.",
+    "a0_oklab": "Compare Grid128, Grid256, and Octree128 in the diversity cohort.",
+    "a0_tree_comparisons": "Full tree comparisons remain in the 48 core configurations; diversity focuses on competitive indexes.",
+    "a1": "Use Octree128/Grid64 in RGB and Octree256/Grid128 in Oklab, retaining tight-tree comparisons.",
+    "a2": "Preserve the existing lattice/grid/balanced-tree comparisons.",
+    "sensitivity": "Carry the corresponding competitive candidates into eight-neighbor and extra-seed controls.",
+    "deadline": "Unchanged: September 8, 2026 at 23:22:45 UTC."
+  },
+  "phase_order": [
+    "calibration",
+    "core",
+    "repeat",
+    "stress",
+    "stress_repeat",
+    "stress_extended",
+    "diversity",
+    "probe",
+    "seed",
+    "connectivity"
+  ],
+  "stress_selection": {
+    "basis": "Worst cases receive equal importance to typical and fast cases; do not infer a worst-case guarantee from a sampled cohort.",
+    "prior_screen": "hue_screen_512.jsonl",
+    "prior_screen_sha256": "597f15431f59a12818b108d7c66bd2c645a3d89051398fbc97717d789fdccfaf",
+    "ledger_cutoff": "2026-09-08T14:47:33.028063+00:00",
+    "source_ledger_sha256": "8e1875c6bcd167bd3ae1529e35455e8b8fa2ff614420027b229c5fdebb473363",
+    "previous_runner_sha256": "c5449254f9adce4c79c7ed71dc38ec15d42976e2c541e7861e030fde456f6e46",
+    "new_runner_change": "Allow an explicit phase order without changing any measured implementation.",
+    "selected_noncore_cases": [
+      {
+        "case_id": "a0_a_q0_hsv_b16_population_ascending_interleave_w1_b1",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index",
+          "Largest noncore 512-square slowdown for grid64: 2.132x",
+          "Largest noncore 512-square slowdown for grid128: 9.244x",
+          "Largest noncore 512-square slowdown for lattice: 1.313x"
+        ]
+      },
+      {
+        "case_id": "a0_a_q0_oklab_b8_population_ascending_interleave_w1_b0",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a0_a_q0_hsv_b3_angle_ascending_interleave_w0_b0",
+        "reasons": ["Largest noncore 512-square slowdown for octree64: 5.299x"]
+      },
+      {
+        "case_id": "a0_a_q1_hsv_b6_population_descending_interleave_w1_b0",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a0_a_q1_hsv_b32_population_ascending_interleave_w0_b0",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a0_a_q1_oklab_b8_population_ascending_interleave_w1_b0",
+        "reasons": ["Largest noncore 512-square slowdown for octree128: 3.084x"]
+      },
+      {
+        "case_id": "a0_a_q1_hsv_b8_angle_descending_interleave_w1_b1",
+        "reasons": ["Largest noncore 512-square slowdown for grid128: 1.640x"]
+      },
+      {
+        "case_id": "a1_a_q0_hsv_hue",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index",
+          "Largest noncore 512-square slowdown for grid64: 6.030x"
+        ]
+      },
+      {
+        "case_id": "a1_a_q0_oklab_b3_angle_ascending_concat_w0_b1",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a1_a_q0_hsv_b8_population_ascending_interleave_w1_b0",
+        "reasons": ["Largest noncore 512-square slowdown for tight: 3.788x"]
+      },
+      {
+        "case_id": "a1_a_q1_oklab_b16_population_ascending_concat_w1_b0",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a1_a_q1_hsv_hue",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a1_a_q1_oklab_b4_population_ascending_concat_w0_b1",
+        "reasons": ["Largest noncore 512-square slowdown for grid128: 6.300x"]
+      },
+      {
+        "case_id": "a1_mn_q0_corner7_toward",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index",
+          "Largest noncore 512-square slowdown for grid64: 5.679x"
+        ]
+      },
+      {
+        "case_id": "a1_mn_q0_hsv_hue",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a1_mn_q0_corner7_away",
+        "reasons": ["Largest noncore 512-square slowdown for tight: 4.583x"]
+      },
+      {
+        "case_id": "a1_mn_q1_corner1_away",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index",
+          "Largest noncore 512-square slowdown for grid128: 8.360x"
+        ]
+      },
+      {
+        "case_id": "a1_mn_q1_hsv_hue",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a1_mn_q1_hsv_b32_population_descending_interleave_w1_b1",
+        "reasons": ["Largest noncore 512-square slowdown for tight: 2.898x"]
+      },
+      {
+        "case_id": "a2_a_q0_oklab_b32_population_ascending_interleave_w1_b1",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a2_a_q0_hsv_b8_population_ascending_interleave_w1_b0",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a2_a_q0_oklab_b8_population_ascending_interleave_w1_b0",
+        "reasons": ["Largest noncore 512-square slowdown for balanced: 2.636x"]
+      },
+      {
+        "case_id": "a2_a_q1_hsv_b8_angle_descending_interleave_w1_b1",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a2_a_q1_hsv_b8_angle_descending_interleave_w1_b0",
+        "reasons": [
+          "Among the two slowest noncore 512-square workloads even with the fastest index"
+        ]
+      },
+      {
+        "case_id": "a2_a_q1_oklab_b4_population_descending_interleave_w1_b0",
+        "reasons": ["Largest noncore 512-square slowdown for balanced: 2.033x"]
+      },
+      {
+        "case_id": "a0_a_q0_corners_nearest_away_binary",
+        "variant": "grid64",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 24.62514120899141
+      },
+      {
+        "case_id": "a0_a_q0_shuffle",
+        "variant": "grid128",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 25.109662000089884
+      },
+      {
+        "case_id": "a0_a_q0_shuffle",
+        "variant": "lattice",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 82.89595220796764
+      },
+      {
+        "case_id": "a0_a_q0_shuffle",
+        "variant": "octree64",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 30.062105124932714
+      },
+      {
+        "case_id": "a0_a_q0_corners_nearest_away_binary",
+        "variant": "octree64",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 29.03236158308573
+      },
+      {
+        "case_id": "a0_a_q0_oklab_hue",
+        "variant": "tight",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 49.5213844999671
+      },
+      {
+        "case_id": "a0_a_q0_corners_nearest_away_binary",
+        "variant": "tight",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 41.66502970899455
+      },
+      {
+        "case_id": "a0_a_q0_shuffle",
+        "variant": "balanced",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 140.12427433405537
+      },
+      {
+        "case_id": "a0_a_q1_corners_nearest_away_binary",
+        "variant": "grid128",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 27.41282195795793
+      },
+      {
+        "case_id": "a0_a_q1_shuffle",
+        "variant": "grid256",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 25.196817541029304
+      },
+      {
+        "case_id": "a0_a_q1_shuffle",
+        "variant": "octree128",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 30.312588667031378
+      },
+      {
+        "case_id": "a0_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "variant": "octree128",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 30.11415408400353
+      },
+      {
+        "case_id": "a0_a_q1_shuffle",
+        "variant": "tight",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 36.61052079196088
+      },
+      {
+        "case_id": "a0_a_q1_oklab_hue",
+        "variant": "tight",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 34.93812491605058
+      },
+      {
+        "case_id": "a0_a_q1_shuffle",
+        "variant": "balanced",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 140.65720854199026
+      },
+      {
+        "case_id": "a1_a_q0_corners_nearest_away_binary",
+        "variant": "octree128",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 42.503112041042186
+      },
+      {
+        "case_id": "a1_a_q0_shuffle",
+        "variant": "octree128",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 35.494049457949586
+      },
+      {
+        "case_id": "a1_a_q0_corners_rankings_toward_binary",
+        "variant": "grid64",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 129.19065270898864
+      },
+      {
+        "case_id": "a1_a_q0_oklab_hue",
+        "variant": "tight",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 153.42423633299768
+      },
+      {
+        "case_id": "a1_a_q1_corners_nearest_away_binary",
+        "variant": "octree256",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 36.77299291593954
+      },
+      {
+        "case_id": "a1_a_q1_shuffle",
+        "variant": "octree256",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 34.98928870796226
+      },
+      {
+        "case_id": "a1_a_q1_hsv_b8_population_ascending_interleave_w0_b0",
+        "variant": "grid128",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 39.231833040947095
+      },
+      {
+        "case_id": "a1_a_q1_oklab_hue",
+        "variant": "tight",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 184.74946883297525
+      },
+      {
+        "case_id": "a1_mn_q0_corners_rankings_toward_binary",
+        "variant": "octree128",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 91.73264249996282
+      },
+      {
+        "case_id": "a1_mn_q0_shuffle",
+        "variant": "octree128",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 37.49444154195953
+      },
+      {
+        "case_id": "a1_mn_q0_hsv_b8_population_ascending_interleave_w0_b0",
+        "variant": "grid64",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 31.735835499945097
+      },
+      {
+        "case_id": "a1_mn_q0_corners_rankings_toward_binary",
+        "variant": "tight",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 198.14678683306556
+      },
+      {
+        "case_id": "a1_mn_q0_oklab_hue",
+        "variant": "tight",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 151.44684504100587
+      },
+      {
+        "case_id": "a1_mn_q1_corners_nearest_away_binary",
+        "variant": "octree256",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 65.91227524995338
+      },
+      {
+        "case_id": "a1_mn_q1_corners_rankings_toward_binary",
+        "variant": "octree256",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 64.87731691705994
+      },
+      {
+        "case_id": "a1_mn_q1_shuffle",
+        "variant": "grid128",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 119.67677774990443
+      },
+      {
+        "case_id": "a1_mn_q1_corners_nearest_away_binary",
+        "variant": "tight",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 178.26802445796784
+      },
+      {
+        "case_id": "a1_mn_q1_oklab_hue",
+        "variant": "tight",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 177.31628495804034
+      },
+      {
+        "case_id": "a2_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "variant": "lattice",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 46.85931695799809
+      },
+      {
+        "case_id": "a2_a_q0_shuffle",
+        "variant": "lattice",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 45.95150045794435
+      },
+      {
+        "case_id": "a2_a_q0_oklab_b8_angle_descending_interleave_w1_b1",
+        "variant": "grid256",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 61.951242458075285
+      },
+      {
+        "case_id": "a2_a_q0_corners_rankings_toward_binary",
+        "variant": "grid256",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 47.126649416051805
+      },
+      {
+        "case_id": "a2_a_q0_shuffle",
+        "variant": "balanced",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 149.1090828339802
+      },
+      {
+        "case_id": "a2_a_q1_oklab_b8_angle_descending_interleave_w1_b1",
+        "variant": "grid256",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 421.2782893329859
+      },
+      {
+        "case_id": "a2_a_q1_shuffle",
+        "variant": "grid512",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 95.14568404108286
+      },
+      {
+        "case_id": "a2_a_q1_corners_rankings_toward_binary",
+        "variant": "grid512",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 61.32024812500458
+      },
+      {
+        "case_id": "a2_a_q1_shuffle",
+        "variant": "balanced",
+        "reason": "Full-size largest absolute time",
+        "median_seconds": 152.95766212500166
+      },
+      {
+        "case_id": "a2_a_q1_corners_nearest_away_binary",
+        "variant": "balanced",
+        "reason": "Full-size largest relative slowdown",
+        "median_seconds": 104.64639170793816
+      }
+    ],
+    "full_size_repeats": "Bring completed absolute-time and slowdown outliers for competitive indexes, plus a=0 trees, to three observations.",
+    "extended_timeouts": "Six 30-minute follow-ups; three hours of growth at most, subject to the unchanged absolute deadline.",
+    "deadline": "Unchanged: September 8, 2026 at 23:22:45 UTC."
+  }
+}

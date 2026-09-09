@@ -14,7 +14,11 @@ These differences explain why an index that works well for one algorithm can per
 
 ## Reports
 
-The latest cross-algorithm study is [hue bands, RGB reference points, and octrees](hue_bands_and_octrees.md), with [complete timing tables](hue_timing_tables.md). It uses 25 random starts and expands hue/corner orders, Grid128/256, and octree comparisons across both classic algorithms and sand circles.
+The completed [4096×4096 study](full_resolution.md) records 666 completed measurements across 81 configurations, with serial workers, selected repetitions, difficult-order confirmations, and six 30-minute follow-ups. It favors grids for classic algorithm 0, occupancy octrees for general classic algorithm 1 orders, and the RGB lattice or Grid512 for sand circles. The report specifies the measured settings and literal `~` exceptions; the broader planned sweep was limited by the one-day budget.
+
+Its [timing tables](full_resolution_timing_tables.md), [worst-case report](full_resolution_robustness.md), and [comparison figure](results/full_resolution_tradeoffs.png) give completed runtimes, repeat ranges, shared-workload comparisons, and unresolved timeouts equal prominence. The full-size results change several bucket-size choices and reveal difficult minimum-representative corner cases that favorable orders miss.
+
+The preceding [hue bands, RGB reference points, and octrees study](hue_bands_and_octrees.md), with [complete timing tables](hue_timing_tables.md), uses 25 random starts and a broader smaller-image screen up to 1024×2048. It supplies complementary order, palette, and operation-count evidence across both classic algorithms and sand circles.
 
 | Study                                                                            | Report                                                                                                                                                                                                                 |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
