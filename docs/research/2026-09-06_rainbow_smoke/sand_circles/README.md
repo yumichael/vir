@@ -2,6 +2,8 @@
 
 For 25 random starts, a wider hue/corner order matrix, Grid128/256, and octrees, see the [cross-algorithm extension](../hue_bands_and_octrees.md).
 
+For the separate index over 2D pixel locations, see the [spatial-frontier study](pixel_frontier.md), which uses 24 random starts and assesses future non-square canvases conceptually.
+
 Created: 2026-09-06. Part of the [Rainbow Smoke research project](../README.md). Scope: sand circles (`a=2`), color lookup, and color-order sensitivity.
 
 The Rust implementation exploits the discrete RGB lattice to make nearest-color lookup cheap. Vir instead inserts colors into a general k-d tree that never rebalances during algorithm 2. Ordered inputs also produce bounding boxes that prune poorly. These differences explain both the Rust implementation's competitiveness and Vir's extreme sensitivity to color order.

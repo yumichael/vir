@@ -18,6 +18,8 @@ Start with the [experiment guide](experiment_guide.md) for concise descriptions 
 
 The [image gallery notes](gallery.md) describe the overnight full-resolution rendering queue, its 24-start configurations, new palettes and orders, and reproducible image catalog.
 
+The completed [sand circles spatial-frontier study](sand_circles/pixel_frontier.md) compares the separate 2D pixel index through 4096×4096, with 352 exact full-size growth comparisons. It recommends a compact occupancy quadtree with local search and a scan fallback for general square-grid use, documents substantial worst-case reversals, and assesses future non-square canvases without benchmarking them.
+
 The completed [4096×4096 study](full_resolution.md) records 666 completed measurements across 81 configurations, with serial workers, selected repetitions, difficult-order confirmations, and six 30-minute follow-ups. It favors grids for classic algorithm 0, occupancy octrees for general classic algorithm 1 orders, and the RGB lattice or Grid512 for sand circles. The report specifies the measured settings and literal `~` exceptions; the broader planned sweep was limited by the one-day budget.
 
 Its [timing tables](full_resolution_timing_tables.md), [worst-case report](full_resolution_robustness.md), and [comparison figure](results/full_resolution_tradeoffs.png) give completed runtimes, repeat ranges, shared-workload comparisons, and unresolved timeouts equal prominence. The full-size results change several bucket-size choices and reveal difficult minimum-representative corner cases that favorable orders miss.

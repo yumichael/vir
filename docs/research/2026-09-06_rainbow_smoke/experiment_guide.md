@@ -20,7 +20,7 @@ Every step consumes the next color in a prepared sequence. The nearest-color ind
 
 For `a=1`, `nra='a'` is a per-coordinate arithmetic mean of painted neighbors; `nra='mn'` and `'mx'` take each coordinate's minimum or maximum. The coordinates can come from different neighbors. Representatives are computed in the distance coordinate system, so q=1 means an Oklab mean or minimum. The selected representative guides placement; the painted color is still the next palette color.
 
-All candidates compare actual stored floating-point coordinates. Exact computed-distance ties choose the smallest pixel label. The fixed-palette indexes additionally use input-row order if labels repeat. “Exact” here means retaining the reference distance calculation and tie rule, including jitter; it does not mean infinite-precision arithmetic. A region whose distance bound equals the current best must still be searched because it might contain a smaller tied label.
+The color indexes compare actual stored floating-point coordinates. Exact computed-distance ties choose the smallest pixel label. The fixed-palette indexes additionally use input-row order if labels repeat. “Exact” here means retaining the reference distance calculation and tie rule, including jitter; it does not mean infinite-precision arithmetic. A region whose distance bound equals the current best must still be searched because it might contain a smaller tied label.
 
 ## Data structures
 
@@ -99,6 +99,12 @@ Queries skip unoccupied children and use distances to regular child cubes to pru
 | `heapN`   | A min-heap over all pending regions, always taking the globally smallest bound.                       | More queue maintenance and potentially more queue memory, in exchange for more selective traversal. |
 
 Both prune using the current best distance, preserving equal-distance candidates. They have no radius-16 cutoff or full-active-set fallback. They can still scan many points when representatives cluster in the same leaves. The measured prototype supports three-dimensional float64 coordinates and cd=2; stored points must remain inside the root cube. Means and coordinate minima/maxima satisfy that condition. Clamping a point from outside the cube would not make the region-bound proof valid. Source: [bucket octree](experiments/bucket_octree.py).
+
+### Square-grid spatial frontier indexes
+
+The [spatial-frontier study](sand_circles/pixel_frontier.md) compares the separate index over pixel locations used by `a=2`. Its `quad8` stores 8×8 pixel occupancy masks beneath an implicit quadtree of nonempty-child masks. Coordinates, labels, and region bounds follow from integer addresses. `hybrid8` first checks at most nine nearby tiles, returning only when a distance bound certifies the answer; otherwise it searches the hierarchy. `flat8` expands tile rings without the hierarchy.
+
+`scan` maintains contiguous live coordinate and label arrays with swap removal, then reduces exact integer distance-and-label keys. `hybrid_scan32` maintains both that set and the occupancy quadtree, switching an expensive tree query to a complete scan after a frontier-size-based work budget. `unpainted` variants instead start with every pixel available and delete each painted pixel; their use requires the report's geometric proof that the nearest unpainted pixel belongs to the frontier. These candidates retain the reference smallest-label tie rule. Their storage, eligibility conditions, and measured tradeoffs are detailed in the study.
 
 ### Names in the earlier studies
 
