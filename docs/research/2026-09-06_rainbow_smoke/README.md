@@ -16,6 +16,8 @@ These differences explain why an index that works well for one algorithm can per
 
 Start with the [experiment guide](experiment_guide.md) for concise descriptions of the data structures, their query and update rules, custom color orders, and synthetic palettes, with examples and source links.
 
+The completed [color geometry and runtime-dispatch study](palette_dispatch.md) extends arbitrary-palette coverage across all algorithms, adds spread-axis, live-bound, adaptive-bucket, and minimum-row candidates, and tests inexpensive measurements of prepared colors and their order. It records 288 completed full-resolution growths across 74 configurations and a separate 36-configuration held-out comparison. Its [complete timing tables](palette_dispatch_timing_tables.md) retain every full-size and validation candidate, all 345 supplemental attempts, selected memory comparisons, and the remaining dispatch failures.
+
 The [image gallery notes](gallery.md) describe the overnight full-resolution rendering queue, its 24-start configurations, new palettes and orders, and reproducible image catalog.
 
 The completed [sand circles spatial-frontier study](sand_circles/pixel_frontier.md) compares the separate 2D pixel index through 4096×4096, with 352 exact full-size growth comparisons. It recommends a compact occupancy quadtree with local search and a scan fallback for general square-grid use, documents substantial worst-case reversals, and assesses future non-square canvases without benchmarking them.

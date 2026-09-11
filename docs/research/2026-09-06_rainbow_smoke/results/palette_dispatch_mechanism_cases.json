@@ -1,0 +1,1310 @@
+[
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [1024, 2048],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "profile_a0_a_q0_very_rare_outliers_axis",
+    "a": 0,
+    "order": {
+      "kind": "axis",
+      "axis": 0
+    },
+    "palette": {
+      "kind": "outliers",
+      "width": 1e-5,
+      "fraction": 1e-5
+    },
+    "variants": ["balanced", "spread", "tight", "hierarchy", "adaptive128_32"],
+    "cap": 60,
+    "instrument": true
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [1024, 2048],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "profile_a2_a_q0_rare_outliers_axis_reverse",
+    "a": 2,
+    "order": {
+      "kind": "axis",
+      "axis": 0,
+      "reverse": true
+    },
+    "palette": {
+      "kind": "outliers",
+      "width": 0.001,
+      "fraction": 0.001
+    },
+    "variants": ["balanced", "spread", "hierarchy", "adaptive128_32"],
+    "cap": 60,
+    "instrument": true
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [1024, 2048],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "profile_a1_a_q0_allrgb_shuffle",
+    "a": 1,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tight", "hierarchy", "octree128", "adaptive128_32"],
+    "cap": 60,
+    "instrument": true
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q0_shell_core_exact",
+    "a": 0,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q0_shell_core_near",
+    "a": 0,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q0_antipodal_shuffle",
+    "a": 0,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q0_antipodal_hue",
+    "a": 0,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q1_shell_core_exact",
+    "a": 0,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q1_shell_core_near",
+    "a": 0,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q1_antipodal_shuffle",
+    "a": 0,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_a_q1_antipodal_hue",
+    "a": 0,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "tight",
+      "adaptive128_32",
+      "grid128"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q0_shell_core_exact",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q0_shell_core_near",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q0_antipodal_shuffle",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q0_antipodal_hue",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q1_shell_core_exact",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q1_shell_core_near",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q1_antipodal_shuffle",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_a_q1_antipodal_hue",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q0_shell_core_exact",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q0_shell_core_near",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q0_antipodal_shuffle",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q0_antipodal_hue",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q1_shell_core_exact",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q1_shell_core_near",
+    "a": 1,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q1_antipodal_shuffle",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a1_mx_q1_antipodal_hue",
+    "a": 1,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "octree128",
+      "grid128",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q0_shell_core_exact",
+    "a": 2,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q0_shell_core_near",
+    "a": 2,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q0_antipodal_shuffle",
+    "a": 2,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q0_antipodal_hue",
+    "a": 2,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q1_shell_core_exact",
+    "a": 2,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    }
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q1_shell_core_near",
+    "a": 2,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 1e-6
+    }
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q1_antipodal_shuffle",
+    "a": 2,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "shuffle"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_a_q1_antipodal_hue",
+    "a": 2,
+    "order": {
+      "kind": "antipodal_pairs",
+      "pair_order": "hue"
+    },
+    "variants": [
+      "balanced",
+      "tie_pruned",
+      "spread_tie",
+      "adaptive128_32",
+      "grid256",
+      "hierarchy"
+    ],
+    "cap": 30
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_q0_constant_zerojitter",
+    "a": 0,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "constant"
+    },
+    "cap": 20
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_q0_quantized8_zerojitter",
+    "a": 0,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "quantized",
+      "side": 2
+    },
+    "cap": 20
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_q1_constant_zerojitter",
+    "a": 0,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "constant"
+    },
+    "cap": 20
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a0_q1_quantized8_zerojitter",
+    "a": 0,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "quantized",
+      "side": 2
+    },
+    "cap": 20
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_q0_constant_zerojitter",
+    "a": 2,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "constant"
+    },
+    "cap": 20
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_q0_quantized8_zerojitter",
+    "a": 2,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "quantized",
+      "side": 2
+    },
+    "cap": 20
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_q1_constant_zerojitter",
+    "a": 2,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "constant"
+    },
+    "cap": 20
+  },
+  {
+    "c": "custom",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [512, 512],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "mechanism_a2_q1_quantized8_zerojitter",
+    "a": 2,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["tie_pruned", "spread_tie", "hierarchy", "balanced"],
+    "palette": {
+      "kind": "quantized",
+      "side": 2
+    },
+    "cap": 20
+  }
+]

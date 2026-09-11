@@ -1,0 +1,1009 @@
+{
+  "batch": "mechanism",
+  "completed_cases": 43,
+  "measured_selections": 36,
+  "median_ratio": 1.096044128690072,
+  "max_ratio": 3.6221049307611937,
+  "statuses": {
+    "completed": 216,
+    "growth_timeout": 5
+  },
+  "cases": [
+    {
+      "case_id": "profile_a0_a_q0_very_rare_outliers_axis",
+      "selected": "spread",
+      "rule": "concentrated palette with monotone or alternating order",
+      "selected_seconds": 4.358164957957342,
+      "fastest": "balanced",
+      "fastest_seconds": 3.5169457079609856,
+      "ratio": 1.2391902860746944,
+      "seconds": {
+        "balanced": 3.5169457079609856,
+        "spread": 4.358164957957342,
+        "tight": 4.634612624999136,
+        "hierarchy": 7.512174875009805,
+        "adaptive128_32": 9.637271084007807
+      },
+      "status": {
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "profile_a2_a_q0_rare_outliers_axis_reverse",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 4.291788166970946,
+      "fastest": "spread",
+      "fastest_seconds": 4.291788166970946,
+      "ratio": 1.0,
+      "seconds": {
+        "balanced": 4.535356833017431,
+        "spread": 4.291788166970946,
+        "hierarchy": 15.504046084010042,
+        "adaptive128_32": 14.64026170806028
+      },
+      "status": {
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "hierarchy/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "profile_a1_a_q0_allrgb_shuffle",
+      "selected": "grid64",
+      "rule": "regular allrgb literal shuffle",
+      "selected_seconds": null,
+      "fastest": "octree128",
+      "fastest_seconds": 3.7036325000226498,
+      "ratio": null,
+      "seconds": {
+        "tight": 4.748098416952416,
+        "hierarchy": 9.540540041984059,
+        "octree128": 3.7036325000226498,
+        "adaptive128_32": 4.049178499961272
+      },
+      "status": {
+        "tight/0": "completed",
+        "hierarchy/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q0_shell_core_exact",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.4684779590461403,
+      "fastest": "grid128",
+      "fastest_seconds": 0.1675660409964621,
+      "ratio": 2.7957810321247103,
+      "seconds": {
+        "balanced": 0.43953204108402133,
+        "tie_pruned": 0.4787273750407621,
+        "spread_tie": 0.4684779590461403,
+        "tight": 0.4268502499908209,
+        "adaptive128_32": 0.2750061670085415,
+        "grid128": 0.1675660409964621
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q0_shell_core_near",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 0.32309954205993563,
+      "fastest": "grid128",
+      "fastest_seconds": 0.16439395805355161,
+      "ratio": 1.965397912949364,
+      "seconds": {
+        "balanced": 0.43769512500148267,
+        "tie_pruned": 0.5580799171002582,
+        "spread_tie": 0.4896238329820335,
+        "tight": 0.32309954205993563,
+        "adaptive128_32": 0.27642287500202656,
+        "grid128": 0.16439395805355161
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q0_antipodal_shuffle",
+      "selected": "grid64",
+      "rule": "regular allrgb",
+      "selected_seconds": null,
+      "fastest": "tight",
+      "fastest_seconds": 0.34592245891690254,
+      "ratio": null,
+      "seconds": {
+        "balanced": 0.49130604101810604,
+        "tie_pruned": 0.5648851670557633,
+        "spread_tie": 0.589178166934289,
+        "tight": 0.34592245891690254,
+        "adaptive128_32": 0.36754599993582815,
+        "grid128": 0.9639738330151886
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q0_antipodal_hue",
+      "selected": "grid64",
+      "rule": "regular allrgb",
+      "selected_seconds": null,
+      "fastest": "grid128",
+      "fastest_seconds": 0.19595504202879965,
+      "ratio": null,
+      "seconds": {
+        "balanced": 0.32053637504577637,
+        "tie_pruned": 0.3290869580814615,
+        "spread_tie": 0.34390066599007696,
+        "tight": 0.4082020829664543,
+        "adaptive128_32": 0.27490987500641495,
+        "grid128": 0.19595504202879965
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q1_shell_core_exact",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.48288454092107713,
+      "fastest": "grid128",
+      "fastest_seconds": 0.1333159999921918,
+      "ratio": 3.6221049307611937,
+      "seconds": {
+        "balanced": 0.439954417059198,
+        "tie_pruned": 0.4662187499925494,
+        "spread_tie": 0.48288454092107713,
+        "tight": 0.45161600003484637,
+        "adaptive128_32": 0.2643249580869451,
+        "grid128": 0.1333159999921918
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q1_shell_core_near",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 0.3255639170529321,
+      "fastest": "grid128",
+      "fastest_seconds": 0.12400841701310128,
+      "ratio": 2.625337254474725,
+      "seconds": {
+        "balanced": 0.41527845803648233,
+        "tie_pruned": 0.48045974993146956,
+        "spread_tie": 0.48410266696009785,
+        "tight": 0.3255639170529321,
+        "adaptive128_32": 0.26826516597066075,
+        "grid128": 0.12400841701310128
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q1_antipodal_shuffle",
+      "selected": "grid128",
+      "rule": "regular allrgb",
+      "selected_seconds": 0.24797166604548693,
+      "fastest": "grid128",
+      "fastest_seconds": 0.24797166604548693,
+      "ratio": 1.0,
+      "seconds": {
+        "balanced": 0.5470553749473765,
+        "tie_pruned": 0.5910632499726489,
+        "spread_tie": 0.5789021250093356,
+        "tight": 0.3535234580049291,
+        "adaptive128_32": 0.34239520807750523,
+        "grid128": 0.24797166604548693
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_a_q1_antipodal_hue",
+      "selected": "grid128",
+      "rule": "regular allrgb",
+      "selected_seconds": 0.0898752500070259,
+      "fastest": "grid128",
+      "fastest_seconds": 0.0898752500070259,
+      "ratio": 1.0,
+      "seconds": {
+        "balanced": 0.269528083037585,
+        "tie_pruned": 0.3272890420630574,
+        "spread_tie": 0.3301067919237539,
+        "tight": 0.3376371250487864,
+        "adaptive128_32": 0.2089182500494644,
+        "grid128": 0.0898752500070259
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid128/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q0_shell_core_exact",
+      "selected": "adaptive128_32",
+      "rule": "duplicates or extreme absolute range",
+      "selected_seconds": 0.38062641595024616,
+      "fastest": "grid128",
+      "fastest_seconds": 0.3247463330626488,
+      "ratio": 1.1720730219202113,
+      "seconds": {
+        "tight": 1.04029829101637,
+        "adaptive128_32": 0.38062641595024616,
+        "octree128": 0.35275650001131,
+        "grid128": 0.3247463330626488,
+        "hierarchy": 0.7195190000347793
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q0_shell_core_near",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 0.5062548749847338,
+      "fastest": "grid128",
+      "fastest_seconds": 0.3377117089694366,
+      "ratio": 1.49907409645234,
+      "seconds": {
+        "tight": 0.5062548749847338,
+        "adaptive128_32": 0.3820653329603374,
+        "octree128": 0.3614100409904495,
+        "grid128": 0.3377117089694366,
+        "hierarchy": 0.6756118329940364
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q0_antipodal_shuffle",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.40381116699427366,
+      "fastest": "octree128",
+      "fastest_seconds": 0.37782454199623317,
+      "ratio": 1.0687796109292964,
+      "seconds": {
+        "tight": 0.497300292016007,
+        "adaptive128_32": 0.40381116699427366,
+        "octree128": 0.37782454199623317,
+        "grid128": 0.9293552919989452,
+        "hierarchy": 0.6757559580728412
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q0_antipodal_hue",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.3796439580619335,
+      "fastest": "octree128",
+      "fastest_seconds": 0.3642687499523163,
+      "ratio": 1.0422084192279186,
+      "seconds": {
+        "tight": 0.748617083998397,
+        "adaptive128_32": 0.3796439580619335,
+        "octree128": 0.3642687499523163,
+        "grid128": 1.4691244580317289,
+        "hierarchy": 0.7241134159266949
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q1_shell_core_exact",
+      "selected": "adaptive128_32",
+      "rule": "duplicates or extreme absolute range",
+      "selected_seconds": 0.33424895792268217,
+      "fastest": "grid128",
+      "fastest_seconds": 0.2667337079765275,
+      "ratio": 1.2531185520507815,
+      "seconds": {
+        "tight": 1.3541912500513718,
+        "adaptive128_32": 0.33424895792268217,
+        "octree128": 0.32919312501326203,
+        "grid128": 0.2667337079765275,
+        "hierarchy": 0.6594767499482259
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q1_shell_core_near",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 0.4999386250274256,
+      "fastest": "grid128",
+      "fastest_seconds": 0.2800806249724701,
+      "ratio": 1.7849811106232927,
+      "seconds": {
+        "tight": 0.4999386250274256,
+        "adaptive128_32": 0.3458314170129597,
+        "octree128": 0.32291645905934274,
+        "grid128": 0.2800806249724701,
+        "hierarchy": 0.7571854579728097
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q1_antipodal_shuffle",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.35252900002524257,
+      "fastest": "grid128",
+      "fastest_seconds": 0.15932774997781962,
+      "ratio": 2.2126026387388196,
+      "seconds": {
+        "tight": 0.5087460000067949,
+        "adaptive128_32": 0.35252900002524257,
+        "octree128": 0.38101712497882545,
+        "grid128": 0.15932774997781962,
+        "hierarchy": 0.6759837089339271
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_a_q1_antipodal_hue",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.2981716659851372,
+      "fastest": "octree128",
+      "fastest_seconds": 0.2906620000721887,
+      "ratio": 1.0258364213797588,
+      "seconds": {
+        "tight": 0.6425872499821708,
+        "adaptive128_32": 0.2981716659851372,
+        "octree128": 0.2906620000721887,
+        "grid128": 0.6236229999922216,
+        "hierarchy": 0.5885182089405134
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q0_shell_core_exact",
+      "selected": "adaptive128_32",
+      "rule": "duplicates or extreme absolute range",
+      "selected_seconds": 0.6879659160040319,
+      "fastest": "grid128",
+      "fastest_seconds": 0.6482412919867784,
+      "ratio": 1.061280613420201,
+      "seconds": {
+        "tight": 1.2979713340755552,
+        "adaptive128_32": 0.6879659160040319,
+        "octree128": 0.6600743329618126,
+        "grid128": 0.6482412919867784,
+        "hierarchy": 0.9971669169608504
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q0_shell_core_near",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 0.6833835419965908,
+      "fastest": "grid128",
+      "fastest_seconds": 0.6517510830890387,
+      "ratio": 1.0485345705259543,
+      "seconds": {
+        "tight": 0.6833835419965908,
+        "adaptive128_32": 0.6993436659686267,
+        "octree128": 0.6745853329775855,
+        "grid128": 0.6517510830890387,
+        "hierarchy": 0.8774222090141848
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q0_antipodal_shuffle",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.42248429195024073,
+      "fastest": "octree128",
+      "fastest_seconds": 0.39593766699545085,
+      "ratio": 1.067047485419201,
+      "seconds": {
+        "tight": 0.5100842081010342,
+        "adaptive128_32": 0.42248429195024073,
+        "octree128": 0.39593766699545085,
+        "grid128": 1.0227024579653516,
+        "hierarchy": 0.8000910000409931
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q0_antipodal_hue",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.4561171670211479,
+      "fastest": "octree128",
+      "fastest_seconds": 0.44284237502142787,
+      "ratio": 1.0299763363862315,
+      "seconds": {
+        "tight": 0.7196097919950262,
+        "adaptive128_32": 0.4561171670211479,
+        "octree128": 0.44284237502142787,
+        "grid128": 1.7746682920260355,
+        "hierarchy": 0.7934386659180745
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q1_shell_core_exact",
+      "selected": "adaptive128_32",
+      "rule": "duplicates or extreme absolute range",
+      "selected_seconds": 0.6119141250383109,
+      "fastest": "octree128",
+      "fastest_seconds": 0.588502083090134,
+      "ratio": 1.0397824283394952,
+      "seconds": {
+        "tight": 1.2451917920261621,
+        "adaptive128_32": 0.6119141250383109,
+        "octree128": 0.588502083090134,
+        "grid128": 0.7801583749242127,
+        "hierarchy": 1.195445958059281
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q1_shell_core_near",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 0.6860829580109566,
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 0.60951587499585,
+      "ratio": 1.1256195058342457,
+      "seconds": {
+        "tight": 0.6860829580109566,
+        "adaptive128_32": 0.60951587499585,
+        "octree128": 0.6266809579683468,
+        "grid128": 0.7305050420109183,
+        "hierarchy": 1.1643794160336256
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q1_antipodal_shuffle",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.38807029207237065,
+      "fastest": "grid128",
+      "fastest_seconds": 0.2680318329948932,
+      "ratio": 1.4478515023242204,
+      "seconds": {
+        "tight": 0.5575997910927981,
+        "adaptive128_32": 0.38807029207237065,
+        "octree128": 0.3810034580528736,
+        "grid128": 0.2680318329948932,
+        "hierarchy": 0.8379410420311615
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a1_mx_q1_antipodal_hue",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 0.41751754202414304,
+      "fastest": "octree128",
+      "fastest_seconds": 0.37385691702365875,
+      "ratio": 1.1167843177761008,
+      "seconds": {
+        "tight": 0.7266595830442384,
+        "adaptive128_32": 0.41751754202414304,
+        "octree128": 0.37385691702365875,
+        "grid128": 1.1273567909374833,
+        "hierarchy": 0.786677666939795
+      },
+      "status": {
+        "tight/0": "completed",
+        "adaptive128_32/0": "completed",
+        "octree128/0": "completed",
+        "grid128/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q0_shell_core_exact",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.6691062500467524,
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 0.47536116710398346,
+      "ratio": 1.4075744851501257,
+      "seconds": {
+        "balanced": 2.295587082975544,
+        "tie_pruned": 0.620884042000398,
+        "spread_tie": 0.6691062500467524,
+        "adaptive128_32": 0.47536116710398346,
+        "grid256": 1.3927033330546692
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "growth_timeout"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q0_shell_core_near",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": null,
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 0.5103622499154881,
+      "ratio": null,
+      "seconds": {
+        "balanced": 0.5659631249727681,
+        "tie_pruned": 0.7978442501043901,
+        "spread_tie": 0.7053899170132354,
+        "adaptive128_32": 0.5103622499154881,
+        "grid256": 1.267743790987879,
+        "hierarchy": 13.103434375021607
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q0_antipodal_shuffle",
+      "selected": "lattice",
+      "rule": "regular allrgb",
+      "selected_seconds": null,
+      "fastest": "balanced",
+      "fastest_seconds": 0.632101958966814,
+      "ratio": null,
+      "seconds": {
+        "balanced": 0.632101958966814,
+        "tie_pruned": 0.6691802080022171,
+        "spread_tie": 0.6920012920163572,
+        "adaptive128_32": 0.6881751250475645,
+        "grid256": 1.3668225000146776,
+        "hierarchy": 2.352977499947883
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q0_antipodal_hue",
+      "selected": "lattice",
+      "rule": "regular allrgb",
+      "selected_seconds": null,
+      "fastest": "balanced",
+      "fastest_seconds": 0.2776094159344211,
+      "ratio": null,
+      "seconds": {
+        "balanced": 0.2776094159344211,
+        "tie_pruned": 0.3046804170589894,
+        "spread_tie": 0.31739858293440193,
+        "adaptive128_32": 0.33082537492737174,
+        "grid256": 0.48093274992424995,
+        "hierarchy": 0.6355184579733759
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q1_shell_core_exact",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.5920461660716683,
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 0.45128358295187354,
+      "ratio": 1.311916028939183,
+      "seconds": {
+        "balanced": 2.304350125021301,
+        "tie_pruned": 0.6201384169980884,
+        "spread_tie": 0.5920461660716683,
+        "adaptive128_32": 0.45128358295187354,
+        "grid256": 1.3204187920782715,
+        "hierarchy": 1.426236291998066
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q1_shell_core_near",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": null,
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 0.46523079101461917,
+      "ratio": null,
+      "seconds": {
+        "balanced": 0.5724247499601915,
+        "tie_pruned": 0.6306377500295639,
+        "spread_tie": 0.5908000420313329,
+        "adaptive128_32": 0.46523079101461917,
+        "grid256": 1.2064282079227269,
+        "hierarchy": 1.3968428330263123
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q1_antipodal_shuffle",
+      "selected": "grid256",
+      "rule": "regular allrgb",
+      "selected_seconds": 0.40001337497960776,
+      "fastest": "grid256",
+      "fastest_seconds": 0.40001337497960776,
+      "ratio": 1.0,
+      "seconds": {
+        "balanced": 0.6990340830525383,
+        "tie_pruned": 0.8459004160249606,
+        "spread_tie": 0.7731367499800399,
+        "adaptive128_32": 0.5564008749788627,
+        "grid256": 0.40001337497960776,
+        "hierarchy": 2.1268438330153003
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_a_q1_antipodal_hue",
+      "selected": "grid256",
+      "rule": "regular allrgb",
+      "selected_seconds": 0.11834029108285904,
+      "fastest": "grid256",
+      "fastest_seconds": 0.11834029108285904,
+      "ratio": 1.0,
+      "seconds": {
+        "balanced": 0.2799167500343174,
+        "tie_pruned": 0.3093638749560341,
+        "spread_tie": 0.320276084006764,
+        "adaptive128_32": 0.2858884159941226,
+        "grid256": 0.11834029108285904,
+        "hierarchy": 0.6748332499992102
+      },
+      "status": {
+        "balanced/0": "completed",
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed",
+        "grid256/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_q0_constant_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.1833392920671031,
+      "fastest": "hierarchy",
+      "fastest_seconds": 0.10886291693896055,
+      "ratio": 1.6841298875897424,
+      "seconds": {
+        "tie_pruned": 0.1755330830346793,
+        "spread_tie": 0.1833392920671031,
+        "hierarchy": 0.10886291693896055,
+        "balanced": 0.7640421249670908
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_q0_quantized8_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.16860125004313886,
+      "fastest": "hierarchy",
+      "fastest_seconds": 0.1567940410459414,
+      "ratio": 1.0753039396040431,
+      "seconds": {
+        "tie_pruned": 0.18835216702427715,
+        "spread_tie": 0.16860125004313886,
+        "hierarchy": 0.1567940410459414,
+        "balanced": 0.37082495796494186
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_q1_constant_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.18347266700584441,
+      "fastest": "hierarchy",
+      "fastest_seconds": 0.11243608396034688,
+      "ratio": 1.6317952435140857,
+      "seconds": {
+        "tie_pruned": 0.17555149993859231,
+        "spread_tie": 0.18347266700584441,
+        "hierarchy": 0.11243608396034688,
+        "balanced": 0.8049197909422219
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a0_q1_quantized8_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.17145954200532287,
+      "fastest": "hierarchy",
+      "fastest_seconds": 0.14336145902052522,
+      "ratio": 1.1959946779055508,
+      "seconds": {
+        "tie_pruned": 0.16859804198611528,
+        "spread_tie": 0.17145954200532287,
+        "hierarchy": 0.14336145902052522,
+        "balanced": 0.3802362499991432
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "completed"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_q0_constant_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.21902737498749048,
+      "fastest": "tie_pruned",
+      "fastest_seconds": 0.21183124999515712,
+      "ratio": 1.0339710264302262,
+      "seconds": {
+        "tie_pruned": 0.21183124999515712,
+        "spread_tie": 0.21902737498749048,
+        "hierarchy": 0.28286858403589576
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "growth_timeout"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_q0_quantized8_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.35946912493091077,
+      "fastest": "tie_pruned",
+      "fastest_seconds": 0.33448187494650483,
+      "ratio": 1.074704346800263,
+      "seconds": {
+        "tie_pruned": 0.33448187494650483,
+        "spread_tie": 0.35946912493091077,
+        "hierarchy": 0.37386991700623184
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "growth_timeout"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_q1_constant_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.21937374991830438,
+      "fastest": "tie_pruned",
+      "fastest_seconds": 0.21105100004933774,
+      "ratio": 1.0394347805365576,
+      "seconds": {
+        "tie_pruned": 0.21105100004933774,
+        "spread_tie": 0.21937374991830438,
+        "hierarchy": 0.2822662079706788
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "growth_timeout"
+      }
+    },
+    {
+      "case_id": "mechanism_a2_q1_quantized8_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 0.3489886249881238,
+      "fastest": "spread_tie",
+      "fastest_seconds": 0.3489886249881238,
+      "ratio": 1.0,
+      "seconds": {
+        "tie_pruned": 0.35263529198709875,
+        "spread_tie": 0.3489886249881238,
+        "hierarchy": 0.3753263750113547
+      },
+      "status": {
+        "tie_pruned/0": "completed",
+        "spread_tie/0": "completed",
+        "hierarchy/0": "completed",
+        "balanced/0": "growth_timeout"
+      }
+    }
+  ]
+}

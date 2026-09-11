@@ -1,0 +1,235 @@
+[
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a0_a_allrgb",
+    "a": 0,
+    "variants": [
+      "tight",
+      "hierarchy",
+      "grid32",
+      "octree32",
+      "balanced",
+      "spread"
+    ]
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a0_a_constant",
+    "a": 0,
+    "palette": {
+      "kind": "constant"
+    },
+    "variants": [
+      "tight",
+      "hierarchy",
+      "grid32",
+      "octree32",
+      "balanced",
+      "spread"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a1_a_allrgb",
+    "a": 1,
+    "variants": ["tight", "hierarchy", "grid32", "octree32"]
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a1_a_constant",
+    "a": 1,
+    "palette": {
+      "kind": "constant"
+    },
+    "variants": ["tight", "hierarchy", "grid32", "octree32"]
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a1_mn_allrgb",
+    "a": 1,
+    "variants": ["tight", "hierarchy", "grid32", "octree32"]
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a1_mn_constant",
+    "a": 1,
+    "palette": {
+      "kind": "constant"
+    },
+    "variants": ["tight", "hierarchy", "grid32", "octree32"]
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a1_mx_allrgb",
+    "a": 1,
+    "variants": ["tight", "hierarchy", "grid32", "octree32"]
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a1_mx_constant",
+    "a": 1,
+    "palette": {
+      "kind": "constant"
+    },
+    "variants": ["tight", "hierarchy", "grid32", "octree32"]
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a2_a_allrgb",
+    "a": 2,
+    "variants": [
+      "tight",
+      "hierarchy",
+      "grid32",
+      "octree32",
+      "balanced",
+      "spread"
+    ]
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [64, 64],
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "a2_a_constant",
+    "a": 2,
+    "palette": {
+      "kind": "constant"
+    },
+    "variants": [
+      "tight",
+      "hierarchy",
+      "grid32",
+      "octree32",
+      "balanced",
+      "spread"
+    ]
+  }
+]

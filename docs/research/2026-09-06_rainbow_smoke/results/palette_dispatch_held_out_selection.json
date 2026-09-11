@@ -1,0 +1,952 @@
+{
+  "batch": "held_out",
+  "as_of": "2026-09-11T20:35:35.895330+00:00",
+  "attempted_cases": 36,
+  "completed_cases": 36,
+  "measured_selections": 36,
+  "median_ratio": 1.0477508824062105,
+  "max_ratio": 2.5257921972543307,
+  "statuses": {
+    "completed": 190,
+    "growth_timeout": 13
+  },
+  "attempt_history": {
+    "completed": 190,
+    "growth_timeout": 13
+  },
+  "cases": [
+    {
+      "case_id": "held_a0_a_q0_warm_ramp_hue",
+      "selected": "grid64",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 1.7023326250491664,
+      "selected_status": ["completed"],
+      "fastest": "grid128",
+      "fastest_seconds": 1.0313460839679465,
+      "ratio": 1.6505929983267127,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 1.7023326250491664,
+        "grid128": 1.0313460839679465,
+        "tight": 3.454733166960068,
+        "balanced": 3.5556787920650095,
+        "spread": 3.3910426249494776,
+        "spread_tie": 4.099103375105187,
+        "adaptive128_32": 1.9418370419880375
+      },
+      "status": {
+        "grid64/0": "completed",
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q1_ribbon5_chroma",
+      "selected": "grid128",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 1.0442350840894505,
+      "selected_status": ["completed"],
+      "fastest": "grid128",
+      "fastest_seconds": 1.0442350840894505,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 1.0442350840894505,
+        "tight": 2.8971234580967575,
+        "balanced": 2.9305257499217987,
+        "spread": 2.954941042000428,
+        "spread_tie": 3.5887405830435455,
+        "adaptive128_32": 1.4808293340029195
+      },
+      "status": {
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q0_unequal_mixture_bands",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 3.404948167037219,
+      "selected_status": ["completed"],
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 2.9380785000976175,
+      "ratio": 1.1589030609373063,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 14.102429375052452,
+        "grid128": 4.258213125052862,
+        "tight": 3.404948167037219,
+        "balanced": 7.981624959036708,
+        "spread": 8.521864874986932,
+        "spread_tie": 9.77064937504474,
+        "adaptive128_32": 2.9380785000976175
+      },
+      "status": {
+        "grid64/0": "completed",
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q1_broad_hsv_shuffle",
+      "selected": "grid128",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 1.4092599999858066,
+      "selected_status": ["completed"],
+      "fastest": "grid128",
+      "fastest_seconds": 1.4092599999858066,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 1.4092599999858066,
+        "tight": 3.6751824589446187,
+        "balanced": 11.652688791975379,
+        "spread": 11.155565000022762,
+        "spread_tie": 12.29749804106541,
+        "adaptive128_32": 3.2347472499823198
+      },
+      "status": {
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q0_thicker_sheet_hue",
+      "selected": "grid64",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 2.723549957969226,
+      "selected_status": ["completed"],
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 1.6417058750521392,
+      "ratio": 1.6589755810447644,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 2.723549957969226,
+        "grid128": 2.3898836249718443,
+        "tight": 6.218590667005628,
+        "balanced": 2.3825035409536213,
+        "spread": 2.4539767910027876,
+        "spread_tie": 2.8862790000857785,
+        "adaptive128_32": 1.6417058750521392
+      },
+      "status": {
+        "grid64/0": "completed",
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q1_helix2_chroma",
+      "selected": "adaptive128_32",
+      "rule": "thin local geometry with concentration or coherent order",
+      "selected_seconds": 1.753575292066671,
+      "selected_status": ["completed"],
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 1.753575292066671,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 2.1617519590072334,
+        "tight": 3.9728107498958707,
+        "balanced": 2.2550306250341237,
+        "spread": 2.1697752920445055,
+        "spread_tie": 2.5938144590472803,
+        "adaptive128_32": 1.753575292066671
+      },
+      "status": {
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q0_mild_outliers_bands",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 3.296969333081506,
+      "selected_status": ["completed"],
+      "fastest": "tight",
+      "fastest_seconds": 3.296969333081506,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 21.95306033291854,
+        "tight": 3.296969333081506,
+        "balanced": 8.597368749906309,
+        "spread": 9.374718875042163,
+        "spread_tie": 9.996882334002294,
+        "adaptive128_32": 3.7988465409725904
+      },
+      "status": {
+        "grid64/0": "growth_timeout",
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q1_clumps16_shuffle",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 3.3622057500761002,
+      "selected_status": ["completed"],
+      "fastest": "tight",
+      "fastest_seconds": 3.3622057500761002,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 19.198397000087425,
+        "tight": 3.3622057500761002,
+        "balanced": 10.451241625007242,
+        "spread": 10.328176666982472,
+        "spread_tie": 11.290967499953695,
+        "adaptive128_32": 3.8461235830327496
+      },
+      "status": {
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a0_a_q0_thicker_line_axis",
+      "selected": "adaptive128_32",
+      "rule": "thin local geometry with concentration or coherent order",
+      "selected_seconds": 1.8089464999502525,
+      "selected_status": ["completed"],
+      "fastest": "balanced",
+      "fastest_seconds": 1.767538957996294,
+      "ratio": 1.0234266643836234,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 10.072247916017659,
+        "grid128": 6.591388624976389,
+        "tight": 26.92498449992854,
+        "balanced": 1.767538957996294,
+        "spread": 1.799909875029698,
+        "spread_tie": 2.257049666950479,
+        "adaptive128_32": 1.8089464999502525
+      },
+      "status": {
+        "grid64/0": "completed",
+        "grid128/0": "completed",
+        "tight/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q0_warm_ramp_hue",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 2.5101216670591384,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 2.49248825001996,
+      "ratio": 1.0070746239381618,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 3.6733770000282675,
+        "octree128": 2.49248825001996,
+        "adaptive128_32": 2.5101216670591384,
+        "tight": 6.594109790981747,
+        "hierarchy": 6.892893875017762
+      },
+      "status": {
+        "grid64/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q1_ribbon5_chroma",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 1.9667912080185488,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 1.8557015000842512,
+      "ratio": 1.0598639964074255,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 7.5963965830160305,
+        "octree128": 1.8557015000842512,
+        "adaptive128_32": 1.9667912080185488,
+        "tight": 5.847506624995731,
+        "hierarchy": 4.5013371250825
+      },
+      "status": {
+        "grid128/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q0_unequal_mixture_bands",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 4.9730132080148906,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 2.9056600829353556,
+      "ratio": 1.7114917320236074,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 26.97854358307086,
+        "octree128": 2.9056600829353556,
+        "adaptive128_32": 4.159389665932395,
+        "tight": 4.9730132080148906,
+        "hierarchy": 12.147835790994577
+      },
+      "status": {
+        "grid64/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q1_broad_hsv_shuffle",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 3.4043837080243975,
+      "selected_status": ["completed"],
+      "fastest": "grid128",
+      "fastest_seconds": 1.389590832986869,
+      "ratio": 2.4499180817901722,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 1.389590832986869,
+        "octree128": 3.191468541044742,
+        "adaptive128_32": 3.4043837080243975,
+        "tight": 4.919625042006373,
+        "hierarchy": 8.798439666978084
+      },
+      "status": {
+        "grid128/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q0_thicker_sheet_hue",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 2.68254245899152,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 2.398470916901715,
+      "ratio": 1.118438601897563,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "octree128": 2.398470916901715,
+        "adaptive128_32": 2.68254245899152,
+        "tight": 12.96804337494541,
+        "hierarchy": 4.9795051669934765
+      },
+      "status": {
+        "grid64/0": "growth_timeout",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q1_helix2_chroma",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 2.9387252919841558,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 2.581869167042896,
+      "ratio": 1.1382161921666927,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 26.662047041929327,
+        "octree128": 2.581869167042896,
+        "adaptive128_32": 2.9387252919841558,
+        "tight": 7.315391708980314,
+        "hierarchy": 3.8265507909236476
+      },
+      "status": {
+        "grid128/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q0_mild_outliers_bands",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 4.702332207933068,
+      "selected_status": ["completed"],
+      "fastest": "tight",
+      "fastest_seconds": 4.702332207933068,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "octree128": 7.105452167103067,
+        "adaptive128_32": 5.701364499982446,
+        "tight": 4.702332207933068,
+        "hierarchy": 12.933037249953486
+      },
+      "status": {
+        "grid64/0": "growth_timeout",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q1_clumps16_shuffle",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 5.08340195810888,
+      "selected_status": ["completed"],
+      "fastest": "tight",
+      "fastest_seconds": 5.08340195810888,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 24.208487499970943,
+        "octree128": 12.010848833015189,
+        "adaptive128_32": 5.479863708023913,
+        "tight": 5.08340195810888,
+        "hierarchy": 6.835757082910277
+      },
+      "status": {
+        "grid128/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_a_q0_thicker_line_axis",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 2.8108691669767722,
+      "selected_status": ["completed"],
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 2.8108691669767722,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "octree128": 14.351538707967848,
+        "adaptive128_32": 2.8108691669767722,
+        "hierarchy": 3.19058483291883
+      },
+      "status": {
+        "grid64/0": "growth_timeout",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "growth_timeout",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q0_warm_ramp_hue",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 3.687460583052598,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 3.5257109579397365,
+      "ratio": 1.0458771654972479,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 26.539302916033193,
+        "octree128": 3.5257109579397365,
+        "adaptive128_32": 3.687460583052598,
+        "tight": 7.858481291914359,
+        "hierarchy": 10.018558167037554
+      },
+      "status": {
+        "grid64/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q1_ribbon5_chroma",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 2.4725541659863666,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 2.2978920829482377,
+      "ratio": 1.0760096979027989,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 12.520788291003555,
+        "octree128": 2.2978920829482377,
+        "adaptive128_32": 2.4725541659863666,
+        "tight": 6.961978375096805,
+        "hierarchy": 5.721382166957483
+      },
+      "status": {
+        "grid128/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q0_unequal_mixture_bands",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 4.96002308302559,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 2.837975792004727,
+      "ratio": 1.7477326963109374,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 22.531196582945995,
+        "octree128": 2.837975792004727,
+        "adaptive128_32": 4.191460750065744,
+        "tight": 4.96002308302559,
+        "hierarchy": 9.45188175002113
+      },
+      "status": {
+        "grid64/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q1_broad_hsv_shuffle",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 3.777334166923538,
+      "selected_status": ["completed"],
+      "fastest": "grid128",
+      "fastest_seconds": 2.106621916987933,
+      "ratio": 1.793076458790671,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 2.106621916987933,
+        "octree128": 3.6271337079815567,
+        "adaptive128_32": 3.777334166923538,
+        "tight": 6.124796541989781,
+        "hierarchy": 15.687562792096287
+      },
+      "status": {
+        "grid128/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q0_thicker_sheet_hue",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 3.6251855839509517,
+      "selected_status": ["completed"],
+      "fastest": "octree128",
+      "fastest_seconds": 3.3092905420344323,
+      "ratio": 1.0954570285999483,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "octree128": 3.3092905420344323,
+        "adaptive128_32": 3.6251855839509517,
+        "tight": 13.477513000019826,
+        "hierarchy": 5.9417683749925345
+      },
+      "status": {
+        "grid64/0": "growth_timeout",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q1_helix2_chroma",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 3.4694178749341518,
+      "selected_status": ["completed"],
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 3.4694178749341518,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid128": 55.35346579202451,
+        "octree128": 3.758537624962628,
+        "adaptive128_32": 3.4694178749341518,
+        "tight": 8.788382875034586,
+        "hierarchy": 4.398661208921112
+      },
+      "status": {
+        "grid128/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q0_mild_outliers_bands",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 4.913669875008054,
+      "selected_status": ["completed"],
+      "fastest": "tight",
+      "fastest_seconds": 4.913669875008054,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "octree128": 6.443762874929234,
+        "adaptive128_32": 5.6008497920120135,
+        "tight": 4.913669875008054,
+        "hierarchy": 11.97901383403223
+      },
+      "status": {
+        "grid64/0": "growth_timeout",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q1_clumps16_shuffle",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 6.352025417028926,
+      "selected_status": ["completed"],
+      "fastest": "tight",
+      "fastest_seconds": 6.352025417028926,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "octree128": 29.54745658300817,
+        "adaptive128_32": 7.719963958021253,
+        "tight": 6.352025417028926,
+        "hierarchy": 10.830012709018774
+      },
+      "status": {
+        "grid128/0": "growth_timeout",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a1_mx_q0_thicker_line_axis",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 2.914797457982786,
+      "selected_status": ["completed"],
+      "fastest": "adaptive128_32",
+      "fastest_seconds": 2.914797457982786,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid64": 20.238663458963856,
+        "octree128": 9.455124457948841,
+        "adaptive128_32": 2.914797457982786,
+        "tight": 59.306831625057384,
+        "hierarchy": 3.0658391669858247
+      },
+      "status": {
+        "grid64/0": "completed",
+        "octree128/0": "completed",
+        "adaptive128_32/0": "completed",
+        "tight/0": "completed",
+        "hierarchy/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q0_warm_ramp_hue",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 3.5174584169872105,
+      "selected_status": ["completed"],
+      "fastest": "grid512",
+      "fastest_seconds": 1.39261591702234,
+      "ratio": 2.5257921972543307,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid256": 1.6299515829887241,
+        "grid512": 1.39261591702234,
+        "balanced": 3.6160412499448285,
+        "spread": 3.5174584169872105,
+        "spread_tie": 3.9897415000014007,
+        "adaptive128_32": 2.8863395829685032
+      },
+      "status": {
+        "grid256/0": "completed",
+        "grid512/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q1_ribbon5_chroma",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 3.3919784169411287,
+      "selected_status": ["completed"],
+      "fastest": "grid512",
+      "fastest_seconds": 1.5568445840617642,
+      "ratio": 2.1787521064508257,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid256": 2.877123166923411,
+        "grid512": 1.5568445840617642,
+        "balanced": 3.472843625000678,
+        "spread": 3.3919784169411287,
+        "spread_tie": 3.9564363750396296,
+        "adaptive128_32": 3.4203989160014316
+      },
+      "status": {
+        "grid256/0": "completed",
+        "grid512/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q0_unequal_mixture_bands",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 9.769967249943875,
+      "selected_status": ["completed"],
+      "fastest": "balanced",
+      "fastest_seconds": 9.087572832941078,
+      "ratio": 1.0750909433737048,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid512": 28.809516832930967,
+        "balanced": 9.087572832941078,
+        "spread": 9.769967249943875,
+        "spread_tie": 10.176677167066373,
+        "adaptive128_32": 19.09859533398412
+      },
+      "status": {
+        "grid256/0": "growth_timeout",
+        "grid512/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q1_broad_hsv_shuffle",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 11.552759499987587,
+      "selected_status": ["completed"],
+      "fastest": "grid512",
+      "fastest_seconds": 4.669489125022665,
+      "ratio": 2.4740949578571967,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid256": 8.042789332917891,
+        "grid512": 4.669489125022665,
+        "balanced": 12.23413133295253,
+        "spread": 11.552759499987587,
+        "spread_tie": 12.36646379204467,
+        "adaptive128_32": 10.244094375055283
+      },
+      "status": {
+        "grid256/0": "completed",
+        "grid512/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q0_thicker_sheet_hue",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 2.44070820894558,
+      "selected_status": ["completed"],
+      "fastest": "grid512",
+      "fastest_seconds": 1.131210625055246,
+      "ratio": 2.1576072173353045,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid256": 1.579884959035553,
+        "grid512": 1.131210625055246,
+        "balanced": 2.4405638750176877,
+        "spread": 2.44070820894558,
+        "spread_tie": 2.7024771249853075,
+        "adaptive128_32": 2.776722833979875
+      },
+      "status": {
+        "grid256/0": "completed",
+        "grid512/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q1_helix2_chroma",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 2.356206375057809,
+      "selected_status": ["completed"],
+      "fastest": "balanced",
+      "fastest_seconds": 2.344187750015408,
+      "ratio": 1.00512698909988,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid256": 11.706449833000079,
+        "grid512": 4.272831958020106,
+        "balanced": 2.344187750015408,
+        "spread": 2.356206375057809,
+        "spread_tie": 2.6088396669365466,
+        "adaptive128_32": 2.7908295419765636
+      },
+      "status": {
+        "grid256/0": "completed",
+        "grid512/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q0_mild_outliers_bands",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 10.027760791010223,
+      "selected_status": ["completed"],
+      "fastest": "balanced",
+      "fastest_seconds": 9.553664040984586,
+      "ratio": 1.0496245993151732,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "balanced": 9.553664040984586,
+        "spread": 10.027760791010223,
+        "spread_tie": 10.72435683303047,
+        "adaptive128_32": 32.7963620419614
+      },
+      "status": {
+        "grid256/0": "growth_timeout",
+        "grid512/0": "growth_timeout",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q1_clumps16_shuffle",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 11.301135667017661,
+      "selected_status": ["completed"],
+      "fastest": "spread",
+      "fastest_seconds": 11.301135667017661,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "balanced": 11.569973333040252,
+        "spread": 11.301135667017661,
+        "spread_tie": 12.349716332973912,
+        "adaptive128_32": 34.75219066592399
+      },
+      "status": {
+        "grid256/0": "growth_timeout",
+        "grid512/0": "growth_timeout",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    },
+    {
+      "case_id": "held_a2_a_q0_thicker_line_axis",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 1.782617082935758,
+      "selected_status": ["completed"],
+      "fastest": "spread",
+      "fastest_seconds": 1.782617082935758,
+      "ratio": 1.0,
+      "ratio_lower_bound": null,
+      "seconds": {
+        "grid256": 31.4327712910017,
+        "grid512": 16.204974666936323,
+        "balanced": 1.8134540000464767,
+        "spread": 1.782617082935758,
+        "spread_tie": 2.1870399999897927,
+        "adaptive128_32": 2.5020065830321983
+      },
+      "status": {
+        "grid256/0": "completed",
+        "grid512/0": "completed",
+        "balanced/0": "completed",
+        "spread/0": "completed",
+        "spread_tie/0": "completed",
+        "adaptive128_32/0": "completed"
+      }
+    }
+  ]
+}

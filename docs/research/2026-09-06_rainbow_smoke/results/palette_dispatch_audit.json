@@ -1,0 +1,468 @@
+{
+  "as_of": "2026-09-11T23:23:52.685956+00:00",
+  "source_hash_headers_checked": 2651,
+  "source_checks": [
+    {
+      "ledger": "palette_dispatch_adaptive.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T03:36:49.648744+00:00",
+      "paths": 40,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T03:36:49.648744+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_adaptive.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T03:36:49.799117+00:00",
+      "paths": 41,
+      "missing": [],
+      "occurrences": 180,
+      "last_timestamp": "2026-09-11T03:56:03.258460+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_adaptive_verification.jsonl",
+      "event": "verification_sources",
+      "timestamp": null,
+      "paths": 3,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": null
+    },
+    {
+      "ledger": "palette_dispatch_features.jsonl",
+      "event": "post_full_job_started",
+      "timestamp": "2026-09-11T18:31:57.834800+00:00",
+      "paths": 44,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T18:31:57.834800+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_features.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T18:31:57.993624+00:00",
+      "paths": 45,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T18:31:57.993624+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_full.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T06:38:59.851346+00:00",
+      "paths": 40,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T06:38:59.851346+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_full.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T06:38:59.993806+00:00",
+      "paths": 41,
+      "missing": [],
+      "occurrences": 244,
+      "last_timestamp": "2026-09-11T18:21:35.673816+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_full_features.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T18:59:10.134806+00:00",
+      "paths": 43,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T18:59:10.134806+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_held_out.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T19:29:33.253448+00:00",
+      "paths": 42,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T19:29:33.253448+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_held_out.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T19:29:33.390089+00:00",
+      "paths": 43,
+      "missing": [],
+      "occurrences": 203,
+      "last_timestamp": "2026-09-11T20:25:06.540173+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_mechanism.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T19:06:11.689465+00:00",
+      "paths": 42,
+      "missing": [],
+      "occurrences": 2,
+      "last_timestamp": "2026-09-11T19:08:13.734441+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_mechanism.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T19:06:11.826984+00:00",
+      "paths": 43,
+      "missing": [],
+      "occurrences": 222,
+      "last_timestamp": "2026-09-11T19:29:08.783954+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_mechanism_pilot.jsonl",
+      "event": "pilot_started",
+      "timestamp": "2026-09-11T18:53:10.782319+00:00",
+      "paths": 42,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T18:53:10.782319+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_mechanism_pilot.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T18:53:10.921129+00:00",
+      "paths": 43,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T18:53:10.921129+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_pilot.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T01:43:21.460548+00:00",
+      "paths": 39,
+      "missing": [
+        "docs/research/2026-09-06_rainbow_smoke/experiments/palette_dispatch.py"
+      ],
+      "occurrences": 3,
+      "last_timestamp": "2026-09-11T01:44:28.086984+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_pilot.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T01:44:03.168087+00:00",
+      "paths": 40,
+      "missing": [
+        "docs/research/2026-09-06_rainbow_smoke/experiments/palette_dispatch.py"
+      ],
+      "occurrences": 49,
+      "last_timestamp": "2026-09-11T01:47:12.458877+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_scaling.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T03:56:10.630632+00:00",
+      "paths": 40,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T03:56:10.630632+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_scaling.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T03:56:10.781237+00:00",
+      "paths": 41,
+      "missing": [],
+      "occurrences": 556,
+      "last_timestamp": "2026-09-11T06:38:46.056927+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_screen.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T01:49:00.754655+00:00",
+      "paths": 39,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T01:49:00.754655+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_screen.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T01:49:00.906892+00:00",
+      "paths": 40,
+      "missing": [],
+      "occurrences": 831,
+      "last_timestamp": "2026-09-11T03:14:37.440772+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_seeded_tie_verification.jsonl",
+      "event": "verification_started",
+      "timestamp": "2026-09-11T18:49:42.793010+00:00",
+      "paths": 41,
+      "missing": [
+        "docs/research/2026-09-06_rainbow_smoke/experiments/palette_dispatch.py"
+      ],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T18:49:42.793010+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_supplemental.jsonl",
+      "event": "queue_started",
+      "timestamp": "2026-09-11T20:25:16.594585+00:00",
+      "paths": 42,
+      "missing": [],
+      "occurrences": 2,
+      "last_timestamp": "2026-09-11T22:38:11.800468+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_supplemental.jsonl",
+      "event": "environment",
+      "timestamp": "2026-09-11T20:25:16.732649+00:00",
+      "paths": 43,
+      "missing": [],
+      "occurrences": 346,
+      "last_timestamp": "2026-09-11T23:20:51.123039+00:00"
+    },
+    {
+      "ledger": "palette_dispatch_tie_verification.jsonl",
+      "event": "post_full_job_started",
+      "timestamp": "2026-09-11T18:31:54.838950+00:00",
+      "paths": 44,
+      "missing": [],
+      "occurrences": 1,
+      "last_timestamp": "2026-09-11T18:31:54.838950+00:00"
+    }
+  ],
+  "unavailable_source_snapshots": [
+    [
+      "palette_dispatch_pilot.jsonl",
+      "docs/research/2026-09-06_rainbow_smoke/experiments/palette_dispatch.py",
+      "458a675dd3d2efbe1980d7a4305b25f30782208ec1131c29e00383e3e2917845"
+    ],
+    [
+      "palette_dispatch_pilot.jsonl",
+      "docs/research/2026-09-06_rainbow_smoke/experiments/palette_dispatch.py",
+      "8bb4525cd17824a4c73bdc0e07c2c3316745c548385b4d3462a57602180bae67"
+    ],
+    [
+      "palette_dispatch_pilot.jsonl",
+      "docs/research/2026-09-06_rainbow_smoke/experiments/palette_dispatch.py",
+      "f48b14c18e3cf696d545da6b645ad547d567b667d473accde90cc3ff0665c654"
+    ],
+    [
+      "palette_dispatch_seeded_tie_verification.jsonl",
+      "docs/research/2026-09-06_rainbow_smoke/experiments/palette_dispatch.py",
+      "15b194f1ccfd28b52845fb759bb92943f7300160cf0a50c678bd6d27f39b1ce2"
+    ]
+  ],
+  "formal_timing_missing_sources": [],
+  "manifest_checks": [
+    {
+      "batch": "screen",
+      "current_sha256": {
+        "palette_dispatch_screen_cases.json": "643b416f782a80b0c01fc8809d0e64000ffa6885049868d56afbdc3219aa891c"
+      },
+      "recorded_sha256": [
+        "643b416f782a80b0c01fc8809d0e64000ffa6885049868d56afbdc3219aa891c"
+      ],
+      "matches": true
+    },
+    {
+      "batch": "adaptive",
+      "current_sha256": {
+        "palette_dispatch_adaptive_cases.json": "3e61f7cad7a2b5b03246b11562d3eb4e834ae274a9349fda8910ff4cddfba2ef"
+      },
+      "recorded_sha256": [
+        "3e61f7cad7a2b5b03246b11562d3eb4e834ae274a9349fda8910ff4cddfba2ef"
+      ],
+      "matches": true
+    },
+    {
+      "batch": "scaling",
+      "current_sha256": {
+        "palette_dispatch_scaling_cases.json": "91f8e4841db59b2dfcda9ee1da368807465f57cfddc780b8361eb03e54374c80"
+      },
+      "recorded_sha256": [
+        "91f8e4841db59b2dfcda9ee1da368807465f57cfddc780b8361eb03e54374c80"
+      ],
+      "matches": true
+    },
+    {
+      "batch": "full",
+      "current_sha256": {
+        "palette_dispatch_full_cases.json": "57b1848e108378a5634a0f4d3c6a2dca2ee274bf7ede2db53c9a3a1b2a85c368"
+      },
+      "recorded_sha256": [
+        "57b1848e108378a5634a0f4d3c6a2dca2ee274bf7ede2db53c9a3a1b2a85c368"
+      ],
+      "matches": true
+    },
+    {
+      "batch": "mechanism",
+      "current_sha256": {
+        "palette_dispatch_mechanism_cases.json": "9620a707d4408d630a037af6cc4bc363c55d2005c732c8718de71bd425d2790e"
+      },
+      "recorded_sha256": [
+        "9620a707d4408d630a037af6cc4bc363c55d2005c732c8718de71bd425d2790e"
+      ],
+      "matches": true
+    },
+    {
+      "batch": "held_out",
+      "current_sha256": {
+        "palette_dispatch_held_out_cases.json": "ef91fd54f8cef27931f37a198e6fa6a81472d27181f3e88037bf510627e6b884"
+      },
+      "recorded_sha256": [
+        "ef91fd54f8cef27931f37a198e6fa6a81472d27181f3e88037bf510627e6b884"
+      ],
+      "matches": true
+    },
+    {
+      "batch": "supplemental",
+      "current_sha256": {
+        "palette_dispatch_supplemental_cases.json": "2fa866e01d587ba427c101c099ba62ad5480786226b67f777d35023f011b231b",
+        "palette_dispatch_priority_cases.json": "30b030ab1e21dce2dd4618b91c4bc969a25a0d05b852afb2e6fedb4e94158764"
+      },
+      "recorded_sha256": [
+        "2fa866e01d587ba427c101c099ba62ad5480786226b67f777d35023f011b231b",
+        "30b030ab1e21dce2dd4618b91c4bc969a25a0d05b852afb2e6fedb4e94158764"
+      ],
+      "matches": true
+    }
+  ],
+  "completed_growth_identity_checks": 2722,
+  "cross_configuration_input_signatures": 536,
+  "cross_configuration_output_signatures": 506,
+  "cross_ledger_mismatches": [],
+  "batches": {
+    "adaptive": {
+      "events": 2333,
+      "growths": 177,
+      "prepared_cases": 52,
+      "attempt_history": {
+        "completed": 177,
+        "growth_timeout": 3
+      },
+      "final_event": "queue_completed"
+    },
+    "adaptive_verification": {
+      "events": 4,
+      "growths": 0,
+      "prepared_cases": 0,
+      "attempt_history": {},
+      "final_event": "verified"
+    },
+    "features": {
+      "events": 509,
+      "growths": 0,
+      "prepared_cases": 126,
+      "attempt_history": {},
+      "final_event": "post_full_job_finished"
+    },
+    "full": {
+      "events": 3066,
+      "growths": 208,
+      "prepared_cases": 53,
+      "attempt_history": {
+        "completed": 208,
+        "growth_timeout": 36
+      },
+      "final_event": "queue_completed"
+    },
+    "full_features": {
+      "events": 122,
+      "growths": 0,
+      "prepared_cases": 30,
+      "attempt_history": {},
+      "final_event": "study_completed"
+    },
+    "held_out": {
+      "events": 2602,
+      "growths": 190,
+      "prepared_cases": 36,
+      "attempt_history": {
+        "completed": 190,
+        "growth_timeout": 13
+      },
+      "final_event": "queue_completed"
+    },
+    "hierarchy_verification": {
+      "events": 4,
+      "growths": 0,
+      "prepared_cases": 0,
+      "attempt_history": {},
+      "final_event": "verified"
+    },
+    "mechanism": {
+      "events": 2867,
+      "growths": 216,
+      "prepared_cases": 43,
+      "attempt_history": {
+        "completed": 216,
+        "error": 1,
+        "growth_timeout": 5
+      },
+      "final_event": "queue_completed"
+    },
+    "mechanism_pilot": {
+      "events": 649,
+      "growths": 208,
+      "prepared_cases": 40,
+      "attempt_history": {},
+      "final_event": "pilot_finished"
+    },
+    "pilot": {
+      "events": 585,
+      "growths": 48,
+      "prepared_cases": 10,
+      "attempt_history": {
+        "error": 1,
+        "completed": 48
+      },
+      "final_event": "queue_completed"
+    },
+    "pipeline": {
+      "events": 18,
+      "growths": 0,
+      "prepared_cases": 0,
+      "attempt_history": {},
+      "final_event": "pipeline_completed"
+    },
+    "scaling": {
+      "events": 7155,
+      "growths": 531,
+      "prepared_cases": 126,
+      "attempt_history": {
+        "completed": 531,
+        "growth_timeout": 25
+      },
+      "final_event": "queue_completed"
+    },
+    "screen": {
+      "events": 10736,
+      "growths": 808,
+      "prepared_cases": 126,
+      "attempt_history": {
+        "completed": 808,
+        "growth_timeout": 23
+      },
+      "final_event": "queue_completed"
+    },
+    "seeded_tie_verification": {
+      "events": 4,
+      "growths": 0,
+      "prepared_cases": 0,
+      "attempt_history": {},
+      "final_event": "verification_completed"
+    },
+    "supplemental": {
+      "events": 4469,
+      "growths": 336,
+      "prepared_cases": 90,
+      "attempt_history": {
+        "completed": 336,
+        "growth_timeout": 9
+      },
+      "final_event": "queue_completed"
+    },
+    "tie_verification": {
+      "events": 3,
+      "growths": 0,
+      "prepared_cases": 0,
+      "attempt_history": {},
+      "final_event": "post_full_job_finished"
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "policy_sha256": "780889e618f4491c362f6ecdb92cb63d6c4c681f09fd29e45fc1e310575ba3f5",
+  "source": "full_size_training",
+  "cases": 53,
+  "selected_completed": 53,
+  "median_ratio": 1.0,
+  "maximum_ratio": 1.3012078923779635,
+  "records": [
+    {
+      "case_id": "full_a0_a_q0_allrgb_shuffle",
+      "selected": "grid64",
+      "rule": "regular allrgb",
+      "selected_seconds": 15.4167839580914,
+      "best_completed_seconds": 15.4167839580914,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q0_allrgb_ok_hue",
+      "selected": "grid128",
+      "rule": "regular allrgb",
+      "selected_seconds": 18.47248091700021,
+      "best_completed_seconds": 18.47248091700021,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q0_allrgb_ok_chroma",
+      "selected": "grid128",
+      "rule": "regular allrgb",
+      "selected_seconds": 12.612171917106025,
+      "best_completed_seconds": 12.612171917106025,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q0_allrgb_hue_stride24",
+      "selected": "grid128",
+      "rule": "regular allrgb",
+      "selected_seconds": 18.00124287500512,
+      "best_completed_seconds": 13.834255832945928,
+      "ratio_to_best": 1.3012078923779635
+    },
+    {
+      "case_id": "full_a0_a_q0_sheet_shuffle",
+      "selected": "grid128",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 15.133915333077312,
+      "best_completed_seconds": 15.133915333077312,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q0_tilted_sheet_shuffle",
+      "selected": "grid128",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 14.144935124902986,
+      "best_completed_seconds": 14.144935124902986,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q0_axis_line_axis",
+      "selected": "adaptive128_32",
+      "rule": "thin local geometry with concentration or coherent order",
+      "selected_seconds": 12.701789124985225,
+      "best_completed_seconds": 12.701789124985225,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q0_rare_outliers_shuffle",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 34.72617108304985,
+      "best_completed_seconds": 34.72617108304985,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q0_very_rare_outliers_axis",
+      "selected": "spread",
+      "rule": "concentrated palette with monotone or alternating order",
+      "selected_seconds": 49.913782124989666,
+      "best_completed_seconds": 42.670953874941915,
+      "ratio_to_best": 1.1697367317185996
+    },
+    {
+      "case_id": "full_a0_a_q1_allrgb_shuffle",
+      "selected": "grid128",
+      "rule": "regular allrgb",
+      "selected_seconds": 16.073194166994654,
+      "best_completed_seconds": 16.073194166994654,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q1_allrgb_ok_hue",
+      "selected": "grid256",
+      "rule": "regular allrgb",
+      "selected_seconds": 12.320890332921408,
+      "best_completed_seconds": 12.320890332921408,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q1_allrgb_ok_chroma",
+      "selected": "grid256",
+      "rule": "regular allrgb",
+      "selected_seconds": 11.781072959071025,
+      "best_completed_seconds": 11.781072959071025,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q1_allrgb_hue_stride24",
+      "selected": "grid256",
+      "rule": "regular allrgb",
+      "selected_seconds": 17.518718749983236,
+      "best_completed_seconds": 17.109932874911465,
+      "ratio_to_best": 1.023891728743786
+    },
+    {
+      "case_id": "full_a0_a_q1_sheet_shuffle",
+      "selected": "grid256",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 16.160067915916443,
+      "best_completed_seconds": 16.160067915916443,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q1_tilted_sheet_shuffle",
+      "selected": "grid256",
+      "rule": "broad or dispersed palette",
+      "selected_seconds": 14.966351417009719,
+      "best_completed_seconds": 14.966351417009719,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q1_axis_line_axis",
+      "selected": "adaptive256_32",
+      "rule": "thin local geometry with concentration or coherent order",
+      "selected_seconds": 12.783002416952513,
+      "best_completed_seconds": 12.783002416952513,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q1_rare_outliers_shuffle",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 35.28222879092209,
+      "best_completed_seconds": 35.28222879092209,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a0_a_q1_very_rare_outliers_axis",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 32.93068641691934,
+      "best_completed_seconds": 32.93068641691934,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_a_q0_allrgb_shuffle",
+      "selected": "grid64",
+      "rule": "regular allrgb literal shuffle",
+      "selected_seconds": 15.130124791059643,
+      "best_completed_seconds": 15.130124791059643,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_a_q0_allrgb_white",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 29.13519737496972,
+      "best_completed_seconds": 28.133364583016373,
+      "ratio_to_best": 1.0356101307754046
+    },
+    {
+      "case_id": "full_a1_a_q0_axis_line_axis",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 21.230520833050832,
+      "best_completed_seconds": 21.230520833050832,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_a_q0_rare_outliers_axis_reverse",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 53.6505200000247,
+      "best_completed_seconds": 53.6505200000247,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_a_q1_allrgb_shuffle",
+      "selected": "grid128",
+      "rule": "regular allrgb literal shuffle",
+      "selected_seconds": 17.31525420793332,
+      "best_completed_seconds": 17.31525420793332,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_a_q1_allrgb_white",
+      "selected": "adaptive256_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 32.19685058295727,
+      "best_completed_seconds": 31.330160666955635,
+      "ratio_to_best": 1.0276631175056739
+    },
+    {
+      "case_id": "full_a1_a_q1_axis_line_axis",
+      "selected": "adaptive256_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 21.025789332925342,
+      "best_completed_seconds": 21.025789332925342,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_a_q1_rare_outliers_axis_reverse",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 35.77600316598546,
+      "best_completed_seconds": 35.77600316598546,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_mn_q0_allrgb_shuffle",
+      "selected": "grid64",
+      "rule": "regular allrgb literal shuffle",
+      "selected_seconds": 18.267758999951184,
+      "best_completed_seconds": 18.267758999951184,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_mn_q0_allrgb_white",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 35.55454975005705,
+      "best_completed_seconds": 34.92916620802134,
+      "ratio_to_best": 1.0179043364021696
+    },
+    {
+      "case_id": "full_a1_mn_q0_axis_line_axis",
+      "selected": "adaptive128_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 24.012588709010743,
+      "best_completed_seconds": 24.012588709010743,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_mn_q0_rare_outliers_axis_reverse",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 52.87255766708404,
+      "best_completed_seconds": 52.87255766708404,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_mn_q1_allrgb_shuffle",
+      "selected": "adaptive256_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 44.09558279195335,
+      "best_completed_seconds": 42.473545792046934,
+      "ratio_to_best": 1.0381893475022783
+    },
+    {
+      "case_id": "full_a1_mn_q1_allrgb_white",
+      "selected": "adaptive256_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 36.741148208035156,
+      "best_completed_seconds": 36.24119716708083,
+      "ratio_to_best": 1.0137951028121237
+    },
+    {
+      "case_id": "full_a1_mn_q1_axis_line_axis",
+      "selected": "adaptive256_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 25.4164879580494,
+      "best_completed_seconds": 25.4164879580494,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_mn_q1_rare_outliers_axis_reverse",
+      "selected": "tight",
+      "rule": "concentrated locally three-dimensional palette",
+      "selected_seconds": 79.47564129193779,
+      "best_completed_seconds": 79.47564129193779,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q0_allrgb_shuffle",
+      "selected": "lattice",
+      "rule": "regular allrgb",
+      "selected_seconds": 38.44869599991944,
+      "best_completed_seconds": 38.44869599991944,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q0_allrgb_hue_stride24",
+      "selected": "lattice",
+      "rule": "regular allrgb",
+      "selected_seconds": 21.349084709072486,
+      "best_completed_seconds": 21.349084709072486,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q0_sheet_axis",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 22.91991570801474,
+      "best_completed_seconds": 22.91991570801474,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q0_axis_line_axis",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 15.40688745805528,
+      "best_completed_seconds": 13.130416916916147,
+      "ratio_to_best": 1.1733738201569455
+    },
+    {
+      "case_id": "full_a2_a_q0_rare_outliers_axis_reverse",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 54.96701683301944,
+      "best_completed_seconds": 45.86510045803152,
+      "ratio_to_best": 1.1984497206828655
+    },
+    {
+      "case_id": "full_a2_a_q0_unequal_clumps_shuffle",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 134.05179850000422,
+      "best_completed_seconds": 134.05179850000422,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q0_tiny_clumps_zipper",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 42.827407208038494,
+      "best_completed_seconds": 37.62910145800561,
+      "ratio_to_best": 1.1381458910421829
+    },
+    {
+      "case_id": "full_a2_a_q1_allrgb_shuffle",
+      "selected": "grid512",
+      "rule": "regular allrgb",
+      "selected_seconds": 85.09266258298885,
+      "best_completed_seconds": 85.09266258298885,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q1_allrgb_hue_stride24",
+      "selected": "grid512",
+      "rule": "regular allrgb",
+      "selected_seconds": 53.31591837492306,
+      "best_completed_seconds": 53.31591837492306,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q1_sheet_axis",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 23.456452791928314,
+      "best_completed_seconds": 23.456452791928314,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q1_axis_line_axis",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 13.171842750045471,
+      "best_completed_seconds": 12.969666542019695,
+      "ratio_to_best": 1.0155883890592527
+    },
+    {
+      "case_id": "full_a2_a_q1_rare_outliers_axis_reverse",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 56.342338041053154,
+      "best_completed_seconds": 55.515204957919195,
+      "ratio_to_best": 1.0148992169579654
+    },
+    {
+      "case_id": "full_a2_a_q1_unequal_clumps_shuffle",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 134.2827532920055,
+      "best_completed_seconds": 134.2827532920055,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q1_tiny_clumps_zipper",
+      "selected": "spread",
+      "rule": "general fixed palette",
+      "selected_seconds": 54.65761995804496,
+      "best_completed_seconds": 53.68301954108756,
+      "ratio_to_best": 1.0181547242552456
+    },
+    {
+      "case_id": "full_a1_a_q0_constant_shuffle_zerojitter",
+      "selected": "hierarchy",
+      "rule": "duplicates or extreme absolute range",
+      "selected_seconds": 14.924242708017118,
+      "best_completed_seconds": 14.924242708017118,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_mn_q0_constant_shuffle_zerojitter",
+      "selected": "hierarchy",
+      "rule": "duplicates or extreme absolute range",
+      "selected_seconds": 15.793986874981783,
+      "best_completed_seconds": 15.793986874981783,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a2_a_q0_quantized8_shuffle_zerojitter",
+      "selected": "spread_tie",
+      "rule": "computed-coordinate duplicates or extreme absolute range",
+      "selected_seconds": 110.60948275006376,
+      "best_completed_seconds": 110.60948275006376,
+      "ratio_to_best": 1.0
+    },
+    {
+      "case_id": "full_a1_mx_q0_allrgb_white",
+      "selected": "adaptive128_32",
+      "rule": "regular allrgb moving representatives",
+      "selected_seconds": 197.45751741691492,
+      "best_completed_seconds": 191.6499633330386,
+      "ratio_to_best": 1.030302923010657
+    },
+    {
+      "case_id": "full_a1_mx_q1_axis_line_axis",
+      "selected": "adaptive256_32",
+      "rule": "general moving representatives",
+      "selected_seconds": 20.952737333020195,
+      "best_completed_seconds": 20.952737333020195,
+      "ratio_to_best": 1.0
+    }
+  ],
+  "original_selected_completed": 51,
+  "coverage_fills": [
+    {
+      "case_id": "full_a0_a_q1_axis_line_axis",
+      "variant": "adaptive256_32",
+      "seconds": 12.783002416952513,
+      "prepared_and_output_hashes_match": true
+    },
+    {
+      "case_id": "full_a2_a_q0_quantized8_shuffle_zerojitter",
+      "variant": "spread_tie",
+      "seconds": 110.60948275006376,
+      "prepared_and_output_hashes_match": true
+    }
+  ],
+  "coverage_ledger": "palette_dispatch_supplemental.jsonl"
+}

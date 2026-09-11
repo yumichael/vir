@@ -20,7 +20,7 @@ Every step consumes the next color in a prepared sequence. The nearest-color ind
 
 For `a=1`, `nra='a'` is a per-coordinate arithmetic mean of painted neighbors; `nra='mn'` and `'mx'` take each coordinate's minimum or maximum. The coordinates can come from different neighbors. Representatives are computed in the distance coordinate system, so q=1 means an Oklab mean or minimum. The selected representative guides placement; the painted color is still the next palette color.
 
-The color indexes compare actual stored floating-point coordinates. Exact computed-distance ties choose the smallest pixel label. The fixed-palette indexes additionally use input-row order if labels repeat. “Exact” here means retaining the reference distance calculation and tie rule, including jitter; it does not mean infinite-precision arithmetic. A region whose distance bound equals the current best must still be searched because it might contain a smaller tied label.
+The color indexes compare actual stored floating-point coordinates. Exact computed-distance ties choose the smallest pixel label. The fixed-palette indexes additionally use input-row order if labels repeat. “Exact” here means retaining the reference distance calculation and tie rule, including jitter; it does not mean infinite-precision arithmetic. A region whose distance bound equals the current best must still be searched unless a cached minimum label proves that it cannot contain a better tie.
 
 ## Data structures
 
@@ -47,6 +47,18 @@ The earlier `hyperplane` and `hyperplane_live` controls use the same insertion/d
 Queries visit the child with the nearer live box first, skip empty boxes, and recheck queued bounds after finding better candidates. Building over the whole palette makes topology independent of insertion order. Its costs include whole-palette construction/storage and ancestor maintenance even when only a small boundary is active. A balanced topology does not guarantee logarithmic nearest-neighbor queries.
 
 This directly fits `a=0` and `a=2`: their indexed coordinates are known palette rows. The measured implementation cannot store `a=1`'s changing representative coordinates. Source: [fixed active-point tree](../../../src/vir/core/structures/nearest_neighbor/kd_tree_with_active_points.py). Its median selection shares the [random-pivot quickselect helper](../../../src/vir/core/structures/nearest_neighbor/quickselect.py) with the dynamic trees.
+
+### Spread and Hierarchy: geometry and balancing candidates
+
+The [color geometry study](palette_dispatch.md#candidate-changes) adds two candidates. `spread` changes the fixed palette tree's median partition axis to the widest coordinate range; its active bounds and query rules otherwise remain those of `balanced`. `hierarchy` stores points in leaves of a binary tree with tight internal boxes. It chooses insertion paths by box enlargement and rotates after insertion/deletion to keep child heights within one. It supports moving representatives, while `spread` uses fixed palette coordinates.
+
+The hierarchy also caches each subtree's smallest label. Distance-bound ties can then be pruned when that label cannot improve the current winner, which is particularly relevant for exact repeated colors. Balancing bounds update depth; it does not prevent nearest queries from visiting many overlapping regions. Both candidates preserve actual floating-point coordinates. Source: [adaptive color indexes](experiments/adaptive_color_indexes.py).
+
+### Tie-pruned fixed trees
+
+`tie_pruned` adds each subtree's smallest `(label, input row)` to the fixed cycling-axis tree; `spread_tie` combines that bookkeeping with spread-axis construction. The minimum includes an active point at the internal node itself as well as its children. Activation and deletion propagate both bounds and minimum rows, stopping only when both summaries are unchanged. This adds one int32 array: 64 MiB for 16,777,216 palette rows.
+
+A query starts with the root's minimum row as a valid candidate. It visits equally distant child boxes in minimum-row order and rejects a tied box when that subtree cannot improve the current `(label, row)` winner. Matching constant palettes can therefore be answered at the root. Other queries retain the ordinary exact bounds search. The prototypes use float64, support fixed palette membership in algorithms 0 and 2, and have brute-force checks for L1, L2, and Linf. Source: [minimum-row implementation and verifier](experiments/adaptive_color_indexes.py).
 
 ### Lattice: known RGB sites and exact-distance shells
 
@@ -100,6 +112,12 @@ Queries skip unoccupied children and use distances to regular child cubes to pru
 
 Both prune using the current best distance, preserving equal-distance candidates. They have no radius-16 cutoff or full-active-set fallback. They can still scan many points when representatives cluster in the same leaves. The measured prototype supports three-dimensional float64 coordinates and cd=2; stored points must remain inside the root cube. Means and coordinate minima/maxima satisfy that condition. Clamping a point from outside the cube would not make the region-bound proof valid. Source: [bucket octree](experiments/bucket_octree.py).
 
+### Adaptive octree leaves
+
+The [color geometry study](palette_dispatch.md) adds `adaptiveN_T`: start with OctreeN's occupied-cell hierarchy and linked leaf membership, then promote a leaf when its population exceeds T. A promoted leaf has its own balanced AABB tree, with roots stored per cell and nodes allocated from one shared pool. The point array is shared with the octree. Updates maintain both membership links and the promoted tree; an emptied tree stays eligible for reuse. Queries retain the original octree bounds and traversal, then query the local tree instead of scanning every point in a crowded leaf.
+
+For example, `adaptive128_32` uses 128 cells per axis and promotes beyond 32 points. It adds root/count tables and a label-to-leaf map even when nothing is promoted; node storage grows with promoted membership. This candidate handles moving representatives, uses float64 Euclidean distances, and caches subtree minimum labels for exact ties. It is distinct from the older `adaptive` name for periodic whole-tree rebuilding. Source: [adaptive bucket index](experiments/adaptive_bucket_index.py).
+
 ### Square-grid spatial frontier indexes
 
 The [spatial-frontier study](sand_circles/pixel_frontier.md) compares the separate index over pixel locations used by `a=2`. Its `quad8` stores 8×8 pixel occupancy masks beneath an implicit quadtree of nonempty-child masks. Coordinates, labels, and region bounds follow from integer addresses. `hybrid8` first checks at most nine nearby tiles, returning only when a distance bound certifies the answer; otherwise it searches the hierarchy. `flat8` expands tile rings without the hierarchy.
@@ -136,9 +154,15 @@ Sources: [early sand-circles transformations](sand_circles/experiments/benchmark
 | `research:clusters` | Each coordinate is `0.85 × b + 0.01 × u`, with independent `b` chosen from 0/1 and uniform `u` in `[0,1)`.                                            | Eight small separated cubes with coordinate intervals `[0,0.01)` or `[0.85,0.86)`, exposing empty regions and crowded buckets.                                                         |
 | `research:constant` | Every row is `(0.5,0.5,0.5)`.                                                                                                                         | Repeated coordinates and ties before jitter; the usual positive jitter turns them into a tiny cloud.                                                                                   |
 
-The four synthetic sets are implemented by explicit research generator hooks with seed `64189 + x`, not by assuming arbitrary Iris generator strings already implement those distributions. Each has one row per canvas pixel, including repeated colors. The later synthetic controls use 128×256 images; the full 4096×4096 study uses allrgb. Sources: [input preparation](experiments/color_order_inputs.py), [synthetic case selection](experiments/make_palette_color_cases.py), [production allrgb preparation](../../../src/vir/systems/rainbow_smoke/rainbow_smoke_play.py).
+The four synthetic sets are implemented by explicit research generator hooks with seed `64189 + x`, not by assuming arbitrary Iris generator strings already implement those distributions. Each has one row per canvas pixel, including repeated colors. In the original order study, synthetic controls use 128×256 images and the full 4096×4096 comparisons use allrgb. The subsequent color geometry study also measures arbitrary palettes at full resolution. Sources: [input preparation](experiments/color_order_inputs.py), [synthetic case selection](experiments/make_palette_color_cases.py), [production allrgb preparation](../../../src/vir/systems/rainbow_smoke/rainbow_smoke_play.py).
 
 For growth, q=0 selects normalized sRGB coordinates and q=1 selects Oklab. After ordering and conversion, independent positive uniform component jitter in `[0,cj)` is added in that selected space. Most comparisons use `cj=1e-9`; the earlier lattice study also checks zero and larger jitter. The original RGB lattice's guarantee applies to q=0.
+
+The [color geometry study's inputs](palette_dispatch.md#input-families) add variable-thickness sheets, lines, helices, shells, unequal clusters, rare outliers, and repeated quantized palettes, together with explicit parameters in its manifest. These extend the earlier generated palettes to test concentration, intrinsic dimensionality, and exact duplicates. Its axis/radial zipper schedules alternate the ends of a ranking; rank bands stride equal-population sections; octant blocks visit opposite cube regions in succession.
+
+`shell_core` mixes a radius-0.4 sphere centered at `(0.5, 0.5, 0.5)` with an interior cube. The mechanism screen assigns about 10% of points to a constant center or a cube of width `1e-6`, then sorts by decreasing RGB distance from the center so the shell is followed by central queries. Sphere thickness, core width, population fraction, jitter, and colorspace remain explicit parameters. This probes late queries whose nearest indexed points may still lie on a surrounding shell.
+
+`antipodal_pairs` sorts palette rows lexicographically in RGB and pairs opposite ends, checking that every pair sums to the same RGB vector. For full allrgb, the partner of `(r, g, b)` is `(1-r, 1-g, 1-b)`. Whole pairs are shuffled or sorted by their first endpoint's Oklab hue; endpoints then alternate in the final sequence. The generator rejects an odd palette size or failed symmetry check. These orders preserve every palette row and probe whether opposing consecutive colors affect moving neighborhood representatives.
 
 ## Color orders
 
