@@ -136,7 +136,8 @@ studio/          # working interface (play notebooks, systematic runs)
 tests/           # unit tests
 docs/            # specifications, public API contracts, and contributor documentation
 archives/        # legacy / reference code
+research/        # independent experiments, findings, and recorded evidence
 assets/          # saved media, possibly external sources
 ```
 
-[Research investigations](docs/research/README.md) collect findings, reproducible experiments, and measured results.
+[Research investigations](research/README.md) collect findings, reproducible experiments, and measured results.

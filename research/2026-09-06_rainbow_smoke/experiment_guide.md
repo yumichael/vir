@@ -1,0 +1,253 @@
+# Rainbow Smoke experiment guide
+
+Created: 2026-09-08. A reference for the data structures, color sets, and orders in this [research project](README.md). Read this to understand what a candidate does; use the [full-size report](full_resolution.md) and [worst-case comparisons](full_resolution_robustness.md) to assess its measured speed. Research names identify implementations and inputs in the harnesses; they are not additional public `a` values or permuter syntax.
+
+- [What the algorithms ask the index](#what-the-algorithms-ask-the-index)
+- [Data structures](#data-structures)
+- [Color sets and coordinates](#color-sets-and-coordinates)
+- [Color orders](#color-orders)
+- [Reading a measurement](#reading-a-measurement)
+
+## What the algorithms ask the index
+
+Every step consumes the next color in a prepared sequence. The nearest-color index returns a pixel label, but the meaning of that indexed pixel differs:
+
+| Algorithm          | Indexed coordinates                                                              | How the winner is used                                                                                  | Membership changes                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Classic `a=0`      | Colors of painted pixels with at least one unpainted neighbor: the **boundary**. | Choose an unpainted neighbor of the winning boundary pixel, using `fcp`.                                | Insert a newly painted boundary pixel; remove a painted pixel when all its neighbors are painted. Colors stay fixed. |
+| Classic `a=1`      | Representative colors of unpainted pixels adjacent to paint: the **frontier**.   | Paint the winning frontier pixel.                                                                       | Remove the painted pixel; recompute and replace representatives for its unpainted neighbors.                         |
+| Sand circles `a=2` | Colors of **all painted pixels**.                                                | Find the unpainted frontier pixel spatially nearest to the winning painted pixel, using a second index. | Color membership only grows. Spatial-frontier membership grows and shrinks.                                          |
+
+For `a=1`, `nra='a'` is a per-coordinate arithmetic mean of painted neighbors; `nra='mn'` and `'mx'` take each coordinate's minimum or maximum. The coordinates can come from different neighbors. Representatives are computed in the distance coordinate system, so q=1 means an Oklab mean or minimum. The selected representative guides placement; the painted color is still the next palette color.
+
+The color indexes compare actual stored floating-point coordinates. Exact computed-distance ties choose the smallest pixel label. The fixed-palette indexes additionally use input-row order if labels repeat. “Exact” here means retaining the reference distance calculation and tie rule, including jitter; it does not mean infinite-precision arithmetic. A region whose distance bound equals the current best must still be searched unless a cached minimum label proves that it cannot contain a better tie.
+
+## Data structures
+
+### Dynamic k-d trees: Baseline, Tight, Adaptive
+
+A node holds one color, its pixel label, two child references, a split axis, and a live/deleted flag. A direct array maps pixel labels to their current nodes. Insertions follow cyclic coordinate splits. Deletion marks a node inactive; replacement deletes the old entry and inserts the new coordinates. Before insertion, the tree compacts its live entries and rebuilds by median partitioning when storage is full or allocated entries exceed twice the live count. It can become unbalanced between rebuilds; `a=2`'s append-only color tree normally never reaches either trigger during growth.
+
+The AABB version also stores an **axis-aligned bounding box** at each node: coordinate minima and maxima enclosing that subtree. A query compares the live node's actual color, then searches children whose box could contain an equally near or nearer point. For Euclidean distance, the box bound is the sum of squared gaps from the query to each coordinate interval; a coordinate inside its interval contributes zero. Children on the query's side of the split are visited first.
+
+| Candidate  | Box maintenance                                                                                                                                                    | Consequence                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `baseline` | Insertions expand ancestor boxes. Deleted points continue to influence boxes until rebuilding.                                                                     | Cheap updates; obsolete extents and empty branches can cause unnecessary searches.                                              |
+| `tight`    | Parent links allow deletion/replacement to recompute live bounds upward, stopping at the first unchanged box. Empty subtrees have inverted bounds and are skipped. | More update work in exchange for stronger pruning. The insertion and rebuild policies remain the same.                          |
+| `adaptive` | Tight bounds plus an extra full rebuild after `max(4096, active_count)` set operations.                                                                            | Limits time spent with a deteriorating topology, while paying for additional rebuilds. This is a specific experimental trigger. |
+
+These structures support moving representatives and arbitrary finite coordinates. Tight boxes improve pruning without guaranteeing a short search for every point distribution. Sources: [dynamic AABB tree](implementations/nearest_neighbor/kd_tree_with_labeled_points_aabb.py), [adaptive transformation](classic/experiments/compare_boundary_lattice.py).
+
+The earlier `hyperplane` and `hyperplane_live` controls use the same insertion/deletion/rebuild approach, but test distance to a **split plane** instead of a stored box. The live variant adds a parent reference and one “subtree contains live points” boolean per node. Updates propagate only until that boolean stops changing. It can skip entirely empty branches, but has no stored bounds describing the extent of a nonempty branch. Source: [hyperplane tree](implementations/nearest_neighbor/kd_tree_with_labeled_points_hyperplane.py).
+
+### Balanced: a fixed palette tree with changing membership
+
+`balanced` builds a median-partitioned k-d tree over the **entire prepared palette once**, initially with every row inactive. Input-row positions and tree topology stay fixed. Activating a row assigns its painted-pixel label; deactivating it removes that row from queries. Each update refits live bounding boxes along its ancestor path, stopping when a box is unchanged.
+
+Queries visit the child with the nearer live box first, skip empty boxes, and recheck queued bounds after finding better candidates. Building over the whole palette makes topology independent of insertion order. Its costs include whole-palette construction/storage and ancestor maintenance even when only a small boundary is active. A balanced topology does not guarantee logarithmic nearest-neighbor queries.
+
+This directly fits `a=0` and `a=2`: their indexed coordinates are known palette rows. The measured implementation cannot store `a=1`'s changing representative coordinates. Source: [fixed active-point tree](implementations/nearest_neighbor/kd_tree_with_active_points.py). Its median selection shares the [random-pivot quickselect helper](implementations/nearest_neighbor/quickselect.py) with the dynamic trees.
+
+### Spread and Hierarchy: geometry and balancing candidates
+
+The [color geometry study](palette_dispatch.md#candidate-changes) adds two candidates. `spread` changes the fixed palette tree's median partition axis to the widest coordinate range; its active bounds and query rules otherwise remain those of `balanced`. `hierarchy` stores points in leaves of a binary tree with tight internal boxes. It chooses insertion paths by box enlargement and rotates after insertion/deletion to keep child heights within one. It supports moving representatives, while `spread` uses fixed palette coordinates.
+
+The hierarchy also caches each subtree's smallest label. Distance-bound ties can then be pruned when that label cannot improve the current winner, which is particularly relevant for exact repeated colors. Balancing bounds update depth; it does not prevent nearest queries from visiting many overlapping regions. Both candidates preserve actual floating-point coordinates. Source: [adaptive color indexes](experiments/adaptive_color_indexes.py).
+
+### Tie-pruned fixed trees
+
+`tie_pruned` adds each subtree's smallest `(label, input row)` to the fixed cycling-axis tree; `spread_tie` combines that bookkeeping with spread-axis construction. The minimum includes an active point at the internal node itself as well as its children. Activation and deletion propagate both bounds and minimum rows, stopping only when both summaries are unchanged. This adds one int32 array: 64 MiB for 16,777,216 palette rows.
+
+A query starts with the root's minimum row as a valid candidate. It visits equally distant child boxes in minimum-row order and rejects a tied box when that subtree cannot improve the current `(label, row)` winner. Matching constant palettes can therefore be answered at the root. Other queries retain the ordinary exact bounds search. The prototypes use float64, support fixed palette membership in algorithms 0 and 2, and have brute-force checks for L1, L2, and Linf. Source: [minimum-row implementation and verifier](experiments/adaptive_color_indexes.py).
+
+### Lattice: known RGB sites and exact-distance shells
+
+With `allrgb` and q=0, unjittered colors occupy known lattice sites with channel spacing `h`. A dense table maps each integer RGB address to its active entry. A query examines precomputed integer offsets in metric-distance order:
+
+| `cd`  | Shell key for offset `(dr, dg, db)` |
+| ----- | ----------------------------------- |
+| `1`   | `abs(dr) + abs(dg) + abs(db)`       |
+| `2`   | `dr² + dg² + db²`                   |
+| `inf` | `max(abs(dr), abs(dg), abs(db))`    |
+
+After reaching the first occupied shell, it checks **every occupied entry in that shell**, compares actual jittered distances, and stops before the next shell. Small jitter guarantees that a later shell cannot win. Ignoring rounding margins, sufficient conditions for per-component nonnegative jitter up to `J` are `6J < h` for L1, `12J + 6J² < h²` for squared L2, and `2J < h` for Linf. The implementations tighten these bounds with floating-point margins. Larger jitter is rejected by eligibility checks; this first-shell shortcut does not remain valid for arbitrary jitter.
+
+Offset tables cover a radius-16 ball in the selected metric. If no active point is found there, the query scans the active points exactly. This is a local address search with an exhaustive fallback. Sparse boundaries can require many empty-cell probes; accumulating painted colors often make local searches short. Euclidean shells have variable populations: the offsets at squared radius 2 already contain 12 sites before clipping at palette edges.
+
+Two implementations share the name:
+
+- **Sand circles:** the [append-only lattice](implementations/nearest_neighbor/rgb_lattice.py) validates distinct palette cells, stores one active palette row per cell, and queries by input-row ID. Activation is a direct table update; fallback scans the active-row array. The earliest [prototype](sand_circles/experiments/rgb_lattice.py) instead uses the already-painted palette prefix for fallback.
+- **Classic algorithms:** the [mutable lattice prototype](classic/experiments/lattice_boundary_indexes.py) supports deletion, replacement, and multiple pixel labels at one site using bucket-linked lists. Algorithm 0 uses the original spacing. Algorithm 1 needs spacing `h` for random-member/minimum/maximum representatives, `h/2` for medians or midranges, or separate `h/n` lattices for each possible painted-neighbor count `n` when using means. It queries each nonempty group and compares the winners.
+
+Those finer mean lattices can be extremely sparse and expensive: their dense int32 head tables reserve `4 × S³ × sum(n³)` bytes for a palette with `S` samples per axis. Four-neighbor means require 6.25 GiB of heads alone at full allrgb size. The mean-lattice experiments cap head storage at 512 MiB. The lattice implementations measured here use float64; float32 is workable but not implemented. Neither Oklab coordinates nor arbitrary generated palettes establish the required RGB lattice.
+
+### GridN: a flat grid of buckets containing actual points
+
+`gridN` divides a palette-fitted cube into **N buckets per axis**, independent of the palette's channel count. Its origin is the palette's per-coordinate minimum; the cube's side length is the largest coordinate range, with a small minimum extent for degenerate palettes. A point is assigned by flooring its offset divided by bucket width, then clamping to the endpoint cells. The measured colors and representatives stay inside this fitted cube.
+
+Each cell has an int32 head label, with `-1` meaning empty. Actual float64 coordinates and previous/next links are stored by pixel label. Insertions link a label into its bucket; removals unlink it directly; replacements remove and reinsert it. A packed active-label array, maintained by swapping out removed entries, supports exhaustive fallback without scanning inactive labels.
+
+A query starts at its bucket and enumerates the same precomputed radius-16 offset shells used above. **It does not stop at the first occupied shell.** At shell boundaries, a conservative lower bound accounts for bucket width and the query's position within its bucket. Search stops only when all remaining cells must be farther than the best actual point. If the bounded search cannot certify that, it scans the active set. The prototype supports cd=1/2/inf.
+
+Specifically, let `w` be bucket width and `f` the query's offset from its bucket's lower corner. Set each coordinate error to `max(abs(f_i), abs(w − f_i))`, and let `e` be that error vector's norm under the selected metric. For a shell with integer-offset norm `r`, the distance lower bound is `max(0, w × r − e)`, with a small downward rounding guard. Euclidean queries square this bound for comparison. Later shells have no smaller `r`, so this single bound covers all unvisited cells conservatively.
+
+An empty head skips point comparisons, but the query still visits that cell address. There is no hierarchy to jump over large empty regions. Increasing N reduces points per bucket while increasing empty-space probes, dense table memory, and the risk of exhausting the fixed search radius. Decreasing N does the reverse. Heads alone cost `4N³` bytes: Grid128 uses 8 MiB, Grid256 64 MiB, and Grid512 512 MiB. Label storage is additionally reserved for the whole canvas.
+
+**Averages retain exact distances:** if an algorithm-1 representative is `(0.1234, 0.4567, 0.8912)`, those coordinates are stored and compared unchanged. The bucket groups nearby points; it does not replace them with its center or average its occupants. Large jitter does not require a shell-order guarantee here.
+
+**Grid256 and the RGB lattice differ:** the former partitions a continuous cube and uses region bounds; the latter identifies known discrete sites and can stop after the first occupied exact-distance shell. For full unjittered allrgb their cell addresses can coincide, but their boundaries and stopping rules still differ. At 1024×2048, the original RGB lattice has only 128 sites per axis. Source: [mutable grid and lattice implementation](classic/experiments/lattice_boundary_indexes.py).
+
+### OctreeN and HeapN: a hierarchy over fixed buckets
+
+These use the same palette-fitted cube and retain actual float64 points in linked leaf buckets. Each subdivision halves all three axes, producing eight children. `octree128`, for example, has depth 7 and 128 leaf buckets per axis. The hierarchy has fixed depth and resolution; crowded leaves are not adaptively subdivided.
+
+The arrays reserve all `N³` leaf heads plus **one occupancy byte per internal node**. Each bit says whether a child subtree contains any points. The implementation therefore has dense storage with occupancy-aware traversal. If insertion makes an empty leaf nonempty, or removal empties it, the corresponding bit changes in its parent. Propagation continues only while ancestors themselves change between empty and nonempty.
+
+Queries skip unoccupied children and use distances to regular child cubes to prune. These cubes are fixed regions, not boxes fitted tightly around their current points. Surviving leaves compare every member's actual squared Euclidean distance.
+
+| Traversal | What is visited next                                                                                  | Cost being traded                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `octreeN` | A depth-first stack; at each branch, sort its occupied children so the nearest cube is visited first. | Cheap local ordering; it may explore a subtree before another queued region with a better bound.    |
+| `heapN`   | A min-heap over all pending regions, always taking the globally smallest bound.                       | More queue maintenance and potentially more queue memory, in exchange for more selective traversal. |
+
+Both prune using the current best distance, preserving equal-distance candidates. They have no radius-16 cutoff or full-active-set fallback. They can still scan many points when representatives cluster in the same leaves. The measured prototype supports three-dimensional float64 coordinates and cd=2; stored points must remain inside the root cube. Means and coordinate minima/maxima satisfy that condition. Clamping a point from outside the cube would not make the region-bound proof valid. Source: [bucket octree](experiments/bucket_octree.py).
+
+### Adaptive octree leaves
+
+The [color geometry study](palette_dispatch.md) adds `adaptiveN_T`: start with OctreeN's occupied-cell hierarchy and linked leaf membership, then promote a leaf when its population exceeds T. A promoted leaf has its own balanced AABB tree, with roots stored per cell and nodes allocated from one shared pool. The point array is shared with the octree. Updates maintain both membership links and the promoted tree; an emptied tree stays eligible for reuse. Queries retain the original octree bounds and traversal, then query the local tree instead of scanning every point in a crowded leaf.
+
+For example, `adaptive128_32` uses 128 cells per axis and promotes beyond 32 points. It adds root/count tables and a label-to-leaf map even when nothing is promoted; node storage grows with promoted membership. This candidate handles moving representatives, uses float64 Euclidean distances, and caches subtree minimum labels for exact ties. It is distinct from the older `adaptive` name for periodic whole-tree rebuilding. Source: [adaptive bucket index](experiments/adaptive_bucket_index.py).
+
+### Square-grid spatial frontier indexes
+
+The [spatial-frontier study](sand_circles/pixel_frontier.md) compares the separate index over pixel locations used by `a=2`. Its `quad8` stores 8×8 pixel occupancy masks beneath an implicit quadtree of nonempty-child masks. Coordinates, labels, and region bounds follow from integer addresses. `hybrid8` first checks at most nine nearby tiles, returning only when a distance bound certifies the answer; otherwise it searches the hierarchy. `flat8` expands tile rings without the hierarchy.
+
+`scan` maintains contiguous live coordinate and label arrays with swap removal, then reduces exact integer distance-and-label keys. `hybrid_scan32` maintains both that set and the occupancy quadtree, switching an expensive tree query to a complete scan after a frontier-size-based work budget. `unpainted` variants instead start with every pixel available and delete each painted pixel; their use requires the report's geometric proof that the nearest unpainted pixel belongs to the frontier. These candidates retain the reference smallest-label tie rule. Their storage, eligibility conditions, and measured tradeoffs are detailed in the study.
+
+### Names in the earlier studies
+
+Historical records retain their original implementations. In particular, an early `baseline` predates the shared map-reset removal, and `prebuilt` predates the dedicated fixed active-point tree.
+
+| Name or component            | Specific change                                                                                                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no_map_reset`               | Stop clearing the whole pixel-label map during rebuild; removals already clear dead labels and rebuilding remaps live ones.                                                  |
+| `pop_prune` / `pop_no_reset` | Recheck a queued subtree's AABB against the latest best distance when popping it. The latter also omits the map reset. These early transformations target Euclidean queries. |
+| `prebuilt`, `prebuilt_pop`   | Build the entire palette into an inactive tree, then activate painted rows. The second also enables pop-time pruning.                                                        |
+| `rebuild_8192`               | Rebuild the entire placed-color tree every 8,192 insertions.                                                                                                                 |
+| `refit`                      | Early prototype of Tight's live-bound maintenance.                                                                                                                           |
+| `live_counts`                | Track live descendant counts to skip empty subtrees while retaining loose AABBs. Distinct from the hyperplane tree's boolean tracking.                                       |
+| `refit_inplace`              | Replace a representative's coordinates in its existing node and refit boxes. Points can cross the old splits; boxes keep queries exact, but topology can deteriorate.        |
+| `refit_inplace_adaptive`     | Add rebuilding after `max(4096, active_count)` sets to the in-place variant. In a=0 there are no representative replacements.                                                |
+| `hinted`                     | Start the query with the most recently inserted or updated live point as a candidate distance. Combined names add this to other variants.                                    |
+
+Sources: [early sand-circles transformations](sand_circles/experiments/benchmark.py), [early classic transformations](classic/experiments/boundary_indexes.py). The separate frontier-choice and direct-mean experiments optimize small neighbor loops, not the index data structures.
+
+## Color sets and coordinates
+
+`c` determines which colors exist; the order determines their sequence; `q` determines coordinates used for growth distances. These are independent. Ordering by Oklab hue while q=0 still queries RGB coordinates. Custom orders are applied before coordinate conversion for growth and before jitter.
+
+| `c`                 | Colors before jitter                                                                                                                                  | What it exercises                                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allrgb`            | Every combination of S channel values, where S is a power of two and the canvas has S³ pixels. Channel values are `i × (256/S) / 255`, for `i=0…S−1`. | A regular, unique RGB lattice. 4096×4096 uses S=256; 1024×2048 uses S=128; 512×512 uses S=64. Smaller palettes are subsampled 8-bit RGB, not evenly spaced endpoint-inclusive samples. |
+| `research:uniform`  | Independent uniform R, G, B samples in `[0,1)`.                                                                                                       | General continuous coordinates without known lattice sites.                                                                                                                            |
+| `research:thin`     | Uniform R and G, with B fixed at 0.5.                                                                                                                 | A thin distribution: a plane in RGB before jitter. Oklab conversion can change its geometry.                                                                                           |
+| `research:clusters` | Each coordinate is `0.85 × b + 0.01 × u`, with independent `b` chosen from 0/1 and uniform `u` in `[0,1)`.                                            | Eight small separated cubes with coordinate intervals `[0,0.01)` or `[0.85,0.86)`, exposing empty regions and crowded buckets.                                                         |
+| `research:constant` | Every row is `(0.5,0.5,0.5)`.                                                                                                                         | Repeated coordinates and ties before jitter; the usual positive jitter turns them into a tiny cloud.                                                                                   |
+
+The four synthetic sets are implemented by explicit research generator hooks with seed `64189 + x`, not by assuming arbitrary Iris generator strings already implement those distributions. Each has one row per canvas pixel, including repeated colors. In the original order study, synthetic controls use 128×256 images and the full 4096×4096 comparisons use allrgb. The subsequent color geometry study also measures arbitrary palettes at full resolution. Sources: [input preparation](experiments/color_order_inputs.py), [synthetic case selection](experiments/make_palette_color_cases.py), [production allrgb preparation](../../src/vir/systems/rainbow_smoke/rainbow_smoke_play.py).
+
+For growth, q=0 selects normalized sRGB coordinates and q=1 selects Oklab. After ordering and conversion, independent positive uniform component jitter in `[0,cj)` is added in that selected space. Most comparisons use `cj=1e-9`; the earlier lattice study also checks zero and larger jitter. The original RGB lattice's guarantee applies to q=0.
+
+The [color geometry study's inputs](palette_dispatch.md#input-families) add variable-thickness sheets, lines, helices, shells, unequal clusters, rare outliers, and repeated quantized palettes, together with explicit parameters in its manifest. These extend the earlier generated palettes to test concentration, intrinsic dimensionality, and exact duplicates. Its axis/radial zipper schedules alternate the ends of a ranking; rank bands stride equal-population sections; octant blocks visit opposite cube regions in succession.
+
+`shell_core` mixes a radius-0.4 sphere centered at `(0.5, 0.5, 0.5)` with an interior cube. The mechanism screen assigns about 10% of points to a constant center or a cube of width `1e-6`, then sorts by decreasing RGB distance from the center so the shell is followed by central queries. Sphere thickness, core width, population fraction, jitter, and colorspace remain explicit parameters. This probes late queries whose nearest indexed points may still lie on a surrounding shell.
+
+`antipodal_pairs` sorts palette rows lexicographically in RGB and pairs opposite ends, checking that every pair sums to the same RGB vector. For full allrgb, the partner of `(r, g, b)` is `(1-r, 1-g, 1-b)`. Whole pairs are shuffled or sorted by their first endpoint's Oklab hue; endpoints then alternate in the final sequence. The generator rejects an odd palette size or failed symmetry check. These orders preserve every palette row and probe whether opposing consecutive colors affect moving neighborhood representatives.
+
+## Color orders
+
+Every transformation preserves all input row identities exactly once. It changes temporal locality: whether the next query is near an already represented color region, jumps to a different region, or approaches regions currently absent from the active index. The explicit specifications live in the [589-order catalog](results/hue_order_catalog.json), generated by [make_color_order_cases.py](experiments/make_color_order_cases.py) and executed by [color_order_inputs.py](experiments/color_order_inputs.py). Not every catalog order was measured at every image size.
+
+### Existing order controls
+
+`shuffle` means literal `~`. `hsv_hue` means `_h~`; `oklab_hue` means `ok_h~`, using the hue angle of Oklab's polar form, OKLCH. `oklab_chroma` means `ok_c`; its descending counterpart is recorded as ``ok_`C``. RGB chroma is `max(R,G,B) − min(R,G,B)`; Oklab chroma is `sqrt(a²+b²)`.
+
+Legacy keys are lexicographic, leftmost first: `_hc~` sorts by HSV hue, then RGB chroma, then a random tie key. A trailing `~` shuffles equal preceding keys; literal `~` shuffles the entire palette. Uppercase selects descending keys, with a preceding backtick in recorded spellings. `_rgb`, saturation orders, and Oklab a/b/lightness orders provide other controls. Hue preparation assigns randomized hue to gray colors, using the existing helper's gray-hue generator. Source: [legacy order helper](../../src/vir/systems/rainbow_smoke/rainbow_smoke_helper.py).
+
+### Hue bands: partition, order within bands, and schedule
+
+A hue-band order first sorts by HSV or Oklab hue, then forms B bands. Its name records independent switches:
+
+| Field                      | Meaning                                                                                                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hsv` / `oklab`            | Which hue coordinate supplies the sorting key.                                                                                                                                   |
+| `b2`, `b3`, …              | Band count: 2, 3, 4, 6, 8, 12, 16, or 32.                                                                                                                                        |
+| `population` / `angle`     | Split the sorted sequence into nearly equal-sized consecutive groups, or split the hue circle into equal angular sectors. Angular bands may contain different numbers of colors. |
+| `ascending` / `descending` | Ascending uses increasing hue. Descending reverses each band's contents and the band visit order before the requested shuffles.                                                  |
+| `concat` / `interleave`    | Emit one whole band at a time, or take one color per band per cycle, skipping exhausted bands.                                                                                   |
+| `w0` / `w1`                | Keep the within-band order or shuffle each band's contents once.                                                                                                                 |
+| final `b0` / `b1`          | Keep the band visit order or shuffle that order once; repeat the resulting visit cycle.                                                                                          |
+
+For example, `oklab_b8_angle_descending_interleave_w1_b1` makes eight angular Oklab-hue bands, applies descending traversal, shuffles contents and band visits, then cycles between bands. The first `b8` counts bands; the last `b1` enables shuffling their visits. With both shuffles enabled, “descending” describes the pre-shuffle reversal, not a monotone final sequence.
+
+The Cartesian product of these switches gives 512 specifications. Within-band shuffling uses an independent generator seeded by `91731 + x`; band visits use `21937 + x`. They do not consume the supplied growth generator. Distinct specifications can produce identical sequences, so the studies compare input hashes before counting independent workloads.
+
+### Hue strides are a separate operation
+
+`hsv_strideB_ascending` or `oklab_strideB_descending` sorts the whole sequence in the named direction, takes offsets `0…B−1`, and **concatenates** `sorted[offset::B]`. The same eight B values, two hue spaces, and two directions give 32 specifications.
+
+For a sorted sequence numbered 0 through 7 and B=2:
+
+| Operation                            | Output            |
+| ------------------------------------ | ----------------- |
+| Concatenate two population bands     | `0,1,2,3,4,5,6,7` |
+| Interleave those bands               | `0,4,1,5,2,6,3,7` |
+| Concatenate two strided subsequences | `0,2,4,6,1,3,5,7` |
+
+### Distance from reference points and interleaved corners
+
+Single-point orders sort by **squared RGB distance** to the named point, even when q=1. `away` starts near the point and increases distance; `toward` starts far away and decreases it. There are 20 specifications: both directions for eight corners, `center=(0.5,0.5,0.5)`, and `interior=(0.2,0.35,0.75)`.
+
+Corner numbers use binary RGB coordinates:
+
+| Corner | RGB       | Color   |
+| ------ | --------- | ------- |
+| 0      | `(0,0,0)` | Black   |
+| 1      | `(0,0,1)` | Blue    |
+| 2      | `(0,1,0)` | Green   |
+| 3      | `(0,1,1)` | Cyan    |
+| 4      | `(1,0,0)` | Red     |
+| 5      | `(1,0,1)` | Magenta |
+| 6      | `(1,1,0)` | Yellow  |
+| 7      | `(1,1,1)` | White   |
+
+The two interleaved-corner constructions use different lists:
+
+- **`corners_nearest_…`:** assign each color to its nearest RGB corner, resolving equal corner distances by the lowest corner number. Sort each disjoint group's colors away from or toward its assigned corner, then cycle through the groups.
+- **`corners_rankings_…`:** each corner ranks the entire palette by its own distance. Cycle through the eight rankings; each takes its next unused color, skipping rows already emitted by another corner. A color can appear in all eight rankings but is emitted only once.
+
+Corner visits use `binary` order `0,1,2,3,4,5,6,7`, `gray` order `0,1,3,2,6,7,5,4`, `opposites` order `0,7,1,6,2,5,3,4`, or one seeded `shuffle` of the eight visits. Thus `corners_rankings_toward_binary` repeatedly asks corners 0 through 7 for their farthest remaining colors. Away/toward × two assignments × four visit orders gives 16 specifications. Four `corners_concat_…` controls instead concatenate nearest-corner groups, crossing away/toward with binary/shuffled visits. Stable distance sorts inherit their equal-key order from the initial shuffled palette.
+
+### Earlier chroma and discontinuity probes
+
+The preceding classic study stores these as an `order_transform` alongside its base `o` value. Most start from ascending Oklab chroma:
+
+| Transformation       | Operation                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `band_shuffle`       | Divide the chroma-sorted sequence into 16 equal consecutive bands and shuffle within each.                    |
+| `block_shuffle`      | Divide it into blocks of 256 and shuffle whole blocks, retaining each block's internal order.                 |
+| `stride`             | Concatenate the 32 strided subsequences of the chroma-sorted sequence.                                        |
+| `alternate_halves`   | Alternate one entry from its low-chroma half with one from its high-chroma half.                              |
+| `block_reverse`      | Reverse each consecutive block of 256 colors.                                                                 |
+| `chroma_modulo`      | Sort by RGB chroma modulo `1/16`, with a random secondary key. Similar keys recur at separated chroma levels. |
+| `sort_random_blocks` | Start from a shuffled palette and sort each block of 256 by Oklab chroma.                                     |
+
+These use a separate generator seeded by `91731 + x`. Sources: [earlier input transformations](classic/experiments/compare_boundary_orders.py), [case manifest](classic/results/orders_screen_cases.json).
+
+## Reading a measurement
+
+For example, `a1_mn_q1_corner1_away__octree256__r2` means classic algorithm 1 with coordinate-minimum representatives, Oklab growth distances, colors ordered outward from RGB blue, and the depth-first octree with 256 leaves per axis, on repetition index 2. Random seed `x`, image shape, jitter, and connectivity are recorded separately in the case metadata; `r2` identifies the third timing repetition.
+
+The later hue and full-size studies use 25 distinct random starts, generally g='f' (four neighbors), cd=2, float64 coordinates, and int32 index references/labels; paint and graph buffers remain int64. For a=2, every candidate uses the same tight AABB spatial-frontier tree, so `grid128` or `balanced` names its **color** index. The timer includes per-image index construction, membership maintenance, and growth; preparation, reusable offset setup, JIT warmup, rendering, and correctness comparisons are outside it. Earlier cohorts have different starts, integer widths, and frontier options, specified in their reports.
+
+The harness checks paint output and supplied growth-generator state against the reference. Operation-count runs are separate from timing runs. Neither a bounded-radius grid nor a balanced tree guarantees low worst-case query cost; use the [full-resolution timing tables](full_resolution_timing_tables.md) for completed comparisons and the [robustness report](full_resolution_robustness.md) for difficult orders and timeouts. The [research overview](README.md) links the earlier cohorts and their reproduction instructions.

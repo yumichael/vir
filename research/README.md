@@ -1,0 +1,21 @@
+# Research projects
+
+Keep each research project in `YYYY-MM-DD_<snake_case_topic>/`, using its creation date and retaining that date when revising it. Related investigations share one project and its `README.md` overview. Group studies into named subfolders when useful, keeping their reports, reproducible scripts in `experiments/`, and recorded evidence in `results/` together. Scripts generate temporary modules outside the repository and write new measurements to standard output.
+
+## Implementation and environment guidelines
+
+Create research as independently runnable code within its project directory. Freeze a copy only when the code is directly under study or is an actively developed dependency. Import stable dependencies from their maintained location, regardless of their package. Keep experimental candidates in the project too, and record where copied code came from and why it is included.
+
+Ideally, each experiment runner explicitly declares which source files or packages its project copies, making that boundary reviewable. Rainbow Smoke retains copies of its growth and preparation code, the Iris scaffold, and the spatial indexes with their distance/quickselect helpers. It imports framework helpers and general core utilities directly from `src`.
+
+Use the repository's current dependencies and environment. Record the environment used for measurements in the research notes and result metadata; do not maintain separate research dependency pins, lockfiles, or environment snapshots. Changes to shared code or external dependencies can affect results and make earlier measurements less applicable.
+
+Research code need not stay up to date or runnable indefinitely. Do not proactively repair it when a shared dependency changes. Repair a project when revisiting it, preserving the implementation being studied and recording consequential changes. Independent research code provides a reference for comparisons with production at later Git checkpoints; such comparisons still share the current environment and any directly imported production dependencies.
+
+Production unit tests are not required for research code. Keep useful lightweight checks in the research project itself, with a way to disable JIT when compilation dominates checking time. Rainbow Smoke's [candidate checks](2026-09-06_rainbow_smoke/checks/README.md) compare exact output within each algorithm and configuration.
+
+Keep recorded evidence unchanged when reorganizing code. Historical paths and source hashes describe the original runs; current notes and commands describe how to use the reorganized project.
+
+| Project                                             | Scope                                                                                                             |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [Rainbow Smoke](2026-09-06_rainbow_smoke/README.md) | Performance and exact nearest-neighbor search for the classic algorithms (`a=0`, `a=1`) and sand circles (`a=2`). |

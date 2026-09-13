@@ -75,13 +75,13 @@ htmlcov/
 !/assets/**/*.webm
 
 # Keep research figures alongside their reports.
-!/docs/research/**/results/*.png
+!/research/**/results/*.png
 
 # Research runtime logs and locks
-/docs/research/**/*.stderr.txt
-/docs/research/**/*.stderr.txt.interrupted_*
-/docs/research/**/run.lock
-/docs/research/**/results/*_runtime/*.log
+/research/**/*.stderr.txt
+/research/**/*.stderr.txt.interrupted_*
+/research/**/run.lock
+/research/**/results/*_runtime/*.log
 
 # Local secrets / env
 .env
