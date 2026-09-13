@@ -1,13 +1,22 @@
 # Candidate checks
 
-Run from the repository root using the current project environment:
+These checks are pytest-compatible and stay within the research project. Run from the repository root using the current project environment and the existing Poe tasks:
 
 ```sh
-uv run python research/2026-09-06_rainbow_smoke/checks/check_candidates.py
-uv run python research/2026-09-06_rainbow_smoke/checks/check_candidates.py --jit
+uv run poe test research/2026-09-06_rainbow_smoke/checks -q
+uv run poe test-jit research/2026-09-06_rainbow_smoke/checks --jit -q
 ```
 
-The default is `--no-jit`. The runner sets `NUMBA_DISABLE_JIT` before importing candidates, so `--jit` also overrides an inherited disabled setting. JIT checks take longer because many candidate factories compile independently. Select a smaller group with `--group color`, `--group classic`, `--group sand`, or `--group pixel`; multiple groups can be listed together.
+The local [pytest setup](conftest.py) defaults to `--no-jit` and sets `NUMBA_DISABLE_JIT` before collecting tests. `--jit` overrides an inherited disabled setting; use separate processes for the two modes. Run this suite separately from production tests because Numba configuration and imported modules are shared within a process. JIT checks take longer because many candidate factories compile independently.
+
+Every candidate/configuration pair in [test_candidates.py](test_candidates.py) has a readable pytest ID. Use standard selection and collection options, for example:
+
+```sh
+uv run poe test research/2026-09-06_rainbow_smoke/checks -q -k 'color and a1 and mn'
+uv run poe test research/2026-09-06_rainbow_smoke/checks --collect-only -q
+```
+
+Shared fixtures prepare inputs and compute the reference output once per selected workload. Each candidate receives fresh paint storage and a restored RNG state. Collection only constructs case descriptions; it does not prepare palettes or compile candidates.
 
 Each candidate must return a complete permutation of color-row IDs, exactly the same paint array as its case baseline, and the same final growth RNG state. Comparisons stay within one `a` value and representative method. The runner rejects production imports of Rainbow Smoke, Iris, and the nearest-neighbor implementations, while allowing shared dependencies such as framework helpers. A mismatch or exception exits unsuccessfully.
 
