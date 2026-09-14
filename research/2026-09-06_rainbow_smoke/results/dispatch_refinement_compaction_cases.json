@@ -1,0 +1,214 @@
+[
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 29,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "blocked_quantized_33",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.2718281828459045, 0.1414213562373095, 0.17320508075688773]
+    },
+    "id": "compaction_profile_quantized33",
+    "a": 2,
+    "shape": [128, 256],
+    "cap": 90,
+    "variants": ["grid512", "grid512_unique"],
+    "cohort": "instrumented_profile",
+    "instrument": true
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 29,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "blocked_quantized_33",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.2718281828459045, 0.1414213562373095, 0.17320508075688773]
+    },
+    "id": "compaction_full_quantized33_blocks",
+    "a": 2,
+    "shape": [4096, 4096],
+    "cap": 180,
+    "variants": ["grid512_unique", "grid256_unique", "grid256", "spread_tie"],
+    "origin_case_id": "block_challenge_a2_q0_4096x4096",
+    "cohort": "index_compaction"
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [4096, 4096],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "compaction_full_core10_last",
+    "a": 2,
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "variants": ["grid512_unique", "spread_tie"],
+    "cap": 180,
+    "palette": {
+      "kind": "shell_core",
+      "width": 1e-12,
+      "core_fraction": 0.1,
+      "core_width": 0
+    },
+    "origin_case_id": "refine_control_stress_full_a2_a_q0_shell_core_exact",
+    "cohort": "index_compaction"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "volume_duplicates_0.985",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "uniform"
+        },
+        {
+          "kind": "constant"
+        }
+      ],
+      "weights": [0.015000000000000013, 0.985]
+    },
+    "order": {
+      "kind": "block_bands",
+      "key": "hue",
+      "bands": 24,
+      "block": 37,
+      "shuffle_bands": true
+    },
+    "id": "compaction_full_volume_repeats",
+    "a": 2,
+    "q": 1,
+    "shape": [4096, 4096],
+    "cap": 180,
+    "variants": ["grid512_unique", "spread_tie", "adaptive256_32"],
+    "origin_case_id": "validation_a2_a_q1_volume_duplicates_0.985",
+    "cohort": "index_compaction"
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [4096, 4096],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "compaction_full_allrgb_oklab",
+    "a": 2,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["grid512", "grid512_unique"],
+    "base_case_id": "a2_a_q1_allrgb_shuffle",
+    "cap": 180,
+    "origin_case_id": "full_a2_a_q1_allrgb_shuffle",
+    "cohort": "index_compaction"
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 7,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [4096, 4096],
+    "starts_count": 24,
+    "repeats": 1,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "compaction_full_warm_ramp",
+    "a": 2,
+    "palette": {
+      "kind": "ramp",
+      "stops": ["101e3c", "e45826", "ffd27f"],
+      "width": 0.18
+    },
+    "variants": ["grid512", "grid512_unique"],
+    "cap": 180,
+    "origin_case_id": "refine_control_held_full_a2_a_q0_warm_ramp_hue",
+    "cohort": "index_compaction"
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "shape": [4096, 4096],
+    "starts_count": 24,
+    "repeats": 1,
+    "id": "compaction_full_eight_colors",
+    "a": 2,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "palette": {
+      "kind": "quantized",
+      "side": 2
+    },
+    "variants": ["grid512_unique", "spread_tie"],
+    "base_case_id": "a2_a_q0_quantized8_shuffle_zerojitter",
+    "cap": 180,
+    "origin_case_id": "full_a2_a_q0_quantized8_shuffle_zerojitter",
+    "cohort": "index_compaction"
+  }
+]

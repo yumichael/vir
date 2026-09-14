@@ -1,0 +1,100 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 19,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "sheet_volume",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "sheet",
+          "tilted": true,
+          "width": 1e-9
+        },
+        {
+          "kind": "uniform"
+        }
+      ],
+      "weights": [0.99, 0.01]
+    },
+    "order": {
+      "kind": "axis",
+      "axis": 0
+    },
+    "id": "refine_profile_a2_q0_sheet_volume",
+    "a": 2,
+    "q": 0,
+    "shape": [1024, 2048],
+    "cap": 90,
+    "variants": ["grid256", "grid512"],
+    "origin_case_id": "development_a2_a_q0_sheet_volume",
+    "instrument": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 19,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "power_32",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 32]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "refine_profile_a2_q0_power_32",
+    "a": 2,
+    "q": 0,
+    "shape": [1024, 2048],
+    "cap": 90,
+    "variants": ["grid256", "grid512"],
+    "origin_case_id": "development_a2_a_q0_power_32",
+    "instrument": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 19,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "warm_ramp",
+    "palette": {
+      "kind": "ramp",
+      "stops": ["101e3c", "e45826", "ffd27f"],
+      "width": 0.18
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "refine_profile_a2_q0_warm_ramp",
+    "a": 2,
+    "q": 0,
+    "shape": [1024, 2048],
+    "cap": 90,
+    "variants": ["grid256", "grid512"],
+    "origin_case_id": "development_a2_a_q0_warm_ramp",
+    "instrument": true
+  }
+]

@@ -1,0 +1,68 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 19,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "sheet_volume",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "sheet",
+          "tilted": true,
+          "width": 1e-9
+        },
+        {
+          "kind": "uniform"
+        }
+      ],
+      "weights": [0.99, 0.01]
+    },
+    "order": {
+      "kind": "axis",
+      "axis": 0
+    },
+    "id": "refine_scaling_a2_q0_sheet_volume",
+    "a": 2,
+    "q": 0,
+    "shape": [4096, 4096],
+    "cap": 180,
+    "variants": ["grid256", "grid512", "spread"],
+    "origin_case_id": "development_a2_a_q0_sheet_volume"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 19,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "power_32",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 32]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "refine_scaling_a2_q0_power_32",
+    "a": 2,
+    "q": 0,
+    "shape": [4096, 4096],
+    "cap": 180,
+    "variants": ["grid256", "grid512", "spread"],
+    "origin_case_id": "development_a2_a_q0_power_32"
+  }
+]

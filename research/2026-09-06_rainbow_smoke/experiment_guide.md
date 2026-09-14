@@ -97,6 +97,18 @@ An empty head skips point comparisons, but the query still visits that cell addr
 
 **Grid256 and the RGB lattice differ:** the former partitions a continuous cube and uses region bounds; the latter identifies known discrete sites and can stop after the first occupied exact-distance shell. For full unjittered allrgb their cell addresses can coincide, but their boundaries and stopping rules still differ. At 1024×2048, the original RGB lattice has only 128 sites per axis. Source: [mutable grid and lattice implementation](classic/experiments/lattice_boundary_indexes.py).
 
+### GridN with individual occupied-cell boxes
+
+`gridN_box` uses the ordinary grid's storage, insertion/removal/replacement, shell traversal, and fallback. Before scanning an occupied cell, it calculates the shortest distance from the query to that cell's cube. If this bound is strictly greater than the current best actual distance, the whole linked list is skipped. This can remove costly scans of crowded neighboring cells that share a shell with a much closer cell. Equal-distance possibilities remain eligible, and stored float64 points still determine the answer.
+
+The cell box comes from the existing origin, width, and cell address; there are no extra per-label arrays or hierarchy. A conservative padding scaled by coordinate magnitudes protects cell-edge rounding and computed-distance ties. Stored points and queries must stay within the fitted cube, as in the measured growth loops. Empty-cell probes and exhaustive fallbacks remain, so sparse support can still be expensive. The prototype supports all three norms in its small checks; its full-size comparisons use Euclidean distance. Source and results: [box adapter](experiments/grid_box_pruning.py), [dispatch refinement](dispatch_refinement.md#occupied-cell-box-prototype).
+
+### Compacting GridN for sand circles
+
+`grid256_unique` and `grid512_unique` retain one entry per exactly equal coordinate triple, carrying the smallest painted-pixel label at that coordinate. Inserting a duplicate either leaves the representative alone or replaces it with a smaller label. Queries use the ordinary grid traversal, distance calculation, and tie rule. This reduces scans of repeated colors, including exhaustive fallbacks; it adds an equality search within the insertion bucket. Distinct coordinates whose computed distances tie remain separate.
+
+This candidate supports algorithm 2's additive membership with fresh labels. Classic algorithms remove or move points, which would require retaining the suppressed labels too. The prototype reserves the same per-label arrays as the ordinary grid, so reduced membership does not imply smaller reserved storage. See the [dispatch refinement comparison](dispatch_refinement.md#duplicate-compacting-grid-candidate) for measured benefits and remaining slow cases.
+
 ### OctreeN and HeapN: a hierarchy over fixed buckets
 
 These use the same palette-fitted cube and retain actual float64 points in linked leaf buckets. Each subdivision halves all three axes, producing eight children. `octree128`, for example, has depth 7 and 128 leaf buckets per axis. The hierarchy has fixed depth and resolution; crowded leaves are not adaptively subdivided.
@@ -159,6 +171,8 @@ The four synthetic sets are implemented by explicit research generator hooks wit
 For growth, q=0 selects normalized sRGB coordinates and q=1 selects Oklab. After ordering and conversion, independent positive uniform component jitter in `[0,cj)` is added in that selected space. Most comparisons use `cj=1e-9`; the earlier lattice study also checks zero and larger jitter. The original RGB lattice's guarantee applies to q=0.
 
 The [color geometry study's inputs](palette_dispatch.md#input-families) add variable-thickness sheets, lines, helices, shells, unequal clusters, rare outliers, and repeated quantized palettes, together with explicit parameters in its manifest. These extend the earlier generated palettes to test concentration, intrinsic dimensionality, and exact duplicates. Its axis/radial zipper schedules alternate the ends of a ranking; rank bands stride equal-population sections; octant blocks visit opposite cube regions in succession.
+
+The [dispatch refinement inputs](dispatch_refinement.md#added-inputs-and-features) add weighted mixtures of those generators and power volumes, which raise independent uniform RGB coordinates to specified exponents to vary density continuously. Block-band orders visit several consecutive rows from each ranked hue/chroma band per cycle. Phase orders split a sequence into weighted sections and sort or shuffle each section independently. These probe how occupancy and search difficulty change during growth; their explicit recipes remain in the case manifests.
 
 `shell_core` mixes a radius-0.4 sphere centered at `(0.5, 0.5, 0.5)` with an interior cube. The mechanism screen assigns about 10% of points to a constant center or a cube of width `1e-6`, then sorts by decreasing RGB distance from the center so the shell is followed by central queries. Sphere thickness, core width, population fraction, jitter, and colorspace remain explicit parameters. This probes late queries whose nearest indexed points may still lie on a surrounding shell.
 

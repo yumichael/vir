@@ -299,7 +299,16 @@ def compiled_grow(algorithm, parameters, variant, settings_json, instrument):
             heap = variant.startswith('heap')
             cls = common.get_octree_class(int(variant.removeprefix('heap' if heap else 'octree')), heap, instrument)
         elif variant.startswith('grid'):
-            cls = common.get_grid_class(mode='grid', metric=metric, grid_side=int(variant[4:]), instrument=instrument)
+            side, _, option = variant[4:].partition('_')
+            if option not in ('', 'unique') or (option == 'unique' and algorithm != 2):
+                raise ValueError('Coordinate compaction requires algorithm 2.')
+            cls = common.get_grid_class(
+                mode='grid',
+                metric=metric,
+                grid_side=int(side),
+                instrument=instrument,
+                merge_equal_points=option == 'unique',
+            )
         elif variant == 'lattice':
             cls = common.get_grid_class(mode='lattice', metric=metric, instrument=instrument, **settings)
         else:
@@ -453,7 +462,7 @@ def run(args):
                     )
                     command = [
                         sys.executable,
-                        __file__,
+                        str(getattr(args, 'worker_script', __file__)),
                         str(args.manifest.resolve()),
                         '--only',
                         case['id'],

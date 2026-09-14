@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-09-13T08:34:04.020322+00:00",
+  "event": "policy_frozen",
+  "policy_sha256": "9b47387daba1267860188a758cbb214e02719fa6875d6005ddab5628afbdb524",
+  "validation_manifest_sha256": "1568df8975fd5583206440b71cab5a1e09500f5a4002a43a6b76409303688d22",
+  "training_batches": ["controls", "development", "guard", "scaling"],
+  "population_feature_cases": 11,
+  "policy_pilot_growths": 225,
+  "policy_pilot_matching_identity_events": 284,
+  "grid_work_limit": 256,
+  "notes": "No independent validation growth has run. Exact populations replace sampled work only for possible ordinary a=2 grid selections. Prefix/phase distance probes do not affect this policy. Original selector is unchanged."
+}

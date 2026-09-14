@@ -1,0 +1,83 @@
+[
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 29,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "blocked_quantized_33",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.2718281828459045, 0.1414213562373095, 0.17320508075688773]
+    },
+    "id": "block_challenge_a2_q0_1024x2048",
+    "a": 2,
+    "shape": [1024, 2048],
+    "cap": 90,
+    "variants": ["grid256", "grid512", "spread_tie", "adaptive128_32"]
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 29,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "blocked_quantized_33",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.2718281828459045, 0.1414213562373095, 0.17320508075688773]
+    },
+    "id": "block_challenge_a2_q0_4096x4096",
+    "a": 2,
+    "shape": [4096, 4096],
+    "cap": 180,
+    "variants": ["grid256", "grid512", "spread_tie", "adaptive128_32"]
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 29,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "blocked_quantized_33",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.2718281828459045, 0.1414213562373095, 0.17320508075688773]
+    },
+    "id": "block_challenge_a0_q0_4096x4096",
+    "a": 0,
+    "shape": [4096, 4096],
+    "cap": 180,
+    "variants": ["grid128", "adaptive128_32", "spread_tie"]
+  }
+]

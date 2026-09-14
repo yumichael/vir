@@ -1,0 +1,70 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "power_18",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 18]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "box_repeat_validation_a2_a_q1_power_18",
+    "a": 2,
+    "q": 1,
+    "shape": [4096, 4096],
+    "cap": 120,
+    "variants": ["grid512_box", "spread", "grid512"],
+    "origin_case_id": "validation_a2_a_q1_power_18",
+    "cohort": "reversed_full_size_repeat"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "sheet_volume",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "sheet",
+          "tilted": true,
+          "width": 1e-9
+        },
+        {
+          "kind": "uniform"
+        }
+      ],
+      "weights": [0.93, 0.07]
+    },
+    "order": {
+      "kind": "axis",
+      "axis": 0
+    },
+    "id": "box_repeat_validation_a2_a_q1_sheet_volume",
+    "a": 2,
+    "q": 1,
+    "shape": [4096, 4096],
+    "cap": 120,
+    "variants": ["grid512_box", "spread", "grid512"],
+    "origin_case_id": "validation_a2_a_q1_sheet_volume",
+    "cohort": "reversed_full_size_repeat"
+  }
+]

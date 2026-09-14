@@ -1,0 +1,148 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "allrgb_spiral",
+    "order": {
+      "kind": "spiral",
+      "turns": 5
+    },
+    "id": "validation_a1_mn_q0_allrgb_spiral",
+    "a": 1,
+    "q": 0,
+    "shape": [4096, 4096],
+    "cap": 90,
+    "variants": ["adaptive128_32", "octree128", "tight"],
+    "cohort": "primary_completion"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "shell_core_0.96_radial",
+    "palette": {
+      "kind": "shell_core",
+      "core_fraction": 0.96,
+      "core_width": 0,
+      "width": 1e-12
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": false
+    },
+    "id": "validation_a1_a_q1_shell_core_0.96_radial",
+    "a": 1,
+    "q": 1,
+    "shape": [4096, 4096],
+    "cap": 90,
+    "variants": ["adaptive256_32", "octree256", "tight", "grid128", "grid256"],
+    "cohort": "primary_completion"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "shell_core_0.004_shuffle",
+    "palette": {
+      "kind": "shell_core",
+      "core_fraction": 0.004,
+      "core_width": 0,
+      "width": 1e-12
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "validation_a1_a_q0_shell_core_0.004_shuffle",
+    "a": 1,
+    "q": 0,
+    "shape": [4096, 4096],
+    "cap": 90,
+    "variants": ["grid64", "adaptive128_32", "octree128", "tight", "grid128"],
+    "cohort": "primary_completion"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "shell_core_0.76_shuffle",
+    "palette": {
+      "kind": "shell_core",
+      "core_fraction": 0.76,
+      "core_width": 0,
+      "width": 1e-12
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "validation_a1_mx_q0_shell_core_0.76_shuffle",
+    "a": 1,
+    "q": 0,
+    "shape": [4096, 4096],
+    "cap": 90,
+    "variants": ["adaptive128_32", "octree128", "tight", "grid64", "grid128"],
+    "cohort": "primary_completion"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "shell_core_0.07_radial",
+    "palette": {
+      "kind": "shell_core",
+      "core_fraction": 0.07,
+      "core_width": 0,
+      "width": 1e-12
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "id": "validation_a1_mn_q1_shell_core_0.07_radial",
+    "a": 1,
+    "q": 1,
+    "shape": [4096, 4096],
+    "cap": 90,
+    "variants": ["adaptive256_32", "octree256", "tight", "grid128", "grid256"],
+    "cohort": "primary_completion"
+  }
+]

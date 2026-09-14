@@ -23,6 +23,7 @@ STAT_NAMES = (
     'removes',
     'peak_active',
     'largest_queried_bucket',
+    'insertion_comparisons',
 )
 
 
@@ -152,14 +153,19 @@ def _make_query(mode, metric, instrument):
 
 
 @cache
-def get_grid_class(mode, metric, grid_side=16, palette_side=64, factors=(1,), jitter=1e-9, instrument=False):
+def get_grid_class(
+    mode, metric, grid_side=16, palette_side=64, factors=(1,), jitter=1e-9, instrument=False, merge_equal_points=False
+):
     """Keep multiple labels per cell, O(1) removals, and exact original float64 distances.
 
     Lattice groups have spacing h/factor; arithmetic means use one group per neighbor count. General bucket grids
     fit the palette's coordinate bounds and use a lower bound on all unvisited cells, rather than first-shell exit.
+    Optional compaction retains the minimum label at each exact coordinate; it requires fresh labels and no removals.
     """
     if mode not in ('lattice', 'grid') or metric not in (1.0, 2.0, np.inf):
         raise ValueError('Unsupported grid configuration.')
+    if merge_equal_points and mode != 'grid':
+        raise ValueError('Compaction requires a general bucket grid.')
     if mode == 'lattice':
         for factor in factors:
             if not lattice_jitter_supported((256 // palette_side) / (255.0 * factor), metric, jitter):
@@ -227,6 +233,8 @@ def get_grid_class(mode, metric, grid_side=16, palette_side=64, factors=(1,), ji
             return self.num_active
 
         def remove(self, label):
+            if merge_equal_points:
+                raise ValueError('The compacting grid is additive; labels cannot be removed.')
             if label < 0 or label >= len(self.positions) or self.positions[label] == -1:
                 raise KeyError('Label is inactive.')
             previous, following = self.previous[label], self.next[label]
@@ -250,6 +258,8 @@ def get_grid_class(mode, metric, grid_side=16, palette_side=64, factors=(1,), ji
             if label < 0 or label >= len(self.positions) or group < 0 or group >= len(self.sides):
                 raise IndexError('Label or group out of range.')
             if self.positions[label] != -1:
+                if merge_equal_points:
+                    raise KeyError('Label has already been inserted.')
                 self.remove(label)
             side = self.sides[group]
             cell = 0
@@ -263,6 +273,35 @@ def get_grid_class(mode, metric, grid_side=16, palette_side=64, factors=(1,), ji
                     coordinate = min(side - 1, max(0, int(np.floor(relative / self.widths[group]))))
                 cell = cell * side + coordinate
             cell += self.group_offsets[group]
+            if merge_equal_points:
+                representative = self.heads[cell]
+                while representative != -1:
+                    if instrument:
+                        self.stats[9] += 1
+                    if (
+                        self.points[representative, 0] == point[0]
+                        and self.points[representative, 1] == point[1]
+                        and self.points[representative, 2] == point[2]
+                    ):
+                        self.positions[label] = -2  # Seen, but not retained as a representative.
+                        if label < representative:
+                            before, after = self.previous[representative], self.next[representative]
+                            self.previous[label], self.next[label] = before, after
+                            if before == -1:
+                                self.heads[cell] = label
+                            else:
+                                self.next[before] = label
+                            if after != -1:
+                                self.previous[after] = label
+                            slot = self.positions[representative]
+                            self.active_labels[slot] = label
+                            self.positions[label], self.positions[representative] = slot, -2
+                            self.cells[label], self.groups[label] = cell, group
+                            self.points[label] = point
+                        if instrument:
+                            self.stats[5] += 1
+                        return
+                    representative = self.next[representative]
             following = self.heads[cell]
             self.next[label] = following
             self.previous[label] = -1

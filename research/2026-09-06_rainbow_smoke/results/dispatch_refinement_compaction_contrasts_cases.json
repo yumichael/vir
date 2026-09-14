@@ -1,0 +1,60 @@
+[
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 71,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "a2_q0_quantized_49_blocks",
+    "palette": {
+      "kind": "quantized",
+      "side": 49
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.2718281828459045, 0.1414213562373095, 0.17320508075688773]
+    },
+    "id": "compaction_contrast_a2_q0_quantized_49_blocks",
+    "a": 2,
+    "shape": [4096, 4096],
+    "cap": 90,
+    "variants": ["grid256_unique", "grid512_unique"],
+    "cohort": "index_compaction",
+    "origin_case_id": "followup_new_a2_q0_quantized_49_blocks"
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 71,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "a2_q0_quantized_33_shuffle",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "compaction_contrast_a2_q0_quantized_33_shuffle",
+    "a": 2,
+    "shape": [4096, 4096],
+    "cap": 90,
+    "variants": ["grid256_unique", "grid512_unique"],
+    "cohort": "index_compaction",
+    "origin_case_id": "followup_new_a2_q0_quantized_33_shuffle"
+  }
+]

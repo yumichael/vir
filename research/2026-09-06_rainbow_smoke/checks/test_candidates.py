@@ -67,9 +67,21 @@ class Workload:
     @property
     def variants(self):
         if self.family == 'color':
-            variants = ['baseline', 'tight', 'rebuild', 'hierarchy', 'grid8', 'octree8', 'heap8', 'adaptive8_2']
+            variants = [
+                'baseline',
+                'tight',
+                'rebuild',
+                'hierarchy',
+                'grid8',
+                'grid8_box',
+                'octree8',
+                'heap8',
+                'adaptive8_2',
+            ]
             if self.algorithm != 1:
                 variants += ['balanced', 'spread', 'tie_pruned', 'spread_tie']
+            if self.algorithm == 2:
+                variants += ['grid8_unique']
             if not self.custom and (self.algorithm != 1 or self.nra in ('mn', 'mx')):
                 variants += ['lattice']
             return variants
@@ -167,6 +179,10 @@ def make_grow(workload, captured, variant):
         if variant == 'reference':
             module = importlib.import_module('implementations.rainbow_smoke.rainbow_smoke')
             return module.rainbow_smoke_internal_factory(**parameters)
+        if variant.endswith('_box'):
+            from grid_box_pruning import compiled_grow
+
+            return compiled_grow(workload.algorithm, tuple(parameters.items()), variant, '{}', False)
         settings = dict(palette_side=4, jitter=1e-9) if variant == 'lattice' else {}
         return dispatch.compiled_grow(
             workload.algorithm, tuple(parameters.items()), variant, json.dumps(settings), False

@@ -61,7 +61,7 @@ def hashes():
     paths.update((PROJECT / 'implementations').rglob('*.py'))
     for package in ('core/color', 'core/structures/grid'):
         paths.update((ROOT / 'src/vir' / package).rglob('*.py'))
-        return {str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in sorted(paths)}
+    return {str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in sorted(paths)}
 
 
 def default_variants(case):
