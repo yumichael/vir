@@ -1,0 +1,456 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 83,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "shape": [8, 8],
+    "index_int": 32,
+    "cap": 20,
+    "id": "pilot_allowance_migration_coverage_a2_a_q1_shuffle",
+    "a": 2,
+    "q": 1,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "origin_case_id": "migration_coverage_a2_a_q1_shuffle",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 83,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "shape": [8, 8],
+    "index_int": 32,
+    "cap": 20,
+    "id": "pilot_allowance_migration_coverage_a2_a_q1_hue_shuffled",
+    "a": 2,
+    "q": 1,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 48,
+      "partition": "angle",
+      "schedule": "interleave",
+      "direction": "descending",
+      "shuffle_bands": true,
+      "shuffle_within": true
+    },
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "origin_case_id": "migration_coverage_a2_a_q1_hue_shuffled",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 71,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "a0_q1_power_10",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 10]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_allowance_migration_followup_new_a0_q1_power_10",
+    "a": 0,
+    "q": 1,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "cohort": "guard_allowance_training",
+    "origin_case_id": "migration_followup_new_a0_q1_power_10",
+    "origin_batch": "safeguards_migration"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 71,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "a0_q1_sheet_volume_30",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "sheet",
+          "tilted": true,
+          "width": 1e-6
+        },
+        {
+          "kind": "uniform"
+        }
+      ],
+      "weights": [0.7, 0.3]
+    },
+    "order": {
+      "kind": "axis",
+      "axis": 0
+    },
+    "id": "pilot_allowance_migration_followup_new_a0_q1_sheet_volume_30",
+    "a": 0,
+    "q": 1,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "cohort": "guard_allowance_training",
+    "origin_case_id": "migration_followup_new_a0_q1_sheet_volume_30",
+    "origin_batch": "safeguards_migration"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "allrgb_order_phases",
+    "order": {
+      "kind": "phases",
+      "partition": "position",
+      "phases": [
+        {
+          "key": "shuffle",
+          "weight": 3
+        },
+        {
+          "key": "hue",
+          "weight": 1
+        },
+        {
+          "key": "chroma",
+          "reverse": true
+        },
+        {
+          "key": "radius"
+        }
+      ]
+    },
+    "id": "pilot_allowance_migration_validation_a0_a_q0_allrgb_order_phases",
+    "a": 0,
+    "q": 0,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "origin_case_id": "migration_validation_a0_a_q0_allrgb_order_phases",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "power_18",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 18]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_allowance_migration_validation_a1_a_q0_power_18",
+    "a": 1,
+    "q": 0,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "origin_case_id": "migration_validation_a1_a_q0_power_18",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "outliers_3e-05_3e-05",
+    "palette": {
+      "kind": "outliers",
+      "width": 3e-5,
+      "fraction": 3e-5
+    },
+    "order": {
+      "kind": "phases",
+      "key": "axis",
+      "phases": [
+        {
+          "key": "hue"
+        },
+        {
+          "key": "shuffle",
+          "weight": 3
+        },
+        {
+          "key": "axis",
+          "reverse": true
+        }
+      ]
+    },
+    "id": "pilot_allowance_migration_validation_a1_mx_q1_outliers_3e-05_3e-05",
+    "a": 1,
+    "q": 1,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "origin_case_id": "migration_validation_a1_mx_q1_outliers_3e-05_3e-05",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 71,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "a2_q1_power_42",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 42]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_allowance_migration_followup_new_a2_q1_power_42",
+    "a": 2,
+    "q": 1,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard8_to8_p0_f16", "grid8_box"],
+    "cohort": "guard_allowance_training",
+    "origin_case_id": "migration_followup_new_a2_q1_power_42",
+    "origin_batch": "safeguards_migration"
+  },
+  {
+    "c": "custom",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 71,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "a2_q0_quantized_33_shuffle",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_allowance_migration_followup_new_a2_q0_quantized_33_shuffle",
+    "a": 2,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["grid8_unique_box", "guard8_to8_p0_f16", "grid8_box"],
+    "cohort": "guard_allowance_training",
+    "origin_case_id": "migration_followup_new_a2_q0_quantized_33_shuffle",
+    "origin_batch": "safeguards_migration"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "shell_core_0.07_radial",
+    "palette": {
+      "kind": "shell_core",
+      "core_fraction": 0.07,
+      "core_width": 0,
+      "width": 1e-12
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "id": "pilot_allowance_safeguards_tail_a1_mn_q1_core007",
+    "a": 1,
+    "q": 1,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard8_to8_p0_f16", "adaptive8_2"],
+    "cohort": "guard_allowance_training",
+    "origin_case_id": "safeguards_tail_a1_mn_q1_core007",
+    "origin_batch": "safeguards_tail"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 83,
+    "cj": 1e-8,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "shape": [8, 8],
+    "index_int": 32,
+    "cap": 20,
+    "id": "pilot_allowance_migration_compact_q0_levels33_jitter1e-08",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["guard8_to8_p0_f16", "spread", "grid8_box"],
+    "origin_case_id": "migration_compact_q0_levels33_jitter1e-08",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 71,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "a0_q1_power_10",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 10]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_allowance_actual_a0",
+    "a": 0,
+    "q": 1,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard256_to256_p0_f16", "grid256_box"],
+    "cohort": "guard_allowance_training",
+    "origin_case_id": "migration_followup_new_a0_q1_power_10",
+    "origin_batch": "safeguards_migration"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "recipe": "power_18",
+    "palette": {
+      "kind": "power_volume",
+      "power": [1, 1, 18]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_allowance_actual_a1",
+    "a": 1,
+    "q": 0,
+    "shape": [8, 8],
+    "cap": 20,
+    "variants": ["guard128_to256_p0_f16", "grid128_box"],
+    "origin_case_id": "migration_validation_a1_a_q0_power_18",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 83,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 4,
+    "repeats": 1,
+    "shape": [8, 8],
+    "index_int": 32,
+    "cap": 20,
+    "id": "pilot_allowance_actual_a2",
+    "a": 2,
+    "q": 1,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["guard512_to128_p0_f16", "grid512_box"],
+    "origin_case_id": "migration_coverage_a2_a_q1_shuffle",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  }
+]

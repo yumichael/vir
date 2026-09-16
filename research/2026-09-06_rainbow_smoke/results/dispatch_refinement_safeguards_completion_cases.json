@@ -1,0 +1,31 @@
+[
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 223,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "cohort": "completion_reference",
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "completion_eligibility_q0_levels33_jitter6e-16",
+    "q": 0,
+    "cj": 6e-16,
+    "variants": ["adaptive128_32"],
+    "origin_case_id": "eligibility_q0_levels33_jitter6e-16"
+  }
+]

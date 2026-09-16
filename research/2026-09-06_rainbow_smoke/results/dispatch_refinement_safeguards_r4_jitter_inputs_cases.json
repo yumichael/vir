@@ -1,0 +1,110 @@
+[
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 251,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "cohort": "new_near_quantized_parameters",
+    "palette": {
+      "kind": "quantized",
+      "side": 37
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "r4_holdout_a2_q0_levels37_jitter3e-16",
+    "q": 0,
+    "cj": 3e-16
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 251,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "cohort": "new_near_quantized_parameters",
+    "palette": {
+      "kind": "quantized",
+      "side": 37
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "r4_holdout_a2_q0_levels37_jitter8e-16",
+    "q": 0,
+    "cj": 8e-16
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 251,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "cohort": "new_near_quantized_parameters",
+    "palette": {
+      "kind": "quantized",
+      "side": 37
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "r4_holdout_a2_q1_levels37_jitter3e-16",
+    "q": 1,
+    "cj": 3e-16
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 251,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "cohort": "new_near_quantized_parameters",
+    "palette": {
+      "kind": "quantized",
+      "side": 37
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "r4_holdout_a2_q1_levels37_jitter8e-16",
+    "q": 1,
+    "cj": 8e-16
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 83,
+    "cj": 1e-8,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "id": "allowance_migration_compact_q0_levels33_jitter1e-08",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": [
+      "guard512_to128_p512_f16",
+      "guard512_to128_p2048_f16",
+      "spread",
+      "grid512_box"
+    ],
+    "origin_case_id": "migration_compact_q0_levels33_jitter1e-08",
+    "origin_batch": "safeguards_migration",
+    "cohort": "guard_allowance_training"
+  }
+]

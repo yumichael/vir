@@ -1,0 +1,64 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 83,
+    "cj": 1e-14,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 600,
+    "id": "profile_root_bounds_compact_q0_levels33_jitter1e-14",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["adaptive128_32", "adaptive_bound128_32"],
+    "origin_case_id": "root_bounds_compact_q0_levels33_jitter1e-14",
+    "origin_batch": "safeguards_root_bounds",
+    "cohort": "root_bound_operation_profile",
+    "instrument": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 83,
+    "cj": 1e-8,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 600,
+    "id": "profile_root_bounds_compact_q0_levels33_jitter1e-08",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 33
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "variants": ["adaptive_bound128_32", "adaptive128_32"],
+    "origin_case_id": "root_bounds_compact_q0_levels33_jitter1e-08",
+    "origin_batch": "safeguards_root_bounds",
+    "cohort": "root_bound_operation_profile",
+    "instrument": true
+  }
+]

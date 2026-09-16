@@ -81,7 +81,7 @@ class Workload:
             if self.algorithm != 1:
                 variants += ['balanced', 'spread', 'tie_pruned', 'spread_tie']
             if self.algorithm == 2:
-                variants += ['grid8_unique']
+                variants += ['grid8_unique', 'grid8_unique_box']
             if not self.custom and (self.algorithm != 1 or self.nra in ('mn', 'mx')):
                 variants += ['lattice']
             return variants

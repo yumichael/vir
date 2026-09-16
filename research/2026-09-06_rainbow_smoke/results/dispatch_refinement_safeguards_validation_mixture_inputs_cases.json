@@ -1,0 +1,232 @@
+[
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 197,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "cohort": "new_repeat_mixtures",
+    "id": "holdout_repeat_mix_q0_0.05_levels17",
+    "q": 0,
+    "recipe": "holdout_repeat_mix_q0_0.05_levels17",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "power_volume",
+          "power": [1, 1, 1]
+        },
+        {
+          "kind": "quantized",
+          "side": 17
+        }
+      ],
+      "weights": [0.95, 0.05]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    }
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 197,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "cohort": "new_repeat_mixtures",
+    "id": "holdout_repeat_mix_q1_0.05_levels17",
+    "q": 1,
+    "recipe": "holdout_repeat_mix_q1_0.05_levels17",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "power_volume",
+          "power": [1, 1, 1]
+        },
+        {
+          "kind": "quantized",
+          "side": 17
+        }
+      ],
+      "weights": [0.95, 0.05]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    }
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 197,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "cohort": "new_repeat_mixtures",
+    "id": "holdout_repeat_mix_q0_0.5_levels65",
+    "q": 0,
+    "recipe": "holdout_repeat_mix_q0_0.5_levels65",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "power_volume",
+          "power": [1, 1, 1]
+        },
+        {
+          "kind": "quantized",
+          "side": 65
+        }
+      ],
+      "weights": [0.5, 0.5]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    }
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 197,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "cohort": "new_repeat_mixtures",
+    "id": "holdout_repeat_mix_q1_0.5_levels65",
+    "q": 1,
+    "recipe": "holdout_repeat_mix_q1_0.5_levels65",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "power_volume",
+          "power": [1, 1, 1]
+        },
+        {
+          "kind": "quantized",
+          "side": 65
+        }
+      ],
+      "weights": [0.5, 0.5]
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    }
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 197,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "cohort": "new_repeat_mixtures",
+    "id": "holdout_repeat_mix_q0_0.15_levels8",
+    "q": 0,
+    "recipe": "holdout_repeat_mix_q0_0.15_levels8",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "power_volume",
+          "power": [1, 1, 1]
+        },
+        {
+          "kind": "quantized",
+          "side": 8
+        }
+      ],
+      "weights": [0.85, 0.15]
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    }
+  },
+  {
+    "a": 2,
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 197,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "cohort": "new_repeat_mixtures",
+    "id": "holdout_repeat_mix_q1_0.15_levels8",
+    "q": 1,
+    "recipe": "holdout_repeat_mix_q1_0.15_levels8",
+    "palette": {
+      "kind": "components",
+      "parts": [
+        {
+          "kind": "power_volume",
+          "power": [1, 1, 1]
+        },
+        {
+          "kind": "quantized",
+          "side": 8
+        }
+      ],
+      "weights": [0.85, 0.15]
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    }
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 43,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "recipe": "shell_core_0.07_radial",
+    "palette": {
+      "kind": "shell_core",
+      "core_fraction": 0.07,
+      "core_width": 0,
+      "width": 1e-12
+    },
+    "order": {
+      "kind": "axis",
+      "point": [0.5, 0.5, 0.5],
+      "reverse": true
+    },
+    "id": "safeguards_tail_a1_mn_q1_core007",
+    "a": 1,
+    "q": 1,
+    "shape": [4096, 4096],
+    "cap": 300,
+    "variants": [
+      "adaptive256_32",
+      "adaptive_heap256_32",
+      "grid128_box",
+      "grid256_box",
+      "guard128_to256_p128"
+    ],
+    "cohort": "known_tail",
+    "origin_case_id": "tail_a1_mn_q1_shell_core_0.07_radial"
+  }
+]

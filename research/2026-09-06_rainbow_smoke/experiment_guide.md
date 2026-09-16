@@ -109,6 +109,8 @@ The cell box comes from the existing origin, width, and cell address; there are 
 
 This candidate supports algorithm 2's additive membership with fresh labels. Classic algorithms remove or move points, which would require retaining the suppressed labels too. The prototype reserves the same per-label arrays as the ordinary grid, so reduced membership does not imply smaller reserved storage. See the [dispatch refinement comparison](dispatch_refinement.md#duplicate-compacting-grid-candidate) for measured benefits and remaining slow cases.
 
+`gridN_unique_box` combines this exact-duplicate membership rule with the occupied-cell box query above. It preserves actual distinct coordinates, including tiny differences introduced by jitter. The [safeguards study](dispatch_safeguards.md#mixed-palettes-and-near-quantized-eligibility) tests how partial equality affects its usefulness on mixed and nearly quantized palettes.
+
 ### OctreeN and HeapN: a hierarchy over fixed buckets
 
 These use the same palette-fitted cube and retain actual float64 points in linked leaf buckets. Each subdivision halves all three axes, producing eight children. `octree128`, for example, has depth 7 and 128 leaf buckets per axis. The hierarchy has fixed depth and resolution; crowded leaves are not adaptively subdivided.
@@ -129,6 +131,16 @@ Both prune using the current best distance, preserving equal-distance candidates
 The [color geometry study](palette_dispatch.md) adds `adaptiveN_T`: start with OctreeN's occupied-cell hierarchy and linked leaf membership, then promote a leaf when its population exceeds T. A promoted leaf has its own balanced AABB tree, with roots stored per cell and nodes allocated from one shared pool. The point array is shared with the octree. Updates maintain both membership links and the promoted tree; an emptied tree stays eligible for reuse. Queries retain the original octree bounds and traversal, then query the local tree instead of scanning every point in a crowded leaf.
 
 For example, `adaptive128_32` uses 128 cells per axis and promotes beyond 32 points. It adds root/count tables and a label-to-leaf map even when nothing is promoted; node storage grows with promoted membership. This candidate handles moving representatives, uses float64 Euclidean distances, and caches subtree minimum labels for exact ties. It is distinct from the older `adaptive` name for periodic whole-tree rebuilding. Source: [adaptive bucket index](experiments/adaptive_bucket_index.py).
+
+`adaptive_bound128_32` adds one test before querying a promoted tree: compare the query with that tree's current tight root box and cached minimum label. It can skip the local tree entirely, using bounds already maintained by the index. Outer octree regions and traversal remain unchanged. `adaptive_bound_heap128_32` also uses heap traversal. The [root-bound prototype](experiments/adaptive_root_bounds.py) and [safeguards comparisons](dispatch_safeguards.md#promoted-root-bounds) measure these optional controls.
+
+### Guarded grids with one-time migration
+
+`guardN_toM_pP_fD` starts with a boxed GridN and can switch once to `adaptiveM_32`. Its query counts local point comparisons, exhaustive-fallback comparisons, and bucket-offset probes in 4,096-query windows. `pP` allows P charged point comparisons per query on average. Full scans receive a 65,536-query startup grace period and then contribute their comparison count divided by D; local comparisons receive neither discount nor grace. Offset allowance scales with grid cells per live entry. Checks occur periodically inside the search, so an expensive query can be interrupted before finishing. `_plain` uses the original grid query without individual-cell box pruning.
+
+For example, `guard512_to256_p512_f64` permits 512 charged comparisons per query and charges full scans at one sixty-fourth of their raw count. All coordinates remain float64. On a trigger, the wrapper builds the adaptive index, copies every current live label and its actual coordinates, releases the grid, and repeats the interrupted query. Algorithm-1 representatives therefore migrate in their current state. Future updates use the adaptive index. The fallback is allocated only on migration, although its code contributes to first-call compilation.
+
+Monitoring adds work to successful grid queries, and migration temporarily retains both structures. The guard limits excessive grid work under its allowances; fallback queries and rebuilding can still be expensive. The [implementation](experiments/grid_migration.py), [exactness checks](checks/test_grid_migration.py), and [measured tradeoffs](dispatch_safeguards.md) document that distinction and the chosen budgets.
 
 ### Square-grid spatial frontier indexes
 
