@@ -1,0 +1,52 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 6203,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "random_equal_fresh_late27",
+    "family": "late27",
+    "cohort": "random_equal_kd_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["image_budget_random_equal", "hierarchy"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.15,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.85,
+          "geometry": {
+            "kind": "quantized",
+            "levels": 3,
+            "width": 0
+          }
+        }
+      ],
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    }
+  }
+]

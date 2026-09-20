@@ -1,0 +1,150 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 743,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [512, 512],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "tree_decoy_constant_512",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "width": 0.0
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["r4", "spread_tie", "grid256_unique_box"],
+    "cohort": "additional_development"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 743,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "tree_decoy_constant_4096",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "width": 0.0
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["r4", "spread_tie", "grid256_unique_box"],
+    "cohort": "additional_development"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 743,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [512, 512],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "tree_decoy_eight_colors_512",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 2
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["r4", "spread_tie", "grid256_unique_box"],
+    "cohort": "additional_development"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 743,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "tree_decoy_eight_colors_4096",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 2
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["r4", "spread_tie", "grid256_unique_box"],
+    "cohort": "additional_development"
+  }
+]

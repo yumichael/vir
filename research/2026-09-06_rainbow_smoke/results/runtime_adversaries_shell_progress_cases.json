@@ -1,0 +1,50 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "shell_counter_progress",
+    "family": "shell_then_core",
+    "cohort": "development",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.7,
+          "geometry": {
+            "kind": "shells",
+            "radii": [0.4]
+          }
+        },
+        {
+          "weight": 0.3,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.5, 0.5, 0.5],
+            "width": 0.002
+          }
+        }
+      ]
+    },
+    "variants": ["adaptive128_32"],
+    "instrument": true
+  }
+]

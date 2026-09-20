@@ -1,0 +1,214 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2801,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_crowding_clumps257_q1_bandsNone",
+    "family": "clumps257",
+    "cohort": "crowding_stress",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "clumps",
+      "centers": 257,
+      "centers_seed": 337,
+      "width": 1e-7
+    },
+    "variants": ["tight", "adaptive256_32", "r6", "image_budget_rebuild"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2801,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_crowding_quantized11",
+    "family": "quantized11",
+    "cohort": "crowding_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 11,
+        "width": 1e-7
+      },
+      "order": {
+        "kind": "shuffle"
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["adaptive128_32", "image_budget_rebuild", "tight", "r6"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2801,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_crowding_quantized7",
+    "family": "quantized7",
+    "cohort": "crowding_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 7,
+        "width": 1e-7
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r6", "adaptive128_32", "tight", "image_budget_rebuild"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2801,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_crowding_clumps257_q0_bandsNone",
+    "family": "clumps257",
+    "cohort": "crowding_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "clumps",
+      "centers": 257,
+      "centers_seed": 337,
+      "width": 1e-7
+    },
+    "variants": ["r6", "tight", "image_budget_rebuild", "adaptive128_32"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2801,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "rank_bands",
+      "space": "rgb",
+      "axis": 0,
+      "bands": 257,
+      "shuffle": true,
+      "interleave": true
+    },
+    "id": "pilot_crowding_clumps509_q0_bands257",
+    "family": "clumps509",
+    "cohort": "crowding_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "clumps",
+      "centers": 509,
+      "centers_seed": 337,
+      "width": 1e-7
+    },
+    "variants": ["r6", "image_budget_rebuild", "tight", "adaptive128_32"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2801,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "rank_bands",
+      "space": "rgb",
+      "axis": 0,
+      "bands": 31,
+      "shuffle": true,
+      "interleave": true
+    },
+    "id": "pilot_crowding_clumps97_q1_bands31",
+    "family": "clumps97",
+    "cohort": "crowding_stress",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "clumps",
+      "centers": 97,
+      "centers_seed": 337,
+      "width": 1e-7
+    },
+    "variants": ["tight", "r6", "image_budget_rebuild", "adaptive256_32"]
+  }
+]

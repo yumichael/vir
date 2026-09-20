@@ -1,0 +1,158 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 3089,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [512, 512],
+    "index_int": 32,
+    "cap": 60,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_ties_constant_512",
+    "family": "constant",
+    "cohort": "fallback_tie_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.43, 0.37, 0.61],
+        "width": 0
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["image_budget_hierarchy"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 3089,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [512, 512],
+    "index_int": 32,
+    "cap": 60,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_ties_eight_512",
+    "family": "eight",
+    "cohort": "fallback_tie_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 2,
+        "width": 0
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["image_budget_hierarchy"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 3089,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 150,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_ties_constant_4096",
+    "family": "constant",
+    "cohort": "fallback_tie_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.43, 0.37, 0.61],
+        "width": 0
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["image_budget_hierarchy"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 3089,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 150,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_ties_eight_4096",
+    "family": "eight",
+    "cohort": "fallback_tie_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 2,
+        "width": 0
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["image_budget_hierarchy"]
+  }
+]

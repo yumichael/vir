@@ -1,0 +1,72 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "early_migration_validation_clump_decoy43_a0_a_q0",
+    "family": "clump_decoy43",
+    "cohort": "migration_overhead_development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["adaptive128_32", "fallback_adaptive"],
+    "fallback_grid_side": 128,
+    "fallback_point_budget": 0,
+    "fallback_plain_grid": false
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "early_migration_fallback_check_allrgb_q0_shuffle",
+    "family": "allrgb_shuffle",
+    "cohort": "migration_overhead_development",
+    "a": 0,
+    "q": 0,
+    "variants": ["adaptive128_32", "fallback_adaptive"],
+    "fallback_plain_grid": false,
+    "fallback_grid_side": 128,
+    "fallback_point_budget": 0
+  }
+]

@@ -1,0 +1,227 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "hierarchy_fresh_clump_quantized_decoy37",
+    "family": "clump_quantized_decoy37",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "image_budget_rebuild", "image_budget_hierarchy"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.23, 0.47, 0.69],
+        "width": 5e-12
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 37
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "hierarchy_fresh_rgb_shuffle",
+    "family": "rgb_shuffle",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "image_budget_rebuild", "image_budget_hierarchy"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "hierarchy_fresh_late_27_colors",
+    "family": "late_27_colors",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "image_budget_hierarchy", "image_budget_rebuild"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.71,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.29,
+          "geometry": {
+            "kind": "quantized",
+            "levels": 3,
+            "width": 0
+          }
+        }
+      ],
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 29,
+      "phase": 0.413,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "hierarchy_fresh_oklab_hue29",
+    "family": "oklab_hue29",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["image_budget_hierarchy", "r6", "image_budget_rebuild"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "hierarchy_fresh_clump_uniform_decoys",
+    "family": "clump_uniform_decoys",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["image_budget_hierarchy", "r6", "image_budget_rebuild"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.62, 0.07, -0.04],
+        "width": 7e-11
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "hierarchy_fresh_cantor_chirped",
+    "family": "cantor_chirped",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["image_budget_hierarchy", "image_budget_rebuild", "r6"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "cantor",
+        "levels": 19,
+        "width": 1e-14
+      },
+      "order": {
+        "kind": "projection",
+        "direction": [3, -2, 5],
+        "period": 0.037
+      }
+    }
+  }
+]

@@ -1,0 +1,41 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 150,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_target_validation_clump_decoy43_a0_a_q0",
+    "family": "clump_decoy43",
+    "cohort": "fallback_development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["image_budget_hierarchy"]
+  }
+]

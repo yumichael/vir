@@ -1,0 +1,7 @@
+{
+  "timestamp": "2026-09-18T05:47:50.190131+00:00",
+  "reason": "Remove an unused sys import from the orchestration script after declaration and before execution. Candidate code and manifests are unchanged.",
+  "path": "research/2026-09-06_rainbow_smoke/experiments/runtime_adversaries_r6_schedule.py",
+  "declared_sha256": "93f97637db5a2619c2370129e5cd6461b6678e37e9eb9f9a37c39d50ef49d780",
+  "current_sha256": "2447a04ae50884eae95aa0439ccf35d09c0c6f303f4ff99c0520a9abaf5f2c1f"
+}

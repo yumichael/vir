@@ -1,0 +1,224 @@
+[
+  {
+    "cd": 2,
+    "g": "f",
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "id": "spread_fresh_clump_decoy61",
+    "family": "clump_decoy61",
+    "cohort": "spread_migration_validation",
+    "a": 2,
+    "q": 1,
+    "x": 1471,
+    "c": "custom",
+    "cj": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "cap": 180,
+    "variants": ["spreadguard", "compactguard256_to256_p512_f64", "spread_tie"],
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "width": 7e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 61
+      }
+    }
+  },
+  {
+    "cd": 2,
+    "g": "f",
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "id": "spread_fresh_two_clumps",
+    "family": "two_clumps",
+    "cohort": "spread_migration_validation",
+    "a": 2,
+    "q": 0,
+    "x": 1471,
+    "c": "custom",
+    "cj": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "cap": 180,
+    "variants": ["spreadguard", "compactguard256_to128_p512_f64", "spread_tie"],
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.65,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.15, 0.45, 0.7],
+            "width": 8e-11
+          }
+        },
+        {
+          "weight": 0.34,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.7, 0.3, 0.2],
+            "width": 5e-6
+          }
+        },
+        {
+          "weight": 0.01,
+          "geometry": {
+            "kind": "uniform"
+          }
+        }
+      ],
+      "order": {
+        "kind": "shuffle"
+      }
+    }
+  },
+  {
+    "cd": 2,
+    "g": "f",
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "id": "spread_fresh_quantized_noise57",
+    "family": "quantized_noise57",
+    "cohort": "spread_migration_validation",
+    "a": 2,
+    "q": 1,
+    "x": 1471,
+    "c": "custom",
+    "cj": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "cap": 180,
+    "variants": ["spreadguard", "compactguard256_to256_p512_f64", "spread_tie"],
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 57,
+        "width": 6e-10
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    }
+  },
+  {
+    "cd": 2,
+    "g": "f",
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "id": "spread_fresh_allrgb_hollow",
+    "family": "allrgb_hollow",
+    "cohort": "spread_migration_validation",
+    "a": 2,
+    "q": 1,
+    "x": 1471,
+    "c": "allrgb",
+    "cj": 1e-9,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "cap": 180,
+    "variants": ["spreadguard", "compactguard256_to256_p512_f64", "spread_tie"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.31
+      }
+    }
+  },
+  {
+    "cd": 2,
+    "g": "f",
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "id": "spread_fresh_quantized17_shuffle",
+    "family": "quantized17_shuffle",
+    "cohort": "spread_migration_validation",
+    "a": 2,
+    "q": 0,
+    "x": 1471,
+    "c": "custom",
+    "cj": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 17
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "cap": 180,
+    "variants": ["spreadguard", "compactguard256_to128_p512_f64", "spread_tie"]
+  },
+  {
+    "cd": 2,
+    "g": "f",
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "id": "spread_fresh_quantized65_chroma",
+    "family": "quantized65_chroma",
+    "cohort": "spread_migration_validation",
+    "a": 2,
+    "q": 1,
+    "x": 1471,
+    "c": "custom",
+    "cj": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 65
+    },
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "cap": 180,
+    "variants": ["spreadguard", "compactguard256_to256_p512_f64", "spread_tie"]
+  }
+]

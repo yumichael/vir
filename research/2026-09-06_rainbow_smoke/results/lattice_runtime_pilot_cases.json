@@ -1,0 +1,30 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [128, 256],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_holes_pilot",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "radius": 16,
+      "period": 33
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  }
+]

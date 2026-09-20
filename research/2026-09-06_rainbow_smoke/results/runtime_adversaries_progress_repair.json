@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-09-18T10:23:58.286617+00:00",
+  "event": "progress_wrapper_repaired",
+  "reason": "Publish objmode and report_progress in the growth module namespace copied by downstream candidate factories.",
+  "old_sha256": "3f17de98e8a640c8caeca0d99de4e2de61a7dd9e1b4edf1428994a01cacbf683",
+  "new_sha256": "c85cace995ad6fd41cc135d613b8f7d25dec2a83e61b6c5f15a6409629171f56",
+  "pilot_manifest": "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_progress_pilot_fixed_cases.json",
+  "pilot_manifest_sha256": "ec4ab0a5204ff8258d65e57cd16e42a6a4b69d2f603ba6ecb8224ccc06681508",
+  "old_failed_ledger_preserved": true,
+  "candidate_rules_changed": false
+}

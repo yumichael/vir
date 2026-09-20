@@ -1,0 +1,110 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 3089,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "protected_hierarchy_pilot_fallback_ties_constant_512",
+    "family": "constant",
+    "cohort": "fallback_tie_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.43, 0.37, 0.61],
+        "width": 0
+      }
+    },
+    "variants": ["image_budget_protected_kd", "hierarchy"],
+    "force_migration_pilot": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 3089,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "protected_hierarchy_pilot_fallback_ties_eight_512",
+    "family": "eight",
+    "cohort": "fallback_tie_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 2,
+        "width": 0
+      }
+    },
+    "variants": ["image_budget_protected_kd", "hierarchy"],
+    "force_migration_pilot": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 3089,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "protected_hierarchy_pilot_near_clump",
+    "family": "near_clump",
+    "cohort": "fallback_tie_stress",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.43, 0.37, 0.61],
+        "width": 1e-10
+      }
+    },
+    "variants": ["image_budget_protected_kd", "hierarchy"],
+    "force_migration_pilot": true
+  }
+]

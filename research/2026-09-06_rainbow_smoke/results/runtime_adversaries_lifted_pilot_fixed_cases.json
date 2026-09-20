@@ -1,0 +1,203 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_lifted_target_completion_development_shell_then_core_a1_mn_q0",
+    "family": "shell_then_core",
+    "cohort": "lifted_pilot",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.7,
+          "geometry": {
+            "kind": "shells",
+            "radii": [0.4]
+          }
+        },
+        {
+          "weight": 0.3,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.5, 0.5, 0.5],
+            "width": 0.002
+          }
+        }
+      ]
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_lifted_target_validation_clump_decoy43_a1_mx_q1",
+    "family": "clump_decoy43",
+    "cohort": "lifted_pilot",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [128, 256],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_lifted_target_development_shuffle_control_a1_a_q1",
+    "family": "shuffle_control",
+    "cohort": "lifted_pilot",
+    "a": 1,
+    "q": 1,
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_lifted_check_offset_core_max",
+    "family": "shell_then_core",
+    "cohort": "lifted_pilot",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.45, 0.62, 0.4],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_lifted_check_outside_range",
+    "family": "shell_then_core",
+    "cohort": "lifted_pilot",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "offset": [10, 20, -30]
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  }
+]

@@ -1,0 +1,150 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 859,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [512, 512],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "float_underflow_512x512",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "scale": 1e-200
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "spread_tie"],
+    "cohort": "development",
+    "family": "float_underflow"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 859,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "float_underflow_4096x4096",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "scale": 1e-200
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "spread_tie"],
+    "cohort": "development",
+    "family": "float_underflow"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 859,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [512, 512],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "float_overflow_512x512",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "scale": 1e200
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "spread_tie"],
+    "cohort": "development",
+    "family": "float_overflow"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 859,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "float_overflow_4096x4096",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "scale": 1e200
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "spread_tie"],
+    "cohort": "development",
+    "family": "float_overflow"
+  }
+]

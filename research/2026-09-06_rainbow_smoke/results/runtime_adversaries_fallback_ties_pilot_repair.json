@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-09-19T21:15:16.645083+00:00",
+  "reason": "The original 512-point pilot is entirely replaced by the fixed support samplers decoys, so it contains no repeated colors. Use 8192-point genuine one/eight-color pilots and force the proposed rebuilt fallback to migrate; retain hidden-decoy inputs unchanged for the 512x512/full-size comparisons.",
+  "before_any_pilot_attempt": true,
+  "candidate_sources_changed": false,
+  "full_manifest_changed": false,
+  "original_sha256": {
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_fallback_ties_pilot_cases.json": "3b85d2cdc3a79c6d098fe5e718b6b2d6f86e46bd6a586b1bb85ccf3ae6fd4bdc"
+  },
+  "corrected_sha256": {
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_fallback_ties_pilot_cases.json": "edde8131cfcc2773456d4edefd3947dc42ff1fd546c63a00049f4b4d6ae3e795"
+  },
+  "original_bytes_archive": "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_fallback_ties_pilot_repair.tar.gz"
+}

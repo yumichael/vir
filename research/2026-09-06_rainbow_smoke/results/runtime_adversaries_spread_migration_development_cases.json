@@ -1,0 +1,115 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "spread_migration_development_clump_decoy17_a2_a_q1",
+    "family": "clump_decoy17",
+    "cohort": "spread_migration_development",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump"
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 17
+      }
+    },
+    "variants": ["spreadguard", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "spread_migration_development_needle_decoy_a2_a_q0",
+    "family": "needle_decoy",
+    "cohort": "spread_migration_development",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "width": 1e-12
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    },
+    "variants": ["spreadguard", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "spread_migration_development_quantized_near_a2_a_q0",
+    "family": "quantized_near",
+    "cohort": "spread_migration_development",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 31,
+        "width": 1e-14
+      },
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.2
+      }
+    },
+    "variants": ["spreadguard", "spread_tie"]
+  }
+]

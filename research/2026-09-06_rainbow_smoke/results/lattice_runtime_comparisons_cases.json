@@ -1,0 +1,160 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_holes_r16_p33",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "radius": 16,
+      "period": 33
+    },
+    "variants": [
+      "lattice",
+      "lattice_expand8",
+      "lattice_expand1",
+      "lattice_expand64"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_holes_r24_p49",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "radius": 24,
+      "period": 49
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_holes_r32_p65",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "radius": 32,
+      "period": 65
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "lattice_control_shuffle",
+    "a": 2,
+    "q": 0,
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "lattice_control_hue",
+    "a": 2,
+    "q": 0,
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "lattice_control_chroma",
+    "a": 2,
+    "q": 0,
+    "variants": ["lattice", "lattice_expand8"]
+  }
+]

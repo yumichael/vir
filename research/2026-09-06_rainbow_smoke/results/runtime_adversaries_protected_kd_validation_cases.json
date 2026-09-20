@@ -1,0 +1,92 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 5017,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "protected_fresh_clump31",
+    "family": "clump31",
+    "cohort": "protected_kd_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["r6", "image_budget_protected_kd", "image_budget_rebuild"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [-0.2, 0.15, 0.05],
+        "width": 1e-10
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 31
+      },
+      "decoy_prefixes": true
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 5017,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "protected_fresh_late125",
+    "family": "late125",
+    "cohort": "protected_kd_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "image_budget_rebuild", "image_budget_protected_kd"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.43,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.57,
+          "geometry": {
+            "kind": "quantized",
+            "levels": 5,
+            "width": 0
+          }
+        }
+      ],
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    }
+  }
+]

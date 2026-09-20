@@ -1,0 +1,27 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "hierarchy_fresh_rgb_shuffle",
+    "family": "rgb_shuffle",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["image_budget_random_equal"]
+  }
+]

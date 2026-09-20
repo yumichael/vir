@@ -1,0 +1,476 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_compact_migration_development_quantized_near_a2_a_q0",
+    "family": "quantized_near",
+    "cohort": "development",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 31,
+        "width": 1e-14
+      },
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.2
+      }
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_compact_migration_development_quantized_exact_a2_a_q1",
+    "family": "quantized_exact",
+    "cohort": "development",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 31
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_compact_migration_development_needle_decoy_a2_a_q0",
+    "family": "needle_decoy",
+    "cohort": "development",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "width": 1e-12
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_compact_migration_development_clump_decoy17_a2_a_q1",
+    "family": "clump_decoy17",
+    "cohort": "development",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump"
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 17
+      }
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_compact_control_levels17_q0_shuffle",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 17
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "pilot_compact_control_levels17_q0_hue",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 17
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_compact_control_levels17_q0_chroma",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 17
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_compact_control_levels17_q1_shuffle",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "quantized",
+      "side": 17
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "pilot_compact_control_levels17_q1_hue",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "quantized",
+      "side": 17
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_compact_control_levels17_q1_chroma",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "quantized",
+      "side": 17
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_compact_control_levels65_q0_shuffle",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 65
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "pilot_compact_control_levels65_q0_hue",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 65
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_compact_control_levels65_q0_chroma",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "quantized",
+      "side": 65
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_compact_control_levels65_q1_shuffle",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "quantized",
+      "side": 65
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "pilot_compact_control_levels65_q1_hue",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "quantized",
+      "side": 65
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "pilot_compact_control_levels65_q1_chroma",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "quantized",
+      "side": 65
+    },
+    "variants": ["spread_tie", "compactguard8_to8_p0_f64"]
+  }
+]

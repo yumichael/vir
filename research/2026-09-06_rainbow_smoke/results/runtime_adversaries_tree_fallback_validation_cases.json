@@ -1,0 +1,292 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "fallback_check_allrgb_q0_shuffle",
+    "family": "allrgb_shuffle",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "fallback_plain_grid": true
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "fallback_check_allrgb_q0_hue",
+    "family": "allrgb_hue",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "fallback_plain_grid": true
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "fallback_check_allrgb_q1_chroma",
+    "family": "allrgb_chroma",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "fallback_plain_grid": false
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_check_two_clumps",
+    "family": "two_clumps",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.495,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.2, 0.3, 0.4],
+            "width": 3e-8
+          }
+        },
+        {
+          "weight": 0.495,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.8, 0.7, 0.6],
+            "width": 2e-7
+          }
+        },
+        {
+          "weight": 0.01,
+          "geometry": {
+            "kind": "uniform"
+          }
+        }
+      ],
+      "order": {
+        "kind": "shuffle"
+      }
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_check_crossed_sheets",
+    "family": "crossed_sheets",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "sheets",
+        "count": 11,
+        "width": 3e-9,
+        "crossed": true
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_check_narrow_torus",
+    "family": "narrow_torus",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "torus",
+        "major": 0.31,
+        "minor": 0.023,
+        "width": 2e-10
+      },
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.21
+      }
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_check_two_shells",
+    "family": "two_shells",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "shells",
+        "radii": [0.29, 0.37],
+        "width": 1e-8
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1237,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "fallback_check_quantized_noise",
+    "family": "quantized_noise",
+    "cohort": "fallback_validation",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 59,
+        "width": 2e-11
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    }
+  }
+]

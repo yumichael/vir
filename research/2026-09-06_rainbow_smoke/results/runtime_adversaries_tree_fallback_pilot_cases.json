@@ -1,0 +1,121 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_fallback_target_development_translated_volume_a0_a_q1",
+    "family": "translated_volume",
+    "cohort": "fallback_development",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "offset": [1000000000000.0, -1000000000000.0, 1000000000000.0]
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "fallback_grid_side": 8,
+    "fallback_point_budget": 0
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_fallback_target_development_needle_decoy_a0_a_q0",
+    "family": "needle_decoy",
+    "cohort": "fallback_development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "width": 1e-12
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "fallback_grid_side": 8,
+    "fallback_point_budget": 0
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [64, 128],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_fallback_target_validation_clump_decoy43_a0_a_q0",
+    "family": "clump_decoy43",
+    "cohort": "fallback_development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["fallback_adaptive", "fallback_rebuild", "fallback_tight"],
+    "fallback_grid_side": 8,
+    "fallback_point_budget": 0
+  }
+]

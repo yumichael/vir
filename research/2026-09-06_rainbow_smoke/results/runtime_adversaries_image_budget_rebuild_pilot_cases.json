@@ -1,0 +1,114 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "rebuilt_pilot_image_budget_revisit_validation_hollow_offset_a0_a_q0",
+    "family": "hollow_offset",
+    "cohort": "validation",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.37,
+        "center": [0.19, 0.41, 0.73]
+      }
+    },
+    "variants": ["r5", "image_budget", "image_budget_rebuild"],
+    "force_migration_pilot": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "rebuilt_pilot_image_budget_revisit_validation_translated_quantized_a0_a_q1",
+    "family": "translated_quantized",
+    "cohort": "validation",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 43,
+        "width": 1e-9,
+        "offset": [100000000.0, -100000000.0, 100000000.0]
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r5", "image_budget", "image_budget_rebuild"],
+    "force_migration_pilot": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "rebuilt_pilot_image_budget_fresh_quantized_decoy",
+    "family": "quantized_decoy",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r5", "image_budget", "image_budget_rebuild"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 47,
+        "width": 3e-12
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    },
+    "force_migration_pilot": true
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-09-18T06:15:15.045285+00:00",
+  "purpose": "Test false distinctness from deterministic samples; do not revise R5/R6 from these inputs.",
+  "files_sha256": {
+    "research/2026-09-06_rainbow_smoke/experiments/runtime_adversaries_tree_attacks.py": "816d21126f51a65e1e8f6ad43680dcb612b0fd0b15518230bb2c657713fbec59",
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_tree_attacks_cases.json": "aec3f7011b55f3218159548fc94e491642a5c161712d60a1b14e786bb00bca71"
+  }
+}

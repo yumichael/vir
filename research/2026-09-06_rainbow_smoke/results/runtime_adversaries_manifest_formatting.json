@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-09-18T17:01:37.601182+00:00",
+  "purpose": "Apply repository JSON formatting before these queued follow-ups start. Frozen declarations remain unchanged; their exact original manifest bytes are retained in the archive. JSON values, candidates, and order are identical.",
+  "archive": "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_manifest_formatting_originals.tar.gz",
+  "archive_sha256": "60dfbad0e9d01fd39971780c519fe7c01fe63b493bc566ff76ac03e914208831",
+  "measurements_started": false,
+  "files": {
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_coarse_probes_cases.json": {
+      "original_sha256": "24cf5dd1d5d93ec196901d6fb140d48b6765793122fe789a2795a73c99611802",
+      "formatted_sha256": "f62662700284f52ff95533cc32907d3858db48bb1bfea171160f51e9e3f9e14d",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_float_cases.json": {
+      "original_sha256": "e19e2a3a7842050c0739a4c6897f0db7a46e614d3a73037f3cf7bdc10ee14fa9",
+      "formatted_sha256": "f62942dec483d2afbde0b2577b9328f859def2de38f397ca87e24feb83ae7a52",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_float_pilot_cases.json": {
+      "original_sha256": "d3888f8471d6ce8bee9f9f98de4907c5c0d4e70d3be2d15509ca4f77003fd5d7",
+      "formatted_sha256": "705fdc6d985ee35ec30c88b0aeaecc0bd0c9cf3b0a1d8e96f16e45b84e4cc77e",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_shell_completion_cases.json": {
+      "original_sha256": "c7f1386637c73cb0fa4b6404ca204b34749ce8f9e5bf5fbec1ade51315f93184",
+      "formatted_sha256": "b9b9399a955d5d9f41b4ce1a7d9282785e4efbb266f33f70d30bf4446f76415b",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_shell_completion_pilot_cases.json": {
+      "original_sha256": "d391bda13ea8c123413c8def1e2fa1a553a61a1f48005d1a392e32d91702686e",
+      "formatted_sha256": "3a4f505e17e6d63533a8b5c0780a7ce55e0088563646dccaa30ede8d0457bb54",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_shell_progress_cases.json": {
+      "original_sha256": "6907d1d361370a0856920df24bba5bc21f2a4821d2d4d027992da4e646f9f564",
+      "formatted_sha256": "99d24ca007eaca5363437f135394b1881af10f1a93146a834a1f75a0fe53aa5d",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_shell_progress_pilot_cases.json": {
+      "original_sha256": "81e0b88c200f90028c0b5f38261767df5ff1d112f3888795140013509d88ae7e",
+      "formatted_sha256": "17c4d453c45da44578244fb0e7e1a9a9a4e3c8ce9da5a16a1154fb9c0facd0ac",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_tree_fallback_development_cases.json": {
+      "original_sha256": "abac6786d720e5a5ff3ccadcd55ce37795270910a0ea36e5d87322a10866c0a2",
+      "formatted_sha256": "43900b7236cf37aa0ab591e440cfa92f4ad414ee09d4b7d8cce544935dcdfa27",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_tree_fallback_pilot_cases.json": {
+      "original_sha256": "af2fc33c928f7381e0f42c71c0de20c6f8e2b33e3de193bb48d9de2ebfa21aa8",
+      "formatted_sha256": "b0f1451087c3a94c5ca4d7a6264a213cf75d6ba1b1423650b4887614033a8ab8",
+      "parsed_json_unchanged": true
+    },
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_tree_fallback_validation_cases.json": {
+      "original_sha256": "fdc4cfcbff67202e2e8e8283dd985c48b26b4c3bdd7dfc3f1fdc1c4e7d8a3202",
+      "formatted_sha256": "7b48146a7a392cec5203d28220aefb5344958128a2bd04e83e490f96f3b348ba",
+      "parsed_json_unchanged": true
+    }
+  }
+}

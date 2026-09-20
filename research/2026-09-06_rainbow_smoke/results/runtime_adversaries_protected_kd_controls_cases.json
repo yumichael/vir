@@ -1,0 +1,59 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "hierarchy_fresh_rgb_shuffle",
+    "family": "rgb_shuffle",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["image_budget_protected_kd"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4051,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 29,
+      "phase": 0.413,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "hierarchy_fresh_oklab_hue29",
+    "family": "oklab_hue29",
+    "cohort": "hierarchy_fallback_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["image_budget_protected_kd"]
+  }
+]

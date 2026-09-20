@@ -1,0 +1,16 @@
+{
+  "created": "2026-09-17T21:19:15.833167-07:00",
+  "deadline": 1789770600.0,
+  "development_deadline": 1789741800.0,
+  "development_cases": 112,
+  "validation_cases": 48,
+  "pilot_cases": 28,
+  "sources": {
+    "research/2026-09-06_rainbow_smoke/experiments/run_runtime_adversaries.py": "a5ea6a2ea0f2337ca811439a3c8964c18fdf92a03fcb854d59e64b29b673d8e8",
+    "research/2026-09-06_rainbow_smoke/experiments/runtime_adversaries.py": "39e06ef861236928bbd65a202587db862f1d4b697ae63e3f30f74ee320a78ce6",
+    "research/2026-09-06_rainbow_smoke/experiments/runtime_adversaries_inputs.py": "d9ef2738d8f3c835fdfc97e38d49829d03346917981aaf49818b182fc7cebe07",
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_development_cases.json": "c1e647cf197b06b9f752ac450f4b30a175164723d1314bcbc397d25dc8721595",
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_validation_inputs_cases.json": "860053cd5df72d6a23fb546c9d54fe7558cf6d18535e9697e338623be892d78d",
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_pilot_cases.json": "c2cb4e2c20cf1e13c0b5cd2f8eccfc5a2ce95f102223192fb54be701ee10c199"
+  }
+}

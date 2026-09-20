@@ -1,0 +1,115 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "coarse_probe_development_translated_volume_a0_a_q1",
+    "family": "translated_volume",
+    "cohort": "development",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "offset": [1000000000000.0, -1000000000000.0, 1000000000000.0]
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["grid128_box"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "coarse_probe_validation_crossed_sheets_a0_a_q0",
+    "family": "crossed_sheets",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "sheets",
+        "count": 11,
+        "crossed": true
+      },
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.13
+      }
+    },
+    "variants": ["grid64_box"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "coarse_probe_development_needle_decoy_a0_a_q0",
+    "family": "needle_decoy",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "width": 1e-12
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    },
+    "variants": ["grid64_box"]
+  }
+]

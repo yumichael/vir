@@ -1,0 +1,1012 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_development_shuffle_control_a0_a_q0",
+    "family": "shuffle_control",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_morton_a1_mn_q1",
+    "family": "morton",
+    "cohort": "development",
+    "a": 1,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital"
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_bit_reversal_a2_a_q0",
+    "family": "bit_reversal",
+    "cohort": "development",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "reverse_bits": true
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_gray_bits_a0_a_q0",
+    "family": "gray_bits",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "gray": true
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_checkerboard16_a1_mn_q0",
+    "family": "checkerboard16",
+    "cohort": "development",
+    "a": 1,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 16
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_checkerboard63_a2_a_q1",
+    "family": "checkerboard63",
+    "cohort": "development",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 63
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_hollow_quarter_a0_a_q0",
+    "family": "hollow_quarter",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.25
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_hollow_small_a1_mn_q1",
+    "family": "hollow_small",
+    "cohort": "development",
+    "a": 1,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.02
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_radial_inward_a2_a_q0",
+    "family": "radial_inward",
+    "cohort": "development",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "radius",
+        "reverse": true
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_shell_zipper_a0_a_q0",
+    "family": "shell_zipper",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "shell_zipper",
+        "block": 4096
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_late_projection_a1_mn_q0",
+    "family": "late_projection",
+    "cohort": "development",
+    "a": 1,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.73,
+        "tail": {
+          "kind": "projection",
+          "period": 0.031
+        }
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_camouflage_hollow_a2_a_q1",
+    "family": "camouflage_hollow",
+    "cohort": "development",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.4
+      },
+      "camouflage": true
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_needle_a0_a_q0",
+    "family": "needle",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "width": 1e-12
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_cantor_a1_mn_q1",
+    "family": "cantor",
+    "cohort": "development",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "cantor"
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_sheets17_a2_a_q0",
+    "family": "sheets17",
+    "cohort": "development",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "sheets",
+        "count": 17
+      },
+      "order": {
+        "kind": "radius"
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_near_shells_a0_a_q0",
+    "family": "near_shells",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "shells"
+      },
+      "order": {
+        "kind": "radius",
+        "reverse": true
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_shell_then_core_a1_mn_q0",
+    "family": "shell_then_core",
+    "cohort": "development",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.7,
+          "geometry": {
+            "kind": "shells",
+            "radii": [0.4]
+          }
+        },
+        {
+          "weight": 0.3,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.5, 0.5, 0.5],
+            "width": 0.002
+          }
+        }
+      ]
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_core_then_shell_a2_a_q1",
+    "family": "core_then_shell",
+    "cohort": "development",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.3,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.5, 0.5, 0.5],
+            "width": 0.002
+          }
+        },
+        {
+          "weight": 0.7,
+          "geometry": {
+            "kind": "shells",
+            "radii": [0.4]
+          }
+        }
+      ]
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_quantized_near_a0_a_q0",
+    "family": "quantized_near",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 31,
+        "width": 1e-14
+      },
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.2
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_quantized_exact_a1_mn_q1",
+    "family": "quantized_exact",
+    "cohort": "development",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 31
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_needle_decoy_a2_a_q0",
+    "family": "needle_decoy",
+    "cohort": "development",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "width": 1e-12
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_clump_decoy17_a0_a_q0",
+    "family": "clump_decoy17",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump"
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 17
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_sheets_decoy_a1_mn_q0",
+    "family": "sheets_decoy",
+    "cohort": "development",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "sheets",
+        "count": 2,
+        "width": 1e-15
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_late_clump_a2_a_q1",
+    "family": "late_clump",
+    "cohort": "development",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.83,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.17,
+          "geometry": {
+            "kind": "clump"
+          }
+        }
+      ]
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_repeated_changes_a0_a_q0",
+    "family": "repeated_changes",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 1,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 1,
+          "geometry": {
+            "kind": "needle"
+          }
+        },
+        {
+          "weight": 1,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 1,
+          "geometry": {
+            "kind": "clump"
+          }
+        }
+      ]
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_translated_volume_a1_mn_q1",
+    "family": "translated_volume",
+    "cohort": "development",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "offset": [1000000000000.0, -1000000000000.0, 1000000000000.0]
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "tight"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_scaled_volume_a2_a_q0",
+    "family": "scaled_volume",
+    "cohort": "development",
+    "a": 2,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "scale": 1e100
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_development_narrow_volume_a0_a_q0",
+    "family": "narrow_volume",
+    "cohort": "development",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "scale": 1e-100
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["r4", "spread_tie"]
+  }
+]

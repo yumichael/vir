@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-09-19T20:16:21.381362+00:00",
+  "reason": "Remove the custom-palette override from two declared allrgb order fixtures before any validation measurement.",
+  "candidate_changed": false,
+  "validation_started": false,
+  "changes": [
+    {
+      "case_id": "image_budget_fresh_late_inward",
+      "removed_palette": {
+        "kind": "uniform"
+      }
+    },
+    {
+      "case_id": "image_budget_fresh_camouflage_hollow",
+      "removed_palette": {
+        "kind": "uniform"
+      }
+    }
+  ],
+  "original_manifest_sha256": "f5ed4b98a8e27725adc1bc6df07378c683317ef3ac58d127670fc733a9a26c1c",
+  "original_declaration": "runtime_adversaries_image_budget_declaration.json",
+  "source_declaration_archive": "runtime_adversaries_image_budget_declaration.tar.gz",
+  "corrected_sha256": {
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_image_budget_validation_cases.json": "c4d6f2e598a8c875a5eee01ffc5aedaf89e435a116eaa019b0c9fb284c89e7b3",
+    "research/2026-09-06_rainbow_smoke/experiments/run_image_offset_budget.py": "873698194d12db8c4ab2d00dc3fa6549dfabdb9f2cf7896f1519e77f5c94ad78"
+  }
+}

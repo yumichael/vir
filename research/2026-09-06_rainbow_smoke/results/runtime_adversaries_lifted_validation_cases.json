@@ -1,0 +1,239 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lifted_check_shifted_shell_min",
+    "family": "shell_then_core",
+    "cohort": "lifted_validation",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.33, 0.66, 0.46],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lifted_check_offset_core_max",
+    "family": "shell_then_core",
+    "cohort": "lifted_validation",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.45, 0.62, 0.4],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lifted_check_double_shell_mean",
+    "family": "shell_then_core",
+    "cohort": "lifted_validation",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.78,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.47, 0.42, 0.54],
+            "radii": [0.23, 0.37]
+          }
+        },
+        {
+          "weight": 0.21999999999999997,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.47, 0.42, 0.54],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "lifted_check_allrgb_hue",
+    "family": "shuffle_control",
+    "cohort": "lifted_validation",
+    "a": 1,
+    "q": 1,
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "lifted_check_allrgb_chroma",
+    "family": "shuffle_control",
+    "cohort": "lifted_validation",
+    "a": 1,
+    "q": 1,
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lifted_check_outside_range",
+    "family": "shell_then_core",
+    "cohort": "lifted_validation",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "offset": [10, 20, -30]
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    },
+    "variants": ["hierarchy", "lifted_hierarchy"],
+    "instrument": false
+  }
+]

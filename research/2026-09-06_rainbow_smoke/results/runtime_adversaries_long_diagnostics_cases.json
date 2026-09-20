@@ -1,0 +1,45 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 353,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 600,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "long_development_clump_decoy17_a2_a_q1",
+    "family": "clump_decoy17",
+    "cohort": "development",
+    "a": 2,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump"
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 17
+      }
+    },
+    "variants": [
+      "spread",
+      "spread_tie",
+      "adaptive256_32",
+      "compactguard256_to256_p512_f64",
+      "r4"
+    ]
+  }
+]

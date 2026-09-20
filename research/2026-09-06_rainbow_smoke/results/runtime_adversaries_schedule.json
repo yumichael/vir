@@ -1,0 +1,25 @@
+{
+  "reason": "Interleave families and growth modes after the initial controls; test sampling failures early.",
+  "shuffle_seed": 20260917,
+  "priority": [
+    "development_clump_decoy17_a2_a_q1",
+    "development_needle_decoy_a0_a_q0",
+    "development_shell_then_core_a1_mn_q0",
+    "development_translated_volume_a0_a_q1",
+    "development_quantized_near_a2_a_q0",
+    "development_bit_reversal_a0_a_q1"
+  ],
+  "omitted_completed_attempts": [
+    ["development_shuffle_control_a0_a_q0", "adaptive128_32"],
+    ["development_shuffle_control_a0_a_q0", "grid128_box"],
+    ["development_shuffle_control_a0_a_q0", "r4"],
+    ["development_shuffle_control_a0_a_q0", "spread_tie"],
+    ["development_shuffle_control_a0_a_q0", "tight"],
+    ["development_shuffle_control_a0_a_q1", "adaptive256_32"],
+    ["development_shuffle_control_a0_a_q1", "grid256_box"],
+    ["development_shuffle_control_a0_a_q1", "r4"]
+  ],
+  "remaining_cases": 111,
+  "remaining_attempts": 552,
+  "validation_inputs_changed": false
+}

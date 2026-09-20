@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-09-19T22:14:47.198933+00:00",
+  "reason": "Post-measurement Ruff formatting wraps only the source-hash dictionary return. The measured candidate factories and all string constants are unchanged. Original measured bytes remain archived; declarations are not rewritten.",
+  "archive": "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_source_formatting.tar.gz",
+  "files": {
+    "research/2026-09-06_rainbow_smoke/experiments/runtime_adversaries_protected_kd.py": {
+      "before_sha256": "7f8b135348265ba2a2293e0a06af0d0842e8d61941353b1aa052014103cb493b",
+      "after_sha256": "867faee0acf869ed4894f4866fd4e4035c150a51154e6d7f6741c02473895083",
+      "same_ast": true
+    }
+  }
+}

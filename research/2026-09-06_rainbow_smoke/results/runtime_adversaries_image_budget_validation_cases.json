@@ -1,0 +1,417 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "image_budget_fresh_a1_min_chroma",
+    "family": "a1_min_chroma",
+    "cohort": "image_budget_validation",
+    "a": 1,
+    "q": 1,
+    "variants": ["image_budget", "r5", "r6"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "image_budget_fresh_crossed_sheets",
+    "family": "crossed_sheets",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["image_budget", "r6", "r5"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "sheets",
+        "count": 5,
+        "width": 1e-7,
+        "crossed": true
+      },
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.24
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "image_budget_fresh_shuffle",
+    "family": "shuffle",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "r5", "image_budget"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "image_budget_fresh_early_clump",
+    "family": "early_clump",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "r5", "image_budget"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.07,
+          "geometry": {
+            "kind": "clump",
+            "center": [1.7, -0.3, 0.6],
+            "width": 1e-8
+          }
+        },
+        {
+          "weight": 0.93,
+          "geometry": {
+            "kind": "uniform"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "image_budget_fresh_late_inward",
+    "family": "late_inward",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["image_budget", "r5", "r6"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.91,
+        "tail": {
+          "kind": "radius",
+          "reverse": true,
+          "center": [0.31, 0.67, 0.19]
+        }
+      }
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "image_budget_fresh_late_clump",
+    "family": "late_clump",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "r5", "image_budget"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.93,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.07,
+          "geometry": {
+            "kind": "clump",
+            "center": [1.7, -0.3, 0.6],
+            "width": 1e-8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "image_budget_fresh_camouflage_hollow",
+    "family": "camouflage_hollow",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r5", "image_budget", "r6"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.43,
+        "center": [0.71, 0.13, 0.59]
+      },
+      "camouflage": true
+    }
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "image_budget_fresh_quantized_decoy",
+    "family": "quantized_decoy",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["r6", "image_budget", "r5"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "quantized",
+        "levels": 47,
+        "width": 3e-12
+      },
+      "decoy": {
+        "kind": "uniform"
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 37,
+      "phase": 0.283,
+      "partition": "width",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "blocks"
+    },
+    "id": "image_budget_fresh_hue37_blocks",
+    "family": "hue37_blocks",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["r6", "image_budget", "r5"]
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "image_budget_fresh_translated_volume",
+    "family": "translated_volume",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 1,
+    "variants": ["r6", "image_budget", "r5"],
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "uniform",
+        "offset": [10000000000.0, -10000000000.0, 10000000000.0]
+      },
+      "order": {
+        "kind": "shuffle"
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 23,
+      "phase": 0.173,
+      "partition": "population",
+      "direction": "descending",
+      "shuffle_within": false,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "image_budget_fresh_hue23_interleave",
+    "family": "hue23_interleave",
+    "cohort": "image_budget_validation",
+    "a": 0,
+    "q": 0,
+    "variants": ["image_budget", "r5", "r6"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 2027,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "image_budget_fresh_a1_mean_hue",
+    "family": "a1_mean_hue",
+    "cohort": "image_budget_validation",
+    "a": 1,
+    "q": 0,
+    "variants": ["image_budget", "r6", "r5"]
+  }
+]

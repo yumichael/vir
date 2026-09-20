@@ -1,0 +1,55 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "profile_lattice_holes_r16_p33",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "radius": 16,
+      "period": 33
+    },
+    "variants": ["lattice_scan_counted", "lattice_expand8_counted"],
+    "instrument": true
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 557,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 120,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "profile_lattice_control_shuffle",
+    "a": 2,
+    "q": 0,
+    "variants": ["lattice_scan_counted", "lattice_expand8_counted"],
+    "instrument": true
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-09-18T19:26:38.618298+00:00",
+  "event": "lifted_pilot_shape_repair",
+  "reason": "The allrgb pilot used 64x128=8192 pixels, which is not a supported cubic power-of-two palette size. Keep custom pilots unchanged and use 128x256=32768 for the allrgb control. No candidate or full-size input changes. Retain the failed original ledger and resume in a fresh pilot ledger.",
+  "source_sha256": {
+    "research/2026-09-06_rainbow_smoke/results/runtime_adversaries_lifted_pilot_fixed_cases.json": "84448b4c4ca5dc5beffe698a02f172867162511e3cbea26851b5339581a73a58",
+    "research/2026-09-06_rainbow_smoke/experiments/run_lifted_bounds.py": "3c0bac96bfb3241f0d41958c405de88649f8ba538f97da30a15fc66eb689c4df"
+  },
+  "original_declaration": "runtime_adversaries_lifted_declaration.json",
+  "original_pilot": "runtime_adversaries_lifted_pilot.jsonl",
+  "direct_checks": "Python and JIT completed before the preparation failure; candidate sources unchanged.",
+  "numerical_measurements_completed_before_repair": 4
+}

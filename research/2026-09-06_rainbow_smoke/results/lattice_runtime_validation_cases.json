@@ -1,0 +1,176 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_validation_cd2_r19_p41",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "metric": 2,
+      "radius": 19,
+      "period": 41
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_validation_cd2_r47_p103",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "metric": 2,
+      "radius": 47,
+      "period": 103
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 991,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_validation_cd1_r19_p41",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "metric": 1,
+      "radius": 19,
+      "period": 41
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 991,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_validation_cd1_r47_p103",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "metric": 1,
+      "radius": 47,
+      "period": 103
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 991,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_validation_cdinf_r19_p41",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "metric": "inf",
+      "radius": 19,
+      "period": 41
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 991,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "lattice_validation_cdinf_r47_p103",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {},
+    "lattice_holes": {
+      "metric": "inf",
+      "radius": 47,
+      "period": 103
+    },
+    "variants": ["lattice", "lattice_expand8"]
+  }
+]
