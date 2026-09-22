@@ -14,7 +14,9 @@ These differences explain why an index that works well for one algorithm can per
 
 ## Reports
 
-Start with the [experiment guide](experiment_guide.md) for concise descriptions of the data structures, their query and update rules, custom color orders, and synthetic palettes, with examples and source links.
+Start with the [resource-usage research summary](resource_usage_summary.md) for how the recommended implementations changed across studies, the tradeoffs behind those changes, and the current direction.
+
+The [experiment guide](experiment_guide.md) describes the data structures, their query and update rules, custom color orders, and synthetic palettes, with examples and source links.
 
 The [adversarial runtime investigation](runtime_adversaries.md) challenges R4's selection assumptions with new prepared palettes and allrgb orders, separates tuning from validation, and examines bounds on actual work and fallback behavior. It includes full-size fallback comparisons, a shell-sensitive distance bound, and an aggregate RGB-lattice work argument. Its resumed round completed numerical work on September 19, 2026 at 15:09 Pacific. The new duplicate and phase-change attacks expose opposing fallback failures; the report distinguishes measured safeguards from conditional aggregate bounds.
 
@@ -43,6 +45,8 @@ The preceding [hue bands, RGB reference points, and octrees study](hue_bands_and
 | [Sand circles](sand_circles/README.md)                                           | Rust versus Vir, color-order sensitivity, RGB lattice search, balanced palette trees, and full-size verification.                                                                                                      |
 
 ## Organization and reproduction
+
+After each experiment on Rainbow Smoke runtime or memory usage, update the [resource-usage summary](resource_usage_summary.md) with how the findings change or confirm the recommendations and their tradeoffs. Keep it chronological and about two pages, linking detailed reports for the evidence.
 
 Studies covering all algorithms use reports, `experiments/`, and `results/` at this project root. `classic/` and `sand_circles/` retain their family-specific reports and evidence. Reuse applicable experiment helpers across the algorithm families; the initial classic harness already imports helpers from the sand-circles harness. Each report identifies the measured baseline and gives commands to run from the repository root. Run timing jobs serially and write reproductions to fresh output paths.
 
