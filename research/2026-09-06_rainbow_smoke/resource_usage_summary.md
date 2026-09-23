@@ -1,6 +1,6 @@
 # Rainbow Smoke resource-usage research: how the recommendations changed
 
-Updated September 21, 2026; experiments through September 19. The implementations preserve existing behavior: `a=0` indexes boundary colors, `a=1` indexes moving frontier representatives, and `a=2` indexes all painted colors plus a pixel frontier. RGB/Oklab denote distance coordinates (`q=0/1`), independently of ordering. R1–R7 name successive research selection policies.
+Updated September 22, 2026, through the completed allrgb study and final confirmations. The implementations preserve existing behavior: `a=0` indexes boundary colors, `a=1` indexes moving frontier representatives, and `a=2` indexes all painted colors plus a pixel frontier. RGB/Oklab denote distance coordinates (`q=0/1`), independently of ordering. R1–R7 name successive research selection policies.
 
 ## Progression
 
@@ -28,6 +28,8 @@ Updated September 21, 2026; experiments through September 19. The implementation
 
 1. **Attack the proposed KD → withdraw a general replacement.** [Later duplicate attacks](runtime_adversaries.md#minimum-label-protection-for-the-rebuilt-kd-tree) exceeded 150 seconds even after adding minimum-label pruning. Randomized equal-axis insertion reduced one to 10.61 seconds, but the live hierarchy still won other repeated-color cases and lost badly on distinct clumps. The alternative classic fallbacks remain experimental; retain the established adaptive fallback for now. The randomized proposal has only one fresh validation input, insufficient to establish general superiority.
 
+1. **Allrgb focus → improve traversal and simplify classic selection.** The [September 22 study](allrgb_strategy.md) combines query-position traversal tables with coarse boxed Grid64/128 for RGB/Oklab and removes the remaining local offset trigger while retaining cumulative and point-work safeguards. Fresh full-size validation improves median `a=0/1` times by 14.5%/11.8%, with a 2.62× hue-block gain; the classic median/worst penalty versus tested alternatives is 1.9%/17.4%. Spiral minima lose 10% versus the incumbent, and some orders still prefer finer grids. Matched allrgb tails reaffirm adaptive backups. Broader RGB lattice eligibility recovers roughly 4× gains on zero-jitter L1/L-infinity cases. Tables cost 24 MiB; classic first calls remain about six seconds.
+
 ## Current position
 
-For usual full-size allrgb, favor guarded grids for `a=0/1`, and the eligible RGB lattice or Oklab guarded grid for `a=2`, plus the improved square-grid pixel index. Arbitrary palettes retain coordinate-based selection and specialized fallbacks. Select before JIT so ordinary renders compile one path. [Conditional lattice bounds](lattice_runtime_bound.md) and bounded initial grid work are established; useful universal full-render timing remains open. Each stage's ratios describe its own inputs and candidate pool, with timeouts retained in the linked reports.
+For usual full-size allrgb, the current proposal favors coarse grids with query-position templates for `a=0/1`, and the eligible RGB lattice or Oklab guarded grid for `a=2`, plus the improved square-grid pixel index. Arbitrary palettes retain coordinate-based selection and specialized fallbacks. Select before JIT so ordinary renders compile one path. [Conditional lattice bounds](lattice_runtime_bound.md) and bounded initial grid work are established; useful universal full-render timing remains open. Each stage's ratios describe its own inputs and candidate pool, with timeouts retained in the linked reports.

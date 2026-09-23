@@ -1,0 +1,482 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_hollow_shifted_a0_q0",
+    "family": "hollow_shifted",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 0,
+    "variants": ["adaptive128_32", "grid128_box", "incumbent"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.61,
+        "center": [0.23, 0.71, 0.37]
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "complement_blocks",
+      "block": 65537,
+      "pair_order": "hue",
+      "reverse_partner": true
+    },
+    "id": "allrgb_strategy_attacks_complement65537_a1_q1",
+    "family": "complement65537",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 1,
+    "variants": ["grid128_box", "hierarchy", "adaptive256_32", "incumbent"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_digital_camouflage_a0_q0",
+    "family": "digital_camouflage",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 0,
+    "variants": ["adaptive128_32", "grid128_box", "incumbent"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "reverse_bits": true,
+        "gray": true,
+        "axes": [1, 0, 2]
+      },
+      "camouflage": true
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "complement_blocks",
+      "block": 4093,
+      "pair_order": "shuffle"
+    },
+    "id": "allrgb_strategy_attacks_complement4093_a1_q0",
+    "family": "complement4093",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 0,
+    "variants": ["incumbent", "hierarchy", "grid64_box", "adaptive128_32"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_late_projection_a1_q0",
+    "family": "late_projection",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 0,
+    "variants": ["incumbent", "grid64_box", "hierarchy", "adaptive128_32"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.937,
+        "tail": {
+          "kind": "projection",
+          "direction": [7, -3, 11],
+          "period": 0.0137
+        }
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_checkerboard61_a0_q1",
+    "family": "checkerboard61",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 1,
+    "variants": ["incumbent", "adaptive256_32", "grid256_box"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 61
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_hollow_shifted_a1_q1",
+    "family": "hollow_shifted",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 1,
+    "variants": ["adaptive256_32", "hierarchy", "grid128_box", "incumbent"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.61,
+        "center": [0.23, 0.71, 0.37]
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_checkerboard61_a1_q0",
+    "family": "checkerboard61",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 0,
+    "variants": ["hierarchy", "incumbent", "grid64_box", "adaptive128_32"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 61
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "complement_blocks",
+      "block": 4093,
+      "pair_order": "shuffle"
+    },
+    "id": "allrgb_strategy_attacks_complement4093_a0_q1",
+    "family": "complement4093",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 1,
+    "variants": ["adaptive256_32", "incumbent", "grid256_box"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "complement_blocks",
+      "block": 65537,
+      "pair_order": "hue",
+      "reverse_partner": true
+    },
+    "id": "allrgb_strategy_attacks_complement65537_a0_q0",
+    "family": "complement65537",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 0,
+    "variants": ["grid128_box", "adaptive128_32", "incumbent"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_digital_camouflage_a1_q1",
+    "family": "digital_camouflage",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 1,
+    "variants": ["adaptive256_32", "hierarchy", "incumbent", "grid128_box"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "reverse_bits": true,
+        "gray": true,
+        "axes": [1, 0, 2]
+      },
+      "camouflage": true
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "block_bands",
+      "key": "hue",
+      "bands": 97,
+      "block": 4093,
+      "shuffle_bands": true
+    },
+    "id": "allrgb_strategy_attacks_hue4093_blocks_a0_q1",
+    "family": "hue4093_blocks",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 1,
+    "variants": ["adaptive256_32", "incumbent", "grid256_box"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_strategy_attacks_late_projection_a0_q1",
+    "family": "late_projection",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 1,
+    "variants": ["adaptive256_32", "incumbent", "grid256_box"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.937,
+        "tail": {
+          "kind": "projection",
+          "direction": [7, -3, 11],
+          "period": 0.0137
+        }
+      }
+    }
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "complement_blocks",
+      "block": 1,
+      "pair_order": "hue"
+    },
+    "id": "allrgb_strategy_attacks_complement1_a0_q0",
+    "family": "complement1",
+    "cohort": "attacks",
+    "a": 0,
+    "q": 0,
+    "variants": ["grid128_box", "incumbent", "adaptive128_32"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "block_bands",
+      "key": "hue",
+      "bands": 97,
+      "block": 4093,
+      "shuffle_bands": true
+    },
+    "id": "allrgb_strategy_attacks_hue4093_blocks_a1_q0",
+    "family": "hue4093_blocks",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 0,
+    "variants": ["adaptive128_32", "hierarchy", "incumbent", "grid64_box"]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "complement_blocks",
+      "block": 1,
+      "pair_order": "hue"
+    },
+    "id": "allrgb_strategy_attacks_complement1_a1_q1",
+    "family": "complement1",
+    "cohort": "attacks",
+    "a": 1,
+    "q": 1,
+    "variants": ["adaptive256_32", "grid128_box", "hierarchy", "incumbent"]
+  }
+]

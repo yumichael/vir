@@ -1,0 +1,200 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_fallbacks_corners_mn_a1_q0",
+    "family": "corners_mn",
+    "cohort": "fallbacks",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "adaptive256_32",
+      "rebuild",
+      "tight",
+      "incumbent",
+      "adaptive64_32"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "allrgb_strategy_fallbacks_hue_a_a1_q0",
+    "family": "hue_a",
+    "cohort": "fallbacks",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "adaptive256_32",
+      "incumbent",
+      "rebuild",
+      "adaptive64_32",
+      "tight"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_fallbacks_corners_mx_a1_q1",
+    "family": "corners_mx",
+    "cohort": "fallbacks",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "rebuild",
+      "incumbent",
+      "tight",
+      "adaptive128_32",
+      "adaptive64_32"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_fallbacks_corners_mn_a1_q1",
+    "family": "corners_mn",
+    "cohort": "fallbacks",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "tight",
+      "adaptive128_32",
+      "rebuild",
+      "incumbent",
+      "adaptive64_32"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_fallbacks_corners_mx_a1_q0",
+    "family": "corners_mx",
+    "cohort": "fallbacks",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "adaptive256_32",
+      "rebuild",
+      "incumbent",
+      "adaptive64_32",
+      "tight"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "allrgb_strategy_fallbacks_hue_a_a1_q1",
+    "family": "hue_a",
+    "cohort": "fallbacks",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "incumbent",
+      "tight",
+      "adaptive64_32",
+      "adaptive128_32",
+      "rebuild"
+    ]
+  }
+]

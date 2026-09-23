@@ -1,0 +1,69 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 31,
+      "phase": 0.137,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": false,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_offsets_pilot_a0",
+    "family": "hue31",
+    "cohort": "offsets_pilot",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "imageonly_guard8_to8_o0",
+      "grid8_box",
+      "imageonly_guard8_to8_o2",
+      "imageonly_guard8_to8_o512"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 4201,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_strategy_offsets_pilot_a1",
+    "family": "shuffle_mn",
+    "cohort": "offsets_pilot",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "imageonly_guard8_to8_o2",
+      "imageonly_guard8_to8_o0",
+      "imageonly_guard8_to8_o512",
+      "grid8_box"
+    ]
+  }
+]

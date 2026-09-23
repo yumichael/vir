@@ -82,6 +82,7 @@ htmlcov/
 /research/**/*.stderr.txt.interrupted_*
 /research/**/run.lock
 /research/**/results/*_runtime/*.log
+/research/**/results/*_runtime/*_state.json
 
 # Local secrets / env
 .env

@@ -1,0 +1,270 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 104729,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_selected_edges_late91_projection",
+    "family": "late91_projection",
+    "cohort": "selected_edges_pilot",
+    "a": 1,
+    "q": 1,
+    "variants": ["proposed", "incumbent", "template4_grid256_box_o128"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.91,
+        "tail": {
+          "kind": "projection",
+          "direction": [3, -5, 7],
+          "period": 0.0037
+        }
+      }
+    },
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 7919,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_selected_edges_checker61_repeat",
+    "family": "checker61_repeat",
+    "cohort": "selected_edges_pilot",
+    "a": 0,
+    "q": 1,
+    "variants": [
+      "proposed",
+      "template4_grid256_box_o128",
+      "phase4_grid128_box_guard",
+      "incumbent"
+    ],
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 61
+      }
+    },
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 104729,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_selected_edges_hollow93_rgb_max",
+    "family": "hollow93_rgb_max",
+    "cohort": "selected_edges_pilot",
+    "a": 1,
+    "q": 0,
+    "variants": ["proposed", "template4_grid128_box_o128", "incumbent"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.93,
+        "center": [0.5, 0.5, 0.5]
+      }
+    },
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 104729,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_selected_edges_digital_rotated_camouflage",
+    "family": "digital_rotated_camouflage",
+    "cohort": "selected_edges_pilot",
+    "a": 0,
+    "q": 0,
+    "variants": ["template4_grid128_box_o128", "incumbent", "proposed"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "gray": true,
+        "reverse_bits": true,
+        "axes": [2, 0, 1]
+      },
+      "camouflage": true
+    },
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 104729,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_selected_edges_checker257",
+    "family": "checker257",
+    "cohort": "selected_edges_pilot",
+    "a": 0,
+    "q": 1,
+    "variants": ["incumbent", "proposed", "template4_grid256_box_o128"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 257
+      }
+    },
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 104729,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_selected_edges_checker127",
+    "family": "checker127",
+    "cohort": "selected_edges_pilot",
+    "a": 0,
+    "q": 1,
+    "variants": ["template4_grid256_box_o128", "incumbent", "proposed"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 127
+      }
+    },
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 104729,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "complement_blocks",
+      "block": 8388608,
+      "pair_order": "hue",
+      "reverse_partner": true
+    },
+    "id": "pilot_selected_edges_complement_half",
+    "family": "complement_half",
+    "cohort": "selected_edges_pilot",
+    "a": 1,
+    "q": 1,
+    "variants": ["proposed", "template4_grid256_box_o128", "incumbent"],
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 104729,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "pilot_selected_edges_hollow97_oklab_min",
+    "family": "hollow97_oklab_min",
+    "cohort": "selected_edges_pilot",
+    "a": 1,
+    "q": 1,
+    "variants": ["incumbent", "proposed", "template4_grid256_box_o128"],
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.97,
+        "center": [0.72, -0.12, 0.14]
+      }
+    },
+    "phase_fallback_side": 8
+  }
+]

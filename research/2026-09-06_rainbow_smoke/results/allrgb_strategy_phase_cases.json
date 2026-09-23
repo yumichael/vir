@@ -1,0 +1,440 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_strategy_phase_shuffle_a0_q1",
+    "family": "shuffle",
+    "cohort": "phase",
+    "a": 0,
+    "q": 1,
+    "variants": [
+      "phase2_grid128_guard",
+      "phase4_grid128_box_guard",
+      "phase2_grid128_box_guard",
+      "incumbent"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_phase_corners_mn_a1_q1",
+    "family": "corners_mn",
+    "cohort": "phase",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "incumbent",
+      "phase2_grid128_box_guard",
+      "phase4_grid128_box_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_phase_corners_a0_q1",
+    "family": "corners",
+    "cohort": "phase",
+    "a": 0,
+    "q": 1,
+    "variants": [
+      "phase2_grid256_box_guard",
+      "phase2_grid256_guard",
+      "incumbent",
+      "phase4_grid256_box_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_strategy_phase_shuffle_mn_a1_q0",
+    "family": "shuffle_mn",
+    "cohort": "phase",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "incumbent",
+      "phase4_grid64_box_guard",
+      "phase2_grid64_box_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_strategy_phase_shuffle_a_a1_q0",
+    "family": "shuffle_a",
+    "cohort": "phase",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "phase4_grid64_box_guard",
+      "phase2_grid64_box_guard",
+      "incumbent"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 31,
+      "phase": 0.137,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": false,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_phase_hue31_a0_q0",
+    "family": "hue31",
+    "cohort": "phase",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "phase2_grid128_guard",
+      "phase2_grid128_box_guard",
+      "phase4_grid128_guard",
+      "incumbent"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_phase_corners_a0_q0",
+    "family": "corners",
+    "cohort": "phase",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "phase2_grid128_box_guard",
+      "incumbent",
+      "phase2_grid128_guard",
+      "phase4_grid128_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 31,
+      "phase": 0.137,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": false,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_phase_hue31_a0_q1",
+    "family": "hue31",
+    "cohort": "phase",
+    "a": 0,
+    "q": 1,
+    "variants": [
+      "phase2_grid256_box_guard",
+      "phase4_grid256_box_guard",
+      "incumbent",
+      "phase2_grid256_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "allrgb_strategy_phase_corners_mn_a1_q0",
+    "family": "corners_mn",
+    "cohort": "phase",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "incumbent",
+      "phase2_grid64_box_guard",
+      "phase4_grid64_box_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "allrgb_strategy_phase_hue_mx_a1_q1",
+    "family": "hue_mx",
+    "cohort": "phase",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "phase4_grid128_box_guard",
+      "incumbent",
+      "phase2_grid128_box_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_strategy_phase_shuffle_a0_q0",
+    "family": "shuffle",
+    "cohort": "phase",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "phase2_grid64_box_guard",
+      "phase4_grid64_guard",
+      "incumbent",
+      "phase2_grid64_guard"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_strategy_phase_shuffle_a_a1_q1",
+    "family": "shuffle_a",
+    "cohort": "phase",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "phase4_grid128_box_guard",
+      "phase2_grid128_box_guard",
+      "incumbent"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "allrgb_strategy_phase_hue_mx_a1_q0",
+    "family": "hue_mx",
+    "cohort": "phase",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "phase2_grid64_box_guard",
+      "phase4_grid64_box_guard",
+      "incumbent"
+    ]
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_strategy_phase_shuffle_mn_a1_q1",
+    "family": "shuffle_mn",
+    "cohort": "phase",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "phase4_grid128_box_guard",
+      "incumbent",
+      "phase2_grid128_box_guard"
+    ]
+  }
+]

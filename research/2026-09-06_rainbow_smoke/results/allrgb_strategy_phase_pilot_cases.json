@@ -1,0 +1,131 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "pilot_allrgb_strategy_phase_shuffle_a0_q1",
+    "family": "shuffle",
+    "cohort": "phase",
+    "a": 0,
+    "q": 1,
+    "variants": [
+      "phase2_grid128_guard",
+      "phase4_grid128_box_guard",
+      "phase2_grid128_box_guard",
+      "incumbent"
+    ],
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "pilot_allrgb_strategy_phase_corners_mn_a1_q1",
+    "family": "corners_mn",
+    "cohort": "phase",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "incumbent",
+      "phase2_grid128_box_guard",
+      "phase4_grid128_box_guard"
+    ],
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "phase_pilot_a1_q0",
+    "family": "shuffle_mn",
+    "cohort": "phase",
+    "a": 1,
+    "q": 0,
+    "variants": [
+      "incumbent",
+      "phase2_grid8_box_guard",
+      "phase4_grid8_box_guard",
+      "phase2_grid8"
+    ],
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 4201,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "corners",
+      "assignment": "nearest",
+      "direction": "away",
+      "corner_order": "opposites",
+      "schedule": "interleave"
+    },
+    "id": "phase_pilot_a1_q1",
+    "family": "corners_mn",
+    "cohort": "phase",
+    "a": 1,
+    "q": 1,
+    "variants": [
+      "incumbent",
+      "phase2_grid8_box_guard",
+      "phase4_grid8_box_guard",
+      "phase2_grid8"
+    ],
+    "phase_fallback_side": 8
+  }
+]
