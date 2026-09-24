@@ -12,7 +12,7 @@ If the repository is in a cloud-synced folder, follow [Installing dependencies o
 sh setup-dev.sh
 ```
 
-This installs the Python development dependencies, including Ruff and rumdl, and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/). Run it once after cloning; use `uv sync` for later dependency updates. Python and Markdown development need only the uv environment.
+This installs the Python development dependencies, including Ruff, rumdl, and basedpyright, and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/). Run it once after cloning; use `uv sync` for later dependency updates. Python and Markdown development need only the uv environment.
 
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Each checker selects its file types from that set:
 
@@ -60,6 +60,25 @@ The Markdown commands accept specific paths, such as `scripts/format-markdown RE
 The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, staged active Markdown through rumdl, and staged Prettier files through Prettier. Every commit also checks relative file links and heading anchors throughout indexed active Markdown, including unchanged documents and commits that only rename or delete a link target. Other Markdown diagnostics block commits only in staged active files. The checkers receive indexed content through `git show`, so unstaged edits are never stashed or modified. rumdl receives indexed link targets and Markdown headings; an untracked file or unstaged heading change cannot make a broken link pass. Inactive files remain available as link targets, but their own diagnostics do not block commits.
 
 CI runs the Ruff checks, `scripts/check-markdown`, and `scripts/run-prettier --check-repo`, so formatting and lint violations fail the build even when the hook was skipped. Invalid rumdl configuration also fails the gate.
+
+## Python type checking
+
+basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/` using the strongest diagnostic preset, `typeCheckingMode = "all"`, in `pyproject.toml`. Vendored code is excluded; notebooks, research projects, and archives are outside the enforced scope. New modules in the maintained directories are included automatically. NumPy shape/value validation and Numba compilation tests remain necessary.
+
+```sh
+uv run poe typecheck
+uv run poe typecheck-staged
+```
+
+The first command checks working files. The second checks all maintained modules from a temporary snapshot of the Git index, including the indexed configuration, lockfile, and baseline. It never stages, stashes, or modifies working files. Installed dependencies are exposed without editable `vir` imports or `.pth` search paths, so unstaged local modules cannot satisfy snapshot imports. The installed basedpyright version must match the indexed lockfile; run `uv sync --locked` after dependency changes. The commit hook runs this staged check on every commit, and CI checks the checkout with the same configuration and locked checker.
+
+[The baseline](.basedpyright/baseline.json) records existing diagnostics for gradual adoption. A passing check means no diagnostics beyond that baseline, not that all existing code is fully typed. Baseline matching uses file paths, diagnostic codes, and positional metadata (start/end columns and optional line count), not absolute line numbers or semantic equivalence. Review changes to untyped code accordingly. Checks use `--baselinemode=lock`: they never rewrite the baseline and fail if it needs updating. Automatic editor updates are disabled. After fixing existing errors, regenerate with `uv run basedpyright --writebaseline`, review the diff, and rerun `uv run poe typecheck`.
+
+The hook rejects baseline additions by comparing the index with `HEAD`; working-file checks compare with `HEAD` too. CI compares the checkout with the PR merge base or the pre-push revision, including multi-commit pushes. Each comparison treats `(file path, diagnostic code, startColumn, endColumn, lineCount)` as a multiset: removals and reordering pass, but additions, replacements, and increased duplicate counts fail. Invalid JSON or unavailable comparison revisions fail closed. The first introduction permits only the approved initial baseline's structural fingerprint against its recorded parent commit; a missing historical baseline otherwise permits no entries.
+
+In VS Code, install the recommended basedpyright extension and select the project interpreter. Pylance provides completions, navigation, and hover information; basedpyright provides type diagnostics using the version installed in that environment. Reload the VS Code window after installing the extension. Editor diagnostics apply to working files, while the hook applies to indexed files.
+
+Annotate function interfaces and ambiguous containers; let the checker infer ordinary local variables. Keep new code free of `Any`, unjustified casts, and blanket ignores. When a third-party or Numba boundary genuinely needs an exception, keep it narrow and explain it. Fix diagnostics without weakening the configuration, expanding exclusions, or adding baseline entries.
 
 ## Notebooks
 

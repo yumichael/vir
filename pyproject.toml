@@ -25,6 +25,7 @@ dev = [
     "jupytext>=1.16",
     "ruff>=0.11",
     "rumdl>=0.2.66",
+    "basedpyright==1.40.1",
 ]
 
 [build-system]
@@ -42,6 +43,8 @@ addopts = "-m 'not large'"
 test = { cmd = "pytest", env = { NUMBA_DISABLE_JIT = "1" } }
 test-jit = "pytest"
 test-large = "pytest -m large"
+typecheck = "python scripts/typecheck.py"
+typecheck-staged = "python scripts/typecheck.py --staged"
 
 [tool.ruff]
 line-length = 120
@@ -109,3 +112,13 @@ formats = "ipynb,py:percent"
 
 [tool.ruff.lint.flake8-comprehensions]
 allow-dict-calls-with-keyword-arguments = true
+
+[tool.basedpyright]
+include = ["src", "scripts", "tests"]
+exclude = ["**/_vendor", "**/throwaway"]
+ignore = ["**/_vendor"]
+extraPaths = ["src"]
+pythonVersion = "3.12"
+pythonPlatform = "All"
+typeCheckingMode = "all"
+baselineFile = ".basedpyright/baseline.json"

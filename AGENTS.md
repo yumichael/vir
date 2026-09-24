@@ -35,6 +35,8 @@ scripts/run-prettier --check-repo
 uv run poe test
 uv run poe test-jit
 uv run poe test-large
+uv run poe typecheck
+uv run poe typecheck-staged
 ```
 
 Run tests through the Poe tasks rather than bare `pytest`; they set the intended environment, including `NUMBA_DISABLE_JIT=1` for the fast default test pass.
@@ -55,6 +57,13 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
   - Use judgment when introducing such abstractions: name stable concepts that improve reasoning and maintenance, not arbitrary or one-off collections that are clearer inline.
 - Describe the current design directly. When a superseded draft introduced a misconception that no longer appears in the maintained text, remove the stale framing instead of preserving rebuttals, compatibility disclaimers, or contrasts with that nonexistent version.
 - In Iris specifications and related design writing, refer to the postfix-negation symbol as `'`, not as a "prime"; use phrases such as "trailing `'`" or "a `'` chain" when prose needs a name.
+
+## Type Checking
+
+- basedpyright checks `src/`, `scripts/`, and `tests/` with the strongest diagnostic preset, `typeCheckingMode = "all"`. Existing errors are recorded in `.basedpyright/baseline.json`; new maintained modules are checked automatically. Notebooks, research, archives, and vendored code are outside the enforced scope.
+- Run `uv run poe typecheck` after Python changes. The commit hook runs `uv run --no-sync python scripts/typecheck.py --staged` against an isolated index snapshot; CI uses the same configuration and locked checker.
+- Annotate interfaces and ambiguous values while allowing local inference. Fix errors without weakening configuration, expanding exclusions or the baseline, or adding unjustified `Any`, casts, or ignores. Keep necessary dynamic-library exceptions narrow and explain them.
+- Checks use baseline lock mode and reject additions through a structural multiset comparison against HEAD (locally) or the CI comparison revision. After fixing existing errors, regenerate the baseline, review the removals, and rerun the checker. Do not change the bootstrap fingerprint or comparison policy to bypass this guard. Do not treat a baseline-suppressed diagnostic as verified correctness.
 
 ## Notebooks
 

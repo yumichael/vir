@@ -24,9 +24,12 @@
 
   "ruff.enable": true,
 
-  "python.analysis.diagnosticSeverityOverrides": {
-    "reportInvalidTypeForm": "none",
-  },
+  "python.analysis.typeCheckingMode": "off",
+  "python.languageServer": "Pylance",
+  "basedpyright.disableLanguageServices": true,
+  "basedpyright.importStrategy": "fromEnvironment",
+  "basedpyright.analysis.diagnosticMode": "workspace",
+  "basedpyright.analysis.baselineMode": "discard",
 
   "editor.codeActionsOnSave": {
     "source.fixAll.ruff": "explicit",

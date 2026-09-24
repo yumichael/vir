@@ -239,6 +239,7 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path):
         ('ruff_check', True),
         ('prettier_check', True),
         ('prettier_missing', True),
+        ('typecheck', True),
     ],
 )
 def test_hook_routes_indexed_content_and_propagates_failures(tmp_path, failure, markdown_staged):
@@ -284,7 +285,10 @@ git() {
 uv() {
   printf '%s\0' "$@" >> "$VIR_TEST_TRACE/uv_args"
   if [ "$1" != run ]; then return 99; fi
-  if [ "$2" = python ]; then
+  if [ "$2" = --no-sync ]; then
+    [ "$3" = python ] && [ "$4" = scripts/typecheck.py ] && [ "$5" = --staged ] || return 99
+    [ "$VIR_TEST_FAILURE" != typecheck ]
+  elif [ "$2" = python ]; then
     [ "$VIR_TEST_FAILURE" != markdown ]
   elif [ "$2" = ruff ]; then
     IFS= read -r -d '' content || true
@@ -335,6 +339,7 @@ source "$VIR_TEST_HOOK"
         expected_args += ['run', 'ruff', 'format', '--check', '--stdin-filename', name, '-']
         expected_args += ['run', 'ruff', 'check', '--quiet', '--stdin-filename', name, '-']
         assert (f'Python lint checks passed (Ruff): {name}' in result.stdout) is (failure != 'ruff_check')
+    expected_args += ['run', '--no-sync', 'python', 'scripts/typecheck.py', '--staged']
     assert (trace / 'uv_args').read_bytes().split(b'\0')[:-1] == [arg.encode() for arg in expected_args]
     assert (trace / 'ruff_stdin').read_bytes() == b''.join(
         (documents[name].encode() + b'\0') * 2 for name in python_paths

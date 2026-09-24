@@ -4,6 +4,8 @@
     "rvben.rumdl",
     "esbenp.prettier-vscode",
     "ms-python.python",
+    "ms-python.vscode-pylance",
+    "detachhead.basedpyright",
     "ms-toolsai.jupyter",
     "caenrigen.jupytext-sync",
     "tamasfe.even-better-toml",

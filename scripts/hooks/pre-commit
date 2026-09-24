@@ -67,4 +67,10 @@ for f in "${python_files[@]}"; do
   fi
 done
 
+# Check all maintained indexed modules: a changed signature can break unchanged callers.
+if ! uv run --no-sync python scripts/typecheck.py --staged; then
+  echo "Error: indexed Python failed basedpyright checks." >&2
+  failed=1
+fi
+
 exit $failed
