@@ -1,5 +1,7 @@
 # Python type-checker benchmark — 2026-09-23
 
+Follow-up: [baseline equivalence audit — 2026-09-24](baseline_audit_2026-09-24.md).
+
 Measured 2026-09-23 on this checkout's macOS arm64 machine, Python 3.12.13, NumPy 2.2.6, Numba 0.61.2. Git HEAD: `680bdba5427e76a0a1f70d08b90a9f91e77b8d37`. Selected indexed Python files: **112**, from `src/`, `scripts/`, and `tests/`, excluding `_vendor` and `throwaway` directories. The benchmark did not change repository settings, dependencies, Git state, or stashes. This archive retains the report, reproduction scripts, small probe sources, timing samples, and probe diagnostics. The measured repository source is preserved by the recorded Git commit; its [file hashes](results/source_hashes.json) were verified against that commit when archived.
 
 ## Result

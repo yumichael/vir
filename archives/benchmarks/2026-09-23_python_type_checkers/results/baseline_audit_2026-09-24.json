@@ -1,0 +1,1040 @@
+{
+  "versions": {
+    "basedpyright": "1.40.1",
+    "zuban": "zuban 0.10.0",
+    "ty": "ty 0.0.83 (9c214798c 2026-09-21)",
+    "pyrefly": "pyrefly 1.3.1"
+  },
+  "native_and_inline": [
+    {
+      "checker": "basedpyright",
+      "case": "generate",
+      "exit": 1,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--writebaseline"
+      ],
+      "stdout": "updated ./baseline.json with 1 error (went up by 1)\n<OUTPUT>/basedpyright/example.py\n  <OUTPUT>/basedpyright/example.py:1:14 - error: Type \"Literal['bad']\" is not assignable to declared type \"int\"\n  \u00a0\u00a0\"Literal['bad']\" is not assignable to \"int\" (reportAssignmentType)\n1 error, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "basedpyright",
+      "case": "unchanged",
+      "exit": 0,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "0 errors, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "shift_lines",
+      "exit": 0,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "0 errors, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "new_different_column",
+      "exit": 1,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "<OUTPUT>/basedpyright/example.py\n  <OUTPUT>/basedpyright/example.py:2:20 - error: Type \"Literal['new']\" is not assignable to declared type \"int\"\n  \u00a0\u00a0\"Literal['new']\" is not assignable to \"int\" (reportAssignmentType)\n1 error, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "new_same_column_different_message",
+      "exit": 1,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "<OUTPUT>/basedpyright/example.py\n  <OUTPUT>/basedpyright/example.py:2:14 - error: Type \"Literal['new']\" is not assignable to declared type \"int\"\n  \u00a0\u00a0\"Literal['new']\" is not assignable to \"int\" (reportAssignmentType)\n1 error, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "new_duplicate",
+      "exit": 1,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "<OUTPUT>/basedpyright/example.py\n  <OUTPUT>/basedpyright/example.py:2:14 - error: Type \"Literal['bad']\" is not assignable to declared type \"int\"\n  \u00a0\u00a0\"Literal['bad']\" is not assignable to \"int\" (reportAssignmentType)\n1 error, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "fixed_old_error",
+      "exit": 3,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "0 errors, 0 warnings, 0 notes\n",
+      "stderr": "baselined errors changed but the baseline file cannot be updated when `--baselinemode=lock` (went down by 1)\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "replace_source_same_shape",
+      "exit": 0,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "0 errors, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "regenerate_with_new_error",
+      "exit": 1,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--writebaseline"
+      ],
+      "stdout": "updated ./baseline.json with 2 errors (went up by 1)\n<OUTPUT>/basedpyright/example.py\n  <OUTPUT>/basedpyright/example.py:2:20 - error: Type \"Literal['new']\" is not assignable to declared type \"int\"\n  \u00a0\u00a0\"Literal['new']\" is not assignable to \"int\" (reportAssignmentType)\n1 error, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "basedpyright",
+      "case": "accept_expanded_baseline",
+      "exit": 0,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "0 errors, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "prune_fixed_error",
+      "exit": 0,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=auto"
+      ],
+      "stdout": "updated ./baseline.json with 0 errors (went down by 1)\n0 errors, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "basedpyright",
+      "case": "check_after_prune",
+      "exit": 0,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "0 errors, 0 warnings, 0 notes\n",
+      "stderr": "",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "basedpyright",
+      "case": "malformed_baseline_clean_source",
+      "exit": 3,
+      "command": [
+        "/Users/michaelyu/.venvs/vir/bin/python3",
+        "-m",
+        "basedpyright",
+        "--project",
+        "config.json",
+        "--baselinemode=lock"
+      ],
+      "stdout": "0 errors, 0 warnings, 0 notes\n",
+      "stderr": "failed to parse baseline file - SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "generate",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--update-baseline"
+      ],
+      "stdout": "ERROR example.py:1:14-19: `Literal['bad']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "unchanged",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "shift_lines",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "new_different_column",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "ERROR example.py:2:20-25: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "new_same_column_different_message",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "new_duplicate",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "fixed_old_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": "ERROR Baseline file has 1 unused suppression; rerun with `--prune-baseline` to update it\n INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "replace_source_same_shape",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "regenerate_with_new_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--update-baseline"
+      ],
+      "stdout": "ERROR example.py:2:20-25: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "accept_expanded_baseline",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "prune_fixed_error",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--prune-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO Removed 1 unused suppression from the baseline file\n INFO 0 errors\n",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "check_after_prune",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-column",
+      "case": "malformed_baseline_clean_source",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": "failed to read baseline file `baseline.json`: baseline file is invalid; rerun with `--update-baseline` to regenerate it: key must be a string at line 1 column 2\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "generate",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--update-baseline"
+      ],
+      "stdout": "ERROR example.py:1:14-19: `Literal['bad']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "unchanged",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "shift_lines",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "new_different_column",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "ERROR example.py:2:20-25: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "new_same_column_different_message",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "ERROR example.py:2:14-19: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "new_duplicate",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "fixed_old_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": "ERROR Baseline file has 1 unused suppression; rerun with `--prune-baseline` to update it\n INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "replace_source_same_shape",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "ERROR example.py:1:14-19: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": "ERROR Baseline file has 1 unused suppression; rerun with `--prune-baseline` to update it\n INFO 1 error\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "regenerate_with_new_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--update-baseline"
+      ],
+      "stdout": "ERROR example.py:2:20-25: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "accept_expanded_baseline",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "prune_fixed_error",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--prune-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO Removed 1 unused suppression from the baseline file\n INFO 0 errors\n",
+      "baseline_unchanged": false
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "check_after_prune",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": " INFO 0 errors\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "pyrefly-concise-description",
+      "case": "malformed_baseline_clean_source",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/pyrefly",
+        "check",
+        "--config",
+        "pyrefly.toml",
+        "--baseline",
+        "baseline.json",
+        "--output-format",
+        "min-text",
+        "--progress-bar",
+        "no",
+        "example.py",
+        "--error-stale-baseline"
+      ],
+      "stdout": "",
+      "stderr": "failed to read baseline file `baseline.json`: baseline file is invalid; rerun with `--update-baseline` to regenerate it: key must be a string at line 1 column 2\n",
+      "baseline_unchanged": true
+    },
+    {
+      "checker": "zuban",
+      "case": "unsuppressed_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/zuban",
+        "check",
+        "--config-file",
+        "config.ini",
+        "--strict",
+        "--show-error-codes",
+        "example.py"
+      ],
+      "stdout": "example.py:1: error: Incompatible types in assignment (expression has type \"str\", variable has type \"int\")  [assignment]\nFound 1 error in 1 file (checked 1 source file)\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "zuban",
+      "case": "baseline_cli_flag",
+      "exit": 2,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/zuban",
+        "check",
+        "--config-file",
+        "config.ini",
+        "--strict",
+        "--show-error-codes",
+        "example.py",
+        "--baseline",
+        "baseline.json"
+      ],
+      "stdout": "",
+      "stderr": "error: unexpected argument '--baseline' found\n\n  tip: to pass '--baseline' as a value, use '-- --baseline'\n\nUsage: zuban check --config-file <CONFIG_FILE> --strict --show-error-codes [FILES]...\n\nFor more information, try '--help'.\n",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "zuban",
+      "case": "inline_existing_error",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/zuban",
+        "check",
+        "--config-file",
+        "config.ini",
+        "--strict",
+        "--show-error-codes",
+        "example.py"
+      ],
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "zuban",
+      "case": "inline_new_unsuppressed_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/zuban",
+        "check",
+        "--config-file",
+        "config.ini",
+        "--strict",
+        "--show-error-codes",
+        "example.py"
+      ],
+      "stdout": "example.py:2: error: Incompatible types in assignment (expression has type \"str\", variable has type \"int\")  [assignment]\nFound 1 error in 1 file (checked 1 source file)\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "zuban",
+      "case": "inline_duplicate_with_ignore",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/zuban",
+        "check",
+        "--config-file",
+        "config.ini",
+        "--strict",
+        "--show-error-codes",
+        "example.py"
+      ],
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "zuban",
+      "case": "inline_fixed_old_error",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/zuban",
+        "check",
+        "--config-file",
+        "config.ini",
+        "--strict",
+        "--show-error-codes",
+        "example.py"
+      ],
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "ty",
+      "case": "unsuppressed_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/ty",
+        "check",
+        "--config-file",
+        "ty.toml",
+        "--output-format",
+        "concise",
+        "example.py"
+      ],
+      "stdout": "example.py:1:14: error[invalid-assignment] Object of type `Literal[\"bad\"]` is not assignable to `int`\nFound 1 diagnostic\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "ty",
+      "case": "baseline_cli_flag",
+      "exit": 2,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/ty",
+        "check",
+        "--config-file",
+        "ty.toml",
+        "--output-format",
+        "concise",
+        "example.py",
+        "--baseline",
+        "baseline.json"
+      ],
+      "stdout": "",
+      "stderr": "error: unexpected argument '--baseline' found\n\n  tip: to pass '--baseline' as a value, use '-- --baseline'\n\nUsage: ty check --config-file <PATH> --output-format <OUTPUT_FORMAT> <PATH>...\n\nFor more information, try '--help'.\n",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "ty",
+      "case": "inline_existing_error",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/ty",
+        "check",
+        "--config-file",
+        "ty.toml",
+        "--output-format",
+        "concise",
+        "example.py"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "ty",
+      "case": "inline_new_unsuppressed_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/ty",
+        "check",
+        "--config-file",
+        "ty.toml",
+        "--output-format",
+        "concise",
+        "example.py"
+      ],
+      "stdout": "example.py:2:14: error[invalid-assignment] Object of type `Literal[\"bad\"]` is not assignable to `int`\nFound 1 diagnostic\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "ty",
+      "case": "inline_duplicate_with_ignore",
+      "exit": 0,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/ty",
+        "check",
+        "--config-file",
+        "ty.toml",
+        "--output-format",
+        "concise",
+        "example.py"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    },
+    {
+      "checker": "ty",
+      "case": "inline_fixed_old_error",
+      "exit": 1,
+      "command": [
+        "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/ty",
+        "check",
+        "--config-file",
+        "ty.toml",
+        "--output-format",
+        "concise",
+        "example.py"
+      ],
+      "stdout": "example.py:1:17: error[unused-ignore-comment] Unused `ty: ignore` directive\nFound 1 diagnostic\n",
+      "stderr": "",
+      "baseline_unchanged": null
+    }
+  ],
+  "repo_no_growth_guard": [
+    {
+      "case": "unchanged",
+      "result": "accepted"
+    },
+    {
+      "case": "remove",
+      "result": "accepted"
+    },
+    {
+      "case": "add",
+      "result": "rejected: Baseline additions are forbidden: 1 added occurrence(s); first: ('./example.py', 'reportAssignmentType', 19, 24, 1). Fix the diagnostics instead of expanding the baseline."
+    },
+    {
+      "case": "duplicate",
+      "result": "rejected: Baseline additions are forbidden: 1 added occurrence(s); first: ('./example.py', 'reportAssignmentType', 13, 18, 1). Fix the diagnostics instead of expanding the baseline."
+    },
+    {
+      "case": "same_count_replace",
+      "result": "rejected: Baseline additions are forbidden: 1 added occurrence(s); first: ('./example.py', 'reportAssignmentType', 19, 24, 1). Fix the diagnostics instead of expanding the baseline."
+    }
+  ],
+  "audit_date": "2026-09-24",
+  "repo_head": "b712b512ad00fd010003bd0cdee43a010aec7a17",
+  "guard_test_suite": {
+    "command": "UV_NO_CACHE=1 UV_NO_SYNC=1 uv run --no-sync poe test tests/scripts/test_typecheck.py -k baseline -q",
+    "result": "23 passed, 10 deselected in 1.17s"
+  },
+  "zuban_explicit_unused_ignore_flag": [
+    {
+      "directive": "zuban",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "error: unexpected argument '--warn-unused-ignores' found\n\n  tip: a similar argument exists: '--warn-redundant-casts'\n\nUsage: zuban check --config-file <CONFIG_FILE> --strict --warn-redundant-casts [FILES]...\n\nFor more information, try '--help'.\n"
+    },
+    {
+      "directive": "type",
+      "exit": 2,
+      "stdout": "",
+      "stderr": "error: unexpected argument '--warn-unused-ignores' found\n\n  tip: a similar argument exists: '--warn-redundant-casts'\n\nUsage: zuban check --config-file <CONFIG_FILE> --strict --warn-redundant-casts [FILES]...\n\nFor more information, try '--help'.\n"
+    }
+  ]
+}
