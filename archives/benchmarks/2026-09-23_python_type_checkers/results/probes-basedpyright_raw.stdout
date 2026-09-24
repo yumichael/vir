@@ -1,0 +1,1342 @@
+
+{
+    "version": "1.40.1",
+    "time": "1790223491723",
+    "generalDiagnostics": [
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/missing_import.py",
+            "severity": "error",
+            "message": "Import \"definitely_missing_benchmark_dependency\" could not be resolved",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 7
+                },
+                "end": {
+                    "line": 0,
+                    "character": 46
+                }
+            },
+            "rule": "reportMissingImports"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/missing_import.py",
+            "severity": "error",
+            "message": "Type of \"VALUE\" is unknown",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 0
+                },
+                "end": {
+                    "line": 1,
+                    "character": 5
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/missing_import.py",
+            "severity": "error",
+            "message": "Type of \"value\" is unknown",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 8
+                },
+                "end": {
+                    "line": 1,
+                    "character": 53
+                }
+            },
+            "rule": "reportUnknownMemberType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_argument_bad.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_argument_bad.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_argument_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"value\" of type \"int\" in function \"increment\"\n  \"Literal['oops']\" is not assignable to \"int\"",
+            "range": {
+                "start": {
+                    "line": 5,
+                    "character": 19
+                },
+                "end": {
+                    "line": 5,
+                    "character": 25
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_argument_good.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_argument_good.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_body_bad.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_body_bad.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_body_bad.py",
+            "severity": "error",
+            "message": "Operator \"+\" not supported for types \"int\" and \"Literal['oops']\"",
+            "range": {
+                "start": {
+                    "line": 4,
+                    "character": 11
+                },
+                "end": {
+                    "line": 4,
+                    "character": 25
+                }
+            },
+            "rule": "reportOperatorIssue"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_body_bad.py",
+            "severity": "error",
+            "message": "Return type is unknown",
+            "range": {
+                "start": {
+                    "line": 4,
+                    "character": 11
+                },
+                "end": {
+                    "line": 4,
+                    "character": 25
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_body_good.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_body_good.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_factory_argument_bad.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_factory_argument_bad.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_factory_argument_bad.py",
+            "severity": "error",
+            "message": "Untyped function decorator obscures type of function; ignoring decorator",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 1
+                },
+                "end": {
+                    "line": 2,
+                    "character": 17
+                }
+            },
+            "rule": "reportUntypedFunctionDecorator"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_factory_argument_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"value\" of type \"int\" in function \"increment\"\n  \"Literal['oops']\" is not assignable to \"int\"",
+            "range": {
+                "start": {
+                    "line": 5,
+                    "character": 19
+                },
+                "end": {
+                    "line": 5,
+                    "character": 25
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_factory_argument_good.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_factory_argument_good.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_factory_argument_good.py",
+            "severity": "error",
+            "message": "Untyped function decorator obscures type of function; ignoring decorator",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 1
+                },
+                "end": {
+                    "line": 2,
+                    "character": 17
+                }
+            },
+            "rule": "reportUntypedFunctionDecorator"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_bad.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_bad.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba.experimental\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 5
+                },
+                "end": {
+                    "line": 1,
+                    "character": 23
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_bad.py",
+            "severity": "error",
+            "message": "Type of \"jitclass\" is partially unknown\n  Type of \"jitclass\" is \"(cls_or_spec: Unknown | None = None, spec: Unknown | None = None) -> (((cls: Unknown) -> (Unknown | type[__class_JitClassType])) | Unknown | type | type[__class_JitClassType])\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 31
+                },
+                "end": {
+                    "line": 1,
+                    "character": 39
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_bad.py",
+            "severity": "error",
+            "message": "Expected 0 positional arguments",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 1
+                },
+                "end": {
+                    "line": 3,
+                    "character": 29
+                }
+            },
+            "rule": "reportCallIssue"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_bad.py",
+            "severity": "error",
+            "message": "Untyped class decorator obscures type of class; ignoring decorator",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 1
+                },
+                "end": {
+                    "line": 3,
+                    "character": 29
+                }
+            },
+            "rule": "reportUntypedClassDecorator"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"count\" of type \"int\" in function \"__init__\"\n  \"Literal['oops']\" is not assignable to \"int\"",
+            "range": {
+                "start": {
+                    "line": 8,
+                    "character": 17
+                },
+                "end": {
+                    "line": 8,
+                    "character": 23
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_good.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_good.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba.experimental\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 5
+                },
+                "end": {
+                    "line": 1,
+                    "character": 23
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_good.py",
+            "severity": "error",
+            "message": "Type of \"jitclass\" is partially unknown\n  Type of \"jitclass\" is \"(cls_or_spec: Unknown | None = None, spec: Unknown | None = None) -> (((cls: Unknown) -> (Unknown | type[__class_JitClassType])) | Unknown | type | type[__class_JitClassType])\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 31
+                },
+                "end": {
+                    "line": 1,
+                    "character": 39
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_good.py",
+            "severity": "error",
+            "message": "Expected 0 positional arguments",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 1
+                },
+                "end": {
+                    "line": 3,
+                    "character": 29
+                }
+            },
+            "rule": "reportCallIssue"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_jitclass_argument_good.py",
+            "severity": "error",
+            "message": "Untyped class decorator obscures type of class; ignoring decorator",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 1
+                },
+                "end": {
+                    "line": 3,
+                    "character": 29
+                }
+            },
+            "rule": "reportUntypedClassDecorator"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_numpy_argument_bad.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 5
+                },
+                "end": {
+                    "line": 2,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_numpy_argument_bad.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 18
+                },
+                "end": {
+                    "line": 2,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_numpy_argument_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"NDArray[float64]\" cannot be assigned to parameter \"values\" of type \"NDArray[int64]\" in function \"total\"\n  \"ndarray[_Shape, dtype[float64]]\" is not assignable to \"ndarray[_Shape, dtype[int64]]\"\n    Type parameter \"_DType_co@ndarray\" is covariant, but \"dtype[float64]\" is not a subtype of \"dtype[int64]\"\n      \"dtype[float64]\" is not assignable to \"dtype[int64]\"\n        Type parameter \"_SCT_co@dtype\" is covariant, but \"float64\" is not a subtype of \"int64\"\n          \"float64\" is not assignable to \"signedinteger[_64Bit]\"",
+            "range": {
+                "start": {
+                    "line": 8,
+                    "character": 15
+                },
+                "end": {
+                    "line": 8,
+                    "character": 21
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_numpy_argument_good.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 5
+                },
+                "end": {
+                    "line": 2,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_numpy_argument_good.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 18
+                },
+                "end": {
+                    "line": 2,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_return_assignment_bad.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_return_assignment_bad.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_return_assignment_bad.py",
+            "severity": "error",
+            "message": "Type \"int\" is not assignable to declared type \"str\"\n  \"int\" is not assignable to \"str\"",
+            "range": {
+                "start": {
+                    "line": 5,
+                    "character": 14
+                },
+                "end": {
+                    "line": 5,
+                    "character": 26
+                }
+            },
+            "rule": "reportAssignmentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_return_assignment_good.py",
+            "severity": "error",
+            "message": "Stub file not found for \"numba\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 5
+                },
+                "end": {
+                    "line": 0,
+                    "character": 10
+                }
+            },
+            "rule": "reportMissingTypeStubs"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numba_return_assignment_good.py",
+            "severity": "error",
+            "message": "Type of \"njit\" is partially unknown\n  Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 18
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numpy_attribute_bad.py",
+            "severity": "error",
+            "message": "Type of \"nonexistent_attribute\" is unknown",
+            "range": {
+                "start": {
+                    "line": 4,
+                    "character": 11
+                },
+                "end": {
+                    "line": 4,
+                    "character": 39
+                }
+            },
+            "rule": "reportUnknownMemberType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numpy_attribute_bad.py",
+            "severity": "error",
+            "message": "Return type is unknown",
+            "range": {
+                "start": {
+                    "line": 4,
+                    "character": 11
+                },
+                "end": {
+                    "line": 4,
+                    "character": 39
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numpy_attribute_bad.py",
+            "severity": "error",
+            "message": "Cannot access attribute \"nonexistent_attribute\" for class \"NDArray[float64]\"\n  Attribute \"nonexistent_attribute\" is unknown",
+            "range": {
+                "start": {
+                    "line": 4,
+                    "character": 18
+                },
+                "end": {
+                    "line": 4,
+                    "character": 39
+                }
+            },
+            "rule": "reportAttributeAccessIssue"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numpy_dtype_argument_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"NDArray[float64]\" cannot be assigned to parameter \"values\" of type \"NDArray[int64]\" in function \"total\"\n  \"ndarray[_Shape, dtype[float64]]\" is not assignable to \"ndarray[_Shape, dtype[int64]]\"\n    Type parameter \"_DType_co@ndarray\" is covariant, but \"dtype[float64]\" is not a subtype of \"dtype[int64]\"\n      \"dtype[float64]\" is not assignable to \"dtype[int64]\"\n        Type parameter \"_SCT_co@dtype\" is covariant, but \"float64\" is not a subtype of \"int64\"\n          \"float64\" is not assignable to \"signedinteger[_64Bit]\"",
+            "range": {
+                "start": {
+                    "line": 6,
+                    "character": 14
+                },
+                "end": {
+                    "line": 6,
+                    "character": 20
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numpy_dtype_return_bad.py",
+            "severity": "error",
+            "message": "Type \"_Array1D[float64]\" is not assignable to return type \"NDArray[int64]\"\n  \"ndarray[tuple[int], dtype[float64]]\" is not assignable to \"ndarray[_Shape, dtype[int64]]\"\n    Type parameter \"_DType_co@ndarray\" is covariant, but \"dtype[float64]\" is not a subtype of \"dtype[int64]\"\n      \"dtype[float64]\" is not assignable to \"dtype[int64]\"\n        Type parameter \"_SCT_co@dtype\" is covariant, but \"float64\" is not a subtype of \"int64\"\n          \"float64\" is not assignable to \"signedinteger[_64Bit]\"",
+            "range": {
+                "start": {
+                    "line": 4,
+                    "character": 11
+                },
+                "end": {
+                    "line": 4,
+                    "character": 40
+                }
+            },
+            "rule": "reportReturnType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/numpy_scalar_bad.py",
+            "severity": "error",
+            "message": "Type \"float64\" is not assignable to return type \"str\"\n  \"float64\" is not assignable to \"str\"",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 11
+                },
+                "end": {
+                    "line": 3,
+                    "character": 26
+                }
+            },
+            "rule": "reportReturnType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_any_expression_bad.py",
+            "severity": "error",
+            "message": "Type of \"_\" is Any",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 4
+                },
+                "end": {
+                    "line": 3,
+                    "character": 5
+                }
+            },
+            "rule": "reportAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_any_expression_bad.py",
+            "severity": "error",
+            "message": "Type of \"nonexistent_method\" is Any",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 8
+                },
+                "end": {
+                    "line": 3,
+                    "character": 43
+                }
+            },
+            "rule": "reportAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_any_expression_good.py",
+            "severity": "error",
+            "message": "Import \"json\" is not accessed",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 7
+                },
+                "end": {
+                    "line": 0,
+                    "character": 11
+                }
+            },
+            "rule": "reportUnusedImport"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_any_return_bad.py",
+            "severity": "error",
+            "message": "Return type is Any",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 11
+                },
+                "end": {
+                    "line": 3,
+                    "character": 27
+                }
+            },
+            "rule": "reportAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_any_return_good.py",
+            "severity": "error",
+            "message": "Import \"json\" is not accessed",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 7
+                },
+                "end": {
+                    "line": 0,
+                    "character": 11
+                }
+            },
+            "rule": "reportUnusedImport"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_argument_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"value\" of type \"int\" in function \"double\"\n  \"Literal['oops']\" is not assignable to \"int\"",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 16
+                },
+                "end": {
+                    "line": 2,
+                    "character": 22
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_bare_generic_bad.py",
+            "severity": "error",
+            "message": "Type of parameter \"values\" is partially unknown\n  Parameter type is \"list[Unknown]\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 9
+                },
+                "end": {
+                    "line": 0,
+                    "character": 15
+                }
+            },
+            "rule": "reportUnknownParameterType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_bare_generic_bad.py",
+            "severity": "error",
+            "message": "Expected type arguments for generic class \"list\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 17
+                },
+                "end": {
+                    "line": 0,
+                    "character": 21
+                }
+            },
+            "rule": "reportMissingTypeArgument"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_bare_generic_bad.py",
+            "severity": "error",
+            "message": "Argument type is partially unknown\n  Argument corresponds to parameter \"obj\" in function \"len\"\n  Argument type is \"list[Unknown]\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 15
+                },
+                "end": {
+                    "line": 1,
+                    "character": 21
+                }
+            },
+            "rule": "reportUnknownArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_explicit_any_bad.py",
+            "severity": "error",
+            "message": "Return type is Any",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 4
+                },
+                "end": {
+                    "line": 2,
+                    "character": 12
+                }
+            },
+            "rule": "reportAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_explicit_any_bad.py",
+            "severity": "error",
+            "message": "Type of parameter \"value\" is Any",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 13
+                },
+                "end": {
+                    "line": 2,
+                    "character": 18
+                }
+            },
+            "rule": "reportAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_explicit_any_bad.py",
+            "severity": "error",
+            "message": "Type `Any` is not allowed",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 20
+                },
+                "end": {
+                    "line": 2,
+                    "character": 23
+                }
+            },
+            "rule": "reportExplicitAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_explicit_any_bad.py",
+            "severity": "error",
+            "message": "Type `Any` is not allowed",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 28
+                },
+                "end": {
+                    "line": 2,
+                    "character": 31
+                }
+            },
+            "rule": "reportExplicitAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_explicit_any_bad.py",
+            "severity": "error",
+            "message": "Return type is Any",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 11
+                },
+                "end": {
+                    "line": 3,
+                    "character": 16
+                }
+            },
+            "rule": "reportAny"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_explicit_any_good.py",
+            "severity": "error",
+            "message": "Import \"Any\" is not accessed",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 19
+                },
+                "end": {
+                    "line": 0,
+                    "character": 22
+                }
+            },
+            "rule": "reportUnusedImport"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_inferred_return_bad.py",
+            "severity": "error",
+            "message": "Type \"Literal['label']\" is not assignable to declared type \"int\"\n  \"Literal['label']\" is not assignable to \"int\"",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 13
+                },
+                "end": {
+                    "line": 2,
+                    "character": 25
+                }
+            },
+            "rule": "reportAssignmentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_invalid_cast_bad.py",
+            "severity": "error",
+            "message": "\"value\" is not accessed",
+            "range": {
+                "start": {
+                    "line": 2,
+                    "character": 11
+                },
+                "end": {
+                    "line": 2,
+                    "character": 16
+                }
+            },
+            "rule": "reportUnusedParameter"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_invalid_cast_bad.py",
+            "severity": "error",
+            "message": "Conversion of type `Literal['oops']` to type `int` may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to `object` first.",
+            "range": {
+                "start": {
+                    "line": 3,
+                    "character": 11
+                },
+                "end": {
+                    "line": 3,
+                    "character": 28
+                }
+            },
+            "rule": "reportInvalidCast"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_missing_annotation_bad.py",
+            "severity": "error",
+            "message": "Type of parameter \"value\" is unknown",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 13
+                },
+                "end": {
+                    "line": 0,
+                    "character": 18
+                }
+            },
+            "rule": "reportUnknownParameterType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_missing_annotation_bad.py",
+            "severity": "error",
+            "message": "Type annotation is missing for parameter \"value\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 13
+                },
+                "end": {
+                    "line": 0,
+                    "character": 18
+                }
+            },
+            "rule": "reportMissingParameterType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_missing_annotation_bad.py",
+            "severity": "error",
+            "message": "Return type is unknown",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 11
+                },
+                "end": {
+                    "line": 1,
+                    "character": 16
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_optional_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"str | None\" cannot be assigned to parameter \"obj\" of type \"Sized\" in function \"len\"\n  Type \"str | None\" is not assignable to type \"Sized\"\n    \"None\" is incompatible with protocol \"Sized\"\n      \"__len__\" is not present",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 15
+                },
+                "end": {
+                    "line": 1,
+                    "character": 20
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_override_bad.py",
+            "severity": "error",
+            "message": "Method \"size\" overrides class \"Parent\" in an incompatible manner\n  Parameter 2 type mismatch: base parameter is type \"int\", override parameter is type \"str\"\n    \"int\" is not assignable to \"str\"",
+            "range": {
+                "start": {
+                    "line": 5,
+                    "character": 8
+                },
+                "end": {
+                    "line": 5,
+                    "character": 12
+                }
+            },
+            "rule": "reportIncompatibleMethodOverride"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_override_bad.py",
+            "severity": "error",
+            "message": "Method \"size\" is not marked as override but is overriding a method in class \"Parent\"",
+            "range": {
+                "start": {
+                    "line": 5,
+                    "character": 8
+                },
+                "end": {
+                    "line": 5,
+                    "character": 12
+                }
+            },
+            "rule": "reportImplicitOverride"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_override_good.py",
+            "severity": "error",
+            "message": "Method \"size\" is not marked as override but is overriding a method in class \"Parent\"",
+            "range": {
+                "start": {
+                    "line": 5,
+                    "character": 8
+                },
+                "end": {
+                    "line": 5,
+                    "character": 12
+                }
+            },
+            "rule": "reportImplicitOverride"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_return_bad.py",
+            "severity": "error",
+            "message": "Type \"Literal['oops']\" is not assignable to return type \"int\"\n  \"Literal['oops']\" is not assignable to \"int\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 11
+                },
+                "end": {
+                    "line": 1,
+                    "character": 17
+                }
+            },
+            "rule": "reportReturnType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_uninitialized_attribute_bad.py",
+            "severity": "error",
+            "message": "Instance variable \"count\" is not initialized in the class body or __init__ method",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 4
+                },
+                "end": {
+                    "line": 1,
+                    "character": 9
+                }
+            },
+            "rule": "reportUninitializedInstanceVariable"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_untyped_body_bad.py",
+            "severity": "error",
+            "message": "Return type is unknown",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 4
+                },
+                "end": {
+                    "line": 0,
+                    "character": 13
+                }
+            },
+            "rule": "reportUnknownParameterType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_untyped_body_bad.py",
+            "severity": "error",
+            "message": "Operator \"+\" not supported for types \"Literal[1]\" and \"Literal['oops']\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 11
+                },
+                "end": {
+                    "line": 1,
+                    "character": 21
+                }
+            },
+            "rule": "reportOperatorIssue"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/python_untyped_body_bad.py",
+            "severity": "error",
+            "message": "Return type is unknown",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 11
+                },
+                "end": {
+                    "line": 1,
+                    "character": 21
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/repo_entry_span_bad.py",
+            "severity": "error",
+            "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"start\" of type \"int\" in function \"__init__\"\n  \"Literal['oops']\" is not assignable to \"int\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 17
+                },
+                "end": {
+                    "line": 1,
+                    "character": 23
+                }
+            },
+            "rule": "reportArgumentType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/repo_numba_vector_bad.py",
+            "severity": "error",
+            "message": "Type of \"add_2d\" is partially unknown\n  Type of \"add_2d\" is \"(a: Unknown, b: Unknown) -> tuple[Unknown, Unknown]\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 38
+                },
+                "end": {
+                    "line": 0,
+                    "character": 44
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/repo_numba_vector_bad.py",
+            "severity": "error",
+            "message": "Type of \"RESULT\" is partially unknown\n  Type of \"RESULT\" is \"tuple[Unknown, Unknown]\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 0
+                },
+                "end": {
+                    "line": 1,
+                    "character": 6
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/repo_numba_vector_good.py",
+            "severity": "error",
+            "message": "Type of \"add_2d\" is partially unknown\n  Type of \"add_2d\" is \"(a: Unknown, b: Unknown) -> tuple[Unknown, Unknown]\"",
+            "range": {
+                "start": {
+                    "line": 0,
+                    "character": 38
+                },
+                "end": {
+                    "line": 0,
+                    "character": 44
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        },
+        {
+            "file": "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/probes/repo_numba_vector_good.py",
+            "severity": "error",
+            "message": "Type of \"RESULT\" is partially unknown\n  Type of \"RESULT\" is \"tuple[Unknown, Unknown]\"",
+            "range": {
+                "start": {
+                    "line": 1,
+                    "character": 0
+                },
+                "end": {
+                    "line": 1,
+                    "character": 6
+                }
+            },
+            "rule": "reportUnknownVariableType"
+        }
+    ],
+    "summary": {
+        "filesAnalyzed": 53,
+        "errorCount": 83,
+        "warningCount": 0,
+        "informationCount": 0,
+        "timeInSec": 1.437
+    }
+}

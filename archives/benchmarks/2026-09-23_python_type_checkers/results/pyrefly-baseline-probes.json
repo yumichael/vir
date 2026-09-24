@@ -1,0 +1,29 @@
+{
+  "baseline_unchanged": true,
+  "steps": [
+    {
+      "label": "generate",
+      "exit": 1,
+      "stdout": "ERROR example.py:1:14-19: `Literal['bad']` is not assignable to `int` [bad-assignment]\n",
+      "stderr": " INFO 1 error\n"
+    },
+    {
+      "label": "unchanged",
+      "exit": 0,
+      "stdout": "",
+      "stderr": " INFO 0 errors\n"
+    },
+    {
+      "label": "new error",
+      "exit": 0,
+      "stdout": "",
+      "stderr": " INFO 0 errors\n"
+    },
+    {
+      "label": "stale baseline",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "ERROR Baseline file has 1 unused suppression; rerun with `--prune-baseline` to update it\n INFO 0 errors\n"
+    }
+  ]
+}

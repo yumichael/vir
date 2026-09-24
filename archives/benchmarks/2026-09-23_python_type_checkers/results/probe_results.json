@@ -1,0 +1,1882 @@
+{
+  "basedpyright_raw": {
+    "exit": 1,
+    "command": [
+      "/Users/michaelyu/.venvs/vir/bin/python3",
+      "-m",
+      "basedpyright",
+      "--warnings",
+      "--baselinemode=lock",
+      "--project",
+      "based_probes.json",
+      "--outputjson"
+    ],
+    "diagnostics": [
+      {
+        "file": "probes/missing_import.py",
+        "line": 1,
+        "rule": "reportMissingImports",
+        "message": "Import \"definitely_missing_benchmark_dependency\" could not be resolved",
+        "severity": "error"
+      },
+      {
+        "file": "probes/missing_import.py",
+        "line": 2,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"VALUE\" is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/missing_import.py",
+        "line": 2,
+        "rule": "reportUnknownMemberType",
+        "message": "Type of \"value\" is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 6,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"value\" of type \"int\" in function \"increment\"\n\u00a0\u00a0\"Literal['oops']\" is not assignable to \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 5,
+        "rule": "reportOperatorIssue",
+        "message": "Operator \"+\" not supported for types \"int\" and \"Literal['oops']\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 5,
+        "rule": "reportUnknownVariableType",
+        "message": "Return type is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_good.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_good.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 3,
+        "rule": "reportUntypedFunctionDecorator",
+        "message": "Untyped function decorator obscures type of function; ignoring decorator",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 6,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"value\" of type \"int\" in function \"increment\"\n\u00a0\u00a0\"Literal['oops']\" is not assignable to \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 3,
+        "rule": "reportUntypedFunctionDecorator",
+        "message": "Untyped function decorator obscures type of function; ignoring decorator",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 2,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba.experimental\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 2,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"jitclass\" is partially unknown\n\u00a0\u00a0Type of \"jitclass\" is \"(cls_or_spec: Unknown | None = None, spec: Unknown | None = None) -> (((cls: Unknown) -> (Unknown | type[__class_JitClassType])) | Unknown | type | type[__class_JitClassType])\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 4,
+        "rule": "reportCallIssue",
+        "message": "Expected 0 positional arguments",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 4,
+        "rule": "reportUntypedClassDecorator",
+        "message": "Untyped class decorator obscures type of class; ignoring decorator",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 9,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"count\" of type \"int\" in function \"__init__\"\n\u00a0\u00a0\"Literal['oops']\" is not assignable to \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_good.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_good.py",
+        "line": 2,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba.experimental\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_good.py",
+        "line": 2,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"jitclass\" is partially unknown\n\u00a0\u00a0Type of \"jitclass\" is \"(cls_or_spec: Unknown | None = None, spec: Unknown | None = None) -> (((cls: Unknown) -> (Unknown | type[__class_JitClassType])) | Unknown | type | type[__class_JitClassType])\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_good.py",
+        "line": 4,
+        "rule": "reportCallIssue",
+        "message": "Expected 0 positional arguments",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_good.py",
+        "line": 4,
+        "rule": "reportUntypedClassDecorator",
+        "message": "Untyped class decorator obscures type of class; ignoring decorator",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 3,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 3,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 9,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"NDArray[float64]\" cannot be assigned to parameter \"values\" of type \"NDArray[int64]\" in function \"total\"\n\u00a0\u00a0\"ndarray[_Shape, dtype[float64]]\" is not assignable to \"ndarray[_Shape, dtype[int64]]\"\n\u00a0\u00a0\u00a0\u00a0Type parameter \"_DType_co@ndarray\" is covariant, but \"dtype[float64]\" is not a subtype of \"dtype[int64]\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"dtype[float64]\" is not assignable to \"dtype[int64]\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0Type parameter \"_SCT_co@dtype\" is covariant, but \"float64\" is not a subtype of \"int64\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"float64\" is not assignable to \"signedinteger[_64Bit]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 3,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 3,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 6,
+        "rule": "reportAssignmentType",
+        "message": "Type \"int\" is not assignable to declared type \"str\"\n\u00a0\u00a0\"int\" is not assignable to \"str\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 1,
+        "rule": "reportMissingTypeStubs",
+        "message": "Stub file not found for \"numba\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"njit\" is partially unknown\n\u00a0\u00a0Type of \"njit\" is \"(...) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown | ((func: Unknown) -> (((func: Unknown) -> FakeCUDAKernel) | ((func: Unknown) -> CUDADispatcher) | FakeCUDAKernel | CUDADispatcher | FunctionType | Unknown)))\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "reportUnknownMemberType",
+        "message": "Type of \"nonexistent_attribute\" is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "reportUnknownVariableType",
+        "message": "Return type is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "reportAttributeAccessIssue",
+        "message": "Cannot access attribute \"nonexistent_attribute\" for class \"NDArray[float64]\"\n\u00a0\u00a0Attribute \"nonexistent_attribute\" is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_argument_bad.py",
+        "line": 7,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"NDArray[float64]\" cannot be assigned to parameter \"values\" of type \"NDArray[int64]\" in function \"total\"\n\u00a0\u00a0\"ndarray[_Shape, dtype[float64]]\" is not assignable to \"ndarray[_Shape, dtype[int64]]\"\n\u00a0\u00a0\u00a0\u00a0Type parameter \"_DType_co@ndarray\" is covariant, but \"dtype[float64]\" is not a subtype of \"dtype[int64]\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"dtype[float64]\" is not assignable to \"dtype[int64]\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0Type parameter \"_SCT_co@dtype\" is covariant, but \"float64\" is not a subtype of \"int64\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"float64\" is not assignable to \"signedinteger[_64Bit]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_return_bad.py",
+        "line": 5,
+        "rule": "reportReturnType",
+        "message": "Type \"_Array1D[float64]\" is not assignable to return type \"NDArray[int64]\"\n\u00a0\u00a0\"ndarray[tuple[int], dtype[float64]]\" is not assignable to \"ndarray[_Shape, dtype[int64]]\"\n\u00a0\u00a0\u00a0\u00a0Type parameter \"_DType_co@ndarray\" is covariant, but \"dtype[float64]\" is not a subtype of \"dtype[int64]\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"dtype[float64]\" is not assignable to \"dtype[int64]\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0Type parameter \"_SCT_co@dtype\" is covariant, but \"float64\" is not a subtype of \"int64\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"float64\" is not assignable to \"signedinteger[_64Bit]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_scalar_bad.py",
+        "line": 4,
+        "rule": "reportReturnType",
+        "message": "Type \"float64\" is not assignable to return type \"str\"\n\u00a0\u00a0\"float64\" is not assignable to \"str\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_expression_bad.py",
+        "line": 4,
+        "rule": "reportAny",
+        "message": "Type of \"_\" is Any",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_expression_bad.py",
+        "line": 4,
+        "rule": "reportAny",
+        "message": "Type of \"nonexistent_method\" is Any",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_expression_good.py",
+        "line": 1,
+        "rule": "reportUnusedImport",
+        "message": "Import \"json\" is not accessed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_return_bad.py",
+        "line": 4,
+        "rule": "reportAny",
+        "message": "Return type is Any",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_return_good.py",
+        "line": 1,
+        "rule": "reportUnusedImport",
+        "message": "Import \"json\" is not accessed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_argument_bad.py",
+        "line": 3,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"value\" of type \"int\" in function \"double\"\n\u00a0\u00a0\"Literal['oops']\" is not assignable to \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_bare_generic_bad.py",
+        "line": 1,
+        "rule": "reportUnknownParameterType",
+        "message": "Type of parameter \"values\" is partially unknown\n\u00a0\u00a0Parameter type is \"list[Unknown]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_bare_generic_bad.py",
+        "line": 1,
+        "rule": "reportMissingTypeArgument",
+        "message": "Expected type arguments for generic class \"list\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_bare_generic_bad.py",
+        "line": 2,
+        "rule": "reportUnknownArgumentType",
+        "message": "Argument type is partially unknown\n\u00a0\u00a0Argument corresponds to parameter \"obj\" in function \"len\"\n\u00a0\u00a0Argument type is \"list[Unknown]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "reportAny",
+        "message": "Return type is Any",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "reportAny",
+        "message": "Type of parameter \"value\" is Any",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "reportExplicitAny",
+        "message": "Type `Any` is not allowed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "reportExplicitAny",
+        "message": "Type `Any` is not allowed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 4,
+        "rule": "reportAny",
+        "message": "Return type is Any",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_good.py",
+        "line": 1,
+        "rule": "reportUnusedImport",
+        "message": "Import \"Any\" is not accessed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_bad.py",
+        "line": 3,
+        "rule": "reportAssignmentType",
+        "message": "Type \"Literal['label']\" is not assignable to declared type \"int\"\n\u00a0\u00a0\"Literal['label']\" is not assignable to \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_invalid_cast_bad.py",
+        "line": 3,
+        "rule": "reportUnusedParameter",
+        "message": "\"value\" is not accessed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_invalid_cast_bad.py",
+        "line": 4,
+        "rule": "reportInvalidCast",
+        "message": "Conversion of type `Literal['oops']` to type `int` may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to `object` first.",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 1,
+        "rule": "reportUnknownParameterType",
+        "message": "Type of parameter \"value\" is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 1,
+        "rule": "reportMissingParameterType",
+        "message": "Type annotation is missing for parameter \"value\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 2,
+        "rule": "reportUnknownVariableType",
+        "message": "Return type is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_optional_bad.py",
+        "line": 2,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"str | None\" cannot be assigned to parameter \"obj\" of type \"Sized\" in function \"len\"\n\u00a0\u00a0Type \"str | None\" is not assignable to type \"Sized\"\n\u00a0\u00a0\u00a0\u00a0\"None\" is incompatible with protocol \"Sized\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\"__len__\" is not present",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": "reportIncompatibleMethodOverride",
+        "message": "Method \"size\" overrides class \"Parent\" in an incompatible manner\n\u00a0\u00a0Parameter 2 type mismatch: base parameter is type \"int\", override parameter is type \"str\"\n\u00a0\u00a0\u00a0\u00a0\"int\" is not assignable to \"str\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": "reportImplicitOverride",
+        "message": "Method \"size\" is not marked as override but is overriding a method in class \"Parent\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_good.py",
+        "line": 6,
+        "rule": "reportImplicitOverride",
+        "message": "Method \"size\" is not marked as override but is overriding a method in class \"Parent\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_return_bad.py",
+        "line": 2,
+        "rule": "reportReturnType",
+        "message": "Type \"Literal['oops']\" is not assignable to return type \"int\"\n\u00a0\u00a0\"Literal['oops']\" is not assignable to \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_uninitialized_attribute_bad.py",
+        "line": 2,
+        "rule": "reportUninitializedInstanceVariable",
+        "message": "Instance variable \"count\" is not initialized in the class body or __init__ method",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 1,
+        "rule": "reportUnknownParameterType",
+        "message": "Return type is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 2,
+        "rule": "reportOperatorIssue",
+        "message": "Operator \"+\" not supported for types \"Literal[1]\" and \"Literal['oops']\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 2,
+        "rule": "reportUnknownVariableType",
+        "message": "Return type is unknown",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_entry_span_bad.py",
+        "line": 2,
+        "rule": "reportArgumentType",
+        "message": "Argument of type \"Literal['oops']\" cannot be assigned to parameter \"start\" of type \"int\" in function \"__init__\"\n\u00a0\u00a0\"Literal['oops']\" is not assignable to \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_numba_vector_bad.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"add_2d\" is partially unknown\n\u00a0\u00a0Type of \"add_2d\" is \"(a: Unknown, b: Unknown) -> tuple[Unknown, Unknown]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_numba_vector_bad.py",
+        "line": 2,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"RESULT\" is partially unknown\n\u00a0\u00a0Type of \"RESULT\" is \"tuple[Unknown, Unknown]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_numba_vector_good.py",
+        "line": 1,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"add_2d\" is partially unknown\n\u00a0\u00a0Type of \"add_2d\" is \"(a: Unknown, b: Unknown) -> tuple[Unknown, Unknown]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_numba_vector_good.py",
+        "line": 2,
+        "rule": "reportUnknownVariableType",
+        "message": "Type of \"RESULT\" is partially unknown\n\u00a0\u00a0Type of \"RESULT\" is \"tuple[Unknown, Unknown]\"",
+        "severity": "error"
+      }
+    ]
+  },
+  "zuban_strict": {
+    "exit": 1,
+    "command": [
+      "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/zuban",
+      "check",
+      "--config-file",
+      "zuban.ini",
+      "--mode",
+      "default",
+      "--strict",
+      "--disallow-any-explicit",
+      "--disallow-any-decorated",
+      "--disallow-any-expr",
+      "--disallow-any-unimported",
+      "--disallow-untyped-globals",
+      "--warn-unreachable",
+      "--warn-no-return",
+      "--strict-bytes",
+      "--python-version",
+      "3.12",
+      "--python-executable",
+      "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/.typecheck-env/bin/python",
+      "--extra-search-path",
+      "src",
+      "--show-error-end",
+      "--no-pretty",
+      "probes/python_argument_good.py",
+      "probes/python_argument_bad.py",
+      "probes/python_return_good.py",
+      "probes/python_return_bad.py",
+      "probes/python_optional_good.py",
+      "probes/python_optional_bad.py",
+      "probes/python_inferred_return_good.py",
+      "probes/python_inferred_return_bad.py",
+      "probes/python_untyped_body_good.py",
+      "probes/python_untyped_body_bad.py",
+      "probes/python_missing_annotation_good.py",
+      "probes/python_missing_annotation_bad.py",
+      "probes/python_explicit_any_good.py",
+      "probes/python_explicit_any_bad.py",
+      "probes/python_any_expression_good.py",
+      "probes/python_any_expression_bad.py",
+      "probes/python_any_return_good.py",
+      "probes/python_any_return_bad.py",
+      "probes/python_bare_generic_good.py",
+      "probes/python_bare_generic_bad.py",
+      "probes/numpy_dtype_argument_good.py",
+      "probes/numpy_dtype_argument_bad.py",
+      "probes/numpy_dtype_return_good.py",
+      "probes/numpy_dtype_return_bad.py",
+      "probes/numpy_attribute_good.py",
+      "probes/numpy_attribute_bad.py",
+      "probes/numpy_scalar_good.py",
+      "probes/numpy_scalar_bad.py",
+      "probes/numpy_shape_good.py",
+      "probes/numpy_shape_bad.py",
+      "probes/numba_body_good.py",
+      "probes/numba_body_bad.py",
+      "probes/numba_argument_good.py",
+      "probes/numba_argument_bad.py",
+      "probes/numba_factory_argument_good.py",
+      "probes/numba_factory_argument_bad.py",
+      "probes/numba_numpy_argument_good.py",
+      "probes/numba_numpy_argument_bad.py",
+      "probes/numba_jitclass_argument_good.py",
+      "probes/numba_jitclass_argument_bad.py",
+      "probes/numba_return_assignment_good.py",
+      "probes/numba_return_assignment_bad.py",
+      "probes/python_invalid_cast_good.py",
+      "probes/python_invalid_cast_bad.py",
+      "probes/python_override_good.py",
+      "probes/python_override_bad.py",
+      "probes/python_uninitialized_attribute_good.py",
+      "probes/python_uninitialized_attribute_bad.py",
+      "probes/repo_entry_span_good.py",
+      "probes/repo_entry_span_bad.py",
+      "probes/repo_numba_vector_good.py",
+      "probes/repo_numba_vector_bad.py",
+      "probes/missing_import.py"
+    ],
+    "diagnostics": [
+      {
+        "file": "probes/python_argument_bad.py",
+        "line": 3,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"double\" has incompatible type \"str\"; expected \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_return_bad.py",
+        "line": 2,
+        "rule": "return-value",
+        "message": "Incompatible return value type (got \"str\", expected \"int\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_optional_bad.py",
+        "line": 2,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"len\" has incompatible type \"str | None\"; expected \"Sized\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_good.py",
+        "line": 1,
+        "rule": "no-untyped-def",
+        "message": "Function is missing a return type annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_good.py",
+        "line": 3,
+        "rule": "no-untyped-call",
+        "message": "Call to untyped function \"make_label\" in typed context",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_bad.py",
+        "line": 1,
+        "rule": "no-untyped-def",
+        "message": "Function is missing a return type annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_bad.py",
+        "line": 3,
+        "rule": "no-untyped-call",
+        "message": "Call to untyped function \"make_label\" in typed context",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_bad.py",
+        "line": 3,
+        "rule": "assignment",
+        "message": "Incompatible types in assignment (expression has type \"str\", variable has type \"int\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_good.py",
+        "line": 1,
+        "rule": "no-untyped-def",
+        "message": "Function is missing a return type annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 1,
+        "rule": "no-untyped-def",
+        "message": "Function is missing a return type annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 2,
+        "rule": "operator",
+        "message": "Unsupported operand types for + (\"int\" and \"str\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 1,
+        "rule": "no-untyped-def",
+        "message": "Function is missing a type annotation for one or more parameters",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 2,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 2,
+        "rule": "no-any-return",
+        "message": "Returning Any from function declared to return \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "explicit-any",
+        "message": "Explicit \"Any\" is not allowed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "explicit-any",
+        "message": "Explicit \"Any\" is not allowed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_expression_bad.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_return_bad.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_return_bad.py",
+        "line": 4,
+        "rule": "no-any-return",
+        "message": "Returning Any from function declared to return \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_bare_generic_bad.py",
+        "line": 1,
+        "rule": "type-arg",
+        "message": "Missing type arguments for generic type \"list\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_bare_generic_bad.py",
+        "line": 2,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"list[Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_argument_bad.py",
+        "line": 7,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"total\" has incompatible type \"ndarray[tuple[int, ...], dtype[float64]]\"; expected \"ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_return_bad.py",
+        "line": 5,
+        "rule": "arg-type",
+        "message": "Argument \"dtype\" to \"__call__\" of \"_ConstructorEmpty\" has incompatible type \"type[float64]\"; expected \"type[signedinteger[_64Bit]]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "attr-defined",
+        "message": "\"ndarray[tuple[int, ...], dtype[float64]]\" has no attribute \"nonexistent_attribute\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "no-any-return",
+        "message": "Returning Any from function declared to return \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_scalar_bad.py",
+        "line": 4,
+        "rule": "return-value",
+        "message": "Incompatible return value type (got \"float64\", expected \"str\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_good.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_good.py",
+        "line": 3,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_good.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 3,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 5,
+        "rule": "operator",
+        "message": "Unsupported operand types for + (\"int\" and \"str\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 3,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 3,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 6,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"increment\" has incompatible type \"str\"; expected \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 6,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"increment\" has incompatible type \"str\"; expected \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 5,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"total\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 5,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 9,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 5,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"total\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 5,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 9,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 9,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"total\" has incompatible type \"ndarray[tuple[int, ...], dtype[float64]]\"; expected \"ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_good.py",
+        "line": 2,
+        "rule": "attr-defined",
+        "message": "Module \"numba.experimental\" does not explicitly export attribute \"jitclass\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 2,
+        "rule": "attr-defined",
+        "message": "Module \"numba.experimental\" does not explicitly export attribute \"jitclass\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 9,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"Counter\" has incompatible type \"str\"; expected \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 3,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 3,
+        "rule": "untyped-decorator",
+        "message": "Untyped decorator makes function \"increment\" untyped",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 3,
+        "rule": "misc",
+        "message": "Expression type contains \"Any\" (\"def njit(*args: Any, **kws: Any) -> Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any | Callable[[Any], Callable[[Any], FakeCUDAKernel] | FakeCUDAKernel | FunctionType | Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 4,
+        "rule": "misc",
+        "message": "Type of decorated function contains type \"Any\" (\"Callable[[int], Any]\")",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 6,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": "override",
+        "message": "Argument 1 of \"size\" is incompatible with supertype \"Parent\"; supertype defines the argument type as \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": null,
+        "message": "This violates the Liskov substitution principle",
+        "severity": "note"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": null,
+        "message": "See https://mypy.readthedocs.io/en/stable/common_issues.html#incompatible-overrides",
+        "severity": "note"
+      },
+      {
+        "file": "probes/repo_entry_span_bad.py",
+        "line": 2,
+        "rule": "arg-type",
+        "message": "Argument 1 to \"EntrySpan\" has incompatible type \"str\"; expected \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_numba_vector_good.py",
+        "line": 2,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_numba_vector_bad.py",
+        "line": 2,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/missing_import.py",
+        "line": 1,
+        "rule": "import-not-found",
+        "message": "Cannot find implementation or library stub for module named \"definitely_missing_benchmark_dependency\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/missing_import.py",
+        "line": 2,
+        "rule": "misc",
+        "message": "Expression has type \"Any\"",
+        "severity": "error"
+      }
+    ]
+  },
+  "ty_all": {
+    "exit": 1,
+    "command": [
+      "/private/tmp/vir-typecheck-benchmark.BlhbQN/tools/bin/ty",
+      "check",
+      "-c",
+      "analysis.strict-equality-semantics=true",
+      "-c",
+      "analysis.strict-generic-narrowing=true",
+      "-c",
+      "analysis.respect-type-ignore-comments=false",
+      "--python",
+      "/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/.typecheck-env",
+      "--python-version",
+      "3.12",
+      "--python-platform",
+      "all",
+      "--extra-search-path",
+      "src",
+      "--error",
+      "all",
+      "--output-format",
+      "concise",
+      "--no-progress",
+      "--color",
+      "never",
+      "probes/python_argument_good.py",
+      "probes/python_argument_bad.py",
+      "probes/python_return_good.py",
+      "probes/python_return_bad.py",
+      "probes/python_optional_good.py",
+      "probes/python_optional_bad.py",
+      "probes/python_inferred_return_good.py",
+      "probes/python_inferred_return_bad.py",
+      "probes/python_untyped_body_good.py",
+      "probes/python_untyped_body_bad.py",
+      "probes/python_missing_annotation_good.py",
+      "probes/python_missing_annotation_bad.py",
+      "probes/python_explicit_any_good.py",
+      "probes/python_explicit_any_bad.py",
+      "probes/python_any_expression_good.py",
+      "probes/python_any_expression_bad.py",
+      "probes/python_any_return_good.py",
+      "probes/python_any_return_bad.py",
+      "probes/python_bare_generic_good.py",
+      "probes/python_bare_generic_bad.py",
+      "probes/numpy_dtype_argument_good.py",
+      "probes/numpy_dtype_argument_bad.py",
+      "probes/numpy_dtype_return_good.py",
+      "probes/numpy_dtype_return_bad.py",
+      "probes/numpy_attribute_good.py",
+      "probes/numpy_attribute_bad.py",
+      "probes/numpy_scalar_good.py",
+      "probes/numpy_scalar_bad.py",
+      "probes/numpy_shape_good.py",
+      "probes/numpy_shape_bad.py",
+      "probes/numba_body_good.py",
+      "probes/numba_body_bad.py",
+      "probes/numba_argument_good.py",
+      "probes/numba_argument_bad.py",
+      "probes/numba_factory_argument_good.py",
+      "probes/numba_factory_argument_bad.py",
+      "probes/numba_numpy_argument_good.py",
+      "probes/numba_numpy_argument_bad.py",
+      "probes/numba_jitclass_argument_good.py",
+      "probes/numba_jitclass_argument_bad.py",
+      "probes/numba_return_assignment_good.py",
+      "probes/numba_return_assignment_bad.py",
+      "probes/python_invalid_cast_good.py",
+      "probes/python_invalid_cast_bad.py",
+      "probes/python_override_good.py",
+      "probes/python_override_bad.py",
+      "probes/python_uninitialized_attribute_good.py",
+      "probes/python_uninitialized_attribute_bad.py",
+      "probes/repo_entry_span_good.py",
+      "probes/repo_entry_span_bad.py",
+      "probes/repo_numba_vector_good.py",
+      "probes/repo_numba_vector_bad.py",
+      "probes/missing_import.py"
+    ],
+    "diagnostics": [
+      {
+        "file": "probes/missing_import.py",
+        "line": 1,
+        "rule": "unresolved-import",
+        "message": "Cannot resolve imported module `definitely_missing_benchmark_dependency`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 5,
+        "rule": "unsound-return-statement",
+        "message": "Unsound return statement: `Unknown` is not a subtype of `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 5,
+        "rule": "unsupported-operator",
+        "message": "Operator `+` is not supported between objects of type `int` and `Literal[\"oops\"]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_good.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 9,
+        "rule": "invalid-argument-type",
+        "message": "Argument to `Counter.__init__` is incorrect: Expected `int`, found `Literal[\"oops\"]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 5,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 5,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 6,
+        "rule": "unsound-assignment",
+        "message": "Unsound assignment: `Unknown` is not a subtype of `str`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 3,
+        "rule": "dynamic-function-decorator-return",
+        "message": "Decorator returns `Unknown`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 6,
+        "rule": "unsound-assignment",
+        "message": "Unsound assignment: `Unknown` is not a subtype of `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "unresolved-attribute",
+        "message": "Object of type `ndarray[tuple[int, ...], dtype[float64]]` has no attribute `nonexistent_attribute`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "unsound-return-statement",
+        "message": "Unsound return statement: `Unknown` is not a subtype of `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_argument_bad.py",
+        "line": 7,
+        "rule": "invalid-argument-type",
+        "message": "Argument to function `total` is incorrect: Expected `ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]`, found `ndarray[tuple[int, ...], dtype[float64]]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_return_bad.py",
+        "line": 5,
+        "rule": "invalid-return-type",
+        "message": "Return type does not match returned value: expected `ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]`, found `ndarray[tuple[int], dtype[float64]]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_scalar_bad.py",
+        "line": 4,
+        "rule": "invalid-return-type",
+        "message": "Return type does not match returned value: expected `str`, found `float64`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_return_bad.py",
+        "line": 4,
+        "rule": "unsound-return-statement",
+        "message": "Unsound return statement: `Any` is not a subtype of `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_argument_bad.py",
+        "line": 3,
+        "rule": "invalid-argument-type",
+        "message": "Argument to function `double` is incorrect: Expected `int`, found `Literal[\"oops\"]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_bare_generic_bad.py",
+        "line": 1,
+        "rule": "missing-type-argument",
+        "message": "Missing type argument for generic class `list` (expected 1 type argument)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_bad.py",
+        "line": 3,
+        "rule": "unsound-assignment",
+        "message": "Unsound assignment: `Unknown` is not a subtype of `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_good.py",
+        "line": 3,
+        "rule": "unsound-assignment",
+        "message": "Unsound assignment: `Unknown` is not a subtype of `str`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_invalid_cast_bad.py",
+        "line": 4,
+        "rule": "disjoint-cast",
+        "message": "Cast from `Literal[\"oops\"]` to disjoint type `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 2,
+        "rule": "unsound-return-statement",
+        "message": "Unsound return statement: `Unknown` is not a subtype of `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_optional_bad.py",
+        "line": 2,
+        "rule": "invalid-argument-type",
+        "message": "Argument to function `len` is incorrect: Expected `Sized`, found `str | None`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": "invalid-method-override",
+        "message": "Invalid override of method `size`: Definition is incompatible with `Parent.size`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": "missing-override-decorator",
+        "message": "Method `size` overrides `Parent.size` but is not decorated with `@override`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_good.py",
+        "line": 6,
+        "rule": "missing-override-decorator",
+        "message": "Method `size` overrides `Parent.size` but is not decorated with `@override`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_return_bad.py",
+        "line": 2,
+        "rule": "invalid-return-type",
+        "message": "Return type does not match returned value: expected `int`, found `Literal[\"oops\"]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 2,
+        "rule": "unsupported-operator",
+        "message": "Operator `+` is not supported between objects of type `Literal[1]` and `Literal[\"oops\"]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_entry_span_bad.py",
+        "line": 2,
+        "rule": "invalid-argument-type",
+        "message": "Argument is incorrect: Expected `int`, found `Literal[\"oops\"]`",
+        "severity": "error"
+      }
+    ]
+  },
+  "pyrefly_all": {
+    "exit": 1,
+    "diagnostics": [
+      {
+        "file": "probes/missing_import.py",
+        "line": 1,
+        "rule": "missing-import",
+        "message": "Cannot find module `definitely_missing_benchmark_dependency`\n  Looked in these locations (from config in `/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/pyrefly.toml`):\n  Search path (from config file): [\"/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/src\"]\n  Import root (inferred from project layout): \"/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/src\"\n  Site package path queried from interpreter: [\"/private/tmp/vir-typecheck-benchmark.BlhbQN/snapshot/.typecheck-env/lib/python3.12/site-packages\"]",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_bad.py",
+        "line": 6,
+        "rule": "unknown-variable-type",
+        "message": "The type of `RESULT` is unknown; it is inferred as an implicit `Any`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_argument_good.py",
+        "line": 6,
+        "rule": "unknown-variable-type",
+        "message": "The type of `RESULT` is unknown; it is inferred as an implicit `Any`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_bad.py",
+        "line": 5,
+        "rule": "unsupported-operation",
+        "message": "`+` is not supported between `int` and `Literal['oops']`\n  Argument `Literal['oops']` is not assignable to parameter `value` with type `int` in function `int.__add__`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_body_good.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_bad.py",
+        "line": 6,
+        "rule": "bad-argument-type",
+        "message": "Argument `Literal['oops']` is not assignable to parameter `value` with type `int` in function `increment`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_factory_argument_good.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 2,
+        "rule": "implicit-reexport",
+        "message": "`jitclass` is not exported from module `numba.experimental`\n  `jitclass` is imported by `numba.experimental` but not re-exported (via `import ... as jitclass`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_bad.py",
+        "line": 9,
+        "rule": "bad-argument-type",
+        "message": "Argument `Literal['oops']` is not assignable to parameter `count` with type `int` in function `Counter.__init__`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_jitclass_argument_good.py",
+        "line": 2,
+        "rule": "implicit-reexport",
+        "message": "`jitclass` is not exported from module `numba.experimental`\n  `jitclass` is imported by `numba.experimental` but not re-exported (via `import ... as jitclass`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 3,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_bad.py",
+        "line": 9,
+        "rule": "unknown-variable-type",
+        "message": "The type of `RESULT` is unknown; it is inferred as an implicit `Any`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 3,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_numpy_argument_good.py",
+        "line": 9,
+        "rule": "unknown-variable-type",
+        "message": "The type of `RESULT` is unknown; it is inferred as an implicit `Any`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_bad.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numba_return_assignment_good.py",
+        "line": 1,
+        "rule": "implicit-reexport",
+        "message": "`njit` is not exported from module `numba`\n  `njit` is imported by `numba` but not re-exported (via `import ... as njit`, `__all__`, or a wildcard import)",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_attribute_bad.py",
+        "line": 5,
+        "rule": "missing-attribute",
+        "message": "Object of class `ndarray` has no attribute `nonexistent_attribute`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_argument_bad.py",
+        "line": 7,
+        "rule": "bad-argument-type",
+        "message": "Argument `ndarray[tuple[int, ...], dtype[float64]]` is not assignable to parameter `values` with type `ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]` in function `total`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_dtype_return_bad.py",
+        "line": 5,
+        "rule": "bad-return",
+        "message": "Returned type `ndarray[tuple[int], dtype[float64]]` is not assignable to declared return type `ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/numpy_scalar_bad.py",
+        "line": 4,
+        "rule": "bad-return",
+        "message": "Returned type `float64` is not assignable to declared return type `str`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_expression_bad.py",
+        "line": 4,
+        "rule": "unknown-variable-type",
+        "message": "The type of `_` is unknown; it is inferred as an implicit `Any`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_any_return_bad.py",
+        "line": 4,
+        "rule": "no-any-return-explicit",
+        "message": "Returning Any from function declared to return \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_argument_bad.py",
+        "line": 3,
+        "rule": "bad-argument-type",
+        "message": "Argument `Literal['oops']` is not assignable to parameter `value` with type `int` in function `double`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_bare_generic_bad.py",
+        "line": 1,
+        "rule": "implicit-any-type-argument",
+        "message": "Cannot determine the type parameter `_T` for generic class `list[_T]`\n  Either specify the type argument explicitly, or specify a default for the type variable.",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "explicit-any",
+        "message": "Explicit `Any` is not allowed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_explicit_any_bad.py",
+        "line": 3,
+        "rule": "explicit-any",
+        "message": "Explicit `Any` is not allowed",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_bad.py",
+        "line": 1,
+        "rule": "unannotated-return",
+        "message": "`make_label` is missing a return annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_bad.py",
+        "line": 3,
+        "rule": "bad-assignment",
+        "message": "`Literal['label']` is not assignable to `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_inferred_return_good.py",
+        "line": 1,
+        "rule": "unannotated-return",
+        "message": "`make_label` is missing a return annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_invalid_cast_bad.py",
+        "line": 4,
+        "rule": "invalid-cast",
+        "message": "Cast from `Literal['oops']` to `int` is invalid because the types are disjoint",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 1,
+        "rule": "implicit-any-parameter",
+        "message": "`identity` is missing an annotation for parameter `value`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_missing_annotation_bad.py",
+        "line": 2,
+        "rule": "no-any-return-implicit",
+        "message": "Returning implicit Any from function declared to return \"int\"",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_optional_bad.py",
+        "line": 2,
+        "rule": "bad-argument-type",
+        "message": "Argument `str | None` is not assignable to parameter `obj` with type `Sized` in function `len`\n  Protocol `Sized` requires attribute `__len__`\n  The declared type does not allow `None`. Consider narrowing the value with an `is not None` check.",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": "bad-override",
+        "message": "Class member `Child.size` overrides parent class `Parent` in an inconsistent manner\n  `Child.size` has type `(value: str) -> int`, which is not assignable to `(value: int) -> int`, the type of `Parent.size`\n  Signature mismatch:\n  expected: def size(self: Child, value: int) -> int: ...\n                                         ^^^ parameters\n  found:    def size(self: Child, value: str) -> int: ...\n                                         ^^^ parameters",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_bad.py",
+        "line": 6,
+        "rule": "missing-override-decorator",
+        "message": "Class member `Child.size` overrides a member in a parent class but is missing an `@override` decorator",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_override_good.py",
+        "line": 6,
+        "rule": "missing-override-decorator",
+        "message": "Class member `Child.size` overrides a member in a parent class but is missing an `@override` decorator",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_return_bad.py",
+        "line": 2,
+        "rule": "bad-return",
+        "message": "Returned type `Literal['oops']` is not assignable to declared return type `int`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 1,
+        "rule": "unannotated-return",
+        "message": "`calculate` is missing a return annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_bad.py",
+        "line": 2,
+        "rule": "unsupported-operation",
+        "message": "`+` is not supported between `Literal[1]` and `Literal['oops']`\n  Argument `Literal['oops']` is not assignable to parameter `value` with type `int` in function `int.__add__`",
+        "severity": "error"
+      },
+      {
+        "file": "probes/python_untyped_body_good.py",
+        "line": 1,
+        "rule": "unannotated-return",
+        "message": "`calculate` is missing a return annotation",
+        "severity": "error"
+      },
+      {
+        "file": "probes/repo_entry_span_bad.py",
+        "line": 2,
+        "rule": "bad-argument-type",
+        "message": "Argument `Literal['oops']` is not assignable to parameter `start` with type `int` in function `vir.systems.iris.arrays.EntrySpan.__init__`",
+        "severity": "error"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "basedpyright_gate": {
+    "checker_median": 4.219402541988529,
+    "total_median": 4.350709042046219,
+    "checker_min": 4.132456124993041,
+    "checker_max": 4.229833208955824
+  },
+  "zuban_strict": {
+    "checker_median": 0.3853062499547377,
+    "total_median": 0.5133218328701332,
+    "checker_min": 0.37884333403781056,
+    "checker_max": 0.39796120894607157
+  },
+  "ty_all": {
+    "checker_median": 0.1130867920583114,
+    "total_median": 0.24328966706525534,
+    "checker_min": 0.11059974995441735,
+    "checker_max": 0.12416608305647969
+  },
+  "basedpyright_raw": {
+    "checker_median": 4.245697916019708,
+    "total_median": 4.377179874922149,
+    "checker_min": 4.205897582927719,
+    "checker_max": 4.272714416030794
+  }
+}

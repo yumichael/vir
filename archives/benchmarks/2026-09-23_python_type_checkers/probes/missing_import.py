@@ -1,0 +1,2 @@
+import definitely_missing_benchmark_dependency
+VALUE = definitely_missing_benchmark_dependency.value

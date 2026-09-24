@@ -1,0 +1,87 @@
+[
+  {
+    "checker": "pyrefly",
+    "mode": "column",
+    "case": "unchanged",
+    "exit": 0,
+    "stdout": "",
+    "stderr": " INFO 0 errors\n"
+  },
+  {
+    "checker": "pyrefly",
+    "mode": "column",
+    "case": "same_column_different_message",
+    "exit": 0,
+    "stdout": "",
+    "stderr": " INFO 0 errors\n"
+  },
+  {
+    "checker": "pyrefly",
+    "mode": "column",
+    "case": "same_column_same_message",
+    "exit": 0,
+    "stdout": "",
+    "stderr": " INFO 0 errors\n"
+  },
+  {
+    "checker": "pyrefly",
+    "mode": "column",
+    "case": "different_column",
+    "exit": 1,
+    "stdout": "ERROR example.py:2:20-25: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+    "stderr": " INFO 1 error\n"
+  },
+  {
+    "checker": "pyrefly",
+    "mode": "concise-description",
+    "case": "unchanged",
+    "exit": 0,
+    "stdout": "",
+    "stderr": " INFO 0 errors\n"
+  },
+  {
+    "checker": "pyrefly",
+    "mode": "concise-description",
+    "case": "same_column_different_message",
+    "exit": 1,
+    "stdout": "ERROR example.py:2:14-19: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+    "stderr": " INFO 1 error\n"
+  },
+  {
+    "checker": "pyrefly",
+    "mode": "concise-description",
+    "case": "same_column_same_message",
+    "exit": 0,
+    "stdout": "",
+    "stderr": " INFO 0 errors\n"
+  },
+  {
+    "checker": "pyrefly",
+    "mode": "concise-description",
+    "case": "different_column",
+    "exit": 1,
+    "stdout": "ERROR example.py:2:20-25: `Literal['new']` is not assignable to `int` [bad-assignment]\n",
+    "stderr": " INFO 1 error\n"
+  },
+  {
+    "checker": "basedpyright",
+    "case": "unchanged",
+    "exit": 0,
+    "stdout": "0 errors, 0 warnings, 0 notes\n",
+    "stderr": ""
+  },
+  {
+    "checker": "basedpyright",
+    "case": "same_column_different_message",
+    "exit": 1,
+    "stdout": "/private/tmp/vir-typecheck-benchmark.BlhbQN/baseline-multiplicity/example.py\n  /private/tmp/vir-typecheck-benchmark.BlhbQN/baseline-multiplicity/example.py:2:14 - error: Type \"Literal['new']\" is not assignable to declared type \"int\"\n  \u00a0\u00a0\"Literal['new']\" is not assignable to \"int\" (reportAssignmentType)\n1 error, 0 warnings, 0 notes\n",
+    "stderr": ""
+  },
+  {
+    "checker": "basedpyright",
+    "case": "same_column_same_message",
+    "exit": 1,
+    "stdout": "/private/tmp/vir-typecheck-benchmark.BlhbQN/baseline-multiplicity/example.py\n  /private/tmp/vir-typecheck-benchmark.BlhbQN/baseline-multiplicity/example.py:2:14 - error: Type \"Literal['bad']\" is not assignable to declared type \"int\"\n  \u00a0\u00a0\"Literal['bad']\" is not assignable to \"int\" (reportAssignmentType)\n1 error, 0 warnings, 0 notes\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "head": "680bdba5427e76a0a1f70d08b90a9f91e77b8d37",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.13 (main, Jul 23 2026, 14:33:47) [Clang 22.1.3 ]",
+  "dependencies": {
+    "numpy": "2.2.6",
+    "numba": "0.61.2",
+    "basedpyright": "1.40.1"
+  },
+  "sources": 112,
+  "input_sha256": "a816ea4db660ba0768005601b44dc42aded456eb6b88d618467d0dee8f6f1551",
+  "preparation_seconds": 0.12428079207893461,
+  "checkers": {
+    "basedpyright": "1.40.1",
+    "zuban": "0.10.0",
+    "ty": "0.0.83",
+    "pyrefly": "1.3.1"
+  },
+  "input_file_hashes": {
+    "pyproject.toml": "8a98ab52b3575ba98bb6fad562fa1c786000979f69b0d79e93cce25be103074e",
+    "uv.lock": "699d86f3428fd18ba6cb4728812878b8865d42f3cc8145733784d0039233c22a",
+    ".basedpyright/baseline.json": "8ebed46a43ca9e94bb46b4fe571b24f5571ec8d264c8626b84526e03e08048b1",
+    "scripts/typecheck.py": "25f7ac8b23e73d2b185ceb6897afbaf46c8da38f3df714d0f1ea3301c1606063"
+  },
+  "ty_user_config_present": false,
+  "zuban_platform_outputs_identical": true,
+  "benchmark_date": "2026-09-23",
+  "timezone": "America/Los_Angeles",
+  "archived_date": "2026-09-23",
+  "source_matches_recorded_commit": true
+}

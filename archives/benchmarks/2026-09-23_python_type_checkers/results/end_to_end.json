@@ -1,0 +1,92 @@
+[
+  {
+    "name": "basedpyright_gate",
+    "seconds": 4.870044125011191,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "name": "zuban_strict",
+    "seconds": 0.6551172499312088,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "ty_all",
+    "seconds": 0.3442269579973072,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "zuban_strict",
+    "seconds": 0.5783307090168819,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "ty_all",
+    "seconds": 0.3224452080903575,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "basedpyright_gate",
+    "seconds": 4.377161458949558,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "name": "ty_all",
+    "seconds": 0.3266011669766158,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "basedpyright_gate",
+    "seconds": 4.370087208924815,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "name": "zuban_strict",
+    "seconds": 0.5816518330248073,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "basedpyright_gate",
+    "seconds": 4.47722987504676,
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "name": "zuban_strict",
+    "seconds": 0.5813407499808818,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "ty_all",
+    "seconds": 0.3223259160295129,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "zuban_strict",
+    "seconds": 0.5759298340417445,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "ty_all",
+    "seconds": 0.3200514999916777,
+    "exit": 1,
+    "stderr": ""
+  },
+  {
+    "name": "basedpyright_gate",
+    "seconds": 4.431123167043552,
+    "exit": 0,
+    "stderr": ""
+  }
+]

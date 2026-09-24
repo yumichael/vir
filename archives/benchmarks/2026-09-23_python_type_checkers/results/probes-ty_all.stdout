@@ -1,0 +1,36 @@
+probes/missing_import.py:1:8: error[unresolved-import] Cannot resolve imported module `definitely_missing_benchmark_dependency`
+probes/numba_argument_bad.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_argument_good.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_body_bad.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_body_bad.py:5:12: error[unsound-return-statement] Unsound return statement: `Unknown` is not a subtype of `int`
+probes/numba_body_bad.py:5:12: error[unsupported-operator] Operator `+` is not supported between objects of type `int` and `Literal["oops"]`
+probes/numba_body_good.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_factory_argument_bad.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_factory_argument_good.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_jitclass_argument_bad.py:9:18: error[invalid-argument-type] Argument to `Counter.__init__` is incorrect: Expected `int`, found `Literal["oops"]`
+probes/numba_numpy_argument_bad.py:5:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_numpy_argument_good.py:5:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_return_assignment_bad.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_return_assignment_bad.py:6:15: error[unsound-assignment] Unsound assignment: `Unknown` is not a subtype of `str`
+probes/numba_return_assignment_good.py:3:1: error[dynamic-function-decorator-return] Decorator returns `Unknown`
+probes/numba_return_assignment_good.py:6:15: error[unsound-assignment] Unsound assignment: `Unknown` is not a subtype of `int`
+probes/numpy_attribute_bad.py:5:12: error[unresolved-attribute] Object of type `ndarray[tuple[int, ...], dtype[float64]]` has no attribute `nonexistent_attribute`
+probes/numpy_attribute_bad.py:5:12: error[unsound-return-statement] Unsound return statement: `Unknown` is not a subtype of `int`
+probes/numpy_dtype_argument_bad.py:7:15: error[invalid-argument-type] Argument to function `total` is incorrect: Expected `ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]`, found `ndarray[tuple[int, ...], dtype[float64]]`
+probes/numpy_dtype_return_bad.py:5:12: error[invalid-return-type] Return type does not match returned value: expected `ndarray[tuple[int, ...], dtype[signedinteger[_64Bit]]]`, found `ndarray[tuple[int], dtype[float64]]`
+probes/numpy_scalar_bad.py:4:12: error[invalid-return-type] Return type does not match returned value: expected `str`, found `float64`
+probes/python_any_return_bad.py:4:12: error[unsound-return-statement] Unsound return statement: `Any` is not a subtype of `int`
+probes/python_argument_bad.py:3:17: error[invalid-argument-type] Argument to function `double` is incorrect: Expected `int`, found `Literal["oops"]`
+probes/python_bare_generic_bad.py:1:18: error[missing-type-argument] Missing type argument for generic class `list` (expected 1 type argument)
+probes/python_inferred_return_bad.py:3:14: error[unsound-assignment] Unsound assignment: `Unknown` is not a subtype of `int`
+probes/python_inferred_return_good.py:3:14: error[unsound-assignment] Unsound assignment: `Unknown` is not a subtype of `str`
+probes/python_invalid_cast_bad.py:4:12: error[disjoint-cast] Cast from `Literal["oops"]` to disjoint type `int`
+probes/python_missing_annotation_bad.py:2:12: error[unsound-return-statement] Unsound return statement: `Unknown` is not a subtype of `int`
+probes/python_optional_bad.py:2:16: error[invalid-argument-type] Argument to function `len` is incorrect: Expected `Sized`, found `str | None`
+probes/python_override_bad.py:6:9: error[invalid-method-override] Invalid override of method `size`: Definition is incompatible with `Parent.size`
+probes/python_override_bad.py:6:9: error[missing-override-decorator] Method `size` overrides `Parent.size` but is not decorated with `@override`
+probes/python_override_good.py:6:9: error[missing-override-decorator] Method `size` overrides `Parent.size` but is not decorated with `@override`
+probes/python_return_bad.py:2:12: error[invalid-return-type] Return type does not match returned value: expected `int`, found `Literal["oops"]`
+probes/python_untyped_body_bad.py:2:12: error[unsupported-operator] Operator `+` is not supported between objects of type `Literal[1]` and `Literal["oops"]`
+probes/repo_entry_span_bad.py:2:18: error[invalid-argument-type] Argument is incorrect: Expected `int`, found `Literal["oops"]`
+Found 35 diagnostics

@@ -1,0 +1,29 @@
+[
+  {
+    "platform": "darwin",
+    "seconds": 0.37281512503977865,
+    "exit": 1,
+    "summary": [
+      "Found 8475 errors in 85 files (checked 112 source files)"
+    ],
+    "stderr": ""
+  },
+  {
+    "platform": "linux",
+    "seconds": 0.371535083046183,
+    "exit": 1,
+    "summary": [
+      "Found 8475 errors in 85 files (checked 112 source files)"
+    ],
+    "stderr": ""
+  },
+  {
+    "platform": "win32",
+    "seconds": 0.37254275009036064,
+    "exit": 1,
+    "summary": [
+      "Found 8475 errors in 85 files (checked 112 source files)"
+    ],
+    "stderr": ""
+  }
+]

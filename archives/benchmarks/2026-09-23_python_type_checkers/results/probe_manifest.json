@@ -1,0 +1,511 @@
+{
+  "probes/python_argument_good.py": {
+    "case": "python_argument",
+    "category": "ordinary Python",
+    "variant": "good",
+    "targets": [
+      3
+    ],
+    "guards": []
+  },
+  "probes/python_argument_bad.py": {
+    "case": "python_argument",
+    "category": "ordinary Python",
+    "variant": "bad",
+    "targets": [
+      3
+    ],
+    "guards": []
+  },
+  "probes/python_return_good.py": {
+    "case": "python_return",
+    "category": "ordinary Python",
+    "variant": "good",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/python_return_bad.py": {
+    "case": "python_return",
+    "category": "ordinary Python",
+    "variant": "bad",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/python_optional_good.py": {
+    "case": "python_optional",
+    "category": "ordinary Python",
+    "variant": "good",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/python_optional_bad.py": {
+    "case": "python_optional",
+    "category": "ordinary Python",
+    "variant": "bad",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/python_inferred_return_good.py": {
+    "case": "python_inferred_return",
+    "category": "inference",
+    "variant": "good",
+    "targets": [
+      3
+    ],
+    "guards": [
+      1
+    ]
+  },
+  "probes/python_inferred_return_bad.py": {
+    "case": "python_inferred_return",
+    "category": "inference",
+    "variant": "bad",
+    "targets": [
+      3
+    ],
+    "guards": [
+      1
+    ]
+  },
+  "probes/python_untyped_body_good.py": {
+    "case": "python_untyped_body",
+    "category": "inference",
+    "variant": "good",
+    "targets": [
+      2
+    ],
+    "guards": [
+      1
+    ]
+  },
+  "probes/python_untyped_body_bad.py": {
+    "case": "python_untyped_body",
+    "category": "inference",
+    "variant": "bad",
+    "targets": [
+      2
+    ],
+    "guards": [
+      1
+    ]
+  },
+  "probes/python_missing_annotation_good.py": {
+    "case": "python_missing_annotation",
+    "category": "typing discipline",
+    "variant": "good",
+    "targets": [
+      1
+    ],
+    "guards": []
+  },
+  "probes/python_missing_annotation_bad.py": {
+    "case": "python_missing_annotation",
+    "category": "typing discipline",
+    "variant": "bad",
+    "targets": [
+      1
+    ],
+    "guards": []
+  },
+  "probes/python_explicit_any_good.py": {
+    "case": "python_explicit_any",
+    "category": "typing discipline",
+    "variant": "good",
+    "targets": [
+      3
+    ],
+    "guards": []
+  },
+  "probes/python_explicit_any_bad.py": {
+    "case": "python_explicit_any",
+    "category": "typing discipline",
+    "variant": "bad",
+    "targets": [
+      3
+    ],
+    "guards": []
+  },
+  "probes/python_any_expression_good.py": {
+    "case": "python_any_expression",
+    "category": "typing discipline",
+    "variant": "good",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/python_any_expression_bad.py": {
+    "case": "python_any_expression",
+    "category": "typing discipline",
+    "variant": "bad",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/python_any_return_good.py": {
+    "case": "python_any_return",
+    "category": "typing discipline",
+    "variant": "good",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/python_any_return_bad.py": {
+    "case": "python_any_return",
+    "category": "typing discipline",
+    "variant": "bad",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/python_bare_generic_good.py": {
+    "case": "python_bare_generic",
+    "category": "typing discipline",
+    "variant": "good",
+    "targets": [
+      1
+    ],
+    "guards": []
+  },
+  "probes/python_bare_generic_bad.py": {
+    "case": "python_bare_generic",
+    "category": "typing discipline",
+    "variant": "bad",
+    "targets": [
+      1
+    ],
+    "guards": []
+  },
+  "probes/numpy_dtype_argument_good.py": {
+    "case": "numpy_dtype_argument",
+    "category": "NumPy",
+    "variant": "good",
+    "targets": [
+      7
+    ],
+    "guards": []
+  },
+  "probes/numpy_dtype_argument_bad.py": {
+    "case": "numpy_dtype_argument",
+    "category": "NumPy",
+    "variant": "bad",
+    "targets": [
+      7
+    ],
+    "guards": []
+  },
+  "probes/numpy_dtype_return_good.py": {
+    "case": "numpy_dtype_return",
+    "category": "NumPy",
+    "variant": "good",
+    "targets": [
+      5
+    ],
+    "guards": []
+  },
+  "probes/numpy_dtype_return_bad.py": {
+    "case": "numpy_dtype_return",
+    "category": "NumPy",
+    "variant": "bad",
+    "targets": [
+      5
+    ],
+    "guards": []
+  },
+  "probes/numpy_attribute_good.py": {
+    "case": "numpy_attribute",
+    "category": "NumPy",
+    "variant": "good",
+    "targets": [
+      5
+    ],
+    "guards": []
+  },
+  "probes/numpy_attribute_bad.py": {
+    "case": "numpy_attribute",
+    "category": "NumPy",
+    "variant": "bad",
+    "targets": [
+      5
+    ],
+    "guards": []
+  },
+  "probes/numpy_scalar_good.py": {
+    "case": "numpy_scalar",
+    "category": "NumPy",
+    "variant": "good",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/numpy_scalar_bad.py": {
+    "case": "numpy_scalar",
+    "category": "NumPy",
+    "variant": "bad",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/numpy_shape_good.py": {
+    "case": "numpy_shape",
+    "category": "runtime limitation",
+    "variant": "good",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/numpy_shape_bad.py": {
+    "case": "numpy_shape",
+    "category": "runtime limitation",
+    "variant": "bad",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/numba_body_good.py": {
+    "case": "numba_body",
+    "category": "Numba",
+    "variant": "good",
+    "targets": [
+      5
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/numba_body_bad.py": {
+    "case": "numba_body",
+    "category": "Numba",
+    "variant": "bad",
+    "targets": [
+      5
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/numba_argument_good.py": {
+    "case": "numba_argument",
+    "category": "Numba",
+    "variant": "good",
+    "targets": [
+      6
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/numba_argument_bad.py": {
+    "case": "numba_argument",
+    "category": "Numba",
+    "variant": "bad",
+    "targets": [
+      6
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/numba_factory_argument_good.py": {
+    "case": "numba_factory_argument",
+    "category": "Numba",
+    "variant": "good",
+    "targets": [
+      6
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/numba_factory_argument_bad.py": {
+    "case": "numba_factory_argument",
+    "category": "Numba",
+    "variant": "bad",
+    "targets": [
+      6
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/numba_numpy_argument_good.py": {
+    "case": "numba_numpy_argument",
+    "category": "Numba",
+    "variant": "good",
+    "targets": [
+      9
+    ],
+    "guards": [
+      5
+    ]
+  },
+  "probes/numba_numpy_argument_bad.py": {
+    "case": "numba_numpy_argument",
+    "category": "Numba",
+    "variant": "bad",
+    "targets": [
+      9
+    ],
+    "guards": [
+      5
+    ]
+  },
+  "probes/numba_jitclass_argument_good.py": {
+    "case": "numba_jitclass_argument",
+    "category": "Numba",
+    "variant": "good",
+    "targets": [
+      9
+    ],
+    "guards": [
+      4
+    ]
+  },
+  "probes/numba_jitclass_argument_bad.py": {
+    "case": "numba_jitclass_argument",
+    "category": "Numba",
+    "variant": "bad",
+    "targets": [
+      9
+    ],
+    "guards": [
+      4
+    ]
+  },
+  "probes/numba_return_assignment_good.py": {
+    "case": "numba_return_assignment",
+    "category": "Numba",
+    "variant": "good",
+    "targets": [
+      6
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/numba_return_assignment_bad.py": {
+    "case": "numba_return_assignment",
+    "category": "Numba",
+    "variant": "bad",
+    "targets": [
+      6
+    ],
+    "guards": [
+      3
+    ]
+  },
+  "probes/python_invalid_cast_good.py": {
+    "case": "python_invalid_cast",
+    "category": "typing discipline",
+    "variant": "good",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/python_invalid_cast_bad.py": {
+    "case": "python_invalid_cast",
+    "category": "typing discipline",
+    "variant": "bad",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/python_override_good.py": {
+    "case": "python_override",
+    "category": "ordinary Python",
+    "variant": "good",
+    "targets": [
+      6
+    ],
+    "guards": []
+  },
+  "probes/python_override_bad.py": {
+    "case": "python_override",
+    "category": "ordinary Python",
+    "variant": "bad",
+    "targets": [
+      6
+    ],
+    "guards": []
+  },
+  "probes/python_uninitialized_attribute_good.py": {
+    "case": "python_uninitialized_attribute",
+    "category": "typing discipline",
+    "variant": "good",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/python_uninitialized_attribute_bad.py": {
+    "case": "python_uninitialized_attribute",
+    "category": "typing discipline",
+    "variant": "bad",
+    "targets": [
+      4
+    ],
+    "guards": []
+  },
+  "probes/repo_entry_span_good.py": {
+    "case": "repo_entry_span",
+    "category": "repository API",
+    "variant": "good",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/repo_entry_span_bad.py": {
+    "case": "repo_entry_span",
+    "category": "repository API",
+    "variant": "bad",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/repo_numba_vector_good.py": {
+    "case": "repo_numba_vector",
+    "category": "repository API",
+    "variant": "good",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/repo_numba_vector_bad.py": {
+    "case": "repo_numba_vector",
+    "category": "repository API",
+    "variant": "bad",
+    "targets": [
+      2
+    ],
+    "guards": []
+  },
+  "probes/missing_import.py": {
+    "case": "missing_import",
+    "category": "environment",
+    "variant": "bad",
+    "targets": [
+      1
+    ],
+    "guards": []
+  }
+}
