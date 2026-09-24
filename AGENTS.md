@@ -63,6 +63,7 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 - basedpyright checks `src/`, `scripts/`, and `tests/` with the strongest diagnostic preset, `typeCheckingMode = "all"`. Existing errors are recorded in `.basedpyright/baseline.json`; new maintained modules are checked automatically. Notebooks, research, archives, and vendored code are outside the enforced scope.
 - Run `uv run poe typecheck` after Python changes. The commit hook runs `uv run --no-sync python scripts/typecheck.py --staged` against an isolated index snapshot; CI uses the same configuration and locked checker.
 - Annotate interfaces and ambiguous values while allowing local inference. Fix errors without weakening configuration, expanding exclusions or the baseline, or adding unjustified `Any`, casts, or ignores. Keep necessary dynamic-library exceptions narrow and explain them.
+- Staged checks cache successful results when indexed inputs and the environment are unchanged; the baseline guard still runs every time. Use `uv run poe typecheck-staged --no-cache` to force a fresh check. CI and working-file checks do not use this cache.
 - Checks use baseline lock mode and reject additions through a structural multiset comparison against HEAD (locally) or the CI comparison revision. After fixing existing errors, regenerate the baseline, review the removals, and rerun the checker. Do not change the bootstrap fingerprint or comparison policy to bypass this guard. Do not treat a baseline-suppressed diagnostic as verified correctness.
 
 ## Notebooks

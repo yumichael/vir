@@ -19,6 +19,9 @@ class Gate(Protocol):
     BOOTSTRAP_PARENT: str
 
     def main(self) -> int: ...
+    def dependency_state(self) -> str: ...
+    def staged_cache_key(self, root: Path, files: dict[str, bytes], dependencies: str) -> str: ...
+    def run_staged(self, root: Path, files: dict[str, bytes], *, use_cache: bool) -> int: ...
 
     def require_baseline_subset(self, old: bytes | None, new: bytes | None, reference: str) -> None: ...
     def baseline_at_ref(self, root: Path, reference: str) -> tuple[str, bytes | None]: ...
@@ -277,7 +280,9 @@ def test_guard_uses_index_or_checkout_and_expected_reference(
     baseline.parent.mkdir()
     _ = baseline.write_bytes(live)
     monkeypatch.setattr(MODULE, '__file__', str(tmp_path / 'scripts/typecheck.py'))
-    monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged'] if staged else ['typecheck', '--base-ref', 'ci-base'])
+    monkeypatch.setattr(
+        sys, 'argv', ['typecheck', '--staged', '--no-cache'] if staged else ['typecheck', '--base-ref', 'ci-base']
+    )
 
     def indexed(root: Path) -> dict[str, bytes]:
         assert root == tmp_path
@@ -306,3 +311,132 @@ def test_guard_uses_index_or_checkout_and_expected_reference(
         assert gate.main() == 0
         assert len(calls) == 1
     assert baseline.read_bytes() == live
+
+
+def test_staged_success_cache_invalidates_inputs_and_never_caches_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache = tmp_path / 'cache/success'
+    dependencies = ['initial']
+    calls: list[dict[str, bytes]] = []
+    status = [0]
+
+    def cache_path(_root: Path) -> Path:
+        return cache
+
+    def dependency_state() -> str:
+        return dependencies[0]
+
+    def checker(root: Path, *, staged: bool = False) -> int:
+        assert staged
+        calls.append({path.name: path.read_bytes() for path in root.iterdir()})
+        return status[0]
+
+    monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
+    monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
+    monkeypatch.setattr(MODULE, 'run_checker', checker)
+    files = {'example.py': b'value: int = 1\n', 'pyproject.toml': b'config', 'baseline.json': b'baseline'}
+    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert len(calls) == 1
+    for name in files:
+        files[name] += b'changed'
+        assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert len(calls) == 4
+    dependencies[0] = 'updated dependency'
+    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert len(calls) == 5
+    status[0] = 1
+    files['example.py'] = b'invalid'
+    assert gate.run_staged(tmp_path, files, use_cache=True) == 1
+    assert gate.run_staged(tmp_path, files, use_cache=True) == 1
+    assert len(calls) == 7
+    status[0] = 0
+    assert gate.run_staged(tmp_path, files, use_cache=False) == 0
+    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert len(calls) == 9  # Forced checks neither read nor write the cache.
+
+
+def test_dependency_fingerprint_tracks_changes_and_symlink_targets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    packages = tmp_path / 'packages'
+    packages.mkdir()
+    external = tmp_path / 'external'
+    external.mkdir()
+    (packages / 'library').symlink_to(external, target_is_directory=True)
+    source = external / 'api.pyi'
+    _ = source.write_text('value: int\n')
+
+    def get_path(_name: str) -> str:
+        return str(packages)
+
+    monkeypatch.setattr(sysconfig, 'get_path', get_path)
+    initial = gate.dependency_state()
+    assert gate.dependency_state() == initial
+    _ = source.write_text('value: str\n')
+    changed = gate.dependency_state()
+    assert changed != initial
+    added = external / 'new.pyi'
+    _ = added.write_text('value: int\n')
+    assert gate.dependency_state() != changed
+    added.unlink()
+    deleted = gate.dependency_state()
+    source.unlink()
+    assert gate.dependency_state() != deleted
+
+
+def test_unavailable_cache_falls_back_to_checker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def dependency_state() -> str:
+        raise OSError('dependency unavailable')
+
+    calls: list[Path] = []
+
+    def checker(root: Path, *, staged: bool = False) -> int:
+        assert staged
+        calls.append(root)
+        return 0
+
+    monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
+    monkeypatch.setattr(MODULE, 'run_checker', checker)
+    assert gate.run_staged(tmp_path, {}, use_cache=True) == 0
+    assert len(calls) == 1
+
+
+def test_dependency_change_during_check_does_not_create_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    state = ['before']
+    cache = tmp_path / 'success'
+
+    def dependency_state() -> str:
+        return state[0]
+
+    def cache_path(_root: Path) -> Path:
+        return cache
+
+    def checker(_root: Path, *, staged: bool = False) -> int:
+        assert staged
+        state[0] = 'after'
+        return 0
+
+    monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
+    monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
+    monkeypatch.setattr(MODULE, 'run_checker', checker)
+    assert gate.run_staged(tmp_path, {}, use_cache=True) == 0
+    assert not cache.exists()
+
+
+def test_staged_cache_key_tracks_runner_and_process_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = tmp_path / 'typecheck.py'
+    _ = runner.write_text('original runner')
+    monkeypatch.setattr(MODULE, '__file__', str(runner))
+    files = {'example.py': b'value = 1'}
+    initial = gate.staged_cache_key(tmp_path, files, 'dependencies')
+    assert gate.staged_cache_key(tmp_path, files, 'dependencies') == initial
+    monkeypatch.setenv('VIR_CACHE_TEST', 'changed')
+    changed = gate.staged_cache_key(tmp_path, files, 'dependencies')
+    assert changed != initial
+    _ = runner.write_text('changed runner')
+    assert gate.staged_cache_key(tmp_path, files, 'dependencies') != changed
+    assert gate.staged_cache_key(tmp_path, {}, 'dependencies') != changed

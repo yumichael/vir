@@ -211,10 +211,98 @@ def run_checker(root: Path, *, staged: bool = False) -> int:
     ).returncode
 
 
+def dependency_state() -> str:
+    """Fingerprint installed files, including editable dependency targets, without parsing them."""
+    digest = hashlib.sha256()
+    roots = [Path(sysconfig.get_path('purelib')), Path(sysconfig.get_path('platlib'))]
+    visited: set[tuple[int, int]] = set()
+    for root in dict.fromkeys(roots):
+        for directory, children, names in os.walk(root, followlinks=True):
+            path = Path(directory)
+            info = path.stat()
+            identity = (info.st_dev, info.st_ino)
+            if identity in visited:
+                children.clear()
+                continue
+            visited.add(identity)
+            children[:] = sorted(name for name in children if name != '__pycache__')
+            for name in sorted([*children, *names]):
+                item = path / name
+                stat = item.stat()
+                record = (
+                    str(item),
+                    os.readlink(item) if item.is_symlink() else None,
+                    stat.st_ino,
+                    stat.st_mode,
+                    stat.st_size,
+                    stat.st_mtime_ns,
+                    stat.st_ctime_ns,
+                )
+                digest.update(repr(record).encode())
+    interpreter = Path(sys.executable)
+    info = interpreter.stat()
+    digest.update(repr((str(interpreter.resolve()), info.st_size, info.st_mtime_ns, info.st_ctime_ns)).encode())
+    return digest.hexdigest()
+
+
+def staged_cache_key(root: Path, files: dict[str, bytes], dependencies: str) -> str:
+    digest = hashlib.sha256()
+    for name, content in sorted(files.items()):
+        digest.update(name.encode() + b'\0')
+        digest.update(hashlib.sha256(content).digest())
+    digest.update(Path(__file__).read_bytes())
+    digest.update(repr((str(root), sys.version, sys.platform, sys.prefix, dependencies)).encode())
+    digest.update(json.dumps(dict(os.environ), sort_keys=True).encode())
+    return digest.hexdigest()
+
+
+def staged_cache_path(root: Path) -> Path:
+    identity = hashlib.sha256(str(root).encode()).hexdigest()
+    return Path(tempfile.gettempdir()) / 'vir-typecheck-cache' / identity / 'success'
+
+
+def run_staged(root: Path, files: dict[str, bytes], *, use_cache: bool) -> int:
+    # Baseline comparison happens before this function, even on a cache hit.
+    cache = staged_cache_path(root)
+    try:
+        dependencies = dependency_state() if use_cache else ''
+    except OSError:
+        use_cache, dependencies = False, ''
+    key = staged_cache_key(root, files, dependencies) if use_cache else ''
+    if use_cache:
+        try:
+            if cache.read_text() == key:
+                print('Indexed Python types unchanged since the last successful check (basedpyright)', flush=True)
+                return 0
+        except OSError:
+            pass
+    with tempfile.TemporaryDirectory(prefix='vir-typecheck-') as directory:
+        snapshot = Path(directory)
+        write_snapshot(snapshot, files)
+        print('Checking indexed Python types (basedpyright)', flush=True)
+        result = run_checker(snapshot, staged=True)
+    try:
+        unchanged = use_cache and result == 0 and dependency_state() == dependencies
+    except OSError:
+        unchanged = False
+    if unchanged:
+        # Concurrent runs can replace each other's result, but cannot produce a partial hit.
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=cache.parent) as directory:
+                temporary = Path(directory) / 'success'
+                _ = temporary.write_text(key)
+                _ = temporary.replace(cache)
+        except OSError:
+            pass  # An unavailable cache must not prevent a full successful check.
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     _ = parser.add_argument('--staged', action='store_true', help="check Git's complete indexed Python state")
     _ = parser.add_argument('--base-ref', help='compare the working baseline against this Git revision (CI)')
+    _ = parser.add_argument('--no-cache', action='store_true', help='force a fresh staged check')
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     reference = cast(str | None, arguments.base_ref)
@@ -223,11 +311,10 @@ def main() -> int:
             raise ValueError('--staged always compares against HEAD; do not supply --base-ref')
         files = indexed_files(root)
         check_baseline(root, files.get(BASELINE_PATH), 'HEAD')
-        with tempfile.TemporaryDirectory(prefix='vir-typecheck-') as directory:
-            snapshot = Path(directory)
-            write_snapshot(snapshot, files)
-            print('Checking indexed Python types (basedpyright)', flush=True)
-            return run_checker(snapshot, staged=True)
+        use_cache = (
+            not cast(bool, arguments.no_cache) and not os.environ.get('CI') and not os.environ.get('GITHUB_ACTIONS')
+        )
+        return run_staged(root, files, use_cache=bool(use_cache))
     baseline = root / BASELINE_PATH
     check_baseline(root, baseline.read_bytes() if baseline.exists() else None, reference or 'HEAD')
     return run_checker(root)
