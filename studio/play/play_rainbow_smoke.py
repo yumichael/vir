@@ -34,7 +34,7 @@ def get_filename(play):
 
 
 # %%
-output_root = Path('~/Documents/archive/art/vir output/').expanduser()
+output_root = Path('~/gdrive/archive/art/vir output/').expanduser()
 
 # %%
 folder_name = '2026-08-01 native color (breaking change)'

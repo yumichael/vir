@@ -44,7 +44,7 @@ Big breaking changes TODOs:
 from vir.studio import *
 
 # %%
-output_root = Path('~/Documents/archive/art/vir output/').expanduser()
+output_root = Path('~/gdrive/archive/art/vir output/').expanduser()
 
 # %%
 view_toy_grid_trees_result()

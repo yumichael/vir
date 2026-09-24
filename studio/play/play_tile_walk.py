@@ -36,7 +36,7 @@ from vir.systems.grid_trees.tile_walk.tile_walk import (
 
 
 # %%
-output_root = Path('~/Documents/archive/art/vir output/').expanduser()
+output_root = Path('~/gdrive/archive/art/vir output/').expanduser()
 
 # %%
 grid_walk = np.asarray(
