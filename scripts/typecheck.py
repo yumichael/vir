@@ -17,6 +17,17 @@ from pathlib import Path
 from typing import cast
 
 BASELINE_PATH = '.basedpyright/baseline.json'
+# Git exports author metadata before invoking pre-commit; dates change on each commit.
+GIT_COMMIT_METADATA = frozenset(
+    {
+        'GIT_AUTHOR_NAME',
+        'GIT_AUTHOR_EMAIL',
+        'GIT_AUTHOR_DATE',
+        'GIT_COMMITTER_NAME',
+        'GIT_COMMITTER_EMAIL',
+        'GIT_COMMITTER_DATE',
+    }
+)
 # Permit only the already-approved initial baseline at its original parent.
 BOOTSTRAP_PARENT = '9a6c4fd33bfdf43d25bb512e9ef93594423b06f5'
 BOOTSTRAP_DIGEST = '009cba1860d6153ca0b133aff75bb9bbc4dd57268355782f4573da4739945a6e'
@@ -202,7 +213,11 @@ def run_checker(root: Path, *, staged: bool = False) -> int:
         config = {**config, 'venvPath': str(root), 'venv': '.typecheck-env'}
         config_path = root / '.typecheck-config.json'
         _ = config_path.write_text(json.dumps(config))
-    environment = {key: value for key, value in os.environ.items() if key not in ('PYTHONPATH', 'PYTHONHOME')}
+    environment = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in ('PYTHONPATH', 'PYTHONHOME') and key not in GIT_COMMIT_METADATA
+    }
     return subprocess.run(
         [sys.executable, '-m', 'basedpyright', '--project', str(config_path), '--warnings', '--baselinemode=lock'],
         cwd=root,
@@ -252,7 +267,8 @@ def staged_cache_key(root: Path, files: dict[str, bytes], dependencies: str) -> 
         digest.update(hashlib.sha256(content).digest())
     digest.update(Path(__file__).read_bytes())
     digest.update(repr((str(root), sys.version, sys.platform, sys.prefix, dependencies)).encode())
-    digest.update(json.dumps(dict(os.environ), sort_keys=True).encode())
+    environment = {key: value for key, value in os.environ.items() if key not in GIT_COMMIT_METADATA}
+    digest.update(json.dumps(environment, sort_keys=True).encode())
     return digest.hexdigest()
 
 

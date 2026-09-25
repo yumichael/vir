@@ -336,7 +336,9 @@ def test_staged_success_cache_invalidates_inputs_and_never_caches_failure(
     monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
     files = {'example.py': b'value: int = 1\n', 'pyproject.toml': b'config', 'baseline.json': b'baseline'}
+    monkeypatch.setenv('GIT_AUTHOR_DATE', '@1790295300 -0700')
     assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    monkeypatch.setenv('GIT_AUTHOR_DATE', '@1790295360 -0700')
     assert gate.run_staged(tmp_path, files, use_cache=True) == 0
     assert len(calls) == 1
     for name in files:
@@ -440,3 +442,16 @@ def test_staged_cache_key_tracks_runner_and_process_environment(
     _ = runner.write_text('changed runner')
     assert gate.staged_cache_key(tmp_path, files, 'dependencies') != changed
     assert gate.staged_cache_key(tmp_path, {}, 'dependencies') != changed
+
+
+def test_staged_cache_key_ignores_commit_metadata(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    files = {'example.py': b'value = 1'}
+    for role in ('AUTHOR', 'COMMITTER'):
+        for field in ('NAME', 'EMAIL', 'DATE'):
+            variable = f'GIT_{role}_{field}'
+            monkeypatch.delenv(variable, raising=False)
+            initial = gate.staged_cache_key(tmp_path, files, 'dependencies')
+            monkeypatch.setenv(variable, 'first commit')
+            assert gate.staged_cache_key(tmp_path, files, 'dependencies') == initial
+            monkeypatch.setenv(variable, 'second commit')
+            assert gate.staged_cache_key(tmp_path, files, 'dependencies') == initial
