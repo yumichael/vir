@@ -1,0 +1,54 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 900,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_ordered_shell_shifted_min",
+    "family": "shell_then_core",
+    "cohort": "preferred_absolute_tail_confirmation",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.33, 0.66, 0.46],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["selected", "ordered_minmax_guard", "lifted_hierarchy"],
+    "instrument": false,
+    "origin_case_id": "lifted_check_shifted_shell_min",
+    "proposal_variant": "minmax_guard",
+    "source_case_id": "selection_tail_followup_minmax_guard_lifted_check_shifted_shell_min"
+  }
+]

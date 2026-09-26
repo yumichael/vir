@@ -1,0 +1,189 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_seeded_profile_lifted_check_shifted_shell_min_pilot",
+    "family": "shell_then_core",
+    "cohort": "seeded_leaf_work_diagnostic",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.33, 0.66, 0.46],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["adaptive128_32", "seeded_adaptive128_32"],
+    "instrument": true,
+    "origin_case_id": "lifted_check_shifted_shell_min",
+    "proposal_variant": "seeded_adaptive128_32",
+    "source_case_id": "selection_tail_followup_lifted_check_shifted_shell_min"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_seeded_profile_lifted_check_offset_core_max_pilot",
+    "family": "shell_then_core",
+    "cohort": "seeded_leaf_work_diagnostic",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.45, 0.62, 0.4],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["seeded_adaptive128_32", "adaptive128_32"],
+    "instrument": true,
+    "origin_case_id": "lifted_check_offset_core_max",
+    "proposal_variant": "seeded_adaptive128_32",
+    "source_case_id": "selection_tail_followup_lifted_check_offset_core_max"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_seeded_profile_validation_clump_decoy43_a1_mx_q1_pilot",
+    "family": "clump_decoy43",
+    "cohort": "seeded_leaf_work_diagnostic",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["adaptive256_32", "seeded_adaptive256_32"],
+    "origin_case_id": "validation_clump_decoy43_a1_mx_q1",
+    "proposal_variant": "seeded_adaptive256_32",
+    "source_case_id": "selection_tail_followup_validation_clump_decoy43_a1_mx_q1",
+    "instrument": true
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 12207,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 47,
+      "phase": 0.371,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "selection_tail_followup_seeded_profile_rgb_palettes_ribbon_a1_mn_q0_j1e-09_pilot",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "ribbon",
+      "hues": [[0, 1]],
+      "saturation": [0.82, 0.99],
+      "turns": 17
+    },
+    "variants": ["adaptive128_32", "seeded_adaptive128_32"],
+    "cohort": "seeded_leaf_work_diagnostic",
+    "proposal_variant": "seeded_adaptive128_32",
+    "source_case_id": "selection_tail_followup_rgb_palettes_ribbon_a1_mn_q0_j1e-09",
+    "instrument": true
+  }
+]

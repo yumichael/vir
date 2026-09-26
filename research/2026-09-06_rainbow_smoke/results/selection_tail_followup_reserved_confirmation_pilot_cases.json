@@ -1,0 +1,317 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 7907,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_reserved_confirmation_palette3_a1_mn_pilot",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.37, 0.53, 0.61],
+        "width": 3e-8
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 53
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["minmax_guard", "selected", "ordered_minmax_guard"],
+    "cohort": "reserved_extreme_confirmations",
+    "proposal_variant": "selected",
+    "policy_variants": {
+      "current": "selected",
+      "guarded_query": "ordered_minmax_guard",
+      "guarded_original": "minmax_guard"
+    },
+    "source_case_id": "selection_tail_followup_reserved_validation_palette3_a1_mn",
+    "selection_observed_guarded_over_current": 0.34172936690569394,
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 7907,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_reserved_confirmation_palette3_a0_a_pilot",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.37, 0.53, 0.61],
+        "width": 3e-8
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 53
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["selected", "ordered_guard", "depth_guard"],
+    "cohort": "reserved_extreme_confirmations",
+    "proposal_variant": "selected",
+    "policy_variants": {
+      "current": "selected",
+      "guarded_query": "ordered_guard",
+      "guarded_original": "depth_guard"
+    },
+    "source_case_id": "selection_tail_followup_reserved_validation_palette3_a0_a",
+    "selection_observed_guarded_over_current": 0.3520222507323749,
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 7907,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_reserved_confirmation_palette3_a1_mx_pilot",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.37, 0.53, 0.61],
+        "width": 3e-8
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 53
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["ordered_minmax_guard", "selected", "minmax_guard"],
+    "cohort": "reserved_extreme_confirmations",
+    "proposal_variant": "selected",
+    "policy_variants": {
+      "current": "selected",
+      "guarded_query": "ordered_minmax_guard",
+      "guarded_original": "minmax_guard"
+    },
+    "source_case_id": "selection_tail_followup_reserved_validation_palette3_a1_mx",
+    "selection_observed_guarded_over_current": 0.24139138923961045,
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 7907,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_reserved_confirmation_palette2_a1_mn_pilot",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.19,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.81,
+          "geometry": {
+            "kind": "quantized",
+            "levels": 7
+          }
+        }
+      ],
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["ordered_minmax_guard", "minmax_guard", "selected"],
+    "cohort": "reserved_extreme_confirmations",
+    "proposal_variant": "selected",
+    "policy_variants": {
+      "current": "selected",
+      "guarded_query": "ordered_minmax_guard",
+      "guarded_original": "minmax_guard"
+    },
+    "source_case_id": "selection_tail_followup_reserved_validation_palette2_a1_mn",
+    "selection_observed_guarded_over_current": 2.7343973967569277,
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 7907,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_reserved_confirmation_palette2_a0_a_pilot",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.19,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.81,
+          "geometry": {
+            "kind": "quantized",
+            "levels": 7
+          }
+        }
+      ],
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["ordered_guard", "depth_guard", "selected"],
+    "cohort": "reserved_extreme_confirmations",
+    "proposal_variant": "selected",
+    "policy_variants": {
+      "current": "selected",
+      "guarded_query": "ordered_guard",
+      "guarded_original": "depth_guard"
+    },
+    "source_case_id": "selection_tail_followup_reserved_validation_palette2_a0_a",
+    "selection_observed_guarded_over_current": 2.922110254547825,
+    "phase_fallback_side": 8
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 7907,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_reserved_confirmation_palette2_a1_mx_pilot",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.19,
+          "geometry": {
+            "kind": "uniform"
+          }
+        },
+        {
+          "weight": 0.81,
+          "geometry": {
+            "kind": "quantized",
+            "levels": 7
+          }
+        }
+      ],
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["ordered_minmax_guard", "minmax_guard", "selected"],
+    "cohort": "reserved_extreme_confirmations",
+    "proposal_variant": "selected",
+    "policy_variants": {
+      "current": "selected",
+      "guarded_query": "ordered_minmax_guard",
+      "guarded_original": "minmax_guard"
+    },
+    "source_case_id": "selection_tail_followup_reserved_validation_palette2_a1_mx",
+    "selection_observed_guarded_over_current": 3.0125726566744624,
+    "phase_fallback_side": 8
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-09-25T22:39:05.830153+00:00",
+  "correction": "The claim that internal NumPy/Numba KD construction randomness was not seeded is incorrect. The shared growth harness calls set_seed(0) immediately before every warm/hot grow call; that helper seeds Python random, Python NumPy, and Numba random/NumPy through an njit helper. Query-only old/new KD comparisons therefore reset construction randomness as well as the growth Generator. Timing variability must not be attributed to unseeded KD construction.",
+  "evidence": {
+    "research/2026-09-06_rainbow_smoke/classic/experiments/compare_boundary_lattice.py": {
+      "sha256": "9f939c5441d1686ec6062035b9efbaf0e726487ec3bb9aefe0550e59ca1a7096",
+      "mtime": "2026-09-12T19:21:36.039744+00:00"
+    },
+    "research/2026-09-06_rainbow_smoke/experiments/compare_color_orders.py": {
+      "sha256": "7d6eee4ae0570aa18b6339573f98a87b67a3a7e943e1c4deae72c7ed4fb65b5f",
+      "mtime": "2026-09-13T04:20:25.048849+00:00"
+    },
+    "research/2026-09-06_rainbow_smoke/experiments/full_resolution_worker.py": {
+      "sha256": "cb272978295250b733a0134ac6cc29f1d8cf3efa2dc47837d37bacc0d00b9a9b",
+      "mtime": "2026-09-12T18:12:16.276198+00:00"
+    },
+    "src/vir/core/base/misc.py": {
+      "sha256": "e9f02fc811c348058e2252d293880422b3eebcaba8af3f5641f1b29cdf97acae",
+      "mtime": "2026-04-24T00:30:52.090000+00:00"
+    }
+  },
+  "affected_declarations": [
+    "selection_tail_followup_reserved_validation_declaration.json"
+  ],
+  "preservation": "Frozen declarations, archives, numerical code, manifests, and measurements are unchanged. This erratum corrects their interpretation.",
+  "timing": "run_grow measures only grow(**inputs). Verification and output hashing follow after its timer; first_call_seconds includes first-call compilation and small growth, not subsequent verification. The outer phase alarm also covers verification/hashing."
+}

@@ -1,0 +1,360 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 12207,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 47,
+      "phase": 0.371,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "selection_tail_followup_ordered_kd_rgb_palettes_ribbon_a1_mx_q1_j1e-09",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "ribbon",
+      "hues": [[0, 1]],
+      "saturation": [0.82, 0.99],
+      "turns": 17
+    },
+    "variants": ["ordered_minmax_guard", "minmax_guard", "selected"],
+    "cohort": "ordered_kd_development",
+    "proposal_variant": "ordered_minmax_guard",
+    "source_case_id": "selection_tail_followup_rgb_palettes_ribbon_a1_mx_q1_j1e-09"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 12203,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "selection_tail_followup_ordered_kd_rgb_palettes_mixture_a0_a_q0_j1e-09",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "mixture",
+      "centers": ["24134d", "f18a2b", "1dbe9f", "ce264e", "ece2b4"],
+      "weights": [0.43, 0.02, 0.25, 0.17, 0.13],
+      "width": 0.035
+    },
+    "variants": ["ordered_guard", "selected", "depth_guard"],
+    "cohort": "ordered_kd_development",
+    "proposal_variant": "ordered_guard",
+    "source_case_id": "selection_tail_followup_rgb_palettes_mixture_a0_a_q0_j1e-09"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_ordered_kd_validation_clump_decoy43_a1_mx_q1",
+    "family": "clump_decoy43",
+    "cohort": "ordered_kd_development",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["ordered_minmax_guard", "selected", "minmax_guard"],
+    "origin_case_id": "validation_clump_decoy43_a1_mx_q1",
+    "proposal_variant": "ordered_minmax_guard",
+    "source_case_id": "selection_tail_followup_validation_clump_decoy43_a1_mx_q1"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 12205,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "reference",
+      "point": [1, 1, 1],
+      "direction": "toward"
+    },
+    "id": "selection_tail_followup_ordered_kd_rgb_palettes_gray_ramp_a0_a_q1_j1e-09",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "ramp",
+      "stops": ["101010", "f0f0f0"],
+      "width": 0
+    },
+    "variants": ["selected", "ordered_guard", "depth_guard"],
+    "cohort": "ordered_kd_development",
+    "proposal_variant": "ordered_guard",
+    "source_case_id": "selection_tail_followup_rgb_palettes_gray_ramp_a0_a_q1_j1e-09"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 12207,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 47,
+      "phase": 0.371,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "selection_tail_followup_ordered_kd_rgb_palettes_ribbon_a1_mn_q0_j1e-09",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "ribbon",
+      "hues": [[0, 1]],
+      "saturation": [0.82, 0.99],
+      "turns": 17
+    },
+    "variants": ["selected", "ordered_minmax_guard", "minmax_guard"],
+    "cohort": "ordered_kd_development",
+    "proposal_variant": "ordered_minmax_guard",
+    "source_case_id": "selection_tail_followup_rgb_palettes_ribbon_a1_mn_q0_j1e-09"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 9033,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_ordered_kd_a0_attacks_repeated_phase_reversals",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.2,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.37, 0.53, 0.61],
+            "width": 4e-7
+          }
+        },
+        {
+          "weight": 0.3,
+          "geometry": {
+            "kind": "quantized",
+            "levels": 3
+          }
+        },
+        {
+          "weight": 0.3,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.72, 0.31, 0.46],
+            "width": 4e-7
+          }
+        },
+        {
+          "weight": 0.2,
+          "geometry": {
+            "kind": "clump",
+            "width": 0,
+            "center": [0.13, 0.37, 0.61]
+          }
+        }
+      ],
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["depth_guard", "ordered_guard", "selected"],
+    "cohort": "ordered_kd_development",
+    "proposal_variant": "ordered_guard",
+    "source_case_id": "selection_tail_followup_a0_attacks_repeated_phase_reversals"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_ordered_kd_validation_clump_decoy43_a0_a_q1",
+    "family": "clump_decoy43",
+    "cohort": "ordered_kd_development",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["depth_guard", "selected", "ordered_guard"],
+    "origin_case_id": "validation_clump_decoy43_a0_a_q1",
+    "proposal_variant": "ordered_guard",
+    "source_case_id": "selection_tail_followup_validation_clump_decoy43_a0_a_q1"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 12205,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "reference",
+      "point": [1, 1, 1],
+      "direction": "toward"
+    },
+    "id": "selection_tail_followup_ordered_kd_rgb_palettes_gray_ramp_a0_a_q0_j1e-09",
+    "a": 0,
+    "q": 0,
+    "palette": {
+      "kind": "ramp",
+      "stops": ["101010", "f0f0f0"],
+      "width": 0
+    },
+    "variants": ["ordered_guard", "selected", "depth_guard"],
+    "cohort": "ordered_kd_development",
+    "proposal_variant": "ordered_guard",
+    "source_case_id": "selection_tail_followup_rgb_palettes_gray_ramp_a0_a_q0_j1e-09"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 12206,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "selection_tail_followup_ordered_kd_rgb_palettes_hsv_sliver_a0_a_q1_j1e-09",
+    "a": 0,
+    "q": 1,
+    "palette": {
+      "kind": "hsv",
+      "hues": [[0.59, 0.603]],
+      "saturation": [0.74, 0.78],
+      "value": [0.12, 0.98]
+    },
+    "variants": ["depth_guard", "selected", "ordered_guard"],
+    "cohort": "ordered_kd_development",
+    "proposal_variant": "ordered_guard",
+    "source_case_id": "selection_tail_followup_rgb_palettes_hsv_sliver_a0_a_q1_j1e-09"
+  }
+]

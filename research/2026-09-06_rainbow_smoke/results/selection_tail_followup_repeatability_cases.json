@@ -1,0 +1,95 @@
+[
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "shape": [4096, 4096],
+    "starts_count": 24,
+    "repeats": 2,
+    "id": "selection_tail_followup_repeatability_known_tail_a1_mn_q0_toward_white",
+    "a": 1,
+    "order": {
+      "kind": "reference",
+      "point": [1, 1, 1],
+      "direction": "toward"
+    },
+    "variants": [
+      "octree128",
+      "adaptive128_32",
+      "selected",
+      "template4_grid128_box_o128"
+    ],
+    "cap": 900,
+    "origin_case_id": "known_tail_a1_mn_q0_toward_white",
+    "index_int": 32,
+    "cohort": "repeatability"
+  },
+  {
+    "c": "allrgb",
+    "q": 1,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "shape": [4096, 4096],
+    "starts_count": 24,
+    "repeats": 2,
+    "id": "selection_tail_followup_repeatability_known_tail_a1_mn_q1_away_blue",
+    "a": 1,
+    "order": {
+      "kind": "reference",
+      "point": [0, 0, 1],
+      "direction": "away"
+    },
+    "variants": [
+      "selected",
+      "adaptive256_32",
+      "octree256",
+      "template4_grid256_box_o128"
+    ],
+    "cap": 900,
+    "origin_case_id": "known_tail_a1_mn_q1_away_blue",
+    "index_int": 32,
+    "cohort": "repeatability"
+  },
+  {
+    "c": "allrgb",
+    "q": 0,
+    "cd": 2,
+    "g": "f",
+    "x": 0,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "shape": [4096, 4096],
+    "starts_count": 24,
+    "repeats": 2,
+    "id": "selection_tail_followup_repeatability_known_tail_a1_mx_q0_toward_black",
+    "a": 1,
+    "order": {
+      "kind": "reference",
+      "point": [0, 0, 0],
+      "direction": "toward"
+    },
+    "variants": [
+      "template4_grid128_box_o128",
+      "selected",
+      "adaptive128_32",
+      "octree128"
+    ],
+    "cap": 900,
+    "origin_case_id": "known_tail_a1_mx_q0_toward_black",
+    "index_int": 32,
+    "cohort": "repeatability"
+  }
+]

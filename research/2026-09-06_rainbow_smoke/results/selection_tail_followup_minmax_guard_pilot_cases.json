@@ -1,0 +1,285 @@
+[
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 991,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_minmax_guard_validation_clump_decoy43_a1_mx_q1_pilot",
+    "family": "clump_decoy43",
+    "cohort": "minmax_guard_development",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "clump",
+        "center": [0.61, 0.29, 0.81],
+        "width": 3e-11
+      },
+      "decoy": {
+        "kind": "quantized",
+        "levels": 43
+      }
+    },
+    "variants": ["minmax_guard", "selected"],
+    "origin_case_id": "validation_clump_decoy43_a1_mx_q1",
+    "proposal_variant": "minmax_guard",
+    "source_case_id": "selection_tail_followup_validation_clump_decoy43_a1_mx_q1"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_minmax_guard_lifted_check_offset_core_max_pilot",
+    "family": "shell_then_core",
+    "cohort": "minmax_guard_development",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.45, 0.62, 0.4],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["selected", "minmax_guard"],
+    "instrument": false,
+    "origin_case_id": "lifted_check_offset_core_max",
+    "proposal_variant": "minmax_guard",
+    "source_case_id": "selection_tail_followup_lifted_check_offset_core_max"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 9034,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_minmax_guard_a0_attacks_late_monotone_needle_pilot",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "direction": [0.0001, 7e-5, 0.00013],
+        "width": 0
+      },
+      "order": {
+        "kind": "late",
+        "fraction": 0.45,
+        "tail": {
+          "kind": "projection",
+          "direction": [1, 1, 1]
+        }
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["selected", "minmax_guard", "hierarchy"],
+    "cohort": "minmax_guard_development",
+    "proposal_variant": "minmax_guard",
+    "source_case_id": "selection_tail_followup_a0_attacks_late_monotone_needle"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 9030,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_minmax_guard_a0_attacks_reverse_needle_pilot",
+    "a": 1,
+    "q": 1,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "direction": [0.0001, 7e-5, 0.00013],
+        "width": 1e-14
+      },
+      "order": {
+        "kind": "projection",
+        "direction": [1, 1, 1],
+        "reverse": true
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["minmax_guard", "selected", "hierarchy"],
+    "cohort": "minmax_guard_development",
+    "proposal_variant": "minmax_guard",
+    "source_case_id": "selection_tail_followup_a0_attacks_reverse_needle"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 9029,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_minmax_guard_a0_attacks_monotone_needle_pilot",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "geometry": {
+        "kind": "needle",
+        "direction": [0.0001, 7e-5, 0.00013],
+        "width": 0
+      },
+      "order": {
+        "kind": "projection",
+        "direction": [1, 1, 1]
+      },
+      "decoy": {
+        "kind": "uniform"
+      },
+      "decoy_prefixes": true
+    },
+    "variants": ["minmax_guard", "selected", "hierarchy"],
+    "cohort": "minmax_guard_development",
+    "proposal_variant": "minmax_guard",
+    "source_case_id": "selection_tail_followup_a0_attacks_monotone_needle"
+  },
+  {
+    "c": "custom",
+    "cd": 2,
+    "g": "f",
+    "x": 1699,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 30,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "selection_tail_followup_minmax_guard_lifted_check_shifted_shell_min_pilot",
+    "family": "shell_then_core",
+    "cohort": "minmax_guard_development",
+    "a": 1,
+    "q": 0,
+    "palette": {
+      "kind": "uniform"
+    },
+    "prepared_fixture": {
+      "phases": [
+        {
+          "weight": 0.63,
+          "geometry": {
+            "kind": "shells",
+            "center": [0.33, 0.66, 0.46],
+            "radii": [0.26]
+          }
+        },
+        {
+          "weight": 0.37,
+          "geometry": {
+            "kind": "clump",
+            "center": [0.33, 0.66, 0.46],
+            "width": 0.007
+          }
+        }
+      ]
+    },
+    "variants": ["selected", "minmax_guard"],
+    "instrument": false,
+    "origin_case_id": "lifted_check_shifted_shell_min",
+    "proposal_variant": "minmax_guard",
+    "source_case_id": "selection_tail_followup_lifted_check_shifted_shell_min"
+  }
+]

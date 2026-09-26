@@ -1,0 +1,28 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 8219,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 900,
+    "order": {
+      "kind": "reference",
+      "point": [1, 0, 0],
+      "direction": "toward"
+    },
+    "id": "selection_tail_followup_metric_tail_l1_min_toward_red",
+    "a": 1,
+    "q": 1,
+    "variants": ["selected", "hierarchy"],
+    "cohort": "metric_tail_followup",
+    "source_case_id": "selection_tail_followup_metric_confirmation_metric1_a1_q1_alternate_order"
+  }
+]
