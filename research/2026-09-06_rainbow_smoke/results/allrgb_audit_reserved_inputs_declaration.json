@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-09-26T02:20:57.060324+00:00",
+  "inputs": 48,
+  "manifest_sha256": {
+    "research/2026-09-06_rainbow_smoke/results/allrgb_audit_reserved_inputs_cases.json": "76ee355d82a980d03cbe28687a5c7ccf1f7290bcdab67fb547378e40a0a05d82"
+  },
+  "purpose": "Reserve new full-size input parameters before development. Freeze policy and comparison pools before measuring these inputs."
+}

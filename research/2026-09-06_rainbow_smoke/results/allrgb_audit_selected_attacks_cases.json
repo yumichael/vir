@@ -1,0 +1,893 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_gray_morton_a0_q0_cd2",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "gray": true,
+        "axes": [2, 0, 1]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_gray_morton_a0_q0_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_gray_morton_a1_q1_cd1",
+    "a": 1,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "gray": true,
+        "axes": [2, 0, 1]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_gray_morton_a1_q1_cd1",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_gray_morton_a2_q0_cdinf",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "gray": true,
+        "axes": [2, 0, 1]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_gray_morton_a2_q0_cdinf",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_bit_reversal_a0_q1_cd1",
+    "a": 0,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "reverse_bits": true,
+        "axes": [1, 2, 0]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_bit_reversal_a0_q1_cd1",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_bit_reversal_a1_q0_cdinf",
+    "a": 1,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "reverse_bits": true,
+        "axes": [1, 2, 0]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_bit_reversal_a1_q0_cdinf",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_bit_reversal_a2_q1_cd2",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "reverse_bits": true,
+        "axes": [1, 2, 0]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_bit_reversal_a2_q1_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "e",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_checkerboard_a0_q0_cdinf",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 37
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_checkerboard_a0_q0_cdinf",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_checkerboard_a1_q1_cd2",
+    "a": 1,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 37
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_checkerboard_a1_q1_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_checkerboard_a2_q0_cd2",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 37
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_checkerboard_a2_q0_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "md",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_hollow_a0_q1_cd2",
+    "a": 0,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.31,
+        "center": [0.43, 0.59, 0.23]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_hollow_a0_q1_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "md",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_hollow_a1_q0_cd2",
+    "a": 1,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.31,
+        "center": [0.43, 0.59, 0.23]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_hollow_a1_q0_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "md",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_hollow_a2_q1_cd1",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.31,
+        "center": [0.43, 0.59, 0.23]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_hollow_a2_q1_cd1",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mr",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_shell_zipper_a0_q0_cd2",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "shell_zipper",
+        "block": 8191,
+        "center": [0.43, 0.59, 0.23]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_shell_zipper_a0_q0_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mr",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_shell_zipper_a1_q1_cd1",
+    "a": 1,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "shell_zipper",
+        "block": 8191,
+        "center": [0.43, 0.59, 0.23]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_shell_zipper_a1_q1_cd1",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mr",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_shell_zipper_a2_q0_cdinf",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "shell_zipper",
+        "block": 8191,
+        "center": [0.43, 0.59, 0.23]
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_shell_zipper_a2_q0_cdinf",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "e",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "x",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_projection_a0_q1_cd1",
+    "a": 0,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "projection",
+        "direction": [7, -13, 5],
+        "period": 0.0137
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_projection_a0_q1_cd1",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "e",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "x",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_projection_a1_q0_cdinf",
+    "a": 1,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "projection",
+        "direction": [7, -13, 5],
+        "period": 0.0137
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_projection_a1_q0_cdinf",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "x",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_projection_a2_q1_cd2",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "projection",
+        "direction": [7, -13, 5],
+        "period": 0.0137
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_projection_a2_q1_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_late_projection_a0_q0_cdinf",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.94,
+        "tail": {
+          "kind": "projection",
+          "direction": [13, -5, 3],
+          "period": 0.021
+        }
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_late_projection_a0_q0_cdinf",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_late_projection_a1_q1_cd2",
+    "a": 1,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.94,
+        "tail": {
+          "kind": "projection",
+          "direction": [13, -5, 3],
+          "period": 0.021
+        }
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_late_projection_a1_q1_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_late_projection_a2_q0_cd2",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.94,
+        "tail": {
+          "kind": "projection",
+          "direction": [13, -5, 3],
+          "period": 0.021
+        }
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_late_projection_a2_q0_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_late_bit_reversal_a0_q1_cd2",
+    "a": 0,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.15,
+        "tail": {
+          "kind": "digital",
+          "bits": 8,
+          "reverse_bits": true
+        }
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_late_bit_reversal_a0_q1_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_late_bit_reversal_a1_q0_cd2",
+    "a": 1,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.15,
+        "tail": {
+          "kind": "digital",
+          "bits": 8,
+          "reverse_bits": true
+        }
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_late_bit_reversal_a1_q0_cd2",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [1024, 2048],
+    "index_int": 32,
+    "cap": 90,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_selected_attack_late_bit_reversal_a2_q1_cd1",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.15,
+        "tail": {
+          "kind": "digital",
+          "bits": 8,
+          "reverse_bits": true
+        }
+      }
+    },
+    "variants": ["audit_selected"],
+    "origin_case_id": "allrgb_audit_attack_late_bit_reversal_a2_q1_cd1",
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "development_attack_replay"
+  }
+]

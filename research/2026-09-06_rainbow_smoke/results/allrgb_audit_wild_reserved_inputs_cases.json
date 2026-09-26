@@ -1,0 +1,252 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 54371,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_0_a0_q0_cd1",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.47,
+        "center": [0.61, 0.29, 0.43]
+      }
+    },
+    "variants": []
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 54371,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_1_a0_q0_cdinf",
+    "a": 0,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.91,
+        "tail": {
+          "kind": "digital",
+          "bits": 8,
+          "gray": true,
+          "axes": [1, 0, 2]
+        }
+      }
+    },
+    "variants": []
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 54371,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_2_a0_q1_cd1",
+    "a": 0,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "projection",
+        "direction": [-11, 7, 19],
+        "period": 0.0073
+      }
+    },
+    "variants": []
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "e",
+    "x": 54371,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_3_a0_q1_cdinf",
+    "a": 0,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 61
+      }
+    },
+    "variants": []
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 54371,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_4_a1_q0_cd1",
+    "a": 1,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "shell_zipper",
+        "block": 131071,
+        "center": [0.61, 0.29, 0.43]
+      }
+    },
+    "variants": []
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "e",
+    "x": 54371,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_5_a1_q1_cdinf",
+    "a": 1,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "hollow",
+        "core_fraction": 0.11,
+        "center": [0.17, 0.63, 0.71]
+      }
+    },
+    "variants": []
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 54371,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_6_a2_q1_cd1",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "digital",
+        "bits": 8,
+        "gray": true,
+        "reverse_bits": true,
+        "axes": [2, 1, 0]
+      }
+    },
+    "variants": []
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 54371,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 360,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_wild_reserved_7_a2_q1_cdinf",
+    "a": 2,
+    "q": 1,
+    "prepared_fixture": {
+      "order": {
+        "kind": "late",
+        "fraction": 0.0037,
+        "tail": {
+          "kind": "projection",
+          "direction": [-5, 17, 9],
+          "period": 0.029
+        }
+      }
+    },
+    "variants": []
+  }
+]

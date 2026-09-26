@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-09-26T05:48:40.826627+00:00",
+  "inputs": 8,
+  "manifest_sha256": {
+    "research/2026-09-06_rainbow_smoke/results/allrgb_audit_wild_reserved_inputs_cases.json": "6416e0d3f240ca64d3eb58acf20f891e5094c1f709954ee027f350e145ff7937"
+  },
+  "purpose": "Reserve new full-size permutations before the development attacks run. Freeze the final policy and pools before measuring them."
+}

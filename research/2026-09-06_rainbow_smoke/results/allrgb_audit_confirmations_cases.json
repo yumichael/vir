@@ -1,0 +1,198 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 28463,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 600,
+    "order": {
+      "kind": "reference",
+      "point": [0, 0, 1],
+      "direction": "toward"
+    },
+    "id": "allrgb_audit_confirmation_cd2_a0_a_q0",
+    "a": 0,
+    "q": 0,
+    "variants": ["audit_selected", "template4_grid128_box_o128"],
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "targeted_validation_confirmation",
+    "origin_case_id": "allrgb_audit_reserved_cd2_a0_a_q0"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 28463,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 600,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 47,
+      "phase": 0.319,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "allrgb_audit_confirmation_cd1_a1_mx_q0",
+    "a": 1,
+    "q": 0,
+    "variants": ["audit_selected", "audit_guard64_tight"],
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "targeted_validation_confirmation",
+    "origin_case_id": "allrgb_audit_reserved_cd1_a1_mx_q0"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 28463,
+    "cj": 0,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 600,
+    "order": {
+      "kind": "reference",
+      "point": [0, 0, 1],
+      "direction": "toward"
+    },
+    "id": "allrgb_audit_confirmation_cd2_a1_mn_q1",
+    "a": 1,
+    "q": 1,
+    "variants": ["audit_selected", "template4_grid256_box_o128"],
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "targeted_validation_confirmation",
+    "origin_case_id": "allrgb_audit_reserved_cd2_a1_mn_q1"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 28463,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 600,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "allrgb_audit_confirmation_cdinf_a0_a_q0",
+    "a": 0,
+    "q": 0,
+    "variants": ["audit_selected", "audit_guard128_adaptive"],
+    "proposal_variant": "audit_selected",
+    "policy_variants": {
+      "allrgb_audit": "audit_selected"
+    },
+    "cohort": "targeted_validation_confirmation",
+    "origin_case_id": "allrgb_audit_reserved_cdinf_a0_a_q0"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mx",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_canvas_attack_full_checkerboard_a2_q0_cd2",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "checkerboard",
+        "side": 37
+      }
+    },
+    "variants": [
+      "audit_selected",
+      "canvas_hybrid_scan128",
+      "audit_canvas_tree"
+    ],
+    "origin_case_id": "allrgb_audit_attack_checkerboard_a2_q0_cd2",
+    "cohort": "canvas_attack_full_development"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mr",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 300,
+    "order": {
+      "kind": "legacy",
+      "o": ""
+    },
+    "id": "allrgb_audit_canvas_attack_full_shell_zipper_a2_q0_cdinf",
+    "a": 2,
+    "q": 0,
+    "prepared_fixture": {
+      "order": {
+        "kind": "shell_zipper",
+        "block": 8191,
+        "center": [0.43, 0.59, 0.23]
+      }
+    },
+    "variants": [
+      "audit_selected",
+      "canvas_hybrid_scan128",
+      "audit_canvas_tree"
+    ],
+    "origin_case_id": "allrgb_audit_attack_shell_zipper_a2_q0_cdinf",
+    "cohort": "canvas_attack_full_development"
+  }
+]

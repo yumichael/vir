@@ -1,0 +1,140 @@
+[
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 8219,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_audit_known_metricinf_shuffle",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "selected",
+      "audit_guard64_hierarchy",
+      "audit_guard128_hierarchy",
+      "grid128_box"
+    ],
+    "cohort": "metric_confirmation",
+    "source_case_id": "selection_tail_followup_carryover_lp_metricinf_a0_q0",
+    "origin_case_id": "selection_tail_followup_metric_confirmation_metricinf_a0_q0_alternate_order"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 8219,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "allrgb_audit_known_metric1_shuffle",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "selected",
+      "audit_guard64_hierarchy",
+      "audit_guard128_hierarchy",
+      "grid128_box"
+    ],
+    "cohort": "metric_confirmation",
+    "source_case_id": "selection_tail_followup_carryover_lp_metricinf_a0_q0",
+    "origin_case_id": "selection_tail_followup_metric_confirmation_metricinf_a0_q0_alternate_order"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 6113,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 41,
+      "phase": 0.23,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "allrgb_audit_known_metricinf_hue",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "selected",
+      "audit_guard64_hierarchy",
+      "audit_guard128_hierarchy",
+      "grid128_box"
+    ],
+    "cohort": "metric_confirmation",
+    "source_case_id": "selection_tail_followup_carryover_lp_metricinf_a0_q0",
+    "origin_case_id": "selection_tail_followup_metric_confirmation_metricinf_a0_q0_confirmation"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 6113,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 240,
+    "order": {
+      "kind": "hue_bands",
+      "space": "oklab",
+      "bands": 41,
+      "phase": 0.23,
+      "partition": "population",
+      "direction": "ascending",
+      "shuffle_within": true,
+      "shuffle_bands": true,
+      "schedule": "interleave"
+    },
+    "id": "allrgb_audit_known_metric1_hue",
+    "a": 0,
+    "q": 0,
+    "variants": [
+      "selected",
+      "audit_guard64_hierarchy",
+      "audit_guard128_hierarchy",
+      "grid128_box"
+    ],
+    "cohort": "metric_confirmation",
+    "source_case_id": "selection_tail_followup_carryover_lp_metricinf_a0_q0",
+    "origin_case_id": "selection_tail_followup_metric_confirmation_metricinf_a0_q0_confirmation"
+  }
+]

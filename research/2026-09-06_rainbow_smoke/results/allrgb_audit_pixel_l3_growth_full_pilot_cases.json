@@ -1,0 +1,54 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 3,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "reference",
+      "point": [1, 0, 0],
+      "direction": "toward"
+    },
+    "id": "allrgb_audit_pixel_l3_growth_full_q0",
+    "a": 2,
+    "q": 0,
+    "variants": ["selected", "canvas_l3_scan32", "canvas_l3_tree"],
+    "cohort": "pixel_l3_full_development",
+    "origin_case_id": "allrgb_audit_pixel_l3_full_q0"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 19231,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 3,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "reference",
+      "point": [1, 1, 1],
+      "direction": "toward"
+    },
+    "id": "allrgb_audit_pixel_l3_growth_full_q1",
+    "a": 2,
+    "q": 1,
+    "variants": ["selected", "canvas_l3_scan32", "canvas_l3_tree"],
+    "cohort": "pixel_l3_full_development",
+    "origin_case_id": "allrgb_audit_pixel_l3_full_q1"
+  }
+]
