@@ -26,6 +26,8 @@ class Gate(Protocol):
     def require_baseline_subset(self, old: bytes | None, new: bytes | None, reference: str) -> None: ...
     def baseline_at_ref(self, root: Path, reference: str) -> tuple[str, bytes | None]: ...
     def indexed_files(self, root: Path) -> dict[str, bytes]: ...
+    def working_files(self, root: Path) -> dict[str, bytes]: ...
+    def check_import_boundaries(self, files: dict[str, bytes], local_paths: set[str]) -> None: ...
     def write_snapshot(self, destination: Path, files: dict[str, bytes]) -> None: ...
     def isolated_environment(self, destination: Path, site_packages: Path) -> None: ...
     def run_checker(self, root: Path, *, staged: bool = False) -> int: ...
@@ -59,6 +61,151 @@ def test_reads_index_blobs_in_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(subprocess, 'check_output', read_git)
     assert gate.indexed_files(tmp_path) == contents
+
+
+def boundary_files() -> dict[str, bytes]:
+    return {name: (ROOT / name).read_bytes() for name in ('pyproject.toml', 'uv.lock')}
+
+
+@pytest.mark.parametrize(
+    'source,statement',
+    [
+        ('src/vir/example.py', 'import research.experiment'),
+        ('src/vir/example.py', 'from studio import notebook'),
+        ('src/vir/example.py', 'from archives.legacy import helper'),
+        ('src/vir/example.py', 'import throwaway.scratch as scratch'),
+        ('src/vir/example.py', 'from vir.throwaway import scratch'),
+        ('src/vir/example.py', 'from .throwaway import scratch'),
+        ('src/vir/example.py', 'from ...research import experiment'),
+        ('src/vir/example.py', 'from scripts._vendor import helper'),
+        ('tests/example.py', 'from tests._vendor import helper'),
+        ('src/vir/example.pyi', 'from research import experiment'),
+        ('src/vir/_vendor/library/api.py', 'import research.experiment'),
+        ('src/vir/example.py', 'if False:\n    import research.experiment  # pyright: ignore'),
+        ('src/vir/example.py', 'import uninstalled_or_undeclared_dependency'),
+    ],
+)
+def test_import_boundary_rejects_outside_code(source: str, statement: str) -> None:
+    files = boundary_files() | {source: statement.encode()}
+    outside = {'research/experiment.py', 'studio/notebook.py', 'archives/legacy.py', 'throwaway/scratch.py'}
+    with pytest.raises(ValueError, match=r'import (outside|escapes) maintained scope'):
+        gate.check_import_boundaries(files, outside)
+
+
+def test_import_boundary_allows_maintained_vendor_and_installed_dependencies() -> None:
+    files = boundary_files() | {
+        'src/vir/api.py': b'from . import helper\nfrom ._vendor.one import run\nimport numpy\nfrom pathlib import Path',
+        'src/vir/helper.py': b'value = 1',
+        'src/vir/_vendor/one.py': b'from ..deep._vendor.two import run',
+        'src/vir/deep/_vendor/two.py': b'from collections import deque\ndef run(): pass',
+        'scripts/check.py': b'import vir.api',
+        'tests/nested/test_example.py': b'import local_helper\nfrom vir.api import helper',
+        'tests/nested/local_helper.py': b'from vir._vendor.one import run',
+        'src/vir/api.pyi': b'from .helper import value',
+    }
+    gate.check_import_boundaries(files, set(files))
+
+
+def test_import_boundary_rejects_repository_shadow_of_external_package() -> None:
+    files = boundary_files() | {'scripts/check.py': b'import numpy'}
+    with pytest.raises(ValueError, match='import outside maintained scope: numpy'):
+        gate.check_import_boundaries(files, {'numpy/__init__.py'})
+
+
+def test_research_changes_do_not_invalidate_cache_but_vendor_changes_do(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    contents = {
+        'src/vir/api.py': b'from ._vendor.helper import value',
+        'src/vir/_vendor/helper.py': b'value = 1',
+        'research/experiment.py': b'import unfinished',
+        'studio/play.py': b'import unfinished',
+        'archives/old.py': b'import unfinished',
+        'throwaway/scratch.py': b'import unfinished',
+        'src/vir/throwaway/scratch.py': b'import unfinished',
+        'research/pyproject.toml': b'research config',
+        **boundary_files(),
+    }
+
+    def read_git(command: list[str], *, cwd: Path, input: bytes | None = None) -> bytes:
+        assert cwd == tmp_path
+        if command == ['git', 'ls-files', '--stage', '-z']:
+            return b''.join(f'100644 {i:040x} 0\t{name}\0'.encode() for i, name in enumerate(contents))
+        assert command == ['git', 'cat-file', '--batch'] and input is not None
+        blobs = list(contents.values())
+        return b''.join(
+            oid + f' blob {len(blobs[int(oid, 16)])}\n'.encode() + blobs[int(oid, 16)] + b'\n'
+            for oid in input.splitlines()
+        )
+
+    monkeypatch.setattr(subprocess, 'check_output', read_git)
+    first = gate.indexed_files(tmp_path)
+    assert set(first) == {'src/vir/api.py', 'src/vir/_vendor/helper.py', 'pyproject.toml', 'uv.lock'}
+    initial = gate.staged_cache_key(tmp_path, first, 'dependencies')
+    contents['research/experiment.py'] = b'completely different'
+    contents['research/new.py'] = b'another experiment'
+    updated = gate.indexed_files(tmp_path)
+    gate.check_import_boundaries(updated, set(contents))
+    assert gate.staged_cache_key(tmp_path, updated, 'dependencies') == initial
+    contents['src/vir/_vendor/helper.py'] = b'value = "different type"'
+    assert gate.staged_cache_key(tmp_path, gate.indexed_files(tmp_path), 'dependencies') != initial
+
+
+@pytest.mark.parametrize('staged', [True, False])
+def test_boundary_blocks_before_checker_or_cached_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, staged: bool
+) -> None:
+    files = boundary_files() | {'src/vir/example.py': b'import research.experiment'}
+    expected_staged = staged
+
+    def selected(root: Path) -> dict[str, bytes]:
+        assert root == tmp_path
+        return files
+
+    def paths(root: Path, *, staged: bool) -> set[str]:
+        assert root == tmp_path and staged == expected_staged
+        return set(files) | {'research/experiment.py'}
+
+    def baseline_guard(_root: Path, _content: bytes | None, _reference: str) -> None:
+        pass
+
+    def must_not_run(*_args: object, **_kwargs: object) -> int:
+        pytest.fail('Boundary violations must fail before checking types or consulting the success cache')
+
+    monkeypatch.setattr(MODULE, '__file__', str(tmp_path / 'scripts/typecheck.py'))
+    monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged'] if staged else ['typecheck', '--base-ref', 'ci-base'])
+    monkeypatch.setattr(MODULE, 'indexed_files' if staged else 'working_files', selected)
+    monkeypatch.setattr(MODULE, 'repository_paths', paths)
+    monkeypatch.setattr(MODULE, 'check_baseline', baseline_guard)
+    monkeypatch.setattr(MODULE, 'run_staged', must_not_run)
+    monkeypatch.setattr(MODULE, 'run_checker', must_not_run)
+    with pytest.raises(ValueError, match='import outside maintained scope'):
+        _ = gate.main()
+
+
+def test_working_boundary_reads_unstaged_and_new_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    contents = boundary_files() | {
+        'src/vir/changed.py': b'import research.experiment',
+        'tests/new.pyi': b'from studio import notebook',
+        'research/experiment.py': b'not included',
+    }
+    for name, content in contents.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _ = path.write_bytes(content)
+
+    def read_git(command: list[str], *, cwd: Path) -> bytes:
+        assert cwd == tmp_path
+        assert command == ['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard']
+        return b'\0'.join(name.encode() for name in contents)
+
+    monkeypatch.setattr(subprocess, 'check_output', read_git)
+    selected = gate.working_files(tmp_path)
+    assert 'research/experiment.py' not in selected
+    assert selected['src/vir/changed.py'] == contents['src/vir/changed.py']
+    assert selected['tests/new.pyi'] == contents['tests/new.pyi']
+    with pytest.raises(ValueError, match='import outside maintained scope'):
+        gate.check_import_boundaries(selected, set(contents))
 
 
 @pytest.mark.parametrize('metadata', ['120000', '100644'])
@@ -272,6 +419,7 @@ def test_guard_uses_index_or_checkout_and_expected_reference(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, staged: bool, bad: bool
 ) -> None:
     old = baseline_content([diagnostic()])
+    expected_staged = staged
     good = baseline_content([])
     invalid = baseline_content([diagnostic('reportExplicitAny')])
     selected = invalid if bad else good
@@ -279,6 +427,9 @@ def test_guard_uses_index_or_checkout_and_expected_reference(
     baseline = tmp_path / '.basedpyright/baseline.json'
     baseline.parent.mkdir()
     _ = baseline.write_bytes(live)
+    config_files = boundary_files()
+    for name, content in config_files.items():
+        _ = (tmp_path / name).write_bytes(content)
     monkeypatch.setattr(MODULE, '__file__', str(tmp_path / 'scripts/typecheck.py'))
     monkeypatch.setattr(
         sys, 'argv', ['typecheck', '--staged', '--no-cache'] if staged else ['typecheck', '--base-ref', 'ci-base']
@@ -286,7 +437,11 @@ def test_guard_uses_index_or_checkout_and_expected_reference(
 
     def indexed(root: Path) -> dict[str, bytes]:
         assert root == tmp_path
-        return {'.basedpyright/baseline.json': selected}
+        return config_files | {'.basedpyright/baseline.json': selected}
+
+    def paths(root: Path, *, staged: bool) -> set[str]:
+        assert root == tmp_path and staged == expected_staged
+        return set(config_files) | {'.basedpyright/baseline.json'}
 
     def historical(root: Path, reference: str) -> tuple[str, bytes]:
         assert root == tmp_path and reference == ('HEAD' if staged else 'ci-base')
@@ -301,6 +456,7 @@ def test_guard_uses_index_or_checkout_and_expected_reference(
         return 0
 
     monkeypatch.setattr(MODULE, 'indexed_files', indexed)
+    monkeypatch.setattr(MODULE, 'repository_paths', paths)
     monkeypatch.setattr(MODULE, 'baseline_at_ref', historical)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
     if bad:

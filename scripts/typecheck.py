@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import importlib.metadata
 import json
@@ -17,6 +18,119 @@ from pathlib import Path
 from typing import cast
 
 BASELINE_PATH = '.basedpyright/baseline.json'
+CHECK_ROOTS = ('src', 'scripts', 'tests')
+
+
+def allowed_source(path: Path) -> bool:
+    """Repository code permitted as a dependency of maintained Python."""
+    if not path.parts or path.parts[0] not in CHECK_ROOTS or 'throwaway' in path.parts:
+        return False
+    return '_vendor' not in path.parts or path.parts[0] == 'src'
+
+
+def analysis_input(path: Path) -> bool:
+    if str(path) in ('pyproject.toml', 'uv.lock', '.gitignore', BASELINE_PATH):
+        return True
+    return allowed_source(path) and (
+        path.suffix in ('.py', '.pyi', '.toml') or path.name in ('.gitignore', 'py.typed', 'pyrightconfig.json')
+    )
+
+
+def repository_paths(root: Path, *, staged: bool) -> set[str]:
+    command = ['git', 'ls-files', '-z', '--cached']
+    if not staged:
+        command.extend(['--others', '--exclude-standard'])
+    names = subprocess.check_output(command, cwd=root)
+    return {os.fsdecode(name) for name in names.split(b'\0') if name}
+
+
+def working_files(root: Path) -> dict[str, bytes]:
+    """Include new maintained files, using working contents rather than indexed blobs."""
+    files: dict[str, bytes] = {}
+    for name in repository_paths(root, staged=False):
+        path = root / name
+        if not analysis_input(Path(name)) or not path.exists():
+            continue
+        if path.resolve() != root.resolve() / name:
+            raise ValueError(f'Type-check inputs must be regular repository files: {name}')
+        files[name] = path.read_bytes()
+    return files
+
+
+def check_import_boundaries(files: dict[str, bytes], local_paths: set[str]) -> None:
+    """Check static imports independently of diagnostic suppression and the baseline."""
+    document = tomllib.loads(files['pyproject.toml'].decode())
+    config = cast(dict[str, object], document['tool']['basedpyright'])
+    # The snapshot and boundary resolver must agree with basedpyright's search roots.
+    expected: dict[str, object] = {
+        'include': list(CHECK_ROOTS),
+        'exclude': ['**/_vendor', '**/throwaway'],
+        'ignore': ['**/_vendor'],
+        'extraPaths': ['src'],
+    }
+    for key, value in expected.items():
+        if config.get(key) != value:
+            raise ValueError(f'Import boundary requires basedpyright {key} = {value!r}')
+    for key in ('extends', 'stubPath', 'typeshedPath', 'venvPath', 'venv'):
+        if key in config:
+            raise ValueError(f'Import boundary does not permit basedpyright {key}')
+    for environment in cast(list[dict[str, object]], config.get('executionEnvironments', [])):
+        if 'extraPaths' in environment and environment['extraPaths'] != ['src']:
+            raise ValueError('Import boundary requires execution-environment extraPaths = ["src"]')
+
+    lock = tomllib.loads(files['uv.lock'].decode())
+    packages = cast(list[dict[str, object]], lock['package'])
+    locked = {
+        str(package['name']).lower().replace('_', '-')
+        for package in packages
+        if 'registry' in cast(dict[str, object], package['source'])
+    }
+    external = set(sys.stdlib_module_names)
+    for module, distributions in importlib.metadata.packages_distributions().items():
+        if any(name.lower().replace('_', '-') in locked for name in distributions):
+            external.add(module)
+    sources = {Path(name) for name in files if Path(name).suffix in ('.py', '.pyi')}
+    local_sources = sources | {Path(name) for name in local_paths if Path(name).suffix in ('.py', '.pyi')}
+    directories = {parent for path in local_sources for parent in path.parents if parent != Path('.')}
+
+    def check_module(source: Path, node: ast.stmt, module: str, level: int = 0) -> None:
+        parts = module.split('.') if module else []
+        if level:
+            if level > len(source.parent.parts):
+                raise ValueError(f'{source}:{node.lineno}: import escapes maintained scope')
+            bases = [source.parents[level - 1]]
+        else:
+            bases = [source.parent, Path('src'), Path('.')]
+        for base in bases:
+            first = base / parts[0] if parts else base
+            local = first in directories or any(
+                first.with_suffix(suffix) in local_sources for suffix in ('.py', '.pyi')
+            )
+            if not level and not local:
+                continue
+            target = base.joinpath(*parts)
+            if allowed_source(target):
+                return
+            break
+        else:
+            if not level and parts and parts[0] in external:
+                return
+        raise ValueError(f'{source}:{node.lineno}: import outside maintained scope: {"." * level}{module}')
+
+    for source in sorted(sources):
+        tree = ast.parse(files[str(source)], filename=str(source))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    check_module(source, node, alias.name)
+            elif isinstance(node, ast.ImportFrom):
+                module = node.module or ''
+                check_module(source, node, module, node.level)
+                for alias in node.names:
+                    if alias.name != '*':
+                        check_module(source, node, '.'.join(filter(None, (module, alias.name))), node.level)
+
+
 # Git exports author metadata before invoking pre-commit; dates change on each commit.
 GIT_COMMIT_METADATA = frozenset(
     {
@@ -139,12 +253,7 @@ def indexed_files(root: Path) -> dict[str, bytes]:
             raise ValueError(f'Unmerged index entry: {name}')
         if path.is_absolute() or '..' in path.parts:
             raise ValueError(f'Unsafe index path: {name}')
-        relevant = (
-            path.suffix in ('.py', '.pyi', '.toml')
-            or path.name in ('.gitignore', 'py.typed', 'uv.lock', 'pyrightconfig.json')
-            or name == '.basedpyright/baseline.json'
-        )
-        if not relevant:
+        if not analysis_input(path):
             continue
         if mode not in ('100644', '100755'):
             raise ValueError(f'Type-check inputs must be regular indexed files: {name}')
@@ -327,12 +436,14 @@ def main() -> int:
             raise ValueError('--staged always compares against HEAD; do not supply --base-ref')
         files = indexed_files(root)
         check_baseline(root, files.get(BASELINE_PATH), 'HEAD')
+        check_import_boundaries(files, repository_paths(root, staged=True))
         use_cache = (
             not cast(bool, arguments.no_cache) and not os.environ.get('CI') and not os.environ.get('GITHUB_ACTIONS')
         )
         return run_staged(root, files, use_cache=bool(use_cache))
     baseline = root / BASELINE_PATH
     check_baseline(root, baseline.read_bytes() if baseline.exists() else None, reference or 'HEAD')
+    check_import_boundaries(working_files(root), repository_paths(root, staged=False))
     return run_checker(root)
 
 
@@ -342,6 +453,7 @@ if __name__ == '__main__':
     except (
         OSError,
         ValueError,
+        SyntaxError,
         KeyError,
         StopIteration,
         subprocess.CalledProcessError,
