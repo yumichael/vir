@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import importlib.util
 import json
 import subprocess
@@ -40,6 +41,22 @@ assert SPEC is not None and SPEC.loader is not None
 MODULE: ModuleType = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 gate = cast(Gate, cast(object, MODULE))
+
+
+@pytest.fixture(scope='module')
+def installed_distributions() -> dict[str, list[str]]:
+    # These tests do not install packages; discover the real environment once.
+    return dict(importlib.metadata.packages_distributions())
+
+
+@pytest.fixture(autouse=True)
+def reuse_installed_distributions(
+    monkeypatch: pytest.MonkeyPatch, installed_distributions: dict[str, list[str]]
+) -> None:
+    def distributions() -> dict[str, list[str]]:
+        return {module: list(names) for module, names in installed_distributions.items()}
+
+    monkeypatch.setattr(importlib.metadata, 'packages_distributions', distributions)
 
 
 def test_reads_index_blobs_in_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -268,24 +285,34 @@ typeCheckingMode = "all"
     gate.write_snapshot(snapshot, files)
     before = dict(files)
     baseline = snapshot / '.basedpyright/baseline.json'
+    real_run = subprocess.run
+    outputs: list[str] = []
+
+    def capture_checker(
+        command: list[str], *, cwd: Path, env: dict[str, str], check: bool
+    ) -> subprocess.CompletedProcess[str]:
+        assert command == [
+            sys.executable,
+            '-m',
+            'basedpyright',
+            '--project',
+            str(snapshot / '.typecheck-config.json'),
+            '--warnings',
+            '--baselinemode=lock',
+        ]
+        assert cwd == snapshot and 'PYTHONPATH' not in env and 'PYTHONHOME' not in env
+        result = real_run([*command, '--outputjson'], cwd=cwd, env=env, check=check, capture_output=True, text=True)
+        outputs.append(result.stdout)
+        return result
+
+    monkeypatch.setattr(subprocess, 'run', capture_checker)
     assert gate.run_checker(snapshot, staged=True) == 1
     assert not baseline.exists()
     assert all((snapshot / name).read_bytes() == content for name, content in before.items())
     assert (live / 'only_unstaged.py').read_text() == 'value: int = 1\n'
-    # Inspect diagnostics using exactly the environment view created by the runner.
-    result = subprocess.run(
-        [
-            str(Path(sysconfig.get_path('scripts')) / 'basedpyright'),
-            '--project',
-            str(snapshot / '.typecheck-config.json'),
-            '--outputjson',
-        ],
-        cwd=snapshot,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    data = cast(dict[str, object], json.loads(result.stdout))
+    # Inspect the real runner's diagnostics without repeating the analysis.
+    assert len(outputs) == 1
+    data = cast(dict[str, object], json.loads(outputs[0]))
     diagnostics = cast(list[dict[str, object]], data['generalDiagnostics'])
     assert any(d.get('rule') == 'reportAssignmentType' for d in diagnostics)
     missing = [str(d['message']) for d in diagnostics if d.get('rule') == 'reportMissingImports']
