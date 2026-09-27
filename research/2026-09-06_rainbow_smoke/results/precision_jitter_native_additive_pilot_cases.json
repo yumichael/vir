@@ -1,0 +1,118 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 46867,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "precision_jitter_native_additive_14_a2_q1_float32",
+    "a": 2,
+    "q": 1,
+    "cohort": "precision_native_additive",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "grid512_box"],
+    "precision": "float32",
+    "preparation": "native"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 46867,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "precision_jitter_native_additive_14_a2_q1_float64",
+    "a": 2,
+    "q": 1,
+    "cohort": "precision_native_additive",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "grid512_box"],
+    "precision": "float64",
+    "preparation": "native"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 46867,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "precision_jitter_native_additive_15_a2_q1_float64",
+    "a": 2,
+    "q": 1,
+    "cohort": "precision_native_additive",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "grid512_box"],
+    "precision": "float64",
+    "preparation": "native"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 46867,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "precision_jitter_native_additive_15_a2_q1_float32",
+    "a": 2,
+    "q": 1,
+    "cohort": "precision_native_additive",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "grid512_box"],
+    "precision": "float32",
+    "preparation": "native"
+  }
+]

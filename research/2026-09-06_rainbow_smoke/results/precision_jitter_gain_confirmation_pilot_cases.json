@@ -1,0 +1,120 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "spiral",
+      "turns": 7
+    },
+    "id": "precision_jitter_promoted_cd1_a1_mn_q0_float32",
+    "a": 1,
+    "q": 0,
+    "cohort": "precision_gain_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard128_adaptive"],
+    "precision": "float32",
+    "origin_case_id": "precision_jitter_medium_cd1_a1_mn_q0_float32"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "f",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "spiral",
+      "turns": 7
+    },
+    "id": "precision_jitter_promoted_cd1_a1_mn_q0_float64",
+    "a": 1,
+    "q": 0,
+    "cohort": "precision_gain_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard128_adaptive"],
+    "precision": "float64",
+    "origin_case_id": "precision_jitter_medium_cd1_a1_mn_q0_float64"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "e",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "reference",
+      "point": [1, 1, 1],
+      "direction": "toward"
+    },
+    "id": "precision_jitter_promoted_cd1_a1_a_q0_float64",
+    "a": 1,
+    "q": 0,
+    "cohort": "precision_gain_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard128_adaptive"],
+    "precision": "float64",
+    "origin_case_id": "precision_jitter_medium_cd1_a1_a_q0_float64"
+  },
+  {
+    "c": "allrgb",
+    "cd": 1,
+    "g": "e",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "reference",
+      "point": [1, 1, 1],
+      "direction": "toward"
+    },
+    "id": "precision_jitter_promoted_cd1_a1_a_q0_float32",
+    "a": 1,
+    "q": 0,
+    "cohort": "precision_gain_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard128_adaptive"],
+    "precision": "float32",
+    "origin_case_id": "precision_jitter_medium_cd1_a1_a_q0_float32"
+  }
+]

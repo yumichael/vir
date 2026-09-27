@@ -1,8 +1,10 @@
 """Local pytest setup for the optional Rainbow Smoke research checks."""
 
 import importlib.abc
+import linecache
 import os
 import sys
+from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
 from pathlib import Path
 
@@ -10,6 +12,35 @@ import pytest
 
 PROJECT = Path(__file__).resolve().parents[1]
 FROZEN_PACKAGES = ('vir.systems.rainbow_smoke', 'vir.systems.iris', 'vir.core.structures.nearest_neighbor')
+
+
+@contextmanager
+def isolated_research_imports():
+    """Keep the float32 source specialization separate from other candidates in the same pytest process."""
+
+    def research_modules():
+        result = {}
+        for name, module in list(sys.modules.items()):
+            filename = getattr(module, '__file__', None)
+            if filename is None:
+                continue
+            path = Path(filename).resolve()
+            if path.is_relative_to(PROJECT) and path.relative_to(PROJECT).parts[0] != 'checks':
+                result[name] = module
+        return result
+
+    previous = research_modules()
+    previous_sources = linecache.cache.copy()
+    for name in previous:
+        sys.modules.pop(name)
+    try:
+        yield
+    finally:
+        for name in research_modules():
+            sys.modules.pop(name)
+        sys.modules.update(previous)
+        linecache.cache.clear()
+        linecache.cache.update(previous_sources)
 
 
 class ResearchImports(importlib.abc.MetaPathFinder):
@@ -62,7 +93,7 @@ def pytest_report_header(config):
 
 
 @pytest.fixture(scope='module', autouse=True)
-def research_runtime():
+def research_runtime(request):
     """Keep the import guard and experiment paths local to the research tests."""
     loaded = sorted(
         name
@@ -81,8 +112,11 @@ def research_runtime():
         *(str(PROJECT / part / 'experiments') for part in ('classic', 'sand_circles')),
         str(PROJECT / 'experiments'),
     ]
-    try:
-        yield
-    finally:
-        sys.meta_path.remove(guard)
-        sys.path[:] = previous_path
+    # This module deliberately changes imported index dtypes; its frozen tests also run independently.
+    isolation = isolated_research_imports() if request.node.name == 'test_precision_jitter.py' else nullcontext()
+    with isolation:
+        try:
+            yield
+        finally:
+            sys.meta_path.remove(guard)
+            sys.path[:] = previous_path

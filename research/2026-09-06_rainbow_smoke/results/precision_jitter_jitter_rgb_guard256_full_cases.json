@@ -1,0 +1,114 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 71503,
+    "cj": 0.0001,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "precision_jitter_jitter_rgb_guard256_00_float32",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_guard256_confirmation",
+    "variants": ["guard256_to256_p512_f64", "grid256_box"],
+    "policy_variants": {
+      "coarse": "guard256_to256_p512_f64"
+    },
+    "precision": "float32"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 71503,
+    "cj": 0.0001,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "precision_jitter_jitter_rgb_guard256_00_float64",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_guard256_confirmation",
+    "variants": ["guard256_to256_p512_f64", "grid256_box"],
+    "policy_variants": {
+      "coarse": "guard256_to256_p512_f64"
+    },
+    "precision": "float64"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 71503,
+    "cj": 0.1,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "precision_jitter_jitter_rgb_guard256_01_float64",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_guard256_confirmation",
+    "variants": ["guard256_to256_p512_f64", "grid256_box"],
+    "policy_variants": {
+      "coarse": "guard256_to256_p512_f64"
+    },
+    "precision": "float64"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 71503,
+    "cj": 0.1,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 180,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "precision_jitter_jitter_rgb_guard256_01_float32",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_guard256_confirmation",
+    "variants": ["guard256_to256_p512_f64", "grid256_box"],
+    "policy_variants": {
+      "coarse": "guard256_to256_p512_f64"
+    },
+    "precision": "float32"
+  }
+]

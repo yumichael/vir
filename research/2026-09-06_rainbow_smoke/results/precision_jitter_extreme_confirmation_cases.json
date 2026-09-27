@@ -1,0 +1,120 @@
+[
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "md",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 480,
+    "order": {
+      "kind": "reference",
+      "point": [1, 0, 0],
+      "direction": "toward"
+    },
+    "id": "precision_jitter_extreme_cdinf_a1_md_q0_float32",
+    "a": 1,
+    "q": 0,
+    "cohort": "precision_extreme_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard64_tight"],
+    "precision": "float32",
+    "origin_case_id": "precision_jitter_medium_cdinf_a1_md_q0_float32"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "md",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 480,
+    "order": {
+      "kind": "reference",
+      "point": [1, 0, 0],
+      "direction": "toward"
+    },
+    "id": "precision_jitter_extreme_cdinf_a1_md_q0_float64",
+    "a": 1,
+    "q": 0,
+    "cohort": "precision_extreme_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard64_tight"],
+    "precision": "float64",
+    "origin_case_id": "precision_jitter_medium_cdinf_a1_md_q0_float64"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 480,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "precision_jitter_extreme_cdinf_a1_mn_q1_float32",
+    "a": 1,
+    "q": 1,
+    "cohort": "precision_extreme_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard256_adaptive"],
+    "precision": "float32",
+    "origin_case_id": "precision_jitter_medium_cdinf_a1_mn_q1_float32"
+  },
+  {
+    "c": "allrgb",
+    "cd": "inf",
+    "g": "f",
+    "x": 39731,
+    "cj": 1e-9,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "mn",
+    "starts_count": 24,
+    "repeats": 2,
+    "shape": [4096, 4096],
+    "index_int": 32,
+    "cap": 480,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_c~"
+    },
+    "id": "precision_jitter_extreme_cdinf_a1_mn_q1_float64",
+    "a": 1,
+    "q": 1,
+    "cohort": "precision_extreme_confirmation",
+    "policy_variants": {
+      "audit": "audit_selected"
+    },
+    "variants": ["audit_selected", "audit_guard256_adaptive"],
+    "precision": "float64",
+    "origin_case_id": "precision_jitter_medium_cdinf_a1_mn_q1_float64"
+  }
+]

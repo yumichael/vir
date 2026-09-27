@@ -1,0 +1,138 @@
+[
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 71503,
+    "cj": 0.0001,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "precision_jitter_jitter_rgb_fallback_00_float32",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_fallback_confirmation",
+    "variants": [
+      "audit_selected",
+      "grid128_box",
+      "grid256_box",
+      "guard512_to256_p512_f64"
+    ],
+    "policy_variants": {
+      "retain": "audit_selected",
+      "extended_fine": "guard512_to256_p512_f64"
+    },
+    "precision": "float32"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "f",
+    "x": 71503,
+    "cj": 0.0001,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "~"
+    },
+    "id": "precision_jitter_jitter_rgb_fallback_00_float64",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_fallback_confirmation",
+    "variants": [
+      "audit_selected",
+      "grid128_box",
+      "grid256_box",
+      "guard512_to256_p512_f64"
+    ],
+    "policy_variants": {
+      "retain": "audit_selected",
+      "extended_fine": "guard512_to256_p512_f64"
+    },
+    "precision": "float64"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 71503,
+    "cj": 0.1,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "precision_jitter_jitter_rgb_fallback_01_float64",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_fallback_confirmation",
+    "variants": [
+      "audit_selected",
+      "grid128_box",
+      "grid256_box",
+      "guard512_to256_p512_f64"
+    ],
+    "policy_variants": {
+      "retain": "audit_selected",
+      "extended_fine": "guard512_to256_p512_f64"
+    },
+    "precision": "float64"
+  },
+  {
+    "c": "allrgb",
+    "cd": 2,
+    "g": "e",
+    "x": 71503,
+    "cj": 0.1,
+    "fcp": "inf",
+    "pd": 2,
+    "nra": "a",
+    "starts_count": 24,
+    "repeats": 1,
+    "shape": [16, 32],
+    "index_int": 32,
+    "cap": 45,
+    "order": {
+      "kind": "legacy",
+      "o": "ok_h~"
+    },
+    "id": "precision_jitter_jitter_rgb_fallback_01_float32",
+    "a": 2,
+    "q": 0,
+    "cohort": "jitter_rgb_fallback_confirmation",
+    "variants": [
+      "audit_selected",
+      "grid128_box",
+      "grid256_box",
+      "guard512_to256_p512_f64"
+    ],
+    "policy_variants": {
+      "retain": "audit_selected",
+      "extended_fine": "guard512_to256_p512_f64"
+    },
+    "precision": "float32"
+  }
+]

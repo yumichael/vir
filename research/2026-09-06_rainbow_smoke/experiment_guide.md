@@ -22,6 +22,8 @@ For `a=1`, `nra='a'` is a per-coordinate arithmetic mean of painted neighbors; `
 
 The color indexes compare actual stored floating-point coordinates. Exact computed-distance ties choose the smallest pixel label. The fixed-palette indexes additionally use input-row order if labels repeat. “Exact” here means retaining the reference distance calculation and tie rule, including jitter; it does not mean infinite-precision arithmetic. A region whose distance bound equals the current best must still be searched unless a cached minimum label proves that it cannot contain a better tie.
 
+The [precision follow-up](precision_and_jitter.md) specializes the measured float64 candidates for float32 coordinates, representatives, and stored point bounds. Geometry tables and distance accumulators retain float64. It adjusts pruning margins and lattice eligibility for that arithmetic, records transformed sources, and checks candidates against an exhaustive oracle within each dtype. Changing precision can change distance ties, growth trajectories, and the image. Its controlled final-coordinate casts and native float32 preparation are separate cohorts.
+
 ## Data structures
 
 ### Dynamic k-d trees: Baseline, Tight, Adaptive
@@ -79,7 +81,7 @@ Two implementations share the name:
 - **Sand circles:** the [append-only lattice](implementations/nearest_neighbor/rgb_lattice.py) validates distinct palette cells, stores one active palette row per cell, and queries by input-row ID. Activation is a direct table update; fallback scans the active-row array. The earliest [prototype](sand_circles/experiments/rgb_lattice.py) instead uses the already-painted palette prefix for fallback.
 - **Classic algorithms:** the [mutable lattice prototype](classic/experiments/lattice_boundary_indexes.py) supports deletion, replacement, and multiple pixel labels at one site using bucket-linked lists. Algorithm 0 uses the original spacing. Algorithm 1 needs spacing `h` for random-member/minimum/maximum representatives, `h/2` for medians or midranges, or separate `h/n` lattices for each possible painted-neighbor count `n` when using means. It queries each nonempty group and compares the winners.
 
-Those finer mean lattices can be extremely sparse and expensive: their dense int32 head tables reserve `4 × S³ × sum(n³)` bytes for a palette with `S` samples per axis. Four-neighbor means require 6.25 GiB of heads alone at full allrgb size. The mean-lattice experiments cap head storage at 512 MiB. The lattice implementations measured here use float64; float32 is workable but not implemented. Neither Oklab coordinates nor arbitrary generated palettes establish the required RGB lattice.
+Those finer mean lattices can be extremely sparse and expensive: their dense int32 head tables reserve `4 × S³ × sum(n³)` bytes for a palette with `S` samples per axis. Four-neighbor means require 6.25 GiB of heads alone at full allrgb size. The mean-lattice experiments cap head storage at 512 MiB and use float64. The later [precision follow-up](precision_and_jitter.md) implements float32 for the activation-only algorithm-2 lattice. Neither Oklab coordinates nor arbitrary generated palettes establish the required RGB lattice.
 
 ### GridN: a flat grid of buckets containing actual points
 
