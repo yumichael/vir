@@ -21,11 +21,11 @@ class Gate(Protocol):
     def main(self) -> int: ...
     def dependency_state(self) -> str: ...
     def staged_cache_key(self, root: Path, files: dict[str, bytes], dependencies: str) -> str: ...
-    def run_staged(self, root: Path, files: dict[str, bytes], *, use_cache: bool) -> int: ...
+    def run_staged(self, root: Path, files: dict[str, bytes], *, local_paths: set[str], use_cache: bool) -> int: ...
 
     def require_baseline_subset(self, old: bytes | None, new: bytes | None, reference: str) -> None: ...
     def baseline_at_ref(self, root: Path, reference: str) -> tuple[str, bytes | None]: ...
-    def indexed_files(self, root: Path) -> dict[str, bytes]: ...
+    def indexed_files(self, root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]: ...
     def working_files(self, root: Path) -> dict[str, bytes]: ...
     def check_import_boundaries(self, files: dict[str, bytes], local_paths: set[str]) -> None: ...
     def write_snapshot(self, destination: Path, files: dict[str, bytes]) -> None: ...
@@ -60,7 +60,9 @@ def test_reads_index_blobs_in_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         return blobs
 
     monkeypatch.setattr(subprocess, 'check_output', read_git)
-    assert gate.indexed_files(tmp_path) == contents
+    local_paths: set[str] = set()
+    assert gate.indexed_files(tmp_path, local_paths=local_paths) == contents
+    assert local_paths == set(contents) | {'image.png'}
 
 
 def boundary_files() -> dict[str, bytes]:
@@ -158,8 +160,10 @@ def test_boundary_blocks_before_checker_or_cached_success(
     files = boundary_files() | {'src/vir/example.py': b'import research.experiment'}
     expected_staged = staged
 
-    def selected(root: Path) -> dict[str, bytes]:
+    def selected(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
         assert root == tmp_path
+        if local_paths is not None:
+            local_paths.update(files)
         return files
 
     def paths(root: Path, *, staged: bool) -> set[str]:
@@ -170,14 +174,18 @@ def test_boundary_blocks_before_checker_or_cached_success(
         pass
 
     def must_not_run(*_args: object, **_kwargs: object) -> int:
-        pytest.fail('Boundary violations must fail before checking types or consulting the success cache')
+        pytest.fail('Unvalidated boundary violations must fail before running basedpyright')
+
+    def cache_key(_root: Path, _files: dict[str, bytes], _dependencies: str) -> str:
+        return 'test-key'
 
     monkeypatch.setattr(MODULE, '__file__', str(tmp_path / 'scripts/typecheck.py'))
     monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged'] if staged else ['typecheck', '--base-ref', 'ci-base'])
     monkeypatch.setattr(MODULE, 'indexed_files' if staged else 'working_files', selected)
     monkeypatch.setattr(MODULE, 'repository_paths', paths)
     monkeypatch.setattr(MODULE, 'check_baseline', baseline_guard)
-    monkeypatch.setattr(MODULE, 'run_staged', must_not_run)
+    monkeypatch.setattr(MODULE, 'dependency_state', lambda: 'stable')
+    monkeypatch.setattr(MODULE, 'staged_cache_key', cache_key)
     monkeypatch.setattr(MODULE, 'run_checker', must_not_run)
     with pytest.raises(ValueError, match='import outside maintained scope'):
         _ = gate.main()
@@ -435,8 +443,10 @@ def test_guard_uses_index_or_checkout_and_expected_reference(
         sys, 'argv', ['typecheck', '--staged', '--no-cache'] if staged else ['typecheck', '--base-ref', 'ci-base']
     )
 
-    def indexed(root: Path) -> dict[str, bytes]:
+    def indexed(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
         assert root == tmp_path
+        if local_paths is not None:
+            local_paths.update(config_files)
         return config_files | {'.basedpyright/baseline.json': selected}
 
     def paths(root: Path, *, staged: bool) -> set[str]:
@@ -483,6 +493,9 @@ def test_staged_success_cache_invalidates_inputs_and_never_caches_failure(
     def dependency_state() -> str:
         return dependencies[0]
 
+    def boundary(_files: dict[str, bytes], _paths: set[str]) -> None:
+        pass
+
     def checker(root: Path, *, staged: bool = False) -> int:
         assert staged
         calls.append({path.name: path.read_bytes() for path in root.iterdir()})
@@ -490,28 +503,29 @@ def test_staged_success_cache_invalidates_inputs_and_never_caches_failure(
 
     monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
     monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
+    monkeypatch.setattr(MODULE, 'check_import_boundaries', boundary)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
     files = {'example.py': b'value: int = 1\n', 'pyproject.toml': b'config', 'baseline.json': b'baseline'}
     monkeypatch.setenv('GIT_AUTHOR_DATE', '@1790295300 -0700')
-    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=True) == 0
     monkeypatch.setenv('GIT_AUTHOR_DATE', '@1790295360 -0700')
-    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=True) == 0
     assert len(calls) == 1
     for name in files:
         files[name] += b'changed'
-        assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+        assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=True) == 0
     assert len(calls) == 4
     dependencies[0] = 'updated dependency'
-    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=True) == 0
     assert len(calls) == 5
     status[0] = 1
     files['example.py'] = b'invalid'
-    assert gate.run_staged(tmp_path, files, use_cache=True) == 1
-    assert gate.run_staged(tmp_path, files, use_cache=True) == 1
+    assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=True) == 1
+    assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=True) == 1
     assert len(calls) == 7
     status[0] = 0
-    assert gate.run_staged(tmp_path, files, use_cache=False) == 0
-    assert gate.run_staged(tmp_path, files, use_cache=True) == 0
+    assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=False) == 0
+    assert gate.run_staged(tmp_path, files, local_paths=set(files), use_cache=True) == 0
     assert len(calls) == 9  # Forced checks neither read nor write the cache.
 
 
@@ -544,6 +558,181 @@ def test_dependency_fingerprint_tracks_changes_and_symlink_targets(
     assert gate.dependency_state() != deleted
 
 
+def test_shared_cache_rechecks_only_changed_boundary_and_never_saves_violations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache = tmp_path / 'success'
+    calls = {'boundary': 0, 'types': 0, 'dependencies': 0}
+    real_boundary = gate.check_import_boundaries
+    files = boundary_files() | {'src/vir/example.py': b'import numpy'}
+    paths = set(files)
+
+    def cache_path(_root: Path) -> Path:
+        return cache
+
+    def dependencies() -> str:
+        calls['dependencies'] += 1
+        return 'stable'
+
+    def boundary(selected: dict[str, bytes], local_paths: set[str]) -> None:
+        calls['boundary'] += 1
+        real_boundary(selected, local_paths)
+
+    def checker(_root: Path, *, staged: bool = False) -> int:
+        assert staged
+        calls['types'] += 1
+        return 0
+
+    monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
+    monkeypatch.setattr(MODULE, 'dependency_state', dependencies)
+    monkeypatch.setattr(MODULE, 'check_import_boundaries', boundary)
+    monkeypatch.setattr(MODULE, 'run_checker', checker)
+    assert gate.run_staged(tmp_path, files, local_paths=paths, use_cache=True) == 0
+    assert calls == {'boundary': 1, 'types': 1, 'dependencies': 2}
+    for _ in range(2):
+        before = dict(calls)
+        paths.add('research/data.json')
+        assert gate.run_staged(tmp_path, files, local_paths=paths, use_cache=True) == 0
+        assert calls == before | {'dependencies': before['dependencies'] + 1}
+    for outside in ({'research/new.py'}, {'research/renamed.pyi'}, set[str]()):
+        selected_paths = paths | outside
+        assert gate.run_staged(tmp_path, files, local_paths=selected_paths, use_cache=True) == 0
+    assert calls['boundary'] == 4 and calls['types'] == 1
+    saved = cache.read_bytes()
+    for _ in range(2):
+        with pytest.raises(ValueError, match='import outside maintained scope: numpy'):
+            _ = gate.run_staged(tmp_path, files, local_paths=paths | {'numpy.py'}, use_cache=True)
+        assert cache.read_bytes() == saved
+    assert calls['boundary'] == 6 and calls['types'] == 1
+    files['src/vir/example.py'] = b'import research.new'
+    with pytest.raises(ValueError, match='import outside maintained scope'):
+        _ = gate.run_staged(tmp_path, files, local_paths=paths, use_cache=True)
+    assert calls['boundary'] == 7 and calls['types'] == 1
+    assert cache.read_bytes() == saved
+
+
+@pytest.mark.parametrize('content', ['a' * 64, '{broken', '[]', '{"inputs": "old", "paths": 1}'])
+def test_old_or_invalid_cache_requires_both_checks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: str
+) -> None:
+    cache = tmp_path / 'success'
+    _ = cache.write_text(content)
+    calls: list[str] = []
+
+    def cache_path(_root: Path) -> Path:
+        return cache
+
+    def dependency_state() -> str:
+        return 'stable'
+
+    def boundary(_files: dict[str, bytes], _paths: set[str]) -> None:
+        calls.append('boundary')
+
+    def checker(_root: Path, *, staged: bool = False) -> int:
+        assert staged
+        calls.append('types')
+        return 0
+
+    monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
+    monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
+    monkeypatch.setattr(MODULE, 'check_import_boundaries', boundary)
+    monkeypatch.setattr(MODULE, 'run_checker', checker)
+    assert gate.run_staged(tmp_path, {}, local_paths=set(), use_cache=True) == 0
+    assert calls == ['boundary', 'types']
+    assert gate.run_staged(tmp_path, {}, local_paths=set(), use_cache=True) == 0
+    assert calls == ['boundary', 'types']
+
+
+def test_dependency_change_during_boundary_refresh_forces_fresh_types(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache = tmp_path / 'success'
+    state = ['before']
+    calls: list[str] = []
+
+    def cache_path(_root: Path) -> Path:
+        return cache
+
+    def dependency_state() -> str:
+        return state[0]
+
+    def boundary(_files: dict[str, bytes], local_paths: set[str]) -> None:
+        calls.append('boundary')
+        if local_paths:
+            state[0] = 'after'
+
+    def checker(_root: Path, *, staged: bool = False) -> int:
+        assert staged
+        calls.append('types')
+        return 0
+
+    monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
+    monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
+    monkeypatch.setattr(MODULE, 'check_import_boundaries', boundary)
+    monkeypatch.setattr(MODULE, 'run_checker', checker)
+    assert gate.run_staged(tmp_path, {}, local_paths=set(), use_cache=True) == 0
+    saved = cache.read_bytes()
+    assert gate.run_staged(tmp_path, {}, local_paths={'research/new.py'}, use_cache=True) == 0
+    assert calls == ['boundary', 'types', 'boundary', 'boundary', 'types']
+    assert cache.read_bytes() == saved
+
+
+def test_baseline_guard_still_runs_on_shared_cache_hit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    selected = baseline_content([diagnostic()])
+    historical = [selected]
+    files = boundary_files() | {'.basedpyright/baseline.json': selected}
+    runner = tmp_path / 'scripts/typecheck.py'
+    runner.parent.mkdir()
+    _ = runner.write_text('test runner')
+    calls: list[str] = []
+
+    def indexed(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
+        assert root == tmp_path and local_paths is not None
+        local_paths.update(files)
+        return files
+
+    def baseline_at_ref(root: Path, reference: str) -> tuple[str, bytes]:
+        assert root == tmp_path and reference == 'HEAD'
+        calls.append('baseline')
+        return 'commit', historical[0]
+
+    def cache_path(_root: Path) -> Path:
+        return tmp_path / 'success'
+
+    def dependency_state() -> str:
+        return 'stable'
+
+    def boundary(_files: dict[str, bytes], _paths: set[str]) -> None:
+        calls.append('boundary')
+
+    def checker(_root: Path, *, staged: bool = False) -> int:
+        assert staged
+        calls.append('types')
+        return 0
+
+    def redundant_listing(_root: Path, *, staged: bool) -> set[str]:
+        assert staged
+        pytest.fail('Staged checks must reuse the paths collected by indexed_files')
+
+    monkeypatch.delenv('CI', raising=False)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.setattr(MODULE, '__file__', str(runner))
+    monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged'])
+    monkeypatch.setattr(MODULE, 'indexed_files', indexed)
+    monkeypatch.setattr(MODULE, 'repository_paths', redundant_listing)
+    monkeypatch.setattr(MODULE, 'baseline_at_ref', baseline_at_ref)
+    monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
+    monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
+    monkeypatch.setattr(MODULE, 'check_import_boundaries', boundary)
+    monkeypatch.setattr(MODULE, 'run_checker', checker)
+    assert gate.main() == 0
+    assert gate.main() == 0
+    historical[0] = baseline_content([])
+    with pytest.raises(ValueError, match='additions are forbidden'):
+        _ = gate.main()
+    assert calls == ['baseline', 'boundary', 'types', 'baseline', 'baseline']
+
+
 def test_unavailable_cache_falls_back_to_checker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def dependency_state() -> str:
         raise OSError('dependency unavailable')
@@ -557,7 +746,7 @@ def test_unavailable_cache_falls_back_to_checker(tmp_path: Path, monkeypatch: py
 
     monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
-    assert gate.run_staged(tmp_path, {}, use_cache=True) == 0
+    assert gate.run_staged(tmp_path, boundary_files(), local_paths=set(), use_cache=True) == 0
     assert len(calls) == 1
 
 
@@ -579,7 +768,7 @@ def test_dependency_change_during_check_does_not_create_cache(tmp_path: Path, mo
     monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
     monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
-    assert gate.run_staged(tmp_path, {}, use_cache=True) == 0
+    assert gate.run_staged(tmp_path, boundary_files(), local_paths=set(), use_cache=True) == 0
     assert not cache.exists()
 
 

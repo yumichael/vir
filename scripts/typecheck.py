@@ -238,8 +238,8 @@ def check_baseline(root: Path, content: bytes | None, reference: str) -> None:
     require_baseline_subset(previous, content, commit)
 
 
-def indexed_files(root: Path) -> dict[str, bytes]:
-    """Read regular indexed files needed for Python analysis without changing Git state."""
+def indexed_files(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
+    """Read analysis inputs and optionally collect all paths from the same index listing."""
     entries = subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=root)
     selected: list[tuple[str, str]] = []
     for entry in entries.split(b'\0'):
@@ -253,6 +253,8 @@ def indexed_files(root: Path) -> dict[str, bytes]:
             raise ValueError(f'Unmerged index entry: {name}')
         if path.is_absolute() or '..' in path.parts:
             raise ValueError(f'Unsafe index path: {name}')
+        if local_paths is not None:
+            local_paths.add(name)
         if not analysis_input(path):
             continue
         if mode not in ('100644', '100755'):
@@ -386,7 +388,7 @@ def staged_cache_path(root: Path) -> Path:
     return Path(tempfile.gettempdir()) / 'vir-typecheck-cache' / identity / 'success'
 
 
-def run_staged(root: Path, files: dict[str, bytes], *, use_cache: bool) -> int:
+def run_staged(root: Path, files: dict[str, bytes], *, local_paths: set[str], use_cache: bool) -> int:
     # Baseline comparison happens before this function, even on a cache hit.
     cache = staged_cache_path(root)
     try:
@@ -394,29 +396,46 @@ def run_staged(root: Path, files: dict[str, bytes], *, use_cache: bool) -> int:
     except OSError:
         use_cache, dependencies = False, ''
     key = staged_cache_key(root, files, dependencies) if use_cache else ''
+    python_paths = sorted(name for name in local_paths if Path(name).suffix in ('.py', '.pyi'))
+    paths_key = hashlib.sha256(json.dumps(python_paths).encode()).hexdigest()
+    record = {'inputs': key, 'paths': paths_key}
+    types_cached = False
     if use_cache:
         try:
-            if cache.read_text() == key:
-                print('Indexed Python types unchanged since the last successful check (basedpyright)', flush=True)
+            previous = cast(object, json.loads(cache.read_text()))
+            if previous == record:
+                print('Indexed Python types unchanged (basedpyright); import boundary cached', flush=True)
                 return 0
-        except OSError:
+            if isinstance(previous, dict):
+                saved = cast(dict[str, object], previous)
+                types_cached = set(saved) == set(record) and saved['inputs'] == key and isinstance(saved['paths'], str)
+        except (OSError, ValueError):
             pass
-    with tempfile.TemporaryDirectory(prefix='vir-typecheck-') as directory:
-        snapshot = Path(directory)
-        write_snapshot(snapshot, files)
-        print('Checking indexed Python types (basedpyright)', flush=True)
-        result = run_checker(snapshot, staged=True)
+    print('Checking indexed Python import boundary', flush=True)
+    check_import_boundaries(files, local_paths)
+    if types_cached:
+        print('Indexed Python types unchanged since the last successful check (basedpyright)', flush=True)
+        result = 0
+    else:
+        with tempfile.TemporaryDirectory(prefix='vir-typecheck-') as directory:
+            snapshot = Path(directory)
+            write_snapshot(snapshot, files)
+            print('Checking indexed Python types (basedpyright)', flush=True)
+            result = run_checker(snapshot, staged=True)
     try:
         unchanged = use_cache and result == 0 and dependency_state() == dependencies
     except OSError:
         unchanged = False
+    if types_cached and not unchanged:
+        # A dependency changed during boundary validation; the cached type result is no longer reusable.
+        return run_staged(root, files, local_paths=local_paths, use_cache=False)
     if unchanged:
         # Concurrent runs can replace each other's result, but cannot produce a partial hit.
         try:
             cache.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=cache.parent) as directory:
                 temporary = Path(directory) / 'success'
-                _ = temporary.write_text(key)
+                _ = temporary.write_text(json.dumps(record) + '\n')
                 _ = temporary.replace(cache)
         except OSError:
             pass  # An unavailable cache must not prevent a full successful check.
@@ -434,13 +453,13 @@ def main() -> int:
     if cast(bool, arguments.staged):
         if reference is not None:
             raise ValueError('--staged always compares against HEAD; do not supply --base-ref')
-        files = indexed_files(root)
+        local_paths: set[str] = set()
+        files = indexed_files(root, local_paths=local_paths)
         check_baseline(root, files.get(BASELINE_PATH), 'HEAD')
-        check_import_boundaries(files, repository_paths(root, staged=True))
         use_cache = (
             not cast(bool, arguments.no_cache) and not os.environ.get('CI') and not os.environ.get('GITHUB_ACTIONS')
         )
-        return run_staged(root, files, use_cache=bool(use_cache))
+        return run_staged(root, files, local_paths=local_paths, use_cache=bool(use_cache))
     baseline = root / BASELINE_PATH
     check_baseline(root, baseline.read_bytes() if baseline.exists() else None, reference or 'HEAD')
     check_import_boundaries(working_files(root), repository_paths(root, staged=False))

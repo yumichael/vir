@@ -1,0 +1,1376 @@
+{
+  "measured_at": "2026-09-26T16:43:09.354282-07:00",
+  "head": "4f947997d47aef08490a5c32d894ac93ac92063a",
+  "python": "3.12.13 (main, Jul 23 2026, 14:33:47) [Clang 22.1.3 ]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "source_sha256": {
+    "scripts/typecheck.py": "8f5b38f29e47caf8537043ccc98be7834ab3e6c7c1757cab547119a0e980831b",
+    "pyproject.toml": "73d3759062614f8dff5d06fa102fd87e0e91e14acf5f40fa3b2a904fa6ff8604",
+    "uv.lock": "699d86f3428fd18ba6cb4728812878b8865d42f3cc8145733784d0039233c22a",
+    ".basedpyright/baseline.json": "8ebed46a43ca9e94bb46b4fe571b24f5571ec8d264c8626b84526e03e08048b1"
+  },
+  "pairs": 21,
+  "summary": {
+    "current": {
+      "end_to_end_s": {
+        "median": 0.6312279589474201,
+        "min": 0.6069964999333024,
+        "max": 0.7590078751090914,
+        "p10": 0.6107329169753939,
+        "p90": 0.6714423750527203
+      },
+      "phases_s_median": {
+        "repository_paths": 0.010288916062563658,
+        "dependency_state": 0.230446333065629,
+        "ast_parse": 0.04237861651927233,
+        "check_import_boundaries": 0.24104204098694026,
+        "check_baseline": 0.054201750084757805,
+        "staged_cache_key": 0.000966083025559783,
+        "packages_distributions": 0.12997958320192993,
+        "indexed_files": 0.02862666710279882
+      }
+    },
+    "prototype": {
+      "end_to_end_s": {
+        "median": 0.39261004189029336,
+        "min": 0.3732458748854697,
+        "max": 0.426941208075732,
+        "p10": 0.37672070786356926,
+        "p90": 0.41624762513674796
+      },
+      "phases_s_median": {
+        "repository_paths": 0.0104224169626832,
+        "dependency_state": 0.2300416249781847,
+        "boundary_cache_key_and_lookup": 0.0040597920306026936,
+        "check_baseline": 0.05438487487845123,
+        "staged_cache_key": 0.0019255829975008965,
+        "indexed_files": 0.02838749997317791
+      }
+    }
+  },
+  "paired_savings_s": {
+    "median": 0.23936195904389024,
+    "min": 0.21325558284297585,
+    "max": 0.3367153750732541,
+    "p10": 0.22044008295051754,
+    "p90": 0.27667279192246497
+  },
+  "warmups": [
+    {
+      "mode": "current",
+      "gate_s": 5.847901792032644,
+      "phases_s": {
+        "indexed_files": 0.03376366710290313,
+        "check_baseline": 0.05528966709971428,
+        "repository_paths": 0.015395583119243383,
+        "packages_distributions": 0.5267453340347856,
+        "ast_parse": 0.049870914313942194,
+        "check_import_boundaries": 0.6523409578949213,
+        "dependency_state": 0.6060905838385224,
+        "staged_cache_key": 0.0010849579703062773
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 2,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": false,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35",
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 5.920046458952129
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.5733271669596434,
+      "phases_s": {
+        "indexed_files": 0.02921341685578227,
+        "check_baseline": 0.0557259579654783,
+        "repository_paths": 0.010724416933953762,
+        "dependency_state": 0.22793670906685293,
+        "staged_cache_key": 0.002167042111977935,
+        "boundary_cache_key_and_lookup": 0.004306667018681765,
+        "packages_distributions": 0.13133412483148277,
+        "ast_parse": 0.04290504287928343,
+        "check_import_boundaries": 0.24360204208642244
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6375479579437524
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5716468328610063,
+      "phases_s": {
+        "indexed_files": 0.029541291994974017,
+        "check_baseline": 0.05611300002783537,
+        "repository_paths": 0.010532749816775322,
+        "packages_distributions": 0.13287800014950335,
+        "ast_parse": 0.04309449763968587,
+        "check_import_boundaries": 0.24604124994948506,
+        "dependency_state": 0.22781529184430838,
+        "staged_cache_key": 0.0010055829770863056
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6353518750984222
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3253223749343306,
+      "phases_s": {
+        "indexed_files": 0.028857707977294922,
+        "check_baseline": 0.05547537514939904,
+        "repository_paths": 0.01066429098136723,
+        "dependency_state": 0.22479941695928574,
+        "staged_cache_key": 0.0019174590706825256,
+        "boundary_cache_key_and_lookup": 0.004047208931297064
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.38846979197114706
+    }
+  ],
+  "samples": [
+    {
+      "mode": "current",
+      "gate_s": 0.5676487919408828,
+      "phases_s": {
+        "indexed_files": 0.02962195803411305,
+        "check_baseline": 0.0559256668202579,
+        "repository_paths": 0.010456708027049899,
+        "packages_distributions": 0.13194208405911922,
+        "ast_parse": 0.04252258618362248,
+        "check_import_boundaries": 0.2433509579859674,
+        "dependency_state": 0.22671258309856057,
+        "staged_cache_key": 0.0009741249959915876
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6312279589474201,
+      "pair": 0
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.32822020910680294,
+      "phases_s": {
+        "indexed_files": 0.029333833837881684,
+        "check_baseline": 0.05573199992068112,
+        "repository_paths": 0.01097054104320705,
+        "dependency_state": 0.22665575006976724,
+        "staged_cache_key": 0.0018999169114977121,
+        "boundary_cache_key_and_lookup": 0.00406700000166893
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.3918659999035299,
+      "pair": 0
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3289756248705089,
+      "phases_s": {
+        "indexed_files": 0.029403834138065577,
+        "check_baseline": 0.055352249881252646,
+        "repository_paths": 0.010958458064123988,
+        "dependency_state": 0.22762545780278742,
+        "staged_cache_key": 0.0019502078648656607,
+        "boundary_cache_key_and_lookup": 0.0041574169881641865
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.39261004189029336,
+      "pair": 1
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.6253308330196887,
+      "phases_s": {
+        "indexed_files": 0.031073292018845677,
+        "check_baseline": 0.06404516682960093,
+        "repository_paths": 0.012996874982491136,
+        "packages_distributions": 0.15748908300884068,
+        "ast_parse": 0.044925542548298836,
+        "check_import_boundaries": 0.2761587919667363,
+        "dependency_state": 0.2393384159076959,
+        "staged_cache_key": 0.001111667137593031
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6905907499603927,
+      "pair": 1
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5870536670554429,
+      "phases_s": {
+        "indexed_files": 0.03244108287617564,
+        "check_baseline": 0.06108191702514887,
+        "repository_paths": 0.011086542159318924,
+        "packages_distributions": 0.13528708391822875,
+        "ast_parse": 0.04376732907257974,
+        "check_import_boundaries": 0.2499096249230206,
+        "dependency_state": 0.23083345801569521,
+        "staged_cache_key": 0.0010218750685453415
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6605761670507491,
+      "pair": 2
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.33154658298008144,
+      "phases_s": {
+        "indexed_files": 0.029163917060941458,
+        "check_baseline": 0.055051124887540936,
+        "repository_paths": 0.010945499874651432,
+        "dependency_state": 0.230618542060256,
+        "staged_cache_key": 0.0019448741804808378,
+        "boundary_cache_key_and_lookup": 0.004296750063076615
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.39479987509548664,
+      "pair": 2
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.33392891683615744,
+      "phases_s": {
+        "indexed_files": 0.029402249958366156,
+        "check_baseline": 0.05605783313512802,
+        "repository_paths": 0.010655874852091074,
+        "dependency_state": 0.2310685000848025,
+        "staged_cache_key": 0.002393583068624139,
+        "boundary_cache_key_and_lookup": 0.004801125032827258
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.4036552500911057,
+      "pair": 3
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.6001320409122854,
+      "phases_s": {
+        "indexed_files": 0.033342374954372644,
+        "check_baseline": 0.059939583064988256,
+        "repository_paths": 0.01188941695727408,
+        "packages_distributions": 0.14009983302094042,
+        "ast_parse": 0.04546987544745207,
+        "check_import_boundaries": 0.2588043750729412,
+        "dependency_state": 0.23452962515875697,
+        "staged_cache_key": 0.000961249927058816
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6714423750527203,
+      "pair": 3
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.6931997500360012,
+      "phases_s": {
+        "indexed_files": 0.031209916807711124,
+        "check_baseline": 0.05858608311973512,
+        "repository_paths": 0.011061040917411447,
+        "packages_distributions": 0.13281995803117752,
+        "ast_parse": 0.06407254445366561,
+        "check_import_boundaries": 0.2838671668432653,
+        "dependency_state": 0.30680658388882875,
+        "staged_cache_key": 0.0010121660307049751
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.7590078751090914,
+      "pair": 4
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3530947498511523,
+      "phases_s": {
+        "indexed_files": 0.03240574989467859,
+        "check_baseline": 0.060130458092316985,
+        "repository_paths": 0.012823041062802076,
+        "dependency_state": 0.2415414999704808,
+        "staged_cache_key": 0.002107416046783328,
+        "boundary_cache_key_and_lookup": 0.004510500002652407
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.4222925000358373,
+      "pair": 4
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3579972500447184,
+      "phases_s": {
+        "indexed_files": 0.03059254214167595,
+        "check_baseline": 0.058153332909569144,
+        "repository_paths": 0.010585667099803686,
+        "dependency_state": 0.25243166578002274,
+        "staged_cache_key": 0.0022148319985717535,
+        "boundary_cache_key_and_lookup": 0.004566707881167531
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.426941208075732,
+      "pair": 5
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.6040586249437183,
+      "phases_s": {
+        "indexed_files": 0.03346491605043411,
+        "check_baseline": 0.059411499882116914,
+        "repository_paths": 0.011317249853163958,
+        "packages_distributions": 0.13908666698262095,
+        "ast_parse": 0.048554291017353535,
+        "check_import_boundaries": 0.26325249997898936,
+        "dependency_state": 0.2347412088420242,
+        "staged_cache_key": 0.0009483750909566879
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6705968750175089,
+      "pair": 5
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5871383750345558,
+      "phases_s": {
+        "indexed_files": 0.027880958979949355,
+        "check_baseline": 0.052695791935548186,
+        "repository_paths": 0.010255083907395601,
+        "packages_distributions": 0.13247554190456867,
+        "ast_parse": 0.04777816846035421,
+        "check_import_boundaries": 0.2572900839149952,
+        "dependency_state": 0.2373717501759529,
+        "staged_cache_key": 0.0010755830444395542
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6493537921924144,
+      "pair": 6
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.32658254099078476,
+      "phases_s": {
+        "indexed_files": 0.02747354214079678,
+        "check_baseline": 0.05328950006514788,
+        "repository_paths": 0.010308500146493316,
+        "dependency_state": 0.2300416249781847,
+        "staged_cache_key": 0.0019025409128516912,
+        "boundary_cache_key_and_lookup": 0.0040070421528071165
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.3877870838623494,
+      "pair": 6
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3393127080053091,
+      "phases_s": {
+        "indexed_files": 0.029287250014021993,
+        "check_baseline": 0.053247665986418724,
+        "repository_paths": 0.010476124938577414,
+        "dependency_state": 0.23980045784264803,
+        "staged_cache_key": 0.002038541715592146,
+        "boundary_cache_key_and_lookup": 0.004918708000332117
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.40303083416074514,
+      "pair": 7
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.602223000023514,
+      "phases_s": {
+        "indexed_files": 0.03221275005489588,
+        "check_baseline": 0.06297187483869493,
+        "repository_paths": 0.013117583002895117,
+        "packages_distributions": 0.14387883385643363,
+        "ast_parse": 0.045560415368527174,
+        "check_import_boundaries": 0.262178499950096,
+        "dependency_state": 0.23017579107545316,
+        "staged_cache_key": 0.0009743340779095888
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6687355840113014,
+      "pair": 7
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5669253340456635,
+      "phases_s": {
+        "indexed_files": 0.03215570794418454,
+        "check_baseline": 0.05799529212526977,
+        "repository_paths": 0.011141125112771988,
+        "packages_distributions": 0.12997958320192993,
+        "ast_parse": 0.04119962500408292,
+        "check_import_boundaries": 0.24022349994629622,
+        "dependency_state": 0.22382362512871623,
+        "staged_cache_key": 0.0009379580151289701
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6305690840817988,
+      "pair": 8
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.32810612488538027,
+      "phases_s": {
+        "indexed_files": 0.02838749997317791,
+        "check_baseline": 0.055790833896026015,
+        "repository_paths": 0.010525957914069295,
+        "dependency_state": 0.2278082501143217,
+        "staged_cache_key": 0.00192537484690547,
+        "boundary_cache_key_and_lookup": 0.004162208177149296
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.3887405840214342,
+      "pair": 8
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.334324040915817,
+      "phases_s": {
+        "indexed_files": 0.03191508399322629,
+        "check_baseline": 0.05492595792748034,
+        "repository_paths": 0.01124349981546402,
+        "dependency_state": 0.23058716696687043,
+        "staged_cache_key": 0.0019606659188866615,
+        "boundary_cache_key_and_lookup": 0.004088124958798289
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.39800525014288723,
+      "pair": 9
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5562113749329001,
+      "phases_s": {
+        "indexed_files": 0.029596125008538365,
+        "check_baseline": 0.055251582991331816,
+        "repository_paths": 0.01018512505106628,
+        "packages_distributions": 0.12736245803534985,
+        "ast_parse": 0.041717418702319264,
+        "check_import_boundaries": 0.2381897910963744,
+        "dependency_state": 0.22143975016660988,
+        "staged_cache_key": 0.0009854580275714397
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6184453330934048,
+      "pair": 9
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5522280831355602,
+      "phases_s": {
+        "indexed_files": 0.027843334013596177,
+        "check_baseline": 0.052410417003557086,
+        "repository_paths": 0.010192916030064225,
+        "packages_distributions": 0.1291941669769585,
+        "ast_parse": 0.04064217209815979,
+        "check_import_boundaries": 0.23717237496748567,
+        "dependency_state": 0.22314204112626612,
+        "staged_cache_key": 0.0009394998196512461
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6125153750181198,
+      "pair": 10
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.31784233287908137,
+      "phases_s": {
+        "indexed_files": 0.027031708043068647,
+        "check_baseline": 0.05243029212579131,
+        "repository_paths": 0.009417125023901463,
+        "dependency_state": 0.22359087504446507,
+        "staged_cache_key": 0.001908416859805584,
+        "boundary_cache_key_and_lookup": 0.00397479091770947
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.37832291587255895,
+      "pair": 10
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3127513329964131,
+      "phases_s": {
+        "indexed_files": 0.02720550005324185,
+        "check_baseline": 0.051966041093692183,
+        "repository_paths": 0.009847542038187385,
+        "dependency_state": 0.21826424985192716,
+        "staged_cache_key": 0.0019117079209536314,
+        "boundary_cache_key_and_lookup": 0.004052540985867381
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.3743729169946164,
+      "pair": 11
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5503283329308033,
+      "phases_s": {
+        "indexed_files": 0.027468874817714095,
+        "check_baseline": 0.051837417064234614,
+        "repository_paths": 0.00991737493313849,
+        "packages_distributions": 0.12782229203730822,
+        "ast_parse": 0.04158904100768268,
+        "check_import_boundaries": 0.23706379113718867,
+        "dependency_state": 0.22251758398488164,
+        "staged_cache_key": 0.0009778330568224192
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6107329169753939,
+      "pair": 11
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5640536251012236,
+      "phases_s": {
+        "indexed_files": 0.027080082800239325,
+        "check_baseline": 0.051633707946166396,
+        "repository_paths": 0.009700125083327293,
+        "packages_distributions": 0.1381396669894457,
+        "ast_parse": 0.04101541615091264,
+        "check_import_boundaries": 0.2526634589303285,
+        "dependency_state": 0.22147445916198194,
+        "staged_cache_key": 0.0009560829494148493
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6237744160462171,
+      "pair": 12
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3335679171141237,
+      "phases_s": {
+        "indexed_files": 0.026887124869972467,
+        "check_baseline": 0.05177470901980996,
+        "repository_paths": 0.009863209212198853,
+        "dependency_state": 0.2396373748779297,
+        "staged_cache_key": 0.0019639998208731413,
+        "boundary_cache_key_and_lookup": 0.004022750072181225
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.3936396250501275,
+      "pair": 12
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.31390991690568626,
+      "phases_s": {
+        "indexed_files": 0.02670612488873303,
+        "check_baseline": 0.05115370894782245,
+        "repository_paths": 0.009489624993875623,
+        "dependency_state": 0.22117495816200972,
+        "staged_cache_key": 0.001899499911814928,
+        "boundary_cache_key_and_lookup": 0.003991459030658007
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.3732458748854697,
+      "pair": 13
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5469282499980181,
+      "phases_s": {
+        "indexed_files": 0.026747042080387473,
+        "check_baseline": 0.05165508319623768,
+        "repository_paths": 0.009794958168640733,
+        "packages_distributions": 0.12884374987334013,
+        "ast_parse": 0.04098400566726923,
+        "check_import_boundaries": 0.23780162492766976,
+        "dependency_state": 0.21944554196670651,
+        "staged_cache_key": 0.0009373750071972609
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6069964999333024,
+      "pair": 13
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.556219374993816,
+      "phases_s": {
+        "indexed_files": 0.027224249904975295,
+        "check_baseline": 0.056166708935052156,
+        "repository_paths": 0.010288916062563658,
+        "packages_distributions": 0.1297142079565674,
+        "ast_parse": 0.04088721424341202,
+        "check_import_boundaries": 0.23872208292596042,
+        "dependency_state": 0.2222956670448184,
+        "staged_cache_key": 0.000963500002399087
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6159457920584828,
+      "pair": 14
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.31731858290731907,
+      "phases_s": {
+        "indexed_files": 0.02748029213398695,
+        "check_baseline": 0.052332749823108315,
+        "repository_paths": 0.0097654580604285,
+        "dependency_state": 0.22230612486600876,
+        "staged_cache_key": 0.0019255829975008965,
+        "boundary_cache_key_and_lookup": 0.004019040847197175
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.37741099996492267,
+      "pair": 14
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.31659137504175305,
+      "phases_s": {
+        "indexed_files": 0.027244624914601445,
+        "check_baseline": 0.05175229208543897,
+        "repository_paths": 0.009771458804607391,
+        "dependency_state": 0.22243983298540115,
+        "staged_cache_key": 0.0019050419796258211,
+        "boundary_cache_key_and_lookup": 0.003980792127549648
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.37672070786356926,
+      "pair": 15
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5501609579659998,
+      "phases_s": {
+        "indexed_files": 0.02724204189144075,
+        "check_baseline": 0.05353279202245176,
+        "repository_paths": 0.010157416807487607,
+        "packages_distributions": 0.12727770814672112,
+        "ast_parse": 0.04079925152473152,
+        "check_import_boundaries": 0.23579366714693606,
+        "dependency_state": 0.22193549992516637,
+        "staged_cache_key": 0.0009490828961133957
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6098974999040365,
+      "pair": 15
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5633073330391198,
+      "phases_s": {
+        "indexed_files": 0.026941916905343533,
+        "check_baseline": 0.05198066704906523,
+        "repository_paths": 0.009925041813403368,
+        "packages_distributions": 0.12787404214031994,
+        "ast_parse": 0.04333692416548729,
+        "check_import_boundaries": 0.24104204098694026,
+        "dependency_state": 0.23191162501461804,
+        "staged_cache_key": 0.000966083025559783
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6232945828232914,
+      "pair": 16
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3478793748654425,
+      "phases_s": {
+        "indexed_files": 0.027679583057761192,
+        "check_baseline": 0.05233262502588332,
+        "repository_paths": 0.009729374898597598,
+        "dependency_state": 0.25218100007623434,
+        "staged_cache_key": 0.0022013329435139894,
+        "boundary_cache_key_and_lookup": 0.004444000078365207
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.41003899998031557,
+      "pair": 16
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.32136308308690786,
+      "phases_s": {
+        "indexed_files": 0.028186666779220104,
+        "check_baseline": 0.05438487487845123,
+        "repository_paths": 0.0104224169626832,
+        "dependency_state": 0.22299995785579085,
+        "staged_cache_key": 0.0018896250985562801,
+        "boundary_cache_key_and_lookup": 0.0039472091011703014
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.38407224998809397,
+      "pair": 17
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5664317498449236,
+      "phases_s": {
+        "indexed_files": 0.027861707843840122,
+        "check_baseline": 0.052333583822473884,
+        "repository_paths": 0.009802666958421469,
+        "packages_distributions": 0.1274015000090003,
+        "ast_parse": 0.04237861651927233,
+        "check_import_boundaries": 0.23921587504446507,
+        "dependency_state": 0.2357033749576658,
+        "staged_cache_key": 0.0009561658371239901
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6274265409447253,
+      "pair": 17
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5879746659193188,
+      "phases_s": {
+        "indexed_files": 0.03628208301961422,
+        "check_baseline": 0.05410020821727812,
+        "repository_paths": 0.01038466696627438,
+        "packages_distributions": 0.12880425015464425,
+        "ast_parse": 0.046893584076315165,
+        "check_import_boundaries": 0.24759454210288823,
+        "dependency_state": 0.23790354188531637,
+        "staged_cache_key": 0.0009585828520357609
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.655796374892816,
+      "pair": 18
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3179567081388086,
+      "phases_s": {
+        "indexed_files": 0.028248207876458764,
+        "check_baseline": 0.05210341699421406,
+        "repository_paths": 0.01011529192328453,
+        "dependency_state": 0.22205854207277298,
+        "staged_cache_key": 0.0018980421591550112,
+        "boundary_cache_key_and_lookup": 0.004034499870613217
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.379123582970351,
+      "pair": 18
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3470047500450164,
+      "phases_s": {
+        "indexed_files": 0.03143724985420704,
+        "check_baseline": 0.06297795800492167,
+        "repository_paths": 0.012303417082875967,
+        "dependency_state": 0.23476383299566805,
+        "staged_cache_key": 0.001968833152204752,
+        "boundary_cache_key_and_lookup": 0.0040597920306026936
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.40874450001865625,
+      "pair": 19
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5701711671426892,
+      "phases_s": {
+        "indexed_files": 0.028064833022654057,
+        "check_baseline": 0.051884332904592156,
+        "repository_paths": 0.009588833199813962,
+        "packages_distributions": 0.127631250070408,
+        "ast_parse": 0.040918125538155437,
+        "check_import_boundaries": 0.23688691691495478,
+        "dependency_state": 0.24194083409383893,
+        "staged_cache_key": 0.0011353748850524426
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6333848750218749,
+      "pair": 19
+    },
+    {
+      "mode": "current",
+      "gate_s": 0.5653958329930902,
+      "phases_s": {
+        "indexed_files": 0.02862666710279882,
+        "check_baseline": 0.054201750084757805,
+        "repository_paths": 0.010622040834277868,
+        "packages_distributions": 0.13044216693378985,
+        "ast_parse": 0.04096416709944606,
+        "check_import_boundaries": 0.23985683312639594,
+        "dependency_state": 0.230446333065629,
+        "staged_cache_key": 0.0009934999980032444
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "packages_distributions": 1,
+        "ast_parse": 117,
+        "check_import_boundaries": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 1
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": false,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.6354230421129614,
+      "pair": 20
+    },
+    {
+      "mode": "prototype",
+      "gate_s": 0.3462195419706404,
+      "phases_s": {
+        "indexed_files": 0.03326729196123779,
+        "check_baseline": 0.055260291090235114,
+        "repository_paths": 0.010142750106751919,
+        "dependency_state": 0.24176083295606077,
+        "staged_cache_key": 0.0018982917536050081,
+        "boundary_cache_key_and_lookup": 0.004044499946758151
+      },
+      "calls": {
+        "indexed_files": 1,
+        "check_baseline": 1,
+        "repository_paths": 1,
+        "dependency_state": 1,
+        "staged_cache_key": 2
+      },
+      "type_cache_hit": true,
+      "boundary_cache_hit": true,
+      "dependency_digests": [
+        "9657c111ebc8f87371af356b2167d9ca63e86520e2e6f1acce5b59916926af35"
+      ],
+      "end_to_end_s": 0.41624762513674796,
+      "pair": 20
+    }
+  ]
+}

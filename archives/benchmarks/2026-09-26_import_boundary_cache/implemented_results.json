@@ -1,0 +1,49 @@
+{
+  "measured_at": "2026-09-26T16:54:10.588927-07:00",
+  "runner_sha256": "ce34c3b34b771526e3c933cc1ca01d1e9acb4e71186f629b4c62756e6e150e6f",
+  "head": "4f947997d47aef08490a5c32d894ac93ac92063a",
+  "method": "Actual uv run --no-sync python scripts/typecheck.py --staged; first invocation primes the cache, then seven fresh processes with changing GIT_AUTHOR_DATE. Runner edits remain unstaged.",
+  "warm_median_s": 0.3941804999485612,
+  "samples": [
+    {
+      "seconds": 5.518098250031471,
+      "cache_hit": false,
+      "stdout": "Checking indexed Python import boundary\nChecking indexed Python types (basedpyright)\n0 errors, 0 warnings, 0 notes"
+    },
+    {
+      "seconds": 0.3941804999485612,
+      "cache_hit": true,
+      "stdout": "Indexed Python types unchanged (basedpyright); import boundary cached"
+    },
+    {
+      "seconds": 0.38408095901831985,
+      "cache_hit": true,
+      "stdout": "Indexed Python types unchanged (basedpyright); import boundary cached"
+    },
+    {
+      "seconds": 0.3872893750667572,
+      "cache_hit": true,
+      "stdout": "Indexed Python types unchanged (basedpyright); import boundary cached"
+    },
+    {
+      "seconds": 0.3927224581129849,
+      "cache_hit": true,
+      "stdout": "Indexed Python types unchanged (basedpyright); import boundary cached"
+    },
+    {
+      "seconds": 0.40770250000059605,
+      "cache_hit": true,
+      "stdout": "Indexed Python types unchanged (basedpyright); import boundary cached"
+    },
+    {
+      "seconds": 0.4158657919615507,
+      "cache_hit": true,
+      "stdout": "Indexed Python types unchanged (basedpyright); import boundary cached"
+    },
+    {
+      "seconds": 0.4037120419088751,
+      "cache_hit": true,
+      "stdout": "Indexed Python types unchanged (basedpyright); import boundary cached"
+    }
+  ]
+}
