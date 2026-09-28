@@ -60,6 +60,8 @@ typecheck-staged = "python scripts/typecheck.py --staged"
 line-length = 120
 target-version = "py314"
 exclude = ["archives", "_vendor"]
+# Markdown formatting is handled by rumdl.
+extend-exclude = ["*.md"]
 force-exclude = true
 
 [tool.ruff.per-file-target-version]
