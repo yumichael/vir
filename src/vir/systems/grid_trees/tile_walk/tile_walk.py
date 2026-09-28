@@ -1,4 +1,3 @@
-import numba as nb
 import numpy as np
 from numba import njit
 from numba.typed import List
@@ -7,7 +6,7 @@ from vir.core.base.math import prod_njit
 from vir.core.base.meta import null_njit
 from vir.core.structures.queue import get_array_queue_with_min_0d_items_jitclass
 
-QueueWithMin0 = get_array_queue_with_min_0d_items_jitclass(nb.int64)
+QueueWithMin0 = get_array_queue_with_min_0d_items_jitclass(np.int64)
 
 
 def njitify_list(a):
@@ -53,10 +52,10 @@ def make_mosaic_walk_helper(grid_walk, tile_shapes, is_circular):
             window_1_max.enqueue(-cell[1])  # noqa: B023
 
         def dequeue():
-            window_0_min.dequeue()  # noqa: B023
-            window_0_max.dequeue()  # noqa: B023
-            window_1_min.dequeue()  # noqa: B023
-            window_1_max.dequeue()  # noqa: B023
+            _ = window_0_min.dequeue()  # noqa: B023
+            _ = window_0_max.dequeue()  # noqa: B023
+            _ = window_1_min.dequeue()  # noqa: B023
+            _ = window_1_max.dequeue()  # noqa: B023
 
         def get():
             return (

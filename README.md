@@ -146,6 +146,8 @@ poe test-large  # adds -m large — runs large-data variants skipped by default
 
 CI runs `poe test` then `poe test-jit` on every push and pull request.
 
+Rainbow Smoke and Grid Trees have stored artwork baselines in both execution modes. See the [golden fixture guide](tests/golden_fixtures.md) for coverage, provenance, and intentional update instructions.
+
 ## Structure
 
 ```text

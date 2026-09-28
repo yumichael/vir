@@ -1,6 +1,7 @@
 """Grow ordered colors at the frontier pixel closest to the best color match."""
 
 from collections.abc import Iterable
+from functools import lru_cache
 
 import numpy as np
 from numba import njit
@@ -25,6 +26,7 @@ from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
 from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
 
 
+@lru_cache(256)
 def make_grow(
     *,
     int_type: IndexType,

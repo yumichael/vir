@@ -1,6 +1,7 @@
 """Grow ordered colors from the boundary pixel with the nearest color."""
 
 from collections.abc import Iterable
+from functools import lru_cache
 
 import numpy as np
 from numba import njit
@@ -76,6 +77,7 @@ def choose_frontier_node(
     return at1(frontier_nodes, frontier_node_index)
 
 
+@lru_cache(256)
 def make_grow(
     *,
     int_type: IndexType,

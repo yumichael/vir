@@ -2,22 +2,27 @@
 
 Small forced plans cover storage routes independently of selector thresholds. Grid
 sides are reduced to keep CI memory small; selected metric/template/fallback rules
-are preserved. Golden outputs are intentionally deferred.
+are preserved. Stored artwork and RNG baselines also detect shared regressions.
 """
 
 import json
 from collections.abc import Callable
 from dataclasses import replace
+from functools import cache, lru_cache
+from importlib import import_module
 from typing import Protocol, TypedDict, cast, final
 
 import numpy as np
 import pytest
 from numpy.typing import NDArray
 
+from tests.golden_support import Arrays, GoldenStore, array, invoke, json_bytes
 from vir.core.base.jit import instance_type, jitclass
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, Integer
+from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, Integer, at1
+from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY
 from vir.core.structures.nearest_neighbor.guarded_color_index import get_guarded_color_index_class
+from vir.core.structures.nearest_neighbor.pixel_frontier import get_pixel_frontier_class, packed_scan_class
 from vir.systems.iris import ColorVectorSpace, VectorArray
 from vir.systems.rainbow_smoke import rainbow_smoke_play
 from vir.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
@@ -60,17 +65,44 @@ def small_plans(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def migration_caches():
-    # Test constructors assert migration state. Clear cached production bindings
-    # before installing them and after use so they cannot escape into other tests.
-    bindings.color_lookup_class.cache_clear()
-    rainbow_smoke_internal_factory.cache_clear()
-    yield
-    bindings.color_lookup_class.cache_clear()
-    rainbow_smoke_internal_factory.cache_clear()
+def isolated_compilation(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Instrumented constructors need their own bindings. Keep existing production
+    # caches intact so unrelated growth kernels and legacy checks stay compiled.
+    # The package exports a function with the submodule's name.
+    growth_dispatch = import_module('vir.systems.rainbow_smoke.rainbow_smoke')
+    monkeypatch.setattr(growth_dispatch, 'color_lookup_class', cache(bindings.color_lookup_class.__wrapped__))
+    monkeypatch.setattr(growth_dispatch, 'pixel_lookup_class', cache(bindings.pixel_lookup_class.__wrapped__))
+    isolated_factory = lru_cache(256)(rainbow_smoke_internal_factory.__wrapped__)
+
+    def factory(**settings: object) -> object:
+        plan = settings['implementation_plan']
+        assert isinstance(plan, ImplementationPlan)
+        target = rainbow_smoke_internal_factory if plan.version == 0 else isolated_factory
+        return invoke(target, **settings)
+
+    monkeypatch.setattr(rainbow_smoke_play, 'rainbow_smoke_internal_factory', factory)
 
 
-def _assert_pair(monkeypatch: pytest.MonkeyPatch, parameters: dict[str, object]) -> _Result:
+def assert_public_pair(
+    monkeypatch: pytest.MonkeyPatch,
+    parameters: dict[str, object],
+    *,
+    golden: GoldenStore,
+    case: str,
+) -> _Result:
+    prepared: list[Arrays] = []
+    original_factory = cast(object, vars(rainbow_smoke_play)['rainbow_smoke_internal_factory'])
+
+    def observed_factory(**settings: object) -> object:
+        grow = invoke(original_factory, **settings)
+
+        def observed_grow(**arguments: object) -> object:
+            prepared.append(dict(colors=array(arguments['colors']).copy(), starts=array(arguments['starts']).copy()))
+            return invoke(grow, **arguments)
+
+        return observed_grow
+
+    monkeypatch.setattr(rainbow_smoke_play, 'rainbow_smoke_internal_factory', observed_factory)
     generators: list[np.random.Generator] = []
     default_rng = np.random.default_rng
 
@@ -82,7 +114,8 @@ def _assert_pair(monkeypatch: pytest.MonkeyPatch, parameters: dict[str, object])
     monkeypatch.setattr(np.random, 'default_rng', capture)
     results: list[_Result] = []
     states: list[str] = []
-    for version in (0, 1):
+    preparation_states: list[str] = []
+    for version in (0, 1, None):
         generators.clear()
         result = _run(**(dict(z=(8, 8), x=19, q=1, g='e', sn=4, o='ok_`C~', cj=1e-9) | parameters | dict(la=version)))
         results.append(result)
@@ -90,13 +123,28 @@ def _assert_pair(monkeypatch: pytest.MonkeyPatch, parameters: dict[str, object])
         # independent preparation generators and any selector sampling.
         assert len(generators) >= 5
         states.append(json.dumps(cast(dict[str, object], generators[0].bit_generator.state), sort_keys=True))
-        np.testing.assert_array_equal(np.sort(result['paint']), np.arange(64))
-    old, current = results
+        preparation_states.append(json.dumps([g.bit_generator.state for g in generators[:5]], sort_keys=True))
+        np.testing.assert_array_equal(np.sort(result['paint']), np.arange(result['paint'].size))
+    old, current, latest = results
+    np.testing.assert_array_equal(current['paint'], latest['paint'])
+    np.testing.assert_array_equal(current['image'], latest['image'])
+    assert preparation_states[1] == preparation_states[2]
     np.testing.assert_array_equal(current['paint'], old['paint'])
     np.testing.assert_array_equal(current['image'], old['image'])
     assert current['image'].dtype == old['image'].dtype == np.uint8
     assert current['paint'].dtype == old['paint'].dtype
     assert states[0] == states[1]
+    assert preparation_states[0] == preparation_states[1]
+    golden.check(
+        'rainbow_smoke',
+        case,
+        dict(paint=current['paint'], image=current['image'], rng=json_bytes(preparation_states[0])) | prepared[0],
+        parameters=dict(z=(8, 8), x=19, q=1, g='e', sn=4, o='ok_`C~', cj=1e-9) | parameters,
+        covers=('public_pipeline', 'legacy_current_parity', 'five_rng_streams', case),
+        mode_reason='Float32 preparation and distance arithmetic differ between NumPy and Numba.'
+        if parameters.get('float') is np.float32
+        else None,
+    )
     assert old['implementation']['version'] == 0 and current['implementation']['version'] == 1
     return current
 
@@ -126,9 +174,13 @@ SELECTED_CASES: list[dict[str, object]] = [
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
 @pytest.mark.parametrize('parameters', SELECTED_CASES)
 def test_selected_public_outputs_and_rng_match_legacy(
-    monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType, parameters: dict[str, object]
+    golden: GoldenStore,
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    dtype: CoordinateType,
+    parameters: dict[str, object],
 ) -> None:
-    _ = _assert_pair(monkeypatch, parameters | {'float': dtype})
+    _ = assert_public_pair(monkeypatch, parameters | {'float': dtype}, golden=golden, case=_case(request))
 
 
 # Fixed palettes cannot store moving representatives. All other mutable routes
@@ -158,13 +210,18 @@ def _force_plan(monkeypatch: pytest.MonkeyPatch, color: ColorPlan) -> None:
     [(a, p) for a in (0, 1, 2) for p in DIRECT_PLANS] + [(a, ColorPlan('fixed')) for a in (0, 2)],
 )
 def test_each_direct_color_route_matches_legacy(
-    monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType, algorithm: int, plan: ColorPlan
+    golden: GoldenStore,
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    dtype: CoordinateType,
+    algorithm: int,
+    plan: ColorPlan,
 ) -> None:
     _force_plan(monkeypatch, plan)
     parameters: dict[str, object] = dict(a=algorithm, float=dtype)
     if algorithm == 1:
         parameters['nra'] = 'mx'
-    result = _assert_pair(monkeypatch, parameters)
+    result = assert_public_pair(monkeypatch, parameters, golden=golden, case=_case(request))
     assert result['implementation']['color'] == {name: getattr(plan, name) for name in plan.__dataclass_fields__}
 
 
@@ -217,14 +274,19 @@ def _check_migration(monkeypatch: pytest.MonkeyPatch, plan: ColorPlan, *, migrat
     monkeypatch.setattr(bindings, 'get_guarded_color_index_class', guarded)
 
 
-@pytest.mark.usefixtures('small_plans', 'migration_caches')
+@pytest.mark.usefixtures('small_plans', 'isolated_compilation')
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
 @pytest.mark.parametrize(
     'algorithm,fallback',
     [(a, f) for a in (0, 1, 2) for f in ('adaptive', 'hierarchy', 'tight')] + [(a, 'fixed') for a in (0, 2)],
 )
 def test_migration_during_public_growth_matches_legacy(
-    monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType, algorithm: int, fallback: str
+    golden: GoldenStore,
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    dtype: CoordinateType,
+    algorithm: int,
+    fallback: str,
 ) -> None:
     assert fallback in ('adaptive', 'hierarchy', 'tight', 'fixed')
     plan = ColorPlan('grid', side=8, fallback_side=8, fallback=fallback, phases=4)
@@ -233,7 +295,7 @@ def test_migration_during_public_growth_matches_legacy(
     parameters: dict[str, object] = dict(a=algorithm, float=dtype)
     if algorithm == 1:
         parameters['nra'] = 'x'
-    _ = _assert_pair(monkeypatch, parameters)
+    _ = assert_public_pair(monkeypatch, parameters, golden=golden, case=_case(request))
 
 
 def _use_repeated_palette(monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType) -> None:
@@ -254,17 +316,23 @@ def _use_repeated_palette(monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType
     monkeypatch.setattr(rainbow_smoke_play, 'compile_generator', compile_generator)
 
 
-@pytest.mark.usefixtures('small_plans', 'migration_caches')
+@pytest.mark.usefixtures('small_plans', 'isolated_compilation')
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
 @pytest.mark.parametrize('migrate', [False, True])
 def test_arbitrary_palette_compaction_and_migration_match_legacy(
-    monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType, migrate: bool
+    golden: GoldenStore,
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    dtype: CoordinateType,
+    migrate: bool,
 ) -> None:
     _use_repeated_palette(monkeypatch, dtype)
     plan = ColorPlan('grid', side=8, fallback_side=8, fallback='fixed', phases=4, compact=True)
     _force_plan(monkeypatch, plan)
     _check_migration(monkeypatch, plan, migrate=migrate)
-    _ = _assert_pair(monkeypatch, dict(a=2, c='test_palette', cj=0.0, float=dtype))
+    _ = assert_public_pair(
+        monkeypatch, dict(a=2, c='test_palette', cj=0.0, float=dtype), golden=golden, case=_case(request)
+    )
 
 
 @pytest.mark.usefixtures('small_plans')
@@ -272,7 +340,12 @@ def test_arbitrary_palette_compaction_and_migration_match_legacy(
 @pytest.mark.parametrize('algorithm', [0, 1, 2])
 @pytest.mark.parametrize('order', [None, '~', 'test_permuter'])
 def test_arbitrary_palette_public_selection_and_ordering_match_legacy(
-    monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType, algorithm: int, order: str | None
+    golden: GoldenStore,
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    dtype: CoordinateType,
+    algorithm: int,
+    order: str | None,
 ) -> None:
     _use_repeated_palette(monkeypatch, dtype)
 
@@ -285,7 +358,12 @@ def test_arbitrary_palette_public_selection_and_ordering_match_legacy(
         return Permuter()
 
     monkeypatch.setattr(rainbow_smoke_play, 'compile_permuter', compile_permuter)
-    _ = _assert_pair(monkeypatch, dict(a=algorithm, c='test_palette', q=0, o=order, cj=0.0, float=dtype))
+    _ = assert_public_pair(
+        monkeypatch,
+        dict(a=algorithm, c='test_palette', q=0, o=order, cj=0.0, float=dtype),
+        golden=golden,
+        case=_case(request),
+    )
 
 
 @pytest.mark.parametrize('version', [None, 1])
@@ -301,3 +379,82 @@ def test_public_capacity_error_precedes_canvas_allocation(monkeypatch: pytest.Mo
 def test_public_paint_dtype_capacity_error_precedes_allocation() -> None:
     with pytest.raises(ValueError, match='pixel count must fit int_type'):
         _ = _run(z=(65536, 65536), a=0, q=0, x=0, sn=1, la=0, int=np.int32)
+
+
+def _case(request: pytest.FixtureRequest) -> str:
+    return ''.join(
+        c if c.isalnum() or c in '_-' else '_'
+        for c in cast(pytest.Item, cast(object, request.node)).name.removeprefix('test_')
+    )
+
+
+@pytest.mark.usefixtures('small_plans', 'isolated_compilation')
+@pytest.mark.parametrize('algorithm', [0, 1, 2])
+def test_promoted_buckets_preserve_golden(
+    algorithm: int,
+    monkeypatch: pytest.MonkeyPatch,
+    golden: GoldenStore,
+    request: pytest.FixtureRequest,
+) -> None:
+    _use_repeated_palette(monkeypatch, np.float64)
+    _force_plan(monkeypatch, ColorPlan('adaptive', side=8))
+
+    def promoted(metric: float, side: int, coordinate_type: CoordinateType):
+        Index = get_adaptive_bucket_class(metric, side, coordinate_type, promotion_threshold=1)
+
+        @final
+        @jitclass([('inner', instance_type(Index))])
+        class CheckedIndex:
+            def __init__(self, palette: FloatArray, capacity: int) -> None:
+                self.inner = Index(palette, capacity)
+
+            def __len__(self) -> int:
+                return len(self.inner)
+
+            def put(self, label: Integer, point: FloatArray, row: Integer) -> None:
+                self.inner.put(label, point, row)
+
+            def remove(self, label: Integer) -> None:
+                self.inner.remove(label)
+
+            def nearest(self, point: FloatArray) -> tuple[Integer, FloatArray]:
+                promoted = False
+                for cell in range(len(self.inner.roots)):
+                    if at1(self.inner.roots, cell) != -2:
+                        promoted = True
+                        break
+                if not promoted:
+                    raise AssertionError('No adaptive leaf was promoted before the query.')
+                return self.inner.nearest(point)
+
+        return CheckedIndex
+
+    monkeypatch.setattr(bindings, 'get_adaptive_bucket_class', promoted)
+    _ = assert_public_pair(
+        monkeypatch, dict(a=algorithm, c='test_palette', q=0, cj=0.0, sn=24), golden=golden, case=_case(request)
+    )
+
+
+@pytest.mark.usefixtures('small_plans', 'isolated_compilation')
+@pytest.mark.parametrize('metric', [1.0, 2.0, 3.0, np.inf])
+@pytest.mark.parametrize('packed', [False, True])
+def test_pixel_search_routes_preserve_golden(
+    metric: float,
+    packed: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    golden: GoldenStore,
+    request: pytest.FixtureRequest,
+) -> None:
+    constructed: list[float] = []
+
+    def pixel_index(metric: float):
+        constructed.append(metric)
+        # Exercise the production packed kernel directly and occupancy search
+        # with its packed fallback disabled, so both implementations must work.
+        return packed_scan_class(metric) if packed else get_pixel_frontier_class(metric, scan_factor=0)
+
+    monkeypatch.setattr(bindings, 'get_pixel_frontier_class', pixel_index)
+    _ = assert_public_pair(
+        monkeypatch, dict(a=2, q=0, pd=metric, z=(16, 32), sn=24), golden=golden, case=_case(request)
+    )
+    assert constructed == [metric]

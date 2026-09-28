@@ -34,7 +34,7 @@ def get_rectangle_perimeter_coordinates(m, n):
     )
     left = (
         np.stack([np.arange(m - 2, 0, -1), np.zeros(m - 2, dtype=int)], axis=1)
-        if n > 1
+        if n > 1 and m > 1
         else np.empty((0, 2), dtype=int)
     )
     return np.concatenate([top, right, bottom, left], axis=0)

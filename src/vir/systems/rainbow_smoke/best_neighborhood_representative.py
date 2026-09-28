@@ -1,7 +1,7 @@
 """Grow ordered colors at the closest frontier neighborhood representative."""
 
 from collections.abc import Iterable
-from functools import cache
+from functools import cache, lru_cache
 
 import numpy as np
 from numba import njit
@@ -73,6 +73,7 @@ def get_neighborhood_representative_algorithm(algorithm_name):
     return compute_representative_color
 
 
+@lru_cache(256)
 def make_grow(
     *,
     int_type: IndexType,

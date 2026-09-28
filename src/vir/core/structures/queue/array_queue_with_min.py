@@ -4,15 +4,31 @@ import numpy as np
 from numba import int64
 from numba.experimental import jitclass
 
+from vir.core.base.jit import nb
+from vir.core.base.numeric_types import at1
+
+type QueueScalar = (
+    np.int8
+    | np.int16
+    | np.int32
+    | np.int64
+    | np.uint8
+    | np.uint16
+    | np.uint32
+    | np.uint64
+    | np.float16
+    | np.float32
+    | np.float64
+)
+
 
 @cache
-def get_array_queue_with_min_0d_items_jitclass(data_type):
-    """
-    Factory function to create a queue with min class specialized for storing just single values (as opposed to a numpy array).
-    """
+def get_array_queue_with_min_0d_items_jitclass(data_type: type[QueueScalar]):
+    """Create a scalar queue with a running minimum for a NumPy scalar type."""
 
+    data_type_numba = nb.from_dtype(np.dtype(data_type))
     spec = [
-        ('data', data_type[:]),  # circular buffer for values
+        ('data', data_type_numba[:]),  # circular buffer for values
         ('pos_idx', int64[:]),  # circular buffer for per-element unique position index (monotonic)
         ('maxsize', int64),
         ('head', int64),
@@ -21,7 +37,7 @@ def get_array_queue_with_min_0d_items_jitclass(data_type):
         ('idx_counter', int64),  # monotonic counter incremented on each enqueue
         # monotonic deque arrays (store positions and values)
         ('deq_idx', int64[:]),  # positions stored in deque
-        ('deq_val', data_type[:]),
+        ('deq_val', data_type_numba[:]),
         ('deq_head', int64),
         ('deq_tail', int64),
         ('deq_size', int64),  # <-- ADDED: size counter for the deque
@@ -29,7 +45,7 @@ def get_array_queue_with_min_0d_items_jitclass(data_type):
 
     @jitclass(spec)
     class QueueWithMin0:
-        def __init__(self, maxsize):
+        def __init__(self, maxsize: int):
             self.maxsize = maxsize
             self.data = np.empty(maxsize, dtype=data_type)
             self.pos_idx = np.empty(maxsize, dtype=np.int64)
@@ -99,7 +115,7 @@ def get_array_queue_with_min_0d_items_jitclass(data_type):
         def dequeue(self):
             if self.size == 0:
                 raise IndexError("dequeue from empty queue")
-            v = self.data[self.head]
+            v = at1(self.data, self.head)
             pos = self.pos_idx[self.head]
 
             # --- MODIFIED: Deque logic (circular) ---
@@ -121,7 +137,7 @@ def get_array_queue_with_min_0d_items_jitclass(data_type):
             if self.size == 0:
                 raise IndexError("min from empty queue")
             # The check for self.size == 0 implicitly covers self.deq_size == 0
-            return self.deq_val[self.deq_head]
+            return at1(self.deq_val, self.deq_head)
 
         def get_size(self):
             return self.size

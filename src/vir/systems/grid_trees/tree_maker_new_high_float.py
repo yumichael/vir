@@ -1334,7 +1334,10 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
             assert isinstance(origins, list) and len(origins) == 1
             matching_origins = origins * len(starts)
         start_nodes = construct_start_nodes(tree, starts)
-        each_node_origin = construct_each_node_origin(tree, starts, start_nodes, matching_origins)
+        # Normalize mixed integer/fractional origins before Numba indexes them.
+        each_node_origin = construct_each_node_origin(
+            tree, starts, start_nodes, np.asarray(matching_origins, dtype=np.float64)
+        )
         use_special_algorithm = len(origins) == 1
     if all_start:
         assert kwargs['search_by'] == 'value'
