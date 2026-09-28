@@ -409,7 +409,7 @@ def run_staged(root: Path, files: dict[str, bytes], *, local_paths: set[str], us
             if isinstance(previous, dict):
                 saved = cast(dict[str, object], previous)
                 types_cached = set(saved) == set(record) and saved['inputs'] == key and isinstance(saved['paths'], str)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             pass
     print('Checking indexed Python import boundary', flush=True)
     check_import_boundaries(files, local_paths)

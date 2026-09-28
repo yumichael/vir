@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from numba import njit, prange
 
+from vir.core.base.numeric_types import Coordinate, Matrix, Vector, at2
 from vir.core.color.arrays import ColorArray
 from vir.core.color.representations import ColorRepresentation
 from vir.core.color.settings import ColorConversionSettings, get_color_conversion_settings
@@ -18,7 +19,9 @@ class _ConversionKernels:
     parallel: Callable
 
 
-def _compile_conversion_kernels(function: Callable) -> _ConversionKernels:
+def _compile_conversion_kernels(
+    function: Callable[[Matrix[Coordinate], Matrix[Coordinate]], None],
+) -> _ConversionKernels:
     return _ConversionKernels(
         serial=njit(error_model="numpy")(function),
         parallel=njit(parallel=True, error_model="numpy")(function),
@@ -59,9 +62,10 @@ def _hue_sector_to_rgb(hue, chroma, offset):
     return r + offset, g + offset, b + offset
 
 
-def _srgb_to_hsv_impl(rgb, hsv):
+def _srgb_to_hsv_impl(rgb: Matrix[Coordinate], hsv: Matrix[Coordinate]) -> None:
     for i in prange(len(rgb)):
-        r, g, b = rgb[i]
+        row: Vector[Coordinate] = rgb[i, :]
+        r, g, b = row
         if np.isnan(r) or np.isnan(g) or np.isnan(b):
             hsv[i] = np.nan
             continue
@@ -79,9 +83,10 @@ def _srgb_to_hsv_impl(rgb, hsv):
 _SRGB_TO_HSV = _compile_conversion_kernels(_srgb_to_hsv_impl)
 
 
-def _hsv_to_srgb_impl(hsv, rgb):
+def _hsv_to_srgb_impl(hsv: Matrix[Coordinate], rgb: Matrix[Coordinate]) -> None:
     for i in prange(len(hsv)):
-        hue, saturation, value = hsv[i]
+        row: Vector[Coordinate] = hsv[i, :]
+        hue, saturation, value = row
         if saturation == 0.0:
             rgb[i, 0] = value
             rgb[i, 1] = value
@@ -99,7 +104,7 @@ def _hsv_to_srgb_impl(hsv, rgb):
 _HSV_TO_SRGB = _compile_conversion_kernels(_hsv_to_srgb_impl)
 
 
-def _srgb_cmy_complement_impl(source, target):
+def _srgb_cmy_complement_impl(source: Matrix[Coordinate], target: Matrix[Coordinate]) -> None:
     for i in prange(len(source)):
         for channel in range(3):
             target[i, channel] = 1.0 - source[i, channel]
@@ -109,9 +114,10 @@ def _srgb_cmy_complement_impl(source, target):
 _SRGB_CMY_COMPLEMENT = _compile_conversion_kernels(_srgb_cmy_complement_impl)
 
 
-def _srgb_to_hsl_impl(rgb, hsl):
+def _srgb_to_hsl_impl(rgb: Matrix[Coordinate], hsl: Matrix[Coordinate]) -> None:
     for i in prange(len(rgb)):
-        r, g, b = rgb[i]
+        row: Vector[Coordinate] = rgb[i, :]
+        r, g, b = row
         if np.isnan(r) or np.isnan(g) or np.isnan(b):
             hsl[i] = np.nan
             continue
@@ -130,9 +136,10 @@ def _srgb_to_hsl_impl(rgb, hsl):
 _SRGB_TO_HSL = _compile_conversion_kernels(_srgb_to_hsl_impl)
 
 
-def _hsl_to_srgb_impl(hsl, rgb):
+def _hsl_to_srgb_impl(hsl: Matrix[Coordinate], rgb: Matrix[Coordinate]) -> None:
     for i in prange(len(hsl)):
-        hue, saturation, lightness = hsl[i]
+        row: Vector[Coordinate] = hsl[i, :]
+        hue, saturation, lightness = row
         if saturation == 0.0:
             rgb[i, 0] = lightness
             rgb[i, 1] = lightness
@@ -150,10 +157,10 @@ def _hsl_to_srgb_impl(hsl, rgb):
 _HSL_TO_SRGB = _compile_conversion_kernels(_hsl_to_srgb_impl)
 
 
-def _srgb_to_linear_srgb_impl(encoded, linear):
+def _srgb_to_linear_srgb_impl(encoded: Matrix[Coordinate], linear: Matrix[Coordinate]) -> None:
     for i in prange(len(encoded)):
         for channel in range(3):
-            value = encoded[i, channel]
+            value = at2(encoded, i, channel)
             if value <= 0.04045:
                 linear[i, channel] = value / 12.92
             else:
@@ -163,10 +170,10 @@ def _srgb_to_linear_srgb_impl(encoded, linear):
 _SRGB_TO_LINEAR_SRGB = _compile_conversion_kernels(_srgb_to_linear_srgb_impl)
 
 
-def _linear_srgb_to_srgb_impl(linear, encoded):
+def _linear_srgb_to_srgb_impl(linear: Matrix[Coordinate], encoded: Matrix[Coordinate]) -> None:
     for i in prange(len(linear)):
         for channel in range(3):
-            value = linear[i, channel]
+            value = at2(linear, i, channel)
             if value <= 0.0031308:
                 encoded[i, channel] = 12.92 * value
             else:
@@ -176,9 +183,10 @@ def _linear_srgb_to_srgb_impl(linear, encoded):
 _LINEAR_SRGB_TO_SRGB = _compile_conversion_kernels(_linear_srgb_to_srgb_impl)
 
 
-def _linear_srgb_to_oklab_impl(rgb, lab):
+def _linear_srgb_to_oklab_impl(rgb: Matrix[Coordinate], lab: Matrix[Coordinate]) -> None:
     for i in prange(len(rgb)):
-        r, g, b = rgb[i]
+        row: Vector[Coordinate] = rgb[i, :]
+        r, g, b = row
         u = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b
         v = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
         w = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
@@ -195,9 +203,10 @@ def _linear_srgb_to_oklab_impl(rgb, lab):
 _LINEAR_SRGB_TO_OKLAB = _compile_conversion_kernels(_linear_srgb_to_oklab_impl)
 
 
-def _oklab_to_linear_srgb_impl(lab, rgb):
+def _oklab_to_linear_srgb_impl(lab: Matrix[Coordinate], rgb: Matrix[Coordinate]) -> None:
     for i in prange(len(lab)):
-        l, a, b = lab[i]
+        row: Vector[Coordinate] = lab[i, :]
+        l, a, b = row
         u_ = l + 0.3963377774 * a + 0.2158037573 * b
         v_ = l - 0.1055613458 * a - 0.0638541728 * b
         w_ = l - 0.0894841775 * a - 1.2914855480 * b
@@ -214,9 +223,10 @@ def _oklab_to_linear_srgb_impl(lab, rgb):
 _OKLAB_TO_LINEAR_SRGB = _compile_conversion_kernels(_oklab_to_linear_srgb_impl)
 
 
-def _oklab_to_oklch_impl(lab, lch):
+def _oklab_to_oklch_impl(lab: Matrix[Coordinate], lch: Matrix[Coordinate]) -> None:
     for i in prange(len(lab)):
-        lightness, a, b = lab[i]
+        row: Vector[Coordinate] = lab[i, :]
+        lightness, a, b = row
         chroma = np.hypot(a, b)
         hue = np.nan if chroma == 0.0 else (np.arctan2(b, a) / _TAU) % 1.0
         lch[i, 0] = lightness
@@ -227,9 +237,10 @@ def _oklab_to_oklch_impl(lab, lch):
 _OKLAB_TO_OKLCH = _compile_conversion_kernels(_oklab_to_oklch_impl)
 
 
-def _oklch_to_oklab_impl(lch, lab):
+def _oklch_to_oklab_impl(lch: Matrix[Coordinate], lab: Matrix[Coordinate]) -> None:
     for i in prange(len(lch)):
-        lightness, chroma, hue = lch[i]
+        row: Vector[Coordinate] = lch[i, :]
+        lightness, chroma, hue = row
         lab[i, 0] = lightness
         if chroma == 0.0:
             lab[i, 1] = 0.0

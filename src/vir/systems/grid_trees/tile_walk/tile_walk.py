@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 import numpy as np
 from numba import njit
 from numba.typed import List
@@ -17,7 +19,7 @@ def njitify_list(a):
 
 
 @njit
-def make_mosaic_walk_helper(grid_walk, tile_shapes, is_circular):
+def make_mosaic_walk_helper(grid_walk, tile_shapes: Sequence[Sequence[tuple[int, int]]], is_circular: bool):
     assert list(tile_shapes[-1]) == [(1, 1)]
     grid_size = len(grid_walk)
     tile_map = np.zeros((grid_size, 2, 2), dtype=np.int64)

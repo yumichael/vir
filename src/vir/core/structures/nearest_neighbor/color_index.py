@@ -5,7 +5,7 @@ from typing import Protocol
 import numpy as np
 from numpy.typing import NDArray
 
-from vir.core.base.numeric_types import DoubleArray, FloatArray, IndexArray, IntArray, Integer, LongArray, Real
+from vir.core.base.numeric_types import DoubleArray, FloatArray, IndexArray, IntArray, Integer, LongArray, Real, Vector
 
 
 class ColorIndex(Protocol):
@@ -63,6 +63,8 @@ class FixedTreeState(Protocol):
 
 
 class RgbLatticeState(Protocol):
+    def nearest(self, row: Integer, /) -> tuple[Integer, FloatArray]: ...
+
     @property
     def points(self) -> FloatArray: ...
     @property
@@ -70,7 +72,7 @@ class RgbLatticeState(Protocol):
     @property
     def assigned(self) -> IntArray: ...
     @property
-    def active_rows(self) -> IndexArray: ...
+    def active_rows(self) -> Vector[np.int32 | np.int64]: ...
     @property
     def labels(self) -> IndexArray: ...
     @property

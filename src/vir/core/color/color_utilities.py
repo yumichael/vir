@@ -54,7 +54,7 @@ def get_colorspace_cycle_color_walks(seed, rgb_colors: ColorArray, wraps) -> dic
     keys = np.random.random(len(rgb_colors.values))
     rgb_colors = ColorArray(rgb_colors.values[np.lexsort([keys])], rgb_colors.representation)
     is_gray = get_color_property(rgb_colors, ColorProperty.SRGB_CHROMA) == 0.0
-    output = {}
+    output: dict[str, ColorArray] = {}
     oklch = convert_colors(rgb_colors, ColorRepresentation.OKLCH).values
     oklch[..., 2][is_gray] = np.random.random(sum(is_gray))
     for wrap in wraps:

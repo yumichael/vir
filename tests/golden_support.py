@@ -14,7 +14,7 @@ from typing import Protocol, cast
 import numpy as np
 from numpy.typing import NDArray
 
-from vir.core.base.jit import nb
+from vir.core.base.jit import config
 
 type Array = NDArray[np.generic]
 type Arrays = dict[str, Array]
@@ -107,7 +107,7 @@ class GoldenStore:
         assert actual and covers
         assert all(not item.dtype.hasobject for item in actual.values())
         if mode_reason is not None:
-            case += '__python' if nb.config.DISABLE_JIT else '__numba'
+            case += '__python' if config.DISABLE_JIT else '__numba'
         directory = (
             ROOT / 'tests' / 'systems' / system / 'fixtures' / 'golden'
             if self.proposal is None
@@ -141,7 +141,7 @@ class GoldenStore:
             python=sys.version,
             platform=platform.platform(),
             machine=platform.machine(),
-            jit_enabled=not nb.config.DISABLE_JIT,
+            jit_enabled=not config.DISABLE_JIT,
             packages={
                 name: version(name)
                 for name in ('numpy', 'numba', 'llvmlite', 'pillow', 'imageio', 'matplotlib', 'cmasher', 'pytest')

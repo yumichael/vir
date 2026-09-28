@@ -1,19 +1,20 @@
 from functools import cache
 
-import numba as nb
 import numpy as np
-from numba.experimental import jitclass
+from numba.core import types
 
+from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.math import prod_njit
 from vir.core.base.meta import safe_jitclass_instance_type
 from vir.core.base.misc import stringify_1d_array
+from vir.core.base.numeric_types import IndexType, Integer
 from vir.core.structures.graph import get_graph_jitclass
 
 
 @cache
-def get_grid_jitclass_internals(count_type):
+def get_grid_jitclass_internals(count_type: IndexType):
     assert issubclass(count_type, np.integer)
-    count_type_numba = nb.from_dtype(count_type)
+    count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
     grid_spec = (
         ('shape', count_type_numba[:]),
@@ -25,7 +26,7 @@ def get_grid_jitclass_internals(count_type):
             self.shape = shape
             self.graph = Graph(prod_njit(self.shape), max_neighbors_count)
 
-        def flatten_index(self, multi_index):
+        def flatten_index(self, multi_index) -> Integer:
             # return self.shape[1] * multi_index[0] + multi_index[1]
             """Convert a multi-dimensional index to a 1D index in row-major order."""
             assert len(multi_index) == len(self.shape)
@@ -87,18 +88,18 @@ def get_grid_jitclass_internals(count_type):
 
 
 @cache
-def get_grid_2d_jitclass(count_type):
-    count_type_numba = nb.from_dtype(count_type)
+def get_grid_2d_jitclass(count_type: IndexType):
+    count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
     grid_2d_spec = (
-        ('shape', nb.types.UniTuple(count_type_numba, 2)),
+        ('shape', types.UniTuple(count_type_numba, 2)),
         ('graph', safe_jitclass_instance_type(Graph)),
     )
     _grid_spec, Grid = get_grid_jitclass_internals(count_type)
 
     @jitclass(grid_2d_spec)
     class Grid2D(Grid):
-        def flatten_index(self, multi_index):
+        def flatten_index(self, multi_index) -> Integer:
             """Convert a 2D index (row, col) to a 1D index in row-major order."""
             return multi_index[0] * self.shape[1] + multi_index[1]
 
@@ -114,18 +115,18 @@ def get_grid_2d_jitclass(count_type):
 
 
 @cache
-def get_grid_3d_jitclass(count_type):
-    count_type_numba = nb.from_dtype(count_type)
+def get_grid_3d_jitclass(count_type: IndexType):
+    count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
     grid_3d_spec = (
-        ('shape', nb.types.UniTuple(count_type_numba, 3)),
+        ('shape', types.UniTuple(count_type_numba, 3)),
         ('graph', safe_jitclass_instance_type(Graph)),
     )
     _grid_spec, Grid = get_grid_jitclass_internals(count_type)
 
     @jitclass(grid_3d_spec)
     class Grid3D(Grid):
-        def flatten_index(self, multi_index):
+        def flatten_index(self, multi_index) -> Integer:
             """Convert a 3D index (depth, row, col) to a 1D index in row-major order."""
             return multi_index[0] * self.shape[1] * self.shape[2] + multi_index[1] * self.shape[2] + multi_index[2]
 

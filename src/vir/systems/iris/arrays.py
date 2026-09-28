@@ -142,7 +142,7 @@ class VectorArray:
             )
 
     def __len__(self) -> int:
-        return self.values.shape[0]
+        return len(self.values)
 
 
 @dataclass(frozen=True, slots=True, eq=False)

@@ -6,6 +6,8 @@ Generative art toolkit — a monorepo for `rainbow_smoke`, `grid_trees`, and rel
 
 Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are needed only for Prettier files, defined below.
 
+The project uses Python 3.14.7, pinned in `.python-version`. `uv sync` installs the matching interpreter and locked dependencies.
+
 If the repository is in a cloud-synced folder, follow [Installing dependencies outside the repository](docs/external_dependencies.md) before running setup. It covers external Python and npm installations, local symbolic links, optional direnv configuration, editors and coding agents, and migrating an existing installation.
 
 ```sh

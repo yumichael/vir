@@ -9,11 +9,12 @@ from functools import cache
 from importlib import import_module
 from typing import cast, final
 
+import numba as nb
 import numpy as np
 from numpy.typing import NDArray
 
-from vir.core.base.jit import instance_type, jitclass, nb, njit
-from vir.core.base.numeric_types import IntArray, Integer, LongArray, at1, at2, row2
+from vir.core.base.jit import config, instance_type, jitclass, njit
+from vir.core.base.numeric_types import IntArray, Integer, LongArray, at1, at2
 
 
 def _python_trailing_zeros(value: Integer):
@@ -23,7 +24,7 @@ def _python_trailing_zeros(value: Integer):
 
 trailing_zeros = (
     _python_trailing_zeros
-    if nb.config.DISABLE_JIT
+    if config.DISABLE_JIT
     else cast(Callable[[Integer], Integer], import_module('numba.cpython.unsafe.numbers').trailing_zeros)
 )
 
@@ -322,12 +323,12 @@ def get_pixel_frontier_class(metric: float = 2, *, scan_factor: int = 32, instru
                         if distance <= best:
                             position = count
                             while position and at2(self.children, position - 1, 4) < distance:
-                                self.children[position] = row2(self.children, position - 1)
+                                self.children[position] = self.children[position - 1, :]
                                 position -= 1
                             self.children[position] = (4 * node + 1 + quadrant, cy, cx, half, distance)
                             count += 1
                 for child in range(count):
-                    self.stack[top] = row2(self.children, child)
+                    self.stack[top] = self.children[child, :]
                     top += 1
             return (label, (label // self.width, label % self.width))
 

@@ -1,20 +1,25 @@
 import math
 import numbers
 import struct
+from collections.abc import Callable, Iterable
 from functools import cache, lru_cache
 from itertools import product
 from numbers import Number
-from typing import cast
+from typing import TYPE_CHECKING, Protocol, ReadOnly, Required, SupportsFloat, SupportsIndex, cast
 
 import numba as nb
 import numpy as np
 from numba import njit
-from numba.experimental import jitclass
+from numba.core.types import Type as NumbaType
+from numba.core.typing.templates import Signature
 from numba.extending import intrinsic, overload
+from typing_extensions import TypedDict
 
+from vir.core.base.jit import jitclass
 from vir.core.base.math import identity, tau
 from vir.core.base.meta import closure, null, safe_jitclass_instance_type
 from vir.core.base.misc import set_seed, stringify_1d_array
+from vir.core.base.numeric_types import IndexArray, Integer, Matrix, Scalar, ScalarT, Vector, at1, at2
 from vir.core.structures.disjoint_set_union import (
     get_disjoint_set_union_special_jitclass,
 )
@@ -46,20 +51,32 @@ ArrayTreap1 = get_array_treap_1d_items_jitclass(np.float64)
 DisjointSetUnionSpecial = get_disjoint_set_union_special_jitclass()
 
 
-def bitcast_float64_to_int64(val: float) -> int:
+def bitcast_float64_to_int64(val: SupportsFloat) -> int:
     """Pure Python fallback: Packs a 64-bit float and unpacks as a signed 64-bit int."""
     return struct.unpack('q', struct.pack('d', val))[0]
 
 
+class _LoweringContext(Protocol):
+    def get_value_type(self, numba_type: NumbaType, /) -> object: ...
+
+
+class _BitcastBuilder(Protocol):
+    def bitcast(self, value: object, target_type: object, /) -> object: ...
+
+
+# Numba's lowering context and llvmlite builder have no complete public annotations.
+def _bitcast_codegen(target_type: NumbaType):
+    def codegen(
+        context: _LoweringContext, builder: _BitcastBuilder, _signature: Signature, args: tuple[object, ...]
+    ) -> object:
+        return builder.bitcast(args[0], context.get_value_type(target_type))
+
+    return codegen
+
+
 @intrinsic
-def bitcast_float64_to_int64_numba(typingctx, x):
-    sig = nb.int64(x)
-
-    def codegen(context, builder, signature, args):
-        [x_val] = args
-        return builder.bitcast(x_val, context.get_value_type(nb.int64))
-
-    return sig, codegen
+def bitcast_float64_to_int64_numba(typingctx: object, x: NumbaType):
+    return nb.int64(x), _bitcast_codegen(nb.int64)
 
 
 @overload(bitcast_float64_to_int64)
@@ -70,20 +87,14 @@ def bitcast_float64_to_int64_overload(x):
     return impl
 
 
-def bitcast_int64_to_float64(val: int) -> float:
+def bitcast_int64_to_float64(val: SupportsIndex) -> float:
     """Pure Python fallback: Packs a signed 64-bit int and unpacks as a 64-bit float."""
     return struct.unpack('d', struct.pack('q', val))[0]
 
 
 @intrinsic
-def bitcast_int64_to_float64_numba(typingctx, x):
-    sig = nb.float64(x)
-
-    def codegen(context, builder, signature, args):
-        [x_val] = args
-        return builder.bitcast(x_val, context.get_value_type(nb.float64))
-
-    return sig, codegen
+def bitcast_int64_to_float64_numba(typingctx: object, x: NumbaType):
+    return nb.float64(x), _bitcast_codegen(nb.float64)
 
 
 @overload(bitcast_int64_to_float64)
@@ -92,6 +103,18 @@ def bitcast_int64_to_float64_overload(x):
         return bitcast_int64_to_float64_numba(x)
 
     return impl
+
+
+class _TreeGraph(Protocol):
+    @property
+    def nodes_count(self) -> int: ...
+    @property
+    def neighbor_counts(self) -> IndexArray: ...
+    def get_neighbors(self, node: Integer, /) -> Vector[np.int32 | np.int64]: ...
+
+
+class _Components(Protocol):
+    def find(self, node: Integer, /) -> Integer: ...
 
 
 tree_making_priority_parameters_spec = (
@@ -113,6 +136,16 @@ tree_making_priority_parameters_spec = (
 
 @jitclass(tree_making_priority_parameters_spec)
 class TreeMakingPriorityParameters:
+    components: _Components
+    previous_priority: float | np.number
+    next_node_data: float | np.float64
+    next_node: Integer
+    node_tags: Matrix[np.float64]
+    previous_node: Integer
+    each_node_start_node: IndexArray
+    each_node_previous_node: IndexArray
+    previous_nodes_data: Vector[np.float64]
+
     def __init__(
         self,
         extra_data,
@@ -165,7 +198,7 @@ class TreeMakingPriorityParameters:
 @njit
 def make_undirected_tree_generalized_special(
     *,
-    graph,
+    graph: _TreeGraph,
     start_nodes,
     node_tags,
     out_graph,
@@ -189,10 +222,10 @@ def make_undirected_tree_generalized_special(
     components = DisjointSetUnionSpecial(n)
     use_heap = isinstance(select_priority, int) and select_priority == 0
     if use_heap:
-        frontier_heap = ArrayHeap1(len(start_nodes) + graph.neighbor_counts.sum(), 4)
+        frontier_heap = ArrayHeap1(len(start_nodes) + int(graph.neighbor_counts.sum()), 4)
         frontier_treap = None
     else:
-        frontier_treap = ArrayTreap1(len(start_nodes) + graph.neighbor_counts.sum(), 4)
+        frontier_treap = ArrayTreap1(len(start_nodes) + int(graph.neighbor_counts.sum()), 4)
         frontier_heap = None
     node_iteration = 0
     edge_iteration = -1
@@ -302,11 +335,11 @@ def make_undirected_tree_generalized_special(
                     edge_iteration += 1
                     priority_parameters.next_node = next_node
                     priority_parameters.edge_iteration = edge_iteration
-                    if np.isnan(previous_nodes_data[next_node]):
+                    if np.isnan(at1(previous_nodes_data, next_node)):
                         next_node_data = node_data_function(priority_parameters)
                         previous_nodes_data[next_node] = next_node_data
                     else:
-                        next_node_data = previous_nodes_data[next_node]
+                        next_node_data = at1(previous_nodes_data, next_node)
                     priority_parameters.next_node_data = next_node_data
                     priority0, priority1 = priority_function(priority_parameters)
                     next_node_float = bitcast_int64_to_float64(next_node)
@@ -320,7 +353,7 @@ def make_undirected_tree_generalized_special(
 @njit
 def make_undirected_tree_generalized_general(
     *,
-    graph,
+    graph: _TreeGraph,
     start_nodes,
     node_tags,
     out_graph,
@@ -344,10 +377,10 @@ def make_undirected_tree_generalized_general(
     components = DisjointSetUnionSpecial(n)
     use_heap = isinstance(select_priority, int) and select_priority == 0
     if use_heap:
-        frontier_heap = ArrayHeap1(len(start_nodes) + graph.neighbor_counts.sum(), 5)
+        frontier_heap = ArrayHeap1(len(start_nodes) + int(graph.neighbor_counts.sum()), 5)
         frontier_treap = None
     else:
-        frontier_treap = ArrayTreap1(len(start_nodes) + graph.neighbor_counts.sum(), 5)
+        frontier_treap = ArrayTreap1(len(start_nodes) + int(graph.neighbor_counts.sum()), 5)
         frontier_heap = None
     node_iteration = 0
     edge_iteration = -1
@@ -475,25 +508,29 @@ def make_undirected_tree_generalized_general(
 
 
 @njit(inline='always')
-def get_euclidean_norm2(vector):
+def get_euclidean_norm2(vector: tuple[float, float]):
     return vector[0] ** 2 + vector[1] ** 2
 
 
 @njit(inline='always')
-def get_euclidean_norm2_mod_tau(vector):
+def get_euclidean_norm2_mod_tau(vector: tuple[float, float]):
     return ((vector[0] % tau) ** 2 + (vector[1] % tau) ** 2) % tau
 
 
 @njit(inline='always')
-def get_euclidean_norm2_distance(point0, point1):
+def get_euclidean_norm2_distance(point0: tuple[float, float], point1: tuple[float, float]):
     return get_euclidean_norm2(sub_2d(point1, point0))
 
 
 @njit(inline='always')
-def get_p_norm(vector, p):
+def get_p_norm(vector: Iterable[Scalar], p: float) -> float:
     if p == np.inf:
         return float(max(abs_2d(vector)))
-    return sum(powscalar_2d(float_2d(abs_2d(vector)), p)) ** (1 / p)
+    if TYPE_CHECKING:
+        # Absolute coordinates and their powered sum are nonnegative, so this power stays real.
+        return cast(float, sum(powscalar_2d(float_2d(abs_2d(vector)), p)) ** (1 / p))
+    else:
+        return sum(powscalar_2d(float_2d(abs_2d(vector)), p)) ** (1 / p)
 
 
 @cache
@@ -506,7 +543,7 @@ def make_get_p_norm(p):
 
 
 @njit(inline='always')
-def get_p_norm_distance(point0, point1, p):
+def get_p_norm_distance(point0: Iterable[ScalarT], point1: Iterable[ScalarT], p: float) -> float:
     return get_p_norm(sub_2d(point1, point0), p)
 
 
@@ -520,7 +557,7 @@ def make_get_p_norm_distance(p):
 
 
 @njit(inline='always')
-def get_knight_norm(vector):
+def get_knight_norm(vector: tuple[float, float]):
     x, y = vector
     x, y = abs(x), abs(y)
     if x + y == 1:
@@ -533,7 +570,7 @@ def get_knight_norm(vector):
 
 
 @njit(inline='always')
-def get_knight_norm_distance(point0, point1):
+def get_knight_norm_distance(point0: tuple[float, float], point1: tuple[float, float]):
     return get_knight_norm(sub_2d(point1, point0))
 
 
@@ -593,53 +630,62 @@ def angle_function(point0, point1):
     return np.arctan2(y, x) % tau
 
 
-spiral_functions = dict(
-    log=njit(inline='always')(lambda r: np.log(r)),
-    log1p=njit(inline='always')(lambda r: np.log1p(r)),
-    linear=njit(inline='always')(lambda r: r),
-    sqrt=njit(inline='always')(lambda r: np.sqrt(r)),
-    square=njit(inline='always')(lambda r: r**2),
-    cube=njit(inline='always')(lambda r: r**3),
-    fourth=njit(inline='always')(lambda r: r**4),
-    exp=njit(inline='always')(lambda r: np.exp(r)),
-    invlog=njit(inline='always')(lambda r: 1 / np.log(r)),
-    invlog1p=njit(inline='always')(lambda r: 1 / np.log1p(r)),
-    invlinear=njit(inline='always')(lambda r: 1 / r),
-    invsqrt=njit(inline='always')(lambda r: 1 / np.sqrt(r)),
-    invsquare=njit(inline='always')(lambda r: 1 / (r**2)),
-    invcube=njit(inline='always')(lambda r: 1 / (r**3)),
-    invfourth=njit(inline='always')(lambda r: 1 / (r**4)),
-    invexp=njit(inline='always')(lambda r: 1 / np.exp(r)),
+_arctan2: Callable[[float, float], float] = np.arctan2
+_sign: Callable[[float], float] = np.sign
+# Distance magnitudes passed to fractional powers are nonnegative.
+_power = cast(Callable[[float, float], float], pow)
+_log: Callable[[float], float] = np.log
+_log1p: Callable[[float], float] = np.log1p
+_sqrt: Callable[[float], float] = np.sqrt
+_exp: Callable[[float], float] = np.exp
+
+spiral_functions: dict[str, Callable[[float], float]] = dict(
+    log=lambda r: _log(r),
+    log1p=lambda r: _log1p(r),
+    linear=lambda r: r,
+    sqrt=lambda r: _sqrt(r),
+    square=lambda r: r**2,
+    cube=lambda r: r**3,
+    fourth=lambda r: r**4,
+    exp=lambda r: _exp(r),
+    invlog=lambda r: 1 / _log(r),
+    invlog1p=lambda r: 1 / _log1p(r),
+    invlinear=lambda r: 1 / r,
+    invsqrt=lambda r: 1 / _sqrt(r),
+    invsquare=lambda r: 1 / r**2,
+    invcube=lambda r: 1 / r**3,
+    invfourth=lambda r: 1 / r**4,
+    invexp=lambda r: 1 / _exp(r),
 )
+spiral_functions = {name: njit(inline="always")(function) for name, function in spiral_functions.items()}
 
 
-spiral_functions_on_r2 = dict(
-    log=njit(inline='always')(lambda r2: np.log(r2) * 0.5),
-    log1p=njit(inline='always')(lambda r2: np.log1p(np.sqrt(r2))),
-    linear=njit(inline='always')(lambda r2: np.sqrt(r2)),
-    sqrt=njit(inline='always')(lambda r2: np.sqrt(np.sqrt(r2))),
-    square=njit(inline='always')(lambda r2: r2),
-    cube=njit(inline='always')(lambda r2: r2**1.5),
-    fourth=njit(inline='always')(lambda r2: r2**2),
-    exp=njit(inline='always')(lambda r: np.exp(np.sqrt(r))),
-    invlog=njit(inline='always')(lambda r2: 1 / (np.log(r2) * 0.5)),
-    invlog1p=njit(inline='always')(lambda r2: 1 / np.log1p(np.sqrt(r2))),
-    invlinear=njit(inline='always')(lambda r2: 1 / np.sqrt(r2)),
-    invsqrt=njit(inline='always')(lambda r2: 1 / np.sqrt(np.sqrt(r2))),
-    invsquare=njit(inline='always')(lambda r2: 1 / r2),
-    invcube=njit(inline='always')(lambda r2: 1 / (r2**1.5)),
-    invfourth=njit(inline='always')(lambda r2: 1 / (r2**2)),
-    invexp=njit(inline='always')(lambda r2: 1 / np.exp(np.sqrt(r2))),
+spiral_functions_on_r2: dict[str, Callable[[float], float]] = dict(
+    log=lambda r2: _log(r2) * 0.5,
+    log1p=lambda r2: _log1p(_sqrt(r2)),
+    linear=lambda r2: _sqrt(r2),
+    sqrt=lambda r2: _sqrt(_sqrt(r2)),
+    square=lambda r2: r2,
+    cube=lambda r2: _power(r2, 1.5),
+    fourth=lambda r2: r2**2,
+    exp=lambda r: _exp(_sqrt(r)),
+    invlog=lambda r2: 1 / (_log(r2) * 0.5),
+    invlog1p=lambda r2: 1 / _log1p(_sqrt(r2)),
+    invlinear=lambda r2: 1 / _sqrt(r2),
+    invsqrt=lambda r2: 1 / _sqrt(_sqrt(r2)),
+    invsquare=lambda r2: 1 / r2,
+    invcube=lambda r2: 1 / _power(r2, 1.5),
+    invfourth=lambda r2: 1 / r2**2,
+    invexp=lambda r2: 1 / _exp(_sqrt(r2)),
 )
+spiral_functions_on_r2 = {name: njit(inline="always")(function) for name, function in spiral_functions_on_r2.items()}
 
 assert set(spiral_functions.keys()) == set(spiral_functions_on_r2.keys())
 
-circular_bands_functions = dict(
-    identity=identity,
-    mod_tau=njit(inline='always')(lambda r: r % tau),
-    sin=np.sin,
-    cos=np.cos,
+circular_bands_functions: dict[str, Callable[[float], float]] = dict(
+    identity=identity, mod_tau=lambda r: r % tau, sin=np.sin, cos=np.cos
 )
+circular_bands_functions["mod_tau"] = njit(inline="always")(circular_bands_functions["mod_tau"])
 
 
 @njit(inline='always')
@@ -683,29 +729,37 @@ def two_adic_norm(n):
     return 1.0 / two_adic_power(n)
 
 
-altered_transform_functions = dict(
+altered_transform_functions: dict[str, Callable[[float], float]] = dict(
     identity=identity,
-    bit_count=njit(inline='always')(lambda x: bit_count(int(x))),
-    two_adic_order=njit(inline='always')(lambda x: two_adic_order(int(x))),
-    two_adic_power=njit(inline='always')(lambda x: two_adic_power(int(x))),
-    two_adic_norm=njit(inline='always')(lambda x: two_adic_norm(int(x))),
+    bit_count=lambda x: bit_count(int(x)),
+    two_adic_order=lambda x: two_adic_order(int(x)),
+    two_adic_power=lambda x: two_adic_power(int(x)),
+    two_adic_norm=lambda x: two_adic_norm(int(x)),
 )
+altered_transform_functions = {
+    name: function if name == "identity" else njit(inline="always")(function)
+    for name, function in altered_transform_functions.items()
+}
 
-altered_combiner_functions = dict(
-    sum=njit(inline='always')(lambda a, b: a + b),
-    xor=njit(inline='always')(lambda a, b: int(a) ^ int(b)),
-    dist=njit(inline='always')(lambda a, b: abs(a - b)),
-    prod=njit(inline='always')(lambda a, b: a * b),
-    max=njit(inline='always')(lambda a, b: max(a, b)),
-    min=njit(inline='always')(lambda a, b: min(a, b)),
-)
-altered_combiner_functions['or'] = njit(inline='always')(lambda a, b: int(a) | int(b))
-altered_combiner_functions['and'] = njit(inline='always')(lambda a, b: int(a) & int(b))
+altered_combiner_functions: dict[str, Callable[[float, float], float]] = {
+    'sum': lambda a, b: a + b,
+    'xor': lambda a, b: int(a) ^ int(b),
+    'dist': lambda a, b: abs(a - b),
+    'prod': lambda a, b: a * b,
+    'max': lambda a, b: max(a, b),
+    'min': lambda a, b: min(a, b),
+    'or': lambda a, b: int(a) | int(b),
+    'and': lambda a, b: int(a) & int(b),
+}
+altered_combiner_functions = {
+    name: njit(inline="always")(function) for name, function in altered_combiner_functions.items()
+}
 
-quantize_functions = dict(
-    half_ceil=njit(inline='always')(lambda x: float(floor(x + 0.5))),
-    floor=njit(inline='always')(lambda x: float(floor(x))),
-)
+quantize_functions: dict[str | None, Callable[[float], float]] = {
+    "half_ceil": lambda x: float(floor(x + 0.5)),
+    "floor": lambda x: float(floor(x)),
+}
+quantize_functions = {name: njit(inline="always")(function) for name, function in quantize_functions.items()}
 quantize_functions[None] = identity
 
 
@@ -894,19 +948,19 @@ def get_zoom_functions(
                     assert False
 
             @njit(inline='always')
-            def spiral_angle_function(point0, point1):
+            def spiral_angle_function(point0: tuple[float, float], point1: tuple[float, float]):
                 x, y = sub_2d(point1, point0)
                 r = spiral_radius_function((x, y))
                 if r == 0.0:
                     return np.nan  # DONE remember to change to np.nan when I go tree_maker_new_float
                 # NOTE: the final outside `% tau` is needed to get the spirals right # TODO why? # NOTE I removed it, add back in the %tau if results show it is needed
                 # return (np.arctan2(y, x) + spiral_factor * spiral_callable(r + spiral_preadd)) % tau
-                return np.arctan2(y, x) + spiral_factor * spiral_callable(abs(r + spiral_preadd))
+                return _arctan2(y, x) + spiral_factor * spiral_callable(abs(r + spiral_preadd))
 
             # circular_bands_callable = circular_bands_functions[circular_bands]
 
             @njit(inline='always')
-            def circular_function(point0, point1):
+            def circular_function(point0: tuple[float, float], point1: tuple[float, float]):
                 x, y = sub_2d(point1, point0)
                 r = spiral_radius_function((x, y))
                 # NOTE Got rid of support for circular_bands_callable, which gets rid of the final outside %tau, see above note on `% tau`
@@ -963,7 +1017,7 @@ def get_zoom_functions(
             if altered_p == 1.0:
 
                 @njit(inline='always')
-                def value_function(point0, point1):
+                def value_function(point0: tuple[float, float], point1: tuple[float, float]):
                     x, y = sub_2d(point1, point0)
                     x1, y1 = pretransform(abs(x)), pretransform(abs(y))
                     z = combiner(x1, y1)
@@ -973,12 +1027,12 @@ def get_zoom_functions(
             else:
 
                 @njit(inline='always')
-                def value_function(point0, point1):
+                def value_function(point0: tuple[float, float], point1: tuple[float, float]):
                     x, y = sub_2d(point1, point0)
-                    x1, y1 = pretransform(abs(x) ** altered_p), pretransform(abs(y) ** altered_p)
+                    x1, y1 = pretransform(_power(abs(x), altered_p)), pretransform(_power(abs(y), altered_p))
                     z = combiner(x1, y1)
                     z1 = posttransform(z)
-                    return z1 ** (1 / altered_p)
+                    return _power(z1, 1 / altered_p)
 
             distance_function = value_function
         case _:
@@ -991,54 +1045,53 @@ def get_zoom_functions(
     elif cloudy is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority):
+        def cloudy_function(priority: float):
             cloudy_range = abs(priority * cloudy)
             return priority + np.random.uniform(-cloudy_range, cloudy_range)
 
     elif cloudy0 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority):
+        def cloudy_function(priority: float):
             return priority + np.random.uniform(-cloudy0, cloudy0)
 
     elif cloudy1 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority):
+        def cloudy_function(priority: float):
             return np.random.normal(priority, cloudy1)
 
     elif cloudy2 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority):
+        def cloudy_function(priority: float):
             cloudy_range = abs(priority * cloudy2)
             return np.random.normal(priority, cloudy_range)
 
     elif cloudy3 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority):
+        def cloudy_function(priority: float):
             if priority == 0.0:
                 return 0.0
-            sign = np.sign(priority)
-            log_abs_priority = np.log(abs(priority))
+            sign = _sign(priority)
+            log_abs_priority = _log(abs(priority))
             return sign * np.random.lognormal(log_abs_priority, cloudy3)
 
     @njit
-    def zoom_node_data_function(a):
+    def zoom_node_data_function(a: TreeMakingPriorityParameters):
         grid = a.extra_data
         each_node_origin = a.node_tags
         start_node_reference = a.previous_node if a.previous_node != -1 else a.next_node
         start_node = (
-            a.each_node_start_node[start_node_reference]
+            at1(a.each_node_start_node, start_node_reference)
             if original_start
-            else a.components.find(a.each_node_start_node[start_node_reference])
+            else a.components.find(at1(a.each_node_start_node, start_node_reference))
         )
         next_node = a.next_node
         if use_circular_distance and start_node == next_node:
             return np.nan
-        origin_array = each_node_origin[start_node]
-        origin = (origin_array[0], origin_array[1])
+        origin = (float(at2(each_node_origin, start_node, 0)), float(at2(each_node_origin, start_node, 1)))
         next_ = grid.unflatten_index(next_node)
         next_ = divscalar_2d(next_, grid_zoom)
         next_ = quantize_function(next_[0]), quantize_function(next_[1])
@@ -1046,7 +1099,7 @@ def get_zoom_functions(
         return distance_function(origin, next_)
 
     @njit
-    def zoom_priority_function(a):
+    def zoom_priority_function(a: TreeMakingPriorityParameters):
         # print(a)
 
         priority = 0.0
@@ -1057,16 +1110,16 @@ def get_zoom_functions(
         while i < previous_count:
             if previous_node == -1:
                 break
-            start_previous_distance = a.previous_nodes_data[previous_node]
+            start_previous_distance = at1(a.previous_nodes_data, previous_node)
             if np.isnan(start_previous_distance):
                 break
             if use_circular_distance:
                 diff = (start_next_distance - start_previous_distance) % tau
                 priority += min(diff, tau - diff)
             else:
-                priority += np.abs(start_next_distance - start_previous_distance)
+                priority += abs(start_next_distance - start_previous_distance)
             i += 1
-            previous_node = a.each_node_previous_node[previous_node]
+            previous_node = at1(a.each_node_previous_node, previous_node)
         if i:
             priority /= i if average_initial else previous_count
         if invert_distance_diffs:
@@ -1081,9 +1134,8 @@ def get_zoom_functions(
                 each_node_origin = a.node_tags
                 next_ = grid.unflatten_index(a.next_node)
                 # start = grid.unflatten_index(a.each_node_start_node[a.previous_node]) if a.previous_node != -1 else next_ # logic before using `origin`
-                start_node = a.each_node_start_node[a.previous_node] if a.previous_node != -1 else a.next_node
-                origin_array = each_node_origin[start_node]
-                origin = (origin_array[0], origin_array[1])
+                start_node = at1(a.each_node_start_node, a.previous_node) if a.previous_node != -1 else a.next_node
+                origin = (float(at2(each_node_origin, start_node, 0)), float(at2(each_node_origin, start_node, 1)))
                 growth_measure = get_p_norm_distance(origin, next_, growth_metric_p)
             else:
                 growth_measure = np.nan_to_num(start_next_distance, nan=0.0)
@@ -1154,7 +1206,7 @@ def test_run():  # Not really tested anymore
     )
     start_nodes = np.asarray([tree.flatten_index(start_points[i]) for i in range(len(start_points))])
 
-    start_nodes = np.random.randint(np.prod(tree.shape), size=5)
+    start_nodes = np.random.randint(tree.graph.nodes_count, size=5)
 
     node_data_function, priority_function = get_zoom_functions(
         p='radial',
@@ -1208,28 +1260,44 @@ def get_clipper(min_value, max_value):
 
 @njit
 def construct_start_nodes(tree, starts):
-    return np.asarray([tree.flatten_index(coordinates) for coordinates in starts])
+    return np.asarray([tree.flatten_index(coordinates) for coordinates in starts], dtype=np.int64)
 
 
 @njit
-def construct_each_node_origin(tree, starts, start_nodes, matching_origins):
-    each_node_origin = np.empty((tree.shape[0] * tree.shape[1], 2), dtype=np.float64)
-    for i in range(len(starts)):
+def construct_each_node_origin(
+    nodes_count: int, start_nodes: IndexArray, matching_origins: Matrix[np.float64]
+) -> Matrix[np.float64]:
+    each_node_origin: Matrix[np.float64] = np.empty((nodes_count, 2), dtype=np.float64)
+    for i in range(len(start_nodes)):
         each_node_origin[start_nodes[i]] = matching_origins[i]
     return each_node_origin
 
 
+class GridTreeParameters(TypedDict, total=False, extra_items=ReadOnly[object]):
+    """Tree construction options forwarded alongside zoom-priority parameters."""
+
+    connectivity: str | None
+    starts_count: int | None
+    starts: str | list[tuple[int, int]] | None
+    origins: str | list[tuple[float, float]] | None
+    select_priority: int | float
+
+
+class GridTreeOptions(GridTreeParameters):
+    seed: Required[int]
+
+
 def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
     *,
-    tree_shape,
+    tree_shape: tuple[int, int],
     seed,
     generate_cycle,
     generate_tree=True,
     connectivity=None,
-    starts_count=None,
-    starts=None,
-    origins=None,
-    select_priority=0,
+    starts_count: int | None = None,
+    starts: str | list[tuple[int, int]] | None = None,
+    origins: str | list[tuple[float, float]] | None = None,
+    select_priority: int | float = 0,
     **kwargs,
 ):
     info('enter tree_maker_new_high_float')
@@ -1278,7 +1346,7 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
         assert not generate_cycle
 
     m, n = tree_shape
-    empty = create_connected_2d_grid(cast(tuple[int, int], tree_shape), connectivity)
+    empty = create_connected_2d_grid(tree_shape, connectivity)
     tree = create_not_connected_2d_grid(tree_shape, connectivity)
     set_seed(seed + 1)
     empty.graph.randomize_neighbors_orders()
@@ -1286,8 +1354,8 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
     all_start = False
     if starts_count is not None:
         set_seed(seed)
-        start_nodes = np.random.randint(np.prod(tree.shape), size=starts_count)
-        each_node_origin = np.empty((np.prod(tree.shape), 2), dtype=np.float64)
+        start_nodes = np.random.randint(tree.graph.nodes_count, size=starts_count)
+        each_node_origin: Matrix[np.float64] = np.empty((tree.graph.nodes_count, 2), dtype=np.float64)
         for i in range(len(start_nodes)):
             each_node_origin[start_nodes[i]] = tree.unflatten_index(start_nodes[i])
         use_special_algorithm = starts_count == 1
@@ -1298,26 +1366,27 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
                 case 'all':
                     assert isinstance(origins, list) and len(origins) == 1
                     all_start = True
-                    starts = np.indices((m, n)).reshape(2, -1).T
+                    start_coordinates = np.indices((m, n)).reshape(2, -1).T
                 case 'border':  # Used to be 'boundary'
                     assert (isinstance(origins, list) and len(origins) == 1) or origins == 'match'
-                    starts = get_rectangle_perimeter_coordinates(m, n)
+                    start_coordinates = get_rectangle_perimeter_coordinates(m, n)
                 case _:
                     assert False
             if origins == 'match':
-                matching_origins = starts
+                matching_origins = start_coordinates
             else:
                 assert len(origins) == 1
-                matching_origins = np.broadcast_to(origins, (len(starts), 2))
+                matching_origins = np.broadcast_to(origins, (len(start_coordinates), 2))
         elif starts is None or starts == 'nearest':
             if origins == 'bounds':
                 origins = [(0, 0), (0, n), (m, n), (m, 0)]
-            starts_and_origins = []
+            assert isinstance(origins, list)
+            starts_and_origins: list[tuple[tuple[int, ...], tuple[float, float]]] = []
             for origin in origins:
                 assert isinstance(origin, tuple) and len(origin) == 2
-                grid_coordinates_grid = []
+                grid_coordinates_grid: list[tuple[int, ...]] = []
                 for coordinate, bound in zip(origin, (m - 1, n - 1), strict=True):
-                    grid_coordinate_set = set()
+                    grid_coordinate_set: set[int] = set()
                     if isinstance(coordinate, float):
                         assert coordinate % 1.0 != 0.0, "Use int instead of float for perfectly integer coordinates"
                     grid_coordinate_set.add(clip(math.floor(coordinate), 0, bound))
@@ -1327,17 +1396,20 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
                 starts_and_origins.extend(
                     zip(start_grid_coordinates, [origin] * len(start_grid_coordinates), strict=True)
                 )
-            starts, matching_origins = zip(*starts_and_origins, strict=True)
-        elif origins == 'match':
-            matching_origins = starts  # NOTE not a copy
+            resolved_starts, matching_origins = zip(*starts_and_origins, strict=True)
+            start_coordinates = np.asarray(resolved_starts, dtype=np.int64)
         else:
-            assert isinstance(origins, list) and len(origins) == 1
-            matching_origins = origins * len(starts)
-        start_coordinates = np.asarray(starts, dtype=np.int64)
+            assert isinstance(starts, list)
+            start_coordinates = np.asarray(starts, dtype=np.int64)
+            if origins == 'match':
+                matching_origins = starts  # NOTE not a copy
+            else:
+                assert isinstance(origins, list) and len(origins) == 1
+                matching_origins = origins * len(starts)
         start_nodes = construct_start_nodes(tree, start_coordinates)
         # Normalize mixed integer/fractional origins before Numba indexes them.
         each_node_origin = construct_each_node_origin(
-            tree, start_coordinates, start_nodes, np.asarray(matching_origins, dtype=np.float64)
+            tree.graph.nodes_count, start_nodes, np.asarray(matching_origins, dtype=np.float64)
         )
         use_special_algorithm = len(origins) == 1
     if all_start:

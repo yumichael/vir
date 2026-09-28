@@ -2,19 +2,20 @@ from functools import cache
 
 import numba as nb
 import numpy as np
-from numba.experimental import jitclass
 
+from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import array_is_less, stringify_1d_array
+from vir.core.base.numeric_types import Matrix, Vector, at1
 
 
 @cache
-def get_array_heap_1d_items_jitclass_direct(data_type):
+def get_array_heap_1d_items_jitclass_direct[T: np.int32 | np.int64 | np.float32 | np.float64](data_type: type[T]):
     '''
     Creates a Heap class that stores indices in the heap structure.
     Puts the user data directly in the array heap, requiring sift up/down to shuffle user data directly all the time.
     '''
 
-    data_type_numba = nb.from_dtype(data_type)
+    data_type_numba = from_dtype(data_type)
 
     spec = (
         ('capacity', nb.int64),
@@ -27,13 +28,13 @@ def get_array_heap_1d_items_jitclass_direct(data_type):
 
     @jitclass(spec)
     class ArrayHeap1Direct:
-        def __init__(self, capacity, item_size):
+        def __init__(self, capacity: int, item_size: int):
             self.capacity = capacity
             self.item_size = item_size
             self.size = 0
-            self.heap = np.empty((capacity, item_size), dtype=data_type)
-            self.output = np.empty(item_size, dtype=data_type)
-            self.buffer = np.empty(item_size, dtype=data_type)
+            self.heap: Matrix[T] = np.empty((capacity, item_size), dtype=data_type)
+            self.output: Vector[T] = np.empty(item_size, dtype=data_type)
+            self.buffer: Vector[T] = np.empty(item_size, dtype=data_type)
 
         def heappush(self, item):
             if self.size >= self.capacity:
@@ -42,34 +43,34 @@ def get_array_heap_1d_items_jitclass_direct(data_type):
             self.size += 1
             self._siftdown(0, self.size - 1)
 
-        def heappop(self):
+        def heappop(self) -> Vector[T]:
             if self.size == 0:
                 raise IndexError("Pop from empty heap")
-            lastelt = self.heap[self.size - 1]
+            lastelt = self.heap[self.size - 1, :]
             self.size -= 1
             if self.size > 0:
-                self.output[:] = self.heap[0]
+                self.output[:] = self.heap[0, :]
                 self.heap[0] = lastelt
                 self._siftup(0, self.size)
                 return self.output
             return lastelt
 
-        def heappeek(self):
+        def heappeek(self) -> Vector[T]:
             if self.size == 0:
                 raise IndexError("Peek from empty heap")
-            return self.heap[0]  # Return reference
+            return self.heap[0, :]  # Return reference
 
         def heapreplace(self, item):
             if self.size == 0:
                 raise IndexError("Replace from empty heap")
-            self.output[:] = self.heap[0]
+            self.output[:] = self.heap[0, :]
             self.heap[0] = item
             self._siftup(0, self.size)
             return self.output
 
-        def heappushpop(self, item):
-            if self.size > 0 and array_is_less(self.heap[0], item):
-                item, self.heap[0] = self.heap[0], item
+        def heappushpop(self, item: Vector[np.number]):
+            if self.size > 0 and array_is_less(self.heap[0, :], item):
+                item, self.heap[0] = self.heap[0, :], item
                 self._siftup(0, self.size)
             return item
 
@@ -78,10 +79,10 @@ def get_array_heap_1d_items_jitclass_direct(data_type):
                 self._siftup(i, self.size)
 
         def _siftdown(self, startpos, pos):
-            self.buffer[:] = self.heap[pos]
+            self.buffer[:] = self.heap[pos, :]
             while pos > startpos:
                 parentpos = (pos - 1) >> 1
-                parent = self.heap[parentpos]
+                parent = self.heap[parentpos, :]
                 if array_is_less(self.buffer, parent):
                     self.heap[pos] = parent
                     pos = parentpos
@@ -91,35 +92,35 @@ def get_array_heap_1d_items_jitclass_direct(data_type):
 
         def _siftup(self, pos, endpos):
             startpos = pos
-            self.buffer[:] = self.heap[pos]
+            self.buffer[:] = self.heap[pos, :]
             childpos = 2 * pos + 1
             while childpos < endpos:
                 rightpos = childpos + 1
-                if rightpos < endpos and not array_is_less(self.heap[childpos], self.heap[rightpos]):
+                if rightpos < endpos and not array_is_less(self.heap[childpos, :], self.heap[rightpos, :]):
                     childpos = rightpos
-                self.heap[pos] = self.heap[childpos]
+                self.heap[pos] = self.heap[childpos, :]
                 pos = childpos
                 childpos = 2 * pos + 1
             self.heap[pos] = self.buffer
             self._siftdown(startpos, pos)
 
-        def __getitem__(self, index):
+        def __getitem__(self, index) -> Vector[T]:
             if index == 0:
                 if self.size == 0:
                     raise IndexError("Index out of range for empty heap")
                 # Return reference, not a copy
-                return self.heap[0]
+                return self.heap[0, :]
             raise IndexError("Only index 0 is supported")
 
         def __len__(self):
             return self.size
 
         def __str__(self):
-            return '[' + ', '.join([stringify_1d_array(item) for item in self.heap[: self.size]]) + ']'
+            return '[' + ', '.join([stringify_1d_array(self.heap[i, :]) for i in range(self.size)]) + ']'
 
         insert = heappush
 
-        def pop(self, index=0):
+        def pop(self, index=0) -> Vector[T]:
             if index == 0:
                 return self.heappop()
             raise IndexError("Only index 0 is supported for pop")
@@ -128,12 +129,12 @@ def get_array_heap_1d_items_jitclass_direct(data_type):
 
 
 @cache
-def get_array_heap_1d_items_jitclass_indirect(data_type):
+def get_array_heap_1d_items_jitclass_indirect[T: np.int32 | np.int64 | np.float32 | np.float64](data_type: type[T]):
     """
     Creates a Heap class that stores indices in the heap structure,
     referencing a separate data array.
     """
-    data_type_numba = nb.from_dtype(data_type)
+    data_type_numba = from_dtype(data_type)
 
     spec = [
         ('capacity', nb.int64),
@@ -147,7 +148,7 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
 
     @jitclass(spec)
     class ArrayHeap1Indirect:
-        def __init__(self, capacity, item_size):
+        def __init__(self, capacity: int, item_size: int):
             self.capacity = capacity
             self.item_size = item_size
             self.size = 0
@@ -156,7 +157,7 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
             self.heap = np.empty(capacity, dtype=np.int64)
 
             # The data storage
-            self.data = np.empty((capacity, item_size), dtype=data_type)
+            self.data: Matrix[T] = np.empty((capacity, item_size), dtype=data_type)
 
             # Initialize free list
             self.free_list = np.empty(capacity, dtype=np.int64)
@@ -169,7 +170,7 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
             if self.free_list_top == 0:
                 raise IndexError("Heap capacity exceeded")
             self.free_list_top -= 1
-            idx = self.free_list[self.free_list_top]
+            idx = at1(self.free_list, self.free_list_top)
             self.data[idx] = item
             return idx
 
@@ -192,7 +193,7 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
             # 3. Sift the index up
             self._siftdown(0, self.size - 1)
 
-        def heappop(self):
+        def heappop(self) -> Vector[T]:
             if self.size == 0:
                 raise IndexError("Pop from empty heap")
 
@@ -201,7 +202,7 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
 
             # 2. Copy the data to return it (since we are about to free the slot)
             # Actually copy not necessary because we let the user define ownership of the data
-            return_item = self.data[root_data_idx]
+            return_item = self.data[root_data_idx, :]
 
             # 3. Free the data slot
             self._free_node(root_data_idx)
@@ -215,11 +216,11 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
 
             return return_item
 
-        def heappeek(self):
+        def heappeek(self) -> Vector[T]:
             if self.size == 0:
                 raise IndexError("Peek from empty heap")
             # Retrieve data using the root index
-            return self.data[self.heap[0]]
+            return self.data[self.heap[0], :]
 
         def _siftdown(self, startpos, pos):
             """
@@ -228,12 +229,12 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
             """
             new_item_idx = self.heap[pos]
             # We look up the actual values to compare
-            new_item_val = self.data[new_item_idx]
+            new_item_val = self.data[new_item_idx, :]
 
             while pos > startpos:
                 parentpos = (pos - 1) >> 1
                 parent_idx = self.heap[parentpos]
-                parent_val = self.data[parent_idx]
+                parent_val = self.data[parent_idx, :]
 
                 if array_is_less(new_item_val, parent_val):
                     self.heap[pos] = parent_idx
@@ -258,7 +259,7 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
                 child_idx = self.heap[childpos]
                 if rightpos < endpos:
                     right_idx = self.heap[rightpos]
-                    if not array_is_less(self.data[child_idx], self.data[right_idx]):
+                    if not array_is_less(self.data[child_idx, :], self.data[right_idx, :]):
                         childpos = rightpos
                         child_idx = right_idx
 
@@ -278,13 +279,13 @@ def get_array_heap_1d_items_jitclass_indirect(data_type):
             # Helper to visualize; reconstructs the heap in list form
             items = []
             for i in range(self.size):
-                items.append(stringify_1d_array(self.data[self.heap[i]]))
+                items.append(stringify_1d_array(self.data[self.heap[i], :]))
             return '[' + ', '.join(items) + ']'
 
         # Aliases
         insert = heappush
 
-        def pop(self, index=0):
+        def pop(self, index=0) -> Vector[T]:
             if index == 0:
                 return self.heappop()
             raise IndexError("Only index 0 is supported for pop")

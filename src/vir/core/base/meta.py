@@ -1,5 +1,7 @@
-import numba as nb
 from numba import njit
+from numba.core.types import Type as NumbaType
+
+from vir.core.base.jit import instance_type
 
 
 def null(*args, **kwargs):
@@ -43,9 +45,6 @@ class Stop(BaseException):
     pass
 
 
-def safe_jitclass_instance_type(cls):
-    """Safely get the Numba instance type, bypassing when JIT is disabled."""
-    if nb.config.DISABLE_JIT:
-        # When JIT is disabled, the spec is ignored anyway, so just return None.
-        return None
-    return cls.class_type.instance_type
+def safe_jitclass_instance_type(cls: object) -> NumbaType:
+    """Get the compiled instance type or the Python-mode placeholder."""
+    return instance_type(cls)

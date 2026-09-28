@@ -11,10 +11,11 @@ from functools import cache
 from operator import index
 from typing import SupportsFloat, SupportsIndex, cast, final
 
+import numba as nb
 import numpy as np
 from numpy.typing import DTypeLike, NDArray
 
-from vir.core.base.jit import jitclass, nb, njit
+from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
     CoordinateType,
     FloatArray,
@@ -23,10 +24,10 @@ from vir.core.base.numeric_types import (
     IntArray,
     Integer,
     Real,
+    Vector,
     at1,
     at2,
     rint_scalar,
-    row2,
 )
 from vir.core.structures.nearest_neighbor.color_index import RgbLatticeState
 from vir.core.structures.nearest_neighbor.metrics import METRIC_L1, METRIC_LINF, point_distance_measure
@@ -88,7 +89,7 @@ def supports_rgb_lattice(
         side = index(palette_side)
         # NumPy validates dtype descriptors dynamically, including strings and dtype objects.
         dtype = np.dtype(cast(DTypeLike, coordinate_type))
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return False
     if dtype == np.dtype(np.float32):
         scalar_type = np.float32
@@ -158,7 +159,7 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
         side = lattice.palette_side
         cell = at1(lattice.cell_ids, point_index)
         r, g, b = cell // (side * side), (cell // side) % side, cell % side
-        reference = row2(lattice.points, point_index)
+        reference = lattice.points[point_index, :]
         radius = min(32, side - 1)
         previous_radius = -1
         best = -1
@@ -171,8 +172,8 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
             volume = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1)
             if lattice.num_active <= volume // scan_divisor:
                 # Charge the full scan to the next cube's size. Sparse startup keeps the cheap old path.
-                for i in range(lattice.num_active):
-                    row = at1(lattice.active_rows, i)
+                active_rows: Vector[np.int32 | np.int64] = lattice.active_rows[: lattice.num_active]
+                for row in active_rows:
                     value = measure(lattice.points, row, reference)
                     if better(lattice, row, best, value, distance):
                         best, distance = row, value
@@ -203,7 +204,7 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
             if best != -1 and (best_shell <= limit or radius == side - 1):
                 break
             previous_radius, radius = radius, min(radius * 2, side - 1)
-        return at1(lattice.labels, best), row2(lattice.points, best)
+        return at1(lattice.labels, best), lattice.points[best, :]
 
     return fallback
 
@@ -230,7 +231,7 @@ def _make_nearest_query(distance_metric: float):
             raise IndexError('Point index out of bounds.')
         if lattice.num_active == 0:
             raise ValueError('Lattice has no active points.')
-        reference = row2(lattice.points, point_index)
+        reference = lattice.points[point_index, :]
         side = lattice.palette_side
         cell = at1(lattice.cell_ids, point_index)
         r, g, b = cell // (side * side), (cell // side) % side, cell % side
@@ -263,7 +264,7 @@ def _make_nearest_query(distance_metric: float):
 
         if best == -1:
             return fallback(lattice, point_index)
-        return at1(lattice.labels, best), row2(lattice.points, best)
+        return at1(lattice.labels, best), lattice.points[best, :]
 
     return nearest
 
@@ -293,10 +294,10 @@ def get_rgb_lattice_jitclass(
     if distance_metric not in (1.0, 2.0, np.inf):
         raise ValueError('RGB lattice distance requires L1, L2, or Linf.')
     distance_metric = float(distance_metric)
-    coordinate_numba = nb.from_dtype(coordinate_type)
+    coordinate_numba = from_dtype(coordinate_type)
     coordinate_margin, distance_margin = _rounding_margins(coordinate_type)
-    count_numba = nb.from_dtype(count_type)
-    label_numba = nb.from_dtype(label_type)
+    count_numba = from_dtype(count_type)
+    label_numba = from_dtype(label_type)
     min_label, max_label = np.iinfo(label_type).min, np.iinfo(label_type).max
     nearest_query = _make_nearest_query(distance_metric)
     spec = [
@@ -331,7 +332,7 @@ def get_rgb_lattice_jitclass(
             self.points: FloatArray = points.astype(coordinate_type)
             self.cell_ids: IntArray = np.empty(size, dtype=np.int32)
             self.assigned: IntArray = np.full(side**3, -1, dtype=np.int32)
-            self.active_rows: IndexArray = np.empty(size, dtype=count_type)
+            self.active_rows: Vector[np.int32 | np.int64] = np.empty(size, dtype=count_type)
             self.labels: IndexArray = np.zeros(size, dtype=label_type)
             step = 256 // side
             scale = 255.0 / step

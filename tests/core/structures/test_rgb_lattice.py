@@ -1,11 +1,14 @@
 """Guarded RGB lattice queries, exact jittered distances, and sparse-search fallbacks."""
 
+from collections.abc import Sequence
+
 import numpy as np
 import pytest
 from numba import njit
 
-from vir.core.base.numeric_types import row2
+from vir.core.base.numeric_types import FloatArray, IndexArray, IndexType, Integer, Vector, at1
 from vir.core.structures.nearest_neighbor import get_rgb_lattice_jitclass, supports_rgb_lattice
+from vir.core.structures.nearest_neighbor.color_index import RgbLatticeState
 
 
 @pytest.fixture(params=[1.0, 2.0, np.inf], ids=['l1', 'l2', 'linf'])
@@ -18,33 +21,47 @@ def int_type(request):
     return request.param
 
 
-def _palette(side):
+def _palette(side: int) -> FloatArray:
     cells = np.indices((side, side, side)).reshape(3, -1).T
     return np.ascontiguousarray(cells * (256 // side) / 255.0)
 
 
-def _make_lattice(points, side, jitter, metric, int_type=np.int32, label_type=None):
+def _make_lattice(
+    points: FloatArray,
+    side: int,
+    jitter: float,
+    metric: float,
+    int_type: IndexType = np.int32,
+    label_type: IndexType | None = None,
+):
     if label_type is None:
         label_type = int_type
     lattice = get_rgb_lattice_jitclass(int_type, np.float64, label_type, distance_metric=metric)
     return lattice(points, side, jitter)
 
 
-def _assert_nearest(lattice, points, active_rows, labels, query_row, metric):
-    active_rows = np.asarray(active_rows)
-    differences = np.abs(points[active_rows] - points[query_row])
+def _assert_nearest(
+    lattice: RgbLatticeState,
+    points: FloatArray,
+    active_rows: Sequence[Integer] | IndexArray,
+    labels: IndexArray,
+    query_row: int,
+    metric: float,
+):
+    rows = np.asarray(active_rows, dtype=np.int64)
+    differences = np.abs(points[rows, :] - points[query_row, :])
     if metric == 1.0:
         distances = differences.sum(axis=1)
     elif metric == 2.0:
         distances = (differences * differences).sum(axis=1)
     else:
         distances = differences.max(axis=1)
-    tied = active_rows[distances == distances.min()]
-    best_label = labels[tied].min()
-    expected_row = tied[labels[tied] == best_label].min()
+    tied: Vector[np.int64] = rows[distances == distances.min()]
+    best_label = np.min(labels[tied])
+    expected_row = np.min(tied[labels[tied] == best_label])
     label, point = lattice.nearest(query_row)
     assert label == best_label
-    np.testing.assert_array_equal(point, points[expected_row])
+    np.testing.assert_array_equal(point, points[expected_row, :])
 
 
 @pytest.mark.parametrize('side', [2, 4, 8, 16, 32, 64, 128, 256])
@@ -79,15 +96,16 @@ def test_unsupported_configurations_are_ineligible(override):
 
 
 @pytest.mark.parametrize('jitter', [0.0, 1e-9, 0.001])
-def test_arbitrary_activation_order_matches_exhaustive_search(metric, int_type, jitter):
+def test_arbitrary_activation_order_matches_exhaustive_search(metric: float, int_type: IndexType, jitter: float):
     rng = np.random.default_rng(802)
     points = _palette(4)[rng.permutation(64)]
     points += rng.random(points.shape) * jitter
     lattice = _make_lattice(points, 4, jitter, metric, int_type)
-    active = []
-    labels = rng.integers(-100, 100, len(points), dtype=int_type)
-    for i, row in enumerate(rng.permutation(len(points))):
-        lattice.activate(row, labels[row])
+    active: list[Integer] = []
+    labels: IndexArray = rng.integers(-100, 100, len(points), dtype=int_type)
+    activation_order: Vector[np.int64] = rng.permutation(len(points))
+    for i, row in enumerate(activation_order):
+        lattice.activate(row, at1(labels, row))
         active.append(row)
         assert len(lattice) == len(active)
         if i % 8 == 0 or i == len(points) - 1:
@@ -100,7 +118,7 @@ def test_arbitrary_activation_order_matches_exhaustive_search(metric, int_type, 
     assert np.all(lattice.points >= 0)
 
 
-def test_jitter_selects_a_later_color_on_the_first_occupied_shell(metric):
+def test_jitter_selects_a_later_color_on_the_first_occupied_shell(metric: float):
     points = np.array([[0, 0, 0], [128, 0, 0], [64, 0, 0]], dtype=np.float64) / 255.0
     jitter = 1e-4
     points[2, 0] += 0.75 * jitter
@@ -109,24 +127,24 @@ def test_jitter_selects_a_later_color_on_the_first_occupied_shell(metric):
     lattice.activate(1, 100)
     label, point = lattice.nearest(2)
     assert label == 100
-    np.testing.assert_array_equal(point, row2(points, 1))
+    np.testing.assert_array_equal(point, points[1, :])
 
 
 @pytest.mark.parametrize('labels', [[7, -9, 0], [7, 7, 0]])
-def test_shell_ties_use_label_then_input_row(metric, labels):
+def test_shell_ties_use_label_then_input_row(metric: float, labels: list[int]):
     points = np.array([[128, 0, 0], [0, 0, 0], [64, 0, 0]], dtype=np.float64) / 255.0
-    labels = np.array(labels)
+    label_array = np.array(labels, dtype=np.int64)
     lattice = _make_lattice(points, 4, 0.0, metric)
     for row in (1, 0):
-        lattice.activate(row, labels[row])
-    _assert_nearest(lattice, points, [1, 0], labels, 2, metric)
+        lattice.activate(row, at1(label_array, row))
+    _assert_nearest(lattice, points, [1, 0], label_array, 2, metric)
     # The exact query color is invisible until activated.
     lattice.activate(2, 1000)
     assert lattice.nearest(2)[0] == 1000
 
 
 @pytest.mark.parametrize('reflect', [False, True])
-def test_palette_boundaries_do_not_wrap_to_other_cells(metric, reflect):
+def test_palette_boundaries_do_not_wrap_to_other_cells(metric: float, reflect: bool):
     cells = np.array([[0, 0, 0], [0, 0, 2], [255, 255, 255]])
     if reflect:
         cells = 255 - cells
@@ -137,7 +155,7 @@ def test_palette_boundaries_do_not_wrap_to_other_cells(metric, reflect):
     assert lattice.nearest(0)[0] == 1
 
 
-def test_empty_local_ball_scans_only_active_rows_and_preserves_ties(metric):
+def test_empty_local_ball_scans_only_active_rows_and_preserves_ties(metric: float):
     points = np.array([[0, 0, 0], [248, 0, 0], [124, 0, 0]], dtype=np.float64) / 255.0
     lattice = _make_lattice(points, 64, 0.0, metric)
     # Both candidates are 31 lattice steps away; the exact query point is inactive.
@@ -149,20 +167,20 @@ def test_empty_local_ball_scans_only_active_rows_and_preserves_ties(metric):
 
 
 @pytest.mark.parametrize('metric,jitter', [(1.0, 0.0005), (2.0, 1e-6), (np.inf, 0.0015)])
-def test_full_8bit_grid_with_larger_supported_jitter(metric, jitter):
+def test_full_8bit_grid_with_larger_supported_jitter(metric: float, jitter: float):
     rng = np.random.default_rng(912)
     cells = np.array([[0, 0, 0], [1, 1, 1], [2, 1, 1], [255, 254, 255], [254, 254, 255], [128, 128, 128]])
     points = cells / 255.0 + rng.random(cells.shape) * jitter
-    labels = np.array([50, 20, -7, -1, 10, -100])
+    labels = np.array([50, 20, -7, -1, 10, -100], dtype=np.int64)
     lattice = _make_lattice(points, 256, jitter, metric)
     active = [0, 2, 3]
     for row in active:
-        lattice.activate(row, labels[row])
+        lattice.activate(row, at1(labels, row))
     for query_row in (1, 4, 5):
         _assert_nearest(lattice, points, active, labels, query_row, metric)
 
 
-def test_membership_and_query_errors_preserve_state(int_type):
+def test_membership_and_query_errors_preserve_state(int_type: IndexType):
     points = _palette(2)
     lattice = _make_lattice(points, 2, 0.0, 2.0, int_type)
     with pytest.raises(ValueError, match='no active'):
@@ -222,7 +240,7 @@ def test_invalid_point_arrays_are_rejected(points):
 
 
 @pytest.mark.parametrize('side,jitter', [(1, 0.0), (3, 0.0), (512, 0.0), (256, -1e-9), (256, 1e-5)])
-def test_constructor_rejects_unsupported_lattice_parameters(side, jitter):
+def test_constructor_rejects_unsupported_lattice_parameters(side, jitter: float):
     with pytest.raises(ValueError, match='side or jitter'):
         _make_lattice(np.zeros((1, 3)), side, jitter, 2.0)
 
@@ -256,7 +274,7 @@ def _activate_even_rows(lattice):
 
 
 @pytest.mark.large
-def test_large_ordered_palette(metric):
+def test_large_ordered_palette(metric: float):
     side = 64
     points = _palette(side)
     lattice = _make_lattice(points, side, 0.0, metric)
@@ -279,7 +297,7 @@ def test_expanding_cube_finds_nearest_beyond_initial_ball(distance_metric: float
         lattice.activate(row, row)
     label, point = lattice.nearest(0)
     assert label == 1
-    np.testing.assert_array_equal(point, row2(points, 1))
+    np.testing.assert_array_equal(point, points[1, :])
 
 
 def test_float32_storage_and_precision_specific_eligibility():

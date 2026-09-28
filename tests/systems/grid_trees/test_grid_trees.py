@@ -2,24 +2,23 @@ import numpy as np
 
 from vir.core.color import ColorArray, ColorRepresentation
 from vir.systems.grid_trees import generate_tree_grid_artifacts
+from vir.systems.grid_trees.tree_maker_new_high_float import GridTreeOptions
 
 
 def test_tree_maker():
     # Just checking the classic to make sure there's no regression
-    test_params = dict(
-        seed=0,
-        connectivity='four',
-        # select_priority=-1,
-        p=np.inf,
-        force_grow=0.001,
-        growth_metric_p=None,
-        cloudy=1.0,
-        starts_count=25,
-        previous_count=5,
-        original_start=True,
-        initial_behavior='average',
-        # invert_distance_diffs=True,
-    )
+    test_params: GridTreeOptions = {
+        'seed': 0,
+        'connectivity': 'four',
+        'p': np.inf,
+        'force_grow': 0.001,
+        'growth_metric_p': None,
+        'cloudy': 1.0,
+        'starts_count': 25,
+        'previous_count': 5,
+        'original_start': True,
+        'initial_behavior': 'average',
+    }
 
     size = 8
     colorspace_cycle_walks = {
@@ -30,6 +29,7 @@ def test_tree_maker():
         tree_shape=(size, size),
         generate_cycle=True,
         generate_corner=True,
+        generate_moore=None,
         colorspace_cycle_walks=colorspace_cycle_walks,
         **test_params,
     )

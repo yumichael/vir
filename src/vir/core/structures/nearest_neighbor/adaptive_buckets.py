@@ -7,10 +7,11 @@ AABB node pool. Coordinates are never replaced by bucket centers.
 from functools import cache
 from typing import final
 
+import numba as nb
 import numpy as np
 from numpy.typing import NDArray
 
-from vir.core.base.jit import instance_type, jitclass, nb, njit
+from vir.core.base.jit import from_dtype, instance_type, jitclass, njit
 from vir.core.base.numeric_types import (
     CoordinateType,
     DoubleArray,
@@ -22,7 +23,6 @@ from vir.core.base.numeric_types import (
     at1,
     at2,
     floor_scalar,
-    row2,
 )
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarchy_class
@@ -48,7 +48,7 @@ def get_adaptive_bucket_class(
     padding = 1e-06 if coordinate_type == np.float32 else 1e-12
     Forest = get_live_hierarchy_class(metric, coordinate_type, instrument)
     forest_type = instance_type(Forest)
-    coordinate_numba = nb.from_dtype(coordinate_type)
+    coordinate_numba = from_dtype(coordinate_type)
 
     @njit(inline='always')
     def accumulate(value: Real, delta: Real):
@@ -200,7 +200,7 @@ def get_adaptive_bucket_class(
                 self.forest.root = -1
                 current = at1(self.heads, cell)
                 while current != -1:
-                    self.forest[current] = row2(self.points, current)
+                    self.forest[current] = self.points[current, :]
                     current = at1(self.next, current)
                 self.roots[cell] = self.forest.root
             if instrument:
@@ -326,6 +326,6 @@ def get_adaptive_bucket_class(
                             j -= 1
                         self.query_nodes[j], self.query_depths[j], self.query_distances[j] = (sn, sl, sd)
                         self.query_origins[j, 0], self.query_origins[j, 1], self.query_origins[j, 2] = (sx, sy, sz)
-            return (best, row2(self.points, best))
+            return (best, self.points[best, :])
 
     return BucketOctree

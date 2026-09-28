@@ -7,9 +7,10 @@ internal boxes and minimum labels are refitted after updates and rotations.
 from functools import cache
 from typing import final
 
+import numba as nb
 import numpy as np
 
-from vir.core.base.jit import jitclass, nb, njit
+from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
     CoordinateType,
     DoubleArray,
@@ -21,7 +22,6 @@ from vir.core.base.numeric_types import (
     at1,
     at2,
     at3,
-    row2,
 )
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, validate_capacity
 
@@ -49,7 +49,7 @@ def get_live_hierarchy_class(
                 value = max(value, gap)
         return value
 
-    coordinate_numba = nb.from_dtype(coordinate_type)
+    coordinate_numba = from_dtype(coordinate_type)
     spec = [
         ('points', coordinate_numba[:, :]),
         ('label_to_leaf', nb.int32[:]),
@@ -282,6 +282,6 @@ def get_live_hierarchy_class(
                 if ld <= best:
                     self.stack[top], self.measures[top] = (left, ld)
                     top += 1
-            return (best_label, row2(self.points, best_label))
+            return (best_label, self.points[best_label, :])
 
     return Hierarchy

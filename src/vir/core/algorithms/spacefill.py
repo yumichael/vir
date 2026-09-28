@@ -1,4 +1,5 @@
 from functools import cache
+from typing import cast
 
 import numpy as np
 from numba import njit, prange
@@ -6,6 +7,7 @@ from numba import njit, prange
 from vir.core.algorithms._vendor.hilbert import decode
 from vir.core.base.math import is_power_of_two
 from vir.core.base.misc import set_seed
+from vir.core.base.numeric_types import Matrix, Vector
 from vir.core.structures.grid import Grid2D
 
 
@@ -119,110 +121,126 @@ def create_2d_moore_curve_grid(n):
 
 
 @njit(parallel=True)
-def get_3d_moore_walk(dims, bits, hilbert_walk):
+def get_3d_moore_walk(dims: int, bits: int, hilbert_walk: Matrix[np.uint64]):
     assert dims == 3
-    full_side = 2**bits
+    full_side = 1 << bits
     full = full_side**dims
     side = full_side // 2
     part = full // 8
     assert hilbert_walk.shape == (part, dims)
-    moore_walk = np.empty((full, dims), dtype=np.int64)
+    moore_walk: Matrix[np.int64] = np.empty((full, dims), dtype=np.int64)
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row: Vector[np.uint64] = hilbert_walk[i, :]
+        z, y, x = row
         j = i
         moore_walk[j] = np.asarray((side - 1 - x, y, z))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part
         moore_walk[j] = np.asarray((side - 1 - x, z, y + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 2
         moore_walk[j] = np.asarray((side - 1 - x, z + side, y + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 3
         moore_walk[j] = np.asarray((side - 1 - x, side - 1 - y + side, side - 1 - z))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 4
         moore_walk[j] = np.asarray((x + side, side - 1 - y + side, z))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 5
         moore_walk[j] = np.asarray((x + side, side - 1 - z + side, y + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 6
         moore_walk[j] = np.asarray((x + side, side - 1 - z, y + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 7
         moore_walk[j] = np.asarray((x + side, y, side - 1 - z))
     return moore_walk
 
 
 @njit(parallel=True)
-def get_3d_moore_walk_free(dims, bits, hilbert_walk, hilbert_flips):
+def get_3d_moore_walk_free(dims: int, bits: int, hilbert_walk: Matrix[np.uint64], hilbert_flips: Vector[np.bool_]):
     assert dims == 3
-    full_side = 2**bits
+    full_side = 1 << bits
     full = full_side**dims
     side = full_side // 2
     part = full // 8
     assert hilbert_walk.shape == (part, dims)
     assert hilbert_flips.shape == (8,)
-    moore_walk = np.empty((full, dims), dtype=np.int64)
+    moore_walk: Matrix[np.int64] = np.empty((full, dims), dtype=np.int64)
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row: Vector[np.uint64] = hilbert_walk[i, :]
+        z, y, x = row
         j = i
         if not hilbert_flips[0]:
             moore_walk[j] = np.asarray((side - 1 - x, y, z))
         else:
             moore_walk[j] = np.asarray((side - 1 - y, x, z))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part
         if not hilbert_flips[1]:
             moore_walk[j] = np.asarray((side - 1 - x, z, y + side))
         else:
             moore_walk[j] = np.asarray((side - 1 - y, z, x + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 2
         if not hilbert_flips[2]:
             moore_walk[j] = np.asarray((side - 1 - x, z + side, y + side))
         else:
             moore_walk[j] = np.asarray((side - 1 - y, z + side, x + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 3
         if not hilbert_flips[3]:
             moore_walk[j] = np.asarray((side - 1 - x, side - 1 - y + side, side - 1 - z))
         else:
             moore_walk[j] = np.asarray((side - 1 - y, side - 1 - x + side, side - 1 - z))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 4
         if not hilbert_flips[4]:
             moore_walk[j] = np.asarray((x + side, side - 1 - y + side, z))
         else:
             moore_walk[j] = np.asarray((y + side, side - 1 - x + side, z))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 5
         if not hilbert_flips[5]:
             moore_walk[j] = np.asarray((x + side, side - 1 - z + side, y + side))
         else:
             moore_walk[j] = np.asarray((y + side, side - 1 - z + side, x + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 6
         if not hilbert_flips[6]:
             moore_walk[j] = np.asarray((x + side, side - 1 - z, y + side))
         else:
             moore_walk[j] = np.asarray((y + side, side - 1 - z, x + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 7
         if not hilbert_flips[7]:
             moore_walk[j] = np.asarray((x + side, y, side - 1 - z))
@@ -232,66 +250,74 @@ def get_3d_moore_walk_free(dims, bits, hilbert_walk, hilbert_flips):
 
 
 @njit(parallel=True)
-def get_3d_corner_walk_free(dims, bits, hilbert_walk, hilbert_flips):
+def get_3d_corner_walk_free(dims: int, bits: int, hilbert_walk: Matrix[np.uint64], hilbert_flips: Vector[np.bool_]):
     assert dims == 3
-    full_side = 2**bits
+    full_side = 1 << bits
     full = full_side**dims
     side = full_side // 2
     part = full // 8
     assert hilbert_walk.shape == (part, dims)
     assert hilbert_flips.shape == (8,)
-    corner_walk = np.empty((full, dims), dtype=np.int64)
+    corner_walk: Matrix[np.int64] = np.empty((full, dims), dtype=np.int64)
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row: Vector[np.uint64] = hilbert_walk[i, :]
+        z, y, x = row
         j = i
         if not hilbert_flips[0]:
             corner_walk[j] = np.asarray((x, z, y))
         else:
             corner_walk[j] = np.asarray((y, z, x))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part
         if not hilbert_flips[1]:
             corner_walk[j] = np.asarray((z, x + side, y))
         else:
             corner_walk[j] = np.asarray((z, y + side, x))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 2
         if not hilbert_flips[2]:
             corner_walk[j] = np.asarray((x + side, y + side, z))
         else:
             corner_walk[j] = np.asarray((y + side, x + side, z))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 3
         if not hilbert_flips[3]:
             corner_walk[j] = np.asarray((z + side, side - 1 - x, side - 1 - y))
         else:
             corner_walk[j] = np.asarray((z + side, side - 1 - y, side - 1 - x))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 4
         if not hilbert_flips[4]:
             corner_walk[j] = np.asarray((side - 1 - z + side, side - 1 - x, y + side))
         else:
             corner_walk[j] = np.asarray((side - 1 - z + side, side - 1 - y, x + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 5
         if not hilbert_flips[5]:
             corner_walk[j] = np.asarray((side - 1 - x, side - 1 - y, z + side))
         else:
             corner_walk[j] = np.asarray((side - 1 - y, side - 1 - x, z + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 6
         if not hilbert_flips[6]:
             corner_walk[j] = np.asarray((side - 1 - x, z + side, side - 1 - y + side))
         else:
             corner_walk[j] = np.asarray((side - 1 - y, z + side, side - 1 - x + side))
     for i in prange(part):
-        z, y, x = hilbert_walk[i]
+        row = hilbert_walk[i, :]
+        z, y, x = row
         j = i + part * 7
         if not hilbert_flips[7]:
             corner_walk[j] = np.asarray((z + side, side - 1 - x + side, side - 1 - y + side))
@@ -300,9 +326,9 @@ def get_3d_corner_walk_free(dims, bits, hilbert_walk, hilbert_flips):
     return corner_walk
 
 
-def check_3d_moore_walk_correctness(bits=2):
+def check_3d_moore_walk_correctness(bits: int = 2):
     dims = 3
-    hilbert_walk = decode(np.arange((2 ** (bits - 1)) ** dims), dims, bits - 1)
+    hilbert_walk = get_hilbert_walk(bits - 1, dims)
     moore_walk = get_3d_moore_walk(dims, bits, hilbert_walk)
     n = len(moore_walk)
     assert len({tuple(item) for item in moore_walk}) == n
@@ -312,9 +338,9 @@ def check_3d_moore_walk_correctness(bits=2):
         assert np.abs(a - b).sum() == 1
 
 
-def check_3d_moore_walk_free_correctness(bits=2):
+def check_3d_moore_walk_free_correctness(bits: int = 2):
     dims = 3
-    hilbert_walk = decode(np.arange((2 ** (bits - 1)) ** dims), dims, bits - 1)
+    hilbert_walk = get_hilbert_walk(bits - 1, dims)
     for field in range(2**8):
         flips = np.array([bool((field >> i) & 1) for i in range(8)], dtype=np.bool_)
         moore_walk = get_3d_moore_walk_free(dims, bits, hilbert_walk, flips)
@@ -326,16 +352,18 @@ def check_3d_moore_walk_free_correctness(bits=2):
             assert np.abs(a - b).sum() == 1, f"Failed for flips {flips.astype(np.int64)} at index {i}: {a}, {b}"
 
 
-def check_3d_corner_walk_free_correctness(bits=2):
+def check_3d_corner_walk_free_correctness(bits: int = 2):
     dims = 3
-    hilbert_walk = decode(np.arange((2 ** (bits - 1)) ** dims), dims, bits - 1)
+    hilbert_walk = get_hilbert_walk(bits - 1, dims)
     for field in range(2**8):
         flips = np.array([bool((field >> i) & 1) for i in range(8)], dtype=np.bool_)
         corner_walk = get_3d_corner_walk_free(dims, bits, hilbert_walk, flips)
         n = len(corner_walk)
         assert len({tuple(item) for item in corner_walk}) == n, f"Failed for flips {flips.astype(np.int64)}"
-        assert (corner_walk[0] == np.full(dims, 0)).all(), f"Failed for flips {flips.astype(np.int64)}"
-        assert (corner_walk[-1] == np.full(dims, 2**bits - 1)).all(), f"Failed for flips {flips.astype(np.int64)}"
+        assert np.array_equal(corner_walk[0, :], np.full(dims, 0)), f"Failed for flips {flips.astype(np.int64)}"
+        assert np.array_equal(corner_walk[-1, :], np.full(dims, (1 << bits) - 1)), (
+            f"Failed for flips {flips.astype(np.int64)}"
+        )
         for i in range(len(corner_walk) - 1):
             a = corner_walk[i]
             b = corner_walk[i + 1]
@@ -355,32 +383,32 @@ def randomly_flip_colors(colors, color_value_limit):
 
 
 @cache
-def get_hilbert_walk(bits, dims):
-    return decode(np.arange((2**bits) ** dims), dims, bits)
+def get_hilbert_walk(bits: int, dims: int) -> Matrix[np.uint64]:
+    return cast(Matrix[np.uint64], decode(np.arange(1 << (bits * dims)), dims, bits))
 
 
-def get_hilbert_walk_1_bit_lower(bits, dims):
+def get_hilbert_walk_1_bit_lower(bits: int, dims: int):
     return get_hilbert_walk(bits - 1, dims)
 
 
-def generate_moore_colors_walk(seed, bits):
+def generate_moore_colors_walk(seed: int, bits: int) -> Matrix[np.float64]:
     set_seed(seed)
     dims = 3
     hilbert_walk = get_hilbert_walk_1_bit_lower(bits, dims)
     hilbert_flips = np.random.randint(2, size=(8,), dtype=np.bool_)
     colors_walk = get_3d_moore_walk_free(dims=dims, bits=bits, hilbert_walk=hilbert_walk, hilbert_flips=hilbert_flips)
-    randomly_flip_colors(colors_walk, 2**bits)
+    randomly_flip_colors(colors_walk, 1 << bits)
     permutation = np.random.permutation(3)
     colors_walk = colors_walk[:, permutation]
-    n = colors_walk.shape[0]
+    n = len(colors_walk)
     shift = np.random.randint(n)
     colors_walk = np.roll(colors_walk, shift=shift, axis=0)
     if np.random.randint(2):
         colors_walk = colors_walk[::-1]
-    return colors_walk.copy() / 2**bits
+    return colors_walk.copy() / (1 << bits)
 
 
-def generate_corner_colors_walk(seed, bits):
+def generate_corner_colors_walk(seed: int, bits: int) -> Matrix[np.float64]:
     set_seed(seed)
     dims = 3
     hilbert_walk = get_hilbert_walk_1_bit_lower(bits, dims)
@@ -388,7 +416,7 @@ def generate_corner_colors_walk(seed, bits):
     colors_walk = get_3d_corner_walk_free(dims=dims, bits=bits, hilbert_walk=hilbert_walk, hilbert_flips=hilbert_flips)
     permutation = np.random.permutation(3)
     colors_walk = colors_walk[:, permutation]
-    return colors_walk.copy() / 2**bits
+    return colors_walk.copy() / (1 << bits)
 
 
 def make_2d_color_gradient(canvas_shape, start_color0, end_color0, start_color1, end_color1):

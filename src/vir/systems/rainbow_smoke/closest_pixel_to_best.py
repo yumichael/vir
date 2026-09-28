@@ -6,15 +6,7 @@ from functools import lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import (
-    CoordinateType,
-    FloatArray,
-    IndexArray,
-    IndexType,
-    Integer,
-    at1,
-    row2,
-)
+from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, IndexType, Integer, at1
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -69,7 +61,7 @@ def make_grow(
                 frontier.remove(node)
             paint[node] = color_index
             color_index += 1
-            placed.put(node, row2(colors, at1(paint, node)), at1(paint, node))
+            placed.put(node, colors[at1(paint, node), :], at1(paint, node))
             for neighbor in graph.get_neighbors(node):
                 if paint[neighbor] == UNFILLED and not has_been_marked_as_frontier[neighbor]:
                     frontier[neighbor] = canvas.get_coordinates(neighbor)
@@ -79,7 +71,7 @@ def make_grow(
             place_color(start, True)
 
         while frontier:
-            color = row2(colors, color_index)
+            color = colors[color_index, :]
             closest_color_node, _ = placed.nearest(color, color_index)
             closest_color_coordinates = canvas.get_coordinates(closest_color_node)
             closest_pixel_node, _ = frontier.nearest(closest_color_coordinates)

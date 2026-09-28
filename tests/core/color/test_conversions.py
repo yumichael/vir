@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import vir.core.color.conversions as conversion_module
+from vir.core.base.numeric_types import CoordinateType
 from vir.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
 
 _DIRECT_CONVERSION_EDGES = (
@@ -195,7 +196,7 @@ def test_linear_srgb_to_oklab_matches_updated_reference_primaries():
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
-def test_linear_srgb_oklab_round_trip_preserves_negative_and_extended_values(dtype):
+def test_linear_srgb_oklab_round_trip_preserves_negative_and_extended_values(dtype: CoordinateType):
     values = np.array(
         [
             [-0.5, 0.2, 1.4],
@@ -234,7 +235,7 @@ def test_oklab_to_oklch_uses_turns_and_zero_chroma_bypass():
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
-def test_conversion_graph_connects_every_supported_representation(dtype):
+def test_conversion_graph_connects_every_supported_representation(dtype: CoordinateType):
     source = ColorArray(
         np.array([[0.1, 0.3, 0.8], [0.9, 0.2, 0.4]], dtype=dtype),
         ColorRepresentation.SRGB,
@@ -316,7 +317,7 @@ def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_thr
 
 @pytest.mark.parametrize(("source_representation", "target_representation"), _DIRECT_CONVERSION_EDGES)
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
-def test_parallel_direct_conversions_match_serial(source_representation, target_representation, dtype):
+def test_parallel_direct_conversions_match_serial(source_representation, target_representation, dtype: CoordinateType):
     values = np.random.default_rng(2357).random((257, 3), dtype=dtype)
     values[0] = 0.0
     values[1] = np.nan

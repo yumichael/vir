@@ -6,16 +6,7 @@ from functools import lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import (
-    CoordinateType,
-    DoubleArray,
-    FloatArray,
-    IndexArray,
-    IndexType,
-    Integer,
-    at1,
-    row2,
-)
+from vir.core.base.numeric_types import CoordinateType, DoubleArray, FloatArray, IndexArray, IndexType, Integer, at1
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -108,7 +99,7 @@ def make_grow(
         def place_color(node: Integer):
             nonlocal color_index
             assert paint[node] == UNFILLED
-            color = row2(colors, color_index)
+            color = colors[color_index, :]
             paint[node] = color_index
             color_index += 1
             is_boundary = False
@@ -125,7 +116,7 @@ def make_grow(
             place_color(start)
 
         while boundary:
-            color = row2(colors, color_index)
+            color = colors[color_index, :]
             closest_color_node, _ = boundary.nearest(color, color_index)
             node = choose_frontier_node(
                 rng=rng,

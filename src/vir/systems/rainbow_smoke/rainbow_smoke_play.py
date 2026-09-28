@@ -7,7 +7,7 @@ from numba import njit
 
 from vir.core.algorithms.array import flatten_indices
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import CoordinateType, IndexArray, IndexType, Integer
+from vir.core.base.numeric_types import Array, CoordinateType, IndexArray, IndexType, Integer, at1
 from vir.core.color import ColorArray, ColorRepresentation, ColorTranslations
 from vir.core.color.color_utilities import get_all_rgb_colors
 from vir.core.structures.grid import create_connected_2d_grid, neighborhoods
@@ -44,11 +44,11 @@ inf = np.inf
 
 
 @njit
-def make_image_from_paint(canvas_shape, paint, colors):
+def make_image_from_paint(canvas_shape: tuple[int, int], paint: IndexArray, colors: Array[np.uint8]):
     image = np.zeros((*canvas_shape, 3), dtype=np.uint8)
     for i in range(canvas_shape[0]):
         for j in range(canvas_shape[1]):
-            color_index = paint[i * canvas_shape[1] + j]
+            color_index = at1(paint, i * canvas_shape[1] + j)
             assert color_index != -1
             image[i, j] = colors[color_index]
     return image
@@ -299,6 +299,7 @@ def rainbow_smoke(
                 **iris_compile_settings,
             )
             color_reorder = permuter.get_permutation(source_vectors, rng_key=seed)
+        assert color_translations.rgb_uint8 is not None
         ordered_rgb_uint8 = color_translations.rgb_uint8[color_reorder]
 
     with progress.phase('prepare_colors'):

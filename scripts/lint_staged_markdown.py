@@ -66,6 +66,9 @@ def lint_staged(root: Path, paths: list[str]) -> int:
             str(root / '.rumdl.toml'),
             '--stdin-batch',
             '--stdin-batch-closed-world',
+            # Include inactive documents when resolving anchors; filter diagnostics below.
+            '--no-exclude',
+            '--respect-gitignore=false',
             '--no-cache',
             '--deny-config-warnings',
             '--output-format',

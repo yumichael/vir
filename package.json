@@ -2,6 +2,6 @@
   "name": "vir",
   "private": true,
   "devDependencies": {
-    "prettier": "3.7.4"
+    "prettier": "3.9.9"
   }
 }

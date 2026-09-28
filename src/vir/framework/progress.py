@@ -78,7 +78,7 @@ class ProgressReporter:
         self._report(event='start', total=0.0)
 
     @contextmanager
-    def phase(self, name: str) -> Generator[None, None, None]:
+    def phase(self, name: str) -> Generator[None]:
         assert not self._finished, 'Cannot start a phase after the progress reporter has finished'
         assert _is_snake_case_identifier(name), f'Progress phase names must be snake case: {name!r}'
         assert name not in self.timings, f'Progress phase names must be unique: {name!r}'

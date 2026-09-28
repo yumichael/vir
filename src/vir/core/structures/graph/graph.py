@@ -1,16 +1,16 @@
 from functools import cache
 
-import numba as nb
 import numpy as np
-from numba.experimental import jitclass
 
+from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import stringify_1d_array
+from vir.core.base.numeric_types import IndexType, Integer, Vector, at1
 
 
 @cache
-def get_graph_jitclass(count_type):
+def get_graph_jitclass(count_type: IndexType):
     assert issubclass(count_type, np.integer)
-    count_type_numba = nb.from_dtype(count_type)
+    count_type_numba = from_dtype(count_type)
     graph_spec = (
         ('nodes_count', count_type_numba),
         ('max_neighbors_count', count_type_numba),
@@ -20,7 +20,7 @@ def get_graph_jitclass(count_type):
 
     @jitclass(graph_spec)
     class Graph:
-        def __init__(self, nodes_count, max_neighbors_count):
+        def __init__(self, nodes_count: int, max_neighbors_count: int):
             self.nodes_count = nodes_count
             self.max_neighbors_count = max_neighbors_count
             self.neighbors_array = np.empty((nodes_count, max_neighbors_count), dtype=count_type)
@@ -43,8 +43,8 @@ def get_graph_jitclass(count_type):
                     return True
             return False
 
-        def get_neighbors(self, from_node):
-            return self.neighbors_array[from_node][: self.neighbor_counts[from_node]]
+        def get_neighbors(self, from_node: Integer) -> Vector[np.int32 | np.int64]:
+            return self.neighbors_array[from_node, : at1(self.neighbor_counts, from_node)]
 
         def randomize_neighbors_orders(self):
             for node in range(self.nodes_count):

@@ -1,7 +1,9 @@
 import numpy as np
 
+from vir.core.base.numeric_types import Array
 
-def diamond_transform(img):
+
+def diamond_transform[T: np.number](img: Array[T]):
     img = np.asarray(img)
     H, W = img.shape
     diff_h = np.abs(img[:, :-1] - img[:, 1:])

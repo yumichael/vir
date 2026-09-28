@@ -5,7 +5,7 @@ from typing import Protocol, cast
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import IndexArray, IndexType, row2
+from vir.core.base.numeric_types import IndexArray, IndexType
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
@@ -66,10 +66,10 @@ def test_fixed_adapter_honors_integer_dtype(dtype: IndexType) -> None:
     storage = cast(_FixedStorage, cast(object, index))
     assert storage.rows.dtype == np.dtype(dtype)
     assert storage.tree.tree_children.dtype == np.dtype(dtype)
-    index.put(3, row2(points, 0), 0)
-    index.put(1, row2(points, 1), 1)
-    label, point = index.nearest(row2(points, 0))
+    index.put(3, points[0, :], 0)
+    index.put(1, points[1, :], 1)
+    label, point = index.nearest(points[0, :])
     assert label == 3
-    np.testing.assert_array_equal(point, row2(points, 0))
+    np.testing.assert_array_equal(point, points[0, :])
     index.remove(3)
-    assert index.nearest(row2(points, 0))[0] == 1
+    assert index.nearest(points[0, :])[0] == 1

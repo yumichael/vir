@@ -1,5 +1,9 @@
+from collections.abc import Collection
+
 import numpy as np
 from numba import njit
+
+from vir.core.base.numeric_types import ScalarT
 
 tau = np.pi * 2
 
@@ -20,11 +24,12 @@ def identity(x):
 
 
 @njit(inline='always')
-def prod_njit(a):
+def prod_njit(a: Collection[ScalarT]) -> ScalarT:
     assert len(a) >= 1
-    out = a[0]
-    for i in range(1, len(a)):
-        out *= a[i]
+    values = iter(a)
+    out = next(values)
+    for value in values:
+        out *= value
     return out
 
 

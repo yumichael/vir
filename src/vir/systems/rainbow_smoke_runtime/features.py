@@ -44,7 +44,7 @@ def _rows(size: int, seed: int, limit: int) -> LongArray:
 def _eigenvalues(points: DoubleArray) -> DoubleArray:
     if len(points) < 2:
         return np.zeros(3, np.float64)
-    return cast(DoubleArray, np.linalg.eigvalsh(np.cov(points.T)))
+    return np.linalg.eigvalsh(np.cov(points.T))
 
 
 def _ratio(values: DoubleArray, position: int = 0) -> float:
@@ -55,8 +55,8 @@ def _ratio(values: DoubleArray, position: int = 0) -> float:
 def _rank_correlation(values: DoubleArray, positions: DoubleArray) -> float:
     _, inverse, counts = np.unique(values, return_inverse=True, return_counts=True)
     ranks = (np.cumsum(counts) - 0.5 * counts)[inverse]
-    ranks -= cast(np.float64, ranks.mean())
-    positions = positions - cast(np.float64, positions.mean())
+    ranks -= ranks.mean()
+    positions = positions - positions.mean()
     numerator = float(cast(np.float64, np.dot(ranks, positions)))
     denominator = float(cast(np.float64, np.dot(ranks, ranks))) * float(cast(np.float64, np.dot(positions, positions)))
     return numerator / denominator**0.5 if denominator else 0.0
@@ -73,13 +73,13 @@ def palette_features(colors: FloatArray, grid_side: int, *, sample_limit: int = 
         raise ValueError('Color selection requires a nonempty (N, 3) palette.')
     size = len(colors)
     low, high = (
-        cast(FloatArray, colors.min(axis=0)).astype(np.float64),
-        cast(FloatArray, colors.max(axis=0)).astype(np.float64),
+        colors.min(axis=0).astype(np.float64),
+        colors.max(axis=0).astype(np.float64),
     )
     if not np.isfinite(low).all() or not np.isfinite(high).all():
         raise ValueError('Color coordinates must be finite.')
     with np.errstate(over='ignore'):
-        extent = float(cast(np.float64, (high - low).max()))
+        extent = float((high - low).max())
     # The selector routes these cases directly to trees. Avoid unstable diagnostics.
     if extent < 1e-150 or extent > 1e150:
         return PaletteFeatures(size=size, extent=extent)
@@ -94,16 +94,14 @@ def palette_features(colors: FloatArray, grid_side: int, *, sample_limit: int = 
     dominant = normalized[ids == at1(cells, int(cell_counts.argmax()))]
     local_ratio = 0.0
     if len(dominant) >= 8:
-        local_scale = float(cast(np.float64, cast(DoubleArray, np.ptp(dominant, axis=0)).max())) or 1.0
-        local_ratio = _ratio(_eigenvalues((dominant - cast(DoubleArray, dominant.min(axis=0))) / local_scale))
+        local_scale = float(np.ptp(dominant, axis=0).max()) or 1.0
+        local_ratio = _ratio(_eigenvalues((dominant - dominant.min(axis=0)) / local_scale))
     jump_rows = rows[rows < size - 1]
     first, second = colors[jump_rows].astype(np.float64), colors[jump_rows + 1].astype(np.float64)
-    jumps = cast(DoubleArray, np.linalg.norm((second - first) / extent, axis=1))
+    jumps = np.linalg.norm((second - first) / extent, axis=1)
     adjacent = ((first - low) / extent + (second - low) / extent) / 2
-    palette_variance = float(cast(np.float64, cast(DoubleArray, np.var(normalized, axis=0)).sum()))
-    midpoint_variance = (
-        float(cast(np.float64, cast(DoubleArray, np.var(adjacent, axis=0)).sum())) if len(adjacent) else 0.0
-    )
+    palette_variance = float(np.var(normalized, axis=0).sum())
+    midpoint_variance = float(np.var(adjacent, axis=0).sum()) if len(adjacent) else 0.0
     phases = np.array_split(normalized, min(8, len(normalized)))
     positions = np.arange(len(rows), dtype=np.float64)
     _, grid_counts = np.unique(_cell_ids(normalized, grid_side), return_counts=True)
@@ -138,10 +136,10 @@ def palette_features(colors: FloatArray, grid_side: int, *, sample_limit: int = 
         line=bool(at1(eigenvalues, -1) > 0) and _ratio(eigenvalues, 1) < 0.01,
         order_correlation=max(abs(_rank_correlation(normalized[:, d], positions)) for d in range(3)),
         midpoint_ratio=midpoint_variance / palette_variance if palette_variance else 0.0,
-        median_jump=float(cast(np.float64, np.median(jumps))) if len(jumps) else 0.0,
+        median_jump=float(np.median(jumps)) if len(jumps) else 0.0,
         minimum_phase_duplicates=min(1 - len(np.unique(part, axis=0)) / len(part) for part in phases),
         regular_axes=regular_axes,
-        adjacent_exact_fraction=float(cast(np.float64, np.mean(repeats))),
+        adjacent_exact_fraction=float(np.mean(repeats)),
         estimated_grid_work=(size - 1) * probability / 2,
     )
 
@@ -154,12 +152,9 @@ def exact_grid_work(colors: FloatArray, side: int, starts_count: int) -> float:
     """
     if not 1 <= side <= 512:
         raise ValueError('Population screening requires a grid side through 512.')
-    origin = cast(FloatArray, colors.min(axis=0)).astype(np.float64)
+    origin = colors.min(axis=0).astype(np.float64)
     padding = 1e-6 if colors.dtype == np.float32 else 1e-12
-    width = (
-        max(float(cast(np.float64, (cast(FloatArray, colors.max(axis=0)).astype(np.float64) - origin).max())), padding)
-        / side
-    )
+    width = max(float((colors.max(axis=0).astype(np.float64) - origin).max()), padding) / side
     addresses: NDArray[np.int32] = np.empty(len(colors), np.int32)
     for begin in range(0, len(colors), 262144):
         end = min(len(colors), begin + 262144)

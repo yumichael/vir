@@ -2,10 +2,10 @@
 
 PYTEST_DONT_REWRITE
 """
+
 # pytest's assertion rewriter mangles `assert` statements in ways numba's
 # nopython mode can't compile. The PYTEST_DONT_REWRITE directive above keeps
 # this module's source intact so the njit closures below compile cleanly.
-
 from functools import cache
 
 import numba as nb
@@ -13,6 +13,8 @@ import numpy as np
 import pytest
 from numba.typed import List
 
+from vir.core.base.jit import from_dtype
+from vir.core.base.numeric_types import at1
 from vir.core.structures.priority_queue import (
     get_array_heap_1d_items_jitclass_indirect as get_array_heap_1d_items_jitclass,
 )
@@ -31,7 +33,7 @@ def make_item_float64():
 
 
 @cache
-def create_heap_tests(data_type):
+def create_heap_tests(data_type: type[np.int64] | type[np.float64]):
     """
     A factory function (decorated with @cache) that:
       1) Creates a specialized heap jitclass based on `data_type`.
@@ -58,7 +60,7 @@ def create_heap_tests(data_type):
         make_item = make_item_float64
     else:
         raise TypeError("Unsupported data_type; use np.int64 or np.float64")
-    list_dtype = nb.from_dtype(np.dtype(data_type))
+    list_dtype = from_dtype(np.dtype(data_type))
 
     @nb.njit
     def correctness_test(n_ops: int) -> bool:
@@ -131,12 +133,12 @@ def create_heap_tests(data_type):
                 # heappop
                 if ds.size > 0:
                     got = ds.heappop()
-                    total += got[0]
+                    total += at1(got, 0)
             else:
                 # heappeek
                 if ds.size > 0:
                     got = ds.heappeek()
-                    total += got[0]
+                    total += at1(got, 0)
 
         return total
 

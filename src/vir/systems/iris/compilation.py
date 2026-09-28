@@ -77,7 +77,7 @@ class CompileSettings:
         inexact_index_policy: Policy | str = Policy.ALLOW,
         representative_read_policy: Policy | str = Policy.ERROR,
         nan_output_policy: Policy | str | None = None,
-    ) -> "CompileSettings":
+    ) -> CompileSettings:
         kind = CompileKind(kind)
         if kind is CompileKind.PERMUTER:
             if nan_output_policy is not None:
@@ -198,7 +198,7 @@ def _validate_length(length: int, count_dtype: np.dtype[Any], name: str) -> int:
 def _assess_length(length: int, count_dtype: np.dtype[Any]) -> LengthAssessment:
     try:
         _validate_length(length, count_dtype, "length")
-    except (ValueError, OverflowError):
+    except ValueError, OverflowError:
         return LengthAssessment.INVALID
     return LengthAssessment.VALID
 

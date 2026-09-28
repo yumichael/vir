@@ -1,6 +1,8 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+from vir.core.base.numeric_types import Array
+
 
 def view(image, *, cmap=None):
     plt.figure(figsize=view.figsize)
@@ -11,7 +13,7 @@ def view(image, *, cmap=None):
 view.figsize = (10, 10)
 
 
-def show_random_colormap(A, seed=None):
+def show_random_colormap(A: Array[np.generic], seed: int | None = None):
     A = np.asarray(A)
     values = np.unique(A)
     rng = np.random.default_rng(seed)

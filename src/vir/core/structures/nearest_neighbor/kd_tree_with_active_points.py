@@ -9,10 +9,11 @@ from collections.abc import Callable
 from functools import cache
 from typing import cast, final
 
+import numba as nb
 import numpy as np
 from numpy.typing import NDArray
 
-from vir.core.base.jit import jitclass, nb, njit
+from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
     CoordinateType,
     DoubleArray,
@@ -24,7 +25,6 @@ from vir.core.base.numeric_types import (
     at1,
     at2,
     at3,
-    row2,
 )
 from vir.core.structures.nearest_neighbor.color_index import FixedTreeState
 from vir.core.structures.nearest_neighbor.metrics import (
@@ -177,14 +177,14 @@ def _make_nearest_query(metric_code: int):
                     near = -1
                 else:
                     near_measure = _box_distance_measure(
-                        reference_point, row2(tree.tree_bounds, near), tree.dim, metric_code, p
+                        reference_point, tree.tree_bounds[near, :], tree.dim, metric_code, p
                     )
             if far != -1:
                 if at3(tree.tree_bounds, far, 0, 0) > at3(tree.tree_bounds, far, 0, 1):
                     far = -1
                 else:
                     far_measure = _box_distance_measure(
-                        reference_point, row2(tree.tree_bounds, far), tree.dim, metric_code, p
+                        reference_point, tree.tree_bounds[far, :], tree.dim, metric_code, p
                     )
             prefer_far = far_measure < near_measure
             if far != -1 and near != -1 and far_measure == near_measure:
@@ -208,7 +208,7 @@ def _make_nearest_query(metric_code: int):
                 measures[stack_top] = near_measure
                 stack_top += 1
 
-        return at1(tree.tree_labels, best_idx), row2(tree.points, best_idx)
+        return at1(tree.tree_labels, best_idx), tree.points[best_idx, :]
 
     return query
 
@@ -237,9 +237,9 @@ def get_kd_tree_with_active_points_jitclass(
         raise TypeError('Coordinates require float32 or float64.')
     max_count = np.iinfo(count_type).max
     min_label, max_label = np.iinfo(label_type).min, np.iinfo(label_type).max
-    count_numba = nb.from_dtype(count_type)
-    coordinate_numba = nb.from_dtype(coordinate_type)
-    label_numba = nb.from_dtype(label_type)
+    count_numba = from_dtype(count_type)
+    coordinate_numba = from_dtype(coordinate_type)
+    label_numba = from_dtype(label_type)
     query_l2 = _make_nearest_query(_METRIC_L2)
     query_l1 = _make_nearest_query(METRIC_L1)
     query_linf = _make_nearest_query(METRIC_LINF)

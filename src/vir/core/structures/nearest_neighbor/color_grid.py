@@ -9,9 +9,10 @@ so the owning migration wrapper can retry with its fallback.
 from functools import cache
 from typing import cast, final
 
+import numba as nb
 import numpy as np
 
-from vir.core.base.jit import jitclass, nb, njit
+from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
     CoordinateType,
     DoubleArray,
@@ -23,7 +24,6 @@ from vir.core.base.numeric_types import (
     at1,
     at2,
     floor_scalar,
-    row2,
     sqrt_scalar,
 )
 from vir.core.structures.nearest_neighbor.capacity import INT32_CAPACITY, validate_capacity
@@ -158,8 +158,8 @@ def _make_query(
                     g = coordinate
                 else:
                     b = coordinate
-            delta = row2(offset_tables, phase)
-            norms = row2(norm_tables, phase)
+            delta = offset_tables[phase, :]
+            norms = norm_tables[phase, :]
             error = 8e-12 * (
                 1.0
                 + side * width
@@ -188,7 +188,7 @@ def _make_query(
                     error = max(error, component_error)
             if metric == 2.0:
                 error = sqrt_scalar(error)
-            delta, norms = (row2(offset_tables, 0), row2(norm_tables, 0))
+            delta, norms = (offset_tables[0, :], norm_tables[0, :])
         q0 = at1(point, 0) - at1(index.origin, 0)
         q1 = at1(point, 1) - at1(index.origin, 1)
         q2 = at1(point, 2) - at1(index.origin, 2)
@@ -253,7 +253,7 @@ def _make_query(
         record(index, local, fallback, offsets, fallback_groups, cause)
         if cause:
             return (-1, point)
-        return (best, row2(index.points, best))
+        return (best, index.points[best, :])
 
     return query
 
@@ -284,7 +284,7 @@ def get_color_grid_class(
         raise ValueError('Unsupported grid configuration.')
     if window_queries < 1 or fallback_divisor < 1 or point_budget < 0:
         raise ValueError('Invalid grid work budget.')
-    coordinate_numba = nb.from_dtype(coordinate_type)
+    coordinate_numba = from_dtype(coordinate_type)
     rounding_padding = 1e-06 if coordinate_type == np.float32 else 1e-12
     if grid_side**3 > np.iinfo(np.int32).max:
         raise ValueError('Cell addresses exceed int32.')

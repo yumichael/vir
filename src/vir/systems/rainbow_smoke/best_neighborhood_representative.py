@@ -6,14 +6,7 @@ from functools import cache, lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import (
-    CoordinateType,
-    FloatArray,
-    IndexArray,
-    IndexType,
-    Integer,
-    row2,
-)
+from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, IndexType, Integer
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -131,7 +124,7 @@ def make_grow(
             place_color(start, True)
 
         while frontier:
-            color = row2(colors, color_index)
+            color = colors[color_index, :]
             node, _ = frontier.nearest(color, color_index)
             place_color(node, False)
 

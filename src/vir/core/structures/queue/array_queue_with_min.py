@@ -2,9 +2,8 @@ from functools import cache
 
 import numpy as np
 from numba import int64
-from numba.experimental import jitclass
 
-from vir.core.base.jit import nb
+from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.numeric_types import at1
 
 type QueueScalar = (
@@ -26,7 +25,7 @@ type QueueScalar = (
 def get_array_queue_with_min_0d_items_jitclass(data_type: type[QueueScalar]):
     """Create a scalar queue with a running minimum for a NumPy scalar type."""
 
-    data_type_numba = nb.from_dtype(np.dtype(data_type))
+    data_type_numba = from_dtype(np.dtype(data_type))
     spec = [
         ('data', data_type_numba[:]),  # circular buffer for values
         ('pos_idx', int64[:]),  # circular buffer for per-element unique position index (monotonic)

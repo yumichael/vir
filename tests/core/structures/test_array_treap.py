@@ -2,8 +2,8 @@
 
 PYTEST_DONT_REWRITE
 """
-# See test_array_heap.py for the rationale on PYTEST_DONT_REWRITE.
 
+# See test_array_heap.py for the rationale on PYTEST_DONT_REWRITE.
 from functools import cache
 
 import numba as nb
@@ -11,6 +11,8 @@ import numpy as np
 import pytest
 from numba.typed import List
 
+from vir.core.base.jit import from_dtype
+from vir.core.base.numeric_types import at1, at2
 from vir.core.structures.sorted_sequence import (
     get_array_treap_1d_items_jitclass as get_array_treap_1d_items_jitclass,
 )
@@ -46,7 +48,7 @@ def random_val_float():
 # Factory Function for Treap Tests (only public methods)
 # ---------------------------------------------------------------------
 @cache
-def create_treap_tests(data_type):
+def create_treap_tests(data_type: type[np.int64] | type[np.float64]):
     """
     Factory that creates two specialized Numba-jitted functions for testing
     your treap implementation (from array_treap.py). Only public methods
@@ -71,7 +73,7 @@ def create_treap_tests(data_type):
         initial_total = 0.0
     else:
         raise TypeError("Unsupported data_type; use np.int64 or np.float64")
-    list_dtype = nb.from_dtype(np.dtype(data_type))
+    list_dtype = from_dtype(np.dtype(data_type))
 
     @nb.njit
     def correctness_test(n_ops: int) -> bool:
@@ -184,14 +186,14 @@ def create_treap_tests(data_type):
             elif op == 2:
                 if treap.size > 0:
                     idx = np.random.randint(0, treap.size)
-                    total += treap[idx][0]
+                    total += at1(treap[idx], 0)
             elif op == 3:
                 if treap.size > 0:
                     start = np.random.randint(-treap.size, treap.size)
                     stop = np.random.randint(-treap.size, treap.size + 1)
                     sliced = treap.slice(start, stop)
                     if sliced.shape[0] > 0:
-                        total += sliced[0, 0]
+                        total += at2(sliced, 0, 0)
             elif op == 4:
                 if treap.size > 0:
                     idx = np.random.randint(0, treap.size)

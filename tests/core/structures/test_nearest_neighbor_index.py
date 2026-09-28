@@ -2,24 +2,26 @@
 
 PYTEST_DONT_REWRITE
 """
+
 # This module contains `assert` statements inside @njit / @jitclass bodies
 # (e.g. LabelSampler.sample_active, pick_operation). Pytest's assertion
 # rewriter would replace those with calls to its own helper module, which
 # numba's nopython backend can't compile. PYTEST_DONT_REWRITE leaves the
 # source untouched so compilation still actually exercises the asserts.
-
 import sys
 import time
+from collections.abc import Callable
 from functools import cache, partial
+from typing import Protocol
 
-import numba as nb
 import numpy as np
 import pytest
 from numba import njit
-from numba.experimental import jitclass
 from numpy.typing import NDArray
 
+from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import set_seed
+from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexType, Integer, at1
 from vir.core.structures.nearest_neighbor import (
     get_kd_tree_with_labeled_points_aabb_pruning_jitclass,
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
@@ -32,7 +34,7 @@ from vir.core.structures.nearest_neighbor import (
 
 
 @cache
-def get_label_sampler_jitclass(label_type):
+def get_label_sampler_jitclass(label_type: IndexType):
     """
     Factory that creates a jitclass for efficiently sampling random labels by activity status.
 
@@ -42,7 +44,7 @@ def get_label_sampler_jitclass(label_type):
     - O(1) checking if a label is active
     """
 
-    label_type_numba = nb.from_dtype(label_type)
+    label_type_numba = from_dtype(label_type)
 
     spec = [
         ('labels', label_type_numba[:]),  # Array of all labels [active_labels | inactive_labels]
@@ -53,7 +55,7 @@ def get_label_sampler_jitclass(label_type):
 
     @jitclass(spec)
     class LabelSampler:
-        def __init__(self, max_labels):
+        def __init__(self, max_labels: int):
             """Initialize with all labels as inactive."""
             self.capacity = label_type(max_labels)
             self.num_active = label_type(0)
@@ -82,7 +84,7 @@ def get_label_sampler_jitclass(label_type):
 
             # Swap with first inactive label
             first_inactive_pos = self.num_active
-            first_inactive_label = self.labels[first_inactive_pos]
+            first_inactive_label = at1(self.labels, first_inactive_pos)
 
             self.labels[pos] = first_inactive_label
             self.labels[first_inactive_pos] = label
@@ -99,7 +101,7 @@ def get_label_sampler_jitclass(label_type):
 
             # Swap with last active label
             last_active_pos = self.num_active - 1
-            last_active_label = self.labels[last_active_pos]
+            last_active_label = at1(self.labels, last_active_pos)
 
             self.labels[pos] = last_active_label
             self.labels[last_active_pos] = label
@@ -365,10 +367,10 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
 
                     # Check tie-breaking: returned label should be the minimum among all tied labels
                     if o_count > 1:
-                        min_label = oracle_labels_buffer[0]
+                        min_label = at1(oracle_labels_buffer, 0)
                         for i in range(1, o_count):
                             if oracle_labels_buffer[i] < min_label:
-                                min_label = oracle_labels_buffer[i]
+                                min_label = at1(oracle_labels_buffer, i)
                         if res_label != min_label:
                             return (
                                 False,
@@ -476,7 +478,19 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
     return correctness_test, benchmark_test
 
 
-def check_tie_breaking_ordering(index_factory, count_type, coord_type, label_type, atol):
+class _TieBreakingIndex(Protocol):
+    def set_absolute_tolerance(self, tolerance: float, /) -> None: ...
+    def __setitem__(self, label: Integer, point: FloatArray, /) -> None: ...
+    def nearest(self, point: FloatArray, /) -> tuple[Integer, object]: ...
+
+
+def check_tie_breaking_ordering(
+    index_factory: Callable[[IndexType, CoordinateType, IndexType], Callable[[int, int, int], _TieBreakingIndex]],
+    count_type: IndexType,
+    coord_type: CoordinateType,
+    label_type: IndexType,
+    atol: float,
+):
     """Specific test to verify that every nearest query returns the smallest label in case of ties."""
 
     NNIndexClass = index_factory(

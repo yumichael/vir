@@ -8,19 +8,11 @@ Fixed-palette fallbacks retain the original input-row identity of inserted color
 from functools import cache
 from typing import cast, final
 
+import numba as nb
 import numpy as np
 
-from vir.core.base.jit import instance_type, jitclass, nb
-from vir.core.base.numeric_types import (
-    CoordinateType,
-    FloatArray,
-    IndexArray,
-    IndexType,
-    Integer,
-    LongArray,
-    at1,
-    row2,
-)
+from vir.core.base.jit import from_dtype, instance_type, jitclass
+from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, IndexType, Integer, LongArray, at1
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
@@ -45,7 +37,7 @@ def get_tree_color_index_class(
     max_count = int(np.iinfo(count_type).max)
     if fixed:
         FixedTree = get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, count_type)
-        count_numba = nb.from_dtype(count_type)
+        count_numba = from_dtype(count_type)
 
         @final
         @jitclass([('tree', instance_type(FixedTree)), ('rows', count_numba[:])])
@@ -165,7 +157,7 @@ def get_guarded_color_index_class(
         raise ValueError('Unknown color-index fallback.')
     grid_type = instance_type(Grid, optional=True)
     backup_type = instance_type(Backup, optional=True)
-    coordinate_numba = nb.from_dtype(coordinate_type)
+    coordinate_numba = from_dtype(coordinate_type)
 
     @final
     @jitclass(
@@ -238,7 +230,7 @@ def get_guarded_color_index_class(
                 for i in range(initial.num_active):
                     label = at1(initial.active_labels, i)
                     row = at1(self.rows, label) if fixed else -1
-                    backup.put(label, row2(initial.points, label), row)
+                    backup.put(label, initial.points[label, :], row)
                 self.switched_at: Integer = at1(self.work, 0)
                 self.migrated: Integer = len(initial)
                 self.backup = backup

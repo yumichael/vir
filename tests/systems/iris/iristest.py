@@ -21,6 +21,7 @@ from vir.systems.iris import (
     parse_float_vector_entry,
     parse_tagged_array,
 )
+from vir.systems.iris.compilation import PermuterCompilationResult
 
 _SETTING_NAMES = frozenset(
     (
@@ -382,7 +383,7 @@ def _parse_vector_array(
             f"{expected_coord_system!r}, got {coord_system!r}"
         )
     entries = tagged.entries
-    parsed_entries = []
+    parsed_entries: list[list[float]] = []
     for entry in entries:
         if entry.startswith("<"):
             parsed_entries.append(
@@ -416,7 +417,7 @@ def _parse_permutation(line: _Line, settings: dict[str, str], path: Path) -> Exp
         path=path,
         line_number=line.number,
     )
-    indices = []
+    indices: list[int] = []
     for entry in parsed_structure.entries:
         if re.fullmatch(r"\d+", entry) is None:
             raise IrisTestSyntaxError(f"{path}:{line.number}: permutation index {entry!r} must be nonnegative")
@@ -616,6 +617,7 @@ def run_iristest_case(case: IrisTestCase) -> None:
             actual = result.apply_structured(case.input_array, rng_key=call["rng_key"])
         else:
             assert case.input_array is not None
+            assert isinstance(result, PermuterCompilationResult)
             indices, division = result.get_permutation_structured(case.input_array, rng_key=call["rng_key"])
     except Exception as error:
         if _accept_expected_error(error, "runtime", case.expected):

@@ -1,4 +1,5 @@
 from math import prod
+from typing import Unpack
 
 import numpy as np
 
@@ -18,6 +19,8 @@ from vir.core.structures.graph.graph_helper import get_hamiltonian_cycle_walk
 from vir.core.vector.vector_2d import mulscalar_2d
 from vir.framework.parameterization.param_utilities import get_param_string
 from vir.systems.grid_trees.tree_maker_new_high_float import (
+    GridTreeOptions,
+    GridTreeParameters,
     create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority,
 )
 
@@ -25,10 +28,17 @@ create_grid_tree_using_zoom_priority = create_grid_tree_using_zoom_priority_new_
 
 
 def generate_tree_grid_artifacts(
-    *, tree_shape, generate_cycle=None, generate_corner=None, generate_moore=None, colorspace_cycle_walks=None, **kwargs
+    *,
+    tree_shape: tuple[int, int],
+    generate_cycle: bool | None = None,
+    generate_corner: bool | None = None,
+    generate_moore: bool | None = None,
+    colorspace_cycle_walks: dict[str, ColorArray] | None = None,
+    **kwargs: Unpack[GridTreeOptions],
 ):
     seed = kwargs['seed']
-    base_pixels_count = np.prod(tree_shape)
+    assert isinstance(seed, int)
+    base_pixels_count = prod(tree_shape)
     if not is_power_of_two(base_pixels_count):
         warn('tree_shape does not have power of two number of pixels')
     assert isinstance(tree_shape, tuple) and len(tree_shape) == 2
@@ -46,7 +56,7 @@ def generate_tree_grid_artifacts(
     corner_skip = corner_bits = moore_skip = moore_bits = None
     if generate_corner:
         for i in range(1, 9):
-            colors_size = 2 ** (i * 3)
+            colors_size = 1 << (i * 3)
             if colors_size % base_pixels_count == 0:
                 corner_bits = i
                 corner_skip = colors_size // base_pixels_count
@@ -54,7 +64,7 @@ def generate_tree_grid_artifacts(
         assert corner_bits is not None
     if generate_cycle and generate_moore:
         for i in range(1, 10):
-            colors_size = 2 ** (i * 3)
+            colors_size = 1 << (i * 3)
             if colors_size % (base_pixels_count * 4) == 0:
                 moore_bits = i
                 moore_skip = colors_size // (base_pixels_count * 4)
@@ -80,11 +90,13 @@ def generate_tree_grid_artifacts(
     search_grayscale_image = search_grayscale / (search_grayscale.max() + 1)
 
     if generate_corner:
+        assert corner_bits is not None
         colors_corner_walk = generate_corner_colors_walk(seed, corner_bits)
         corner_skip_indexing = slice(None, None, corner_skip)
         search_corner_image = copy_colors_using_walk(colors_corner_walk[corner_skip_indexing], tree_shape, search)
 
     if generate_cycle:
+        assert cycle is not None
         cycle_walk = get_hamiltonian_cycle_walk(cycle.graph)
 
         cycle_shape = mulscalar_2d(tree_shape, 2)
@@ -92,6 +104,7 @@ def generate_tree_grid_artifacts(
         cycle_grayscale_image = cycle_grayscale / (cycle_grayscale.max() + 1)
         cycle_skip_indexing = slice(None, None, moore_skip)
         if generate_moore:
+            assert moore_bits is not None
             colors_moore_walk = generate_moore_colors_walk(seed, moore_bits)
             cycle_moore_image = copy_colors_using_walk(colors_moore_walk[cycle_skip_indexing], cycle_shape, cycle_walk)
 
@@ -112,25 +125,28 @@ def view_toy_grid_trees_result():
     import matplotlib.pyplot as plt
 
     # Just checking the classic to make sure there's no regression
-    test_params = dict(
-        seed=0,
-        connectivity='four',
-        # select_priority=-1,
-        p=np.inf,
-        force_grow=0.001,
-        growth_metric_p=None,
-        cloudy=1.0,
-        starts_count=25,
-        previous_count=5,
-        original_start=True,
-        initial_behavior='average',
-        # invert_distance_diffs=True,
-    )
+    test_params: GridTreeOptions = {
+        'seed': 0,
+        'connectivity': 'four',
+        'p': np.inf,
+        'force_grow': 0.001,
+        'growth_metric_p': None,
+        'cloudy': 1.0,
+        'starts_count': 25,
+        'previous_count': 5,
+        'original_start': True,
+        'initial_behavior': 'average',
+    }
 
     size = 8
 
     test = generate_tree_grid_artifacts(
-        tree_shape=(size, size), generate_cycle=True, generate_corner=True, **test_params
+        tree_shape=(size, size),
+        generate_cycle=True,
+        generate_corner=True,
+        generate_moore=None,
+        colorspace_cycle_walks=None,
+        **test_params,
     )
 
     plt.figure(figsize=(2, 2))
@@ -181,7 +197,7 @@ def write_grid_tree_images(
     generate_corner,
     use_sorted_naming_convention,
     filler=False,
-    **params,
+    **params: Unpack[GridTreeParameters],
 ):
     import imageio.v3 as iio
 

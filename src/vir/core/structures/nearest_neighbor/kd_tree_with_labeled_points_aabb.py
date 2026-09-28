@@ -1,13 +1,22 @@
 import math
-from collections.abc import Sequence
 from functools import cache
 
-import numba as nb
 import numpy as np
 from numba import njit
-from numba.experimental import jitclass
 from numpy.typing import NDArray
 
+from vir.core.base.jit import from_dtype, jitclass
+from vir.core.base.numeric_types import (
+    Array,
+    Coordinate,
+    CoordinateType,
+    IndexArray,
+    IndexType,
+    Integer,
+    at1,
+    at2,
+    at3,
+)
 from vir.core.structures.nearest_neighbor.metrics import (
     METRIC_L1,
     METRIC_LINF,
@@ -46,8 +55,17 @@ def _aabb_dist_sq(point, bounds, dim):
 
 @njit
 def _build_tree_recursive_njit(
-    points, tree_data, tree_bounds, tree_labels, indices, depth, dim, count_type, coordinate_type, workspace
-):
+    points: Array[Coordinate | np.int32 | np.int64],
+    tree_data: IndexArray,
+    tree_bounds: Array[Coordinate | np.int32 | np.int64],
+    tree_labels: IndexArray,
+    indices: IndexArray,
+    depth: int,
+    dim: int,
+    count_type: IndexType,
+    coordinate_type: CoordinateType | IndexType,
+    workspace: Array[Coordinate | np.int32 | np.int64],
+) -> Integer:
     """
     Recursive helper to build the tree and compute AABBs for every node.
     """
@@ -65,7 +83,7 @@ def _build_tree_recursive_njit(
 
     quickselect_indices(indices, vals, tree_labels, mid)
 
-    node_idx = indices[mid]
+    node_idx = at1(indices, mid)
     tree_data[node_idx, IDX_AXIS] = axis
 
     # Recurse using views
@@ -115,7 +133,11 @@ def _build_tree_recursive_njit(
 
 @cache
 def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
-    count_type, coordinate_type, label_type, *, maintain_tight_bounds=False
+    count_type: IndexType,
+    coordinate_type: CoordinateType | IndexType,
+    label_type: IndexType,
+    *,
+    maintain_tight_bounds: bool = False,
 ):
     """
     Factory to create a specialized JIT-compiled KD-Tree class using AABB pruning.
@@ -128,9 +150,9 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
     # Rebuild constant: Trigger rebuild if next_free_idx / num_active > REBUILD_RATIO
     REBUILD_RATIO = 2.0
 
-    count_type_numba = nb.from_dtype(count_type)
-    coordinate_type_numba = nb.from_dtype(coordinate_type)
-    label_type_numba = nb.from_dtype(label_type)
+    count_type_numba = from_dtype(count_type)
+    coordinate_type_numba = from_dtype(coordinate_type)
+    label_type_numba = from_dtype(label_type)
 
     if np.issubdtype(label_type, np.integer):
         LARGEST_POSSIBLE_LABEL = label_type(np.iinfo(label_type).max)
@@ -139,7 +161,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
     DEFAULT_ABSOLUTE_TOLERANCE = 0.0
 
-    if np.issubdtype(coordinate_type, np.integer):
+    if issubclass(coordinate_type, np.integer):
         EMPTY_BOUND_LOW = coordinate_type(np.iinfo(coordinate_type).max)
         EMPTY_BOUND_HIGH = coordinate_type(np.iinfo(coordinate_type).min)
     else:
@@ -219,17 +241,17 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             assert atol == 0.0, 'Only 0.0 tolerance supported right now.'
             self.atol = atol
 
-        def _map_get(self, label: label_type) -> int:
+        def _map_get(self, label: Integer) -> Integer:
             """Returns index in tree arrays, or -1 if not found."""
             if label < 0 or label >= self.max_label_size:
                 return -1
-            return self.label_to_index_map[label]
+            return at1(self.label_to_index_map, label)
 
-        def _map_put(self, label: label_type, tree_idx: int):
+        def _map_put(self, label: Integer, tree_idx: int):
             """Insert or Update mapping label -> tree_idx."""
             self.label_to_index_map[label] = tree_idx
 
-        def _map_delete(self, label: label_type):
+        def _map_delete(self, label: Integer):
             """Delete label mapping."""
             if label < 0 or label >= self.max_label_size:
                 return
@@ -248,10 +270,10 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             # 1. Compaction (in-place)
             write_ptr = 0
             for read_ptr in range(self.next_free_idx):
-                if self.tree_data[read_ptr, IDX_VALID] == 1:
+                if at2(self.tree_data, read_ptr, IDX_VALID) == 1:
                     if read_ptr != write_ptr:
-                        self.points[write_ptr] = self.points[read_ptr]
-                        self.tree_labels[write_ptr] = self.tree_labels[read_ptr]
+                        self.points[write_ptr] = self.points[read_ptr, :]
+                        self.tree_labels[write_ptr] = at1(self.tree_labels, read_ptr)
                     write_ptr += 1
 
             self.next_free_idx = write_ptr
@@ -260,7 +282,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             # Deleted labels are already unmapped; remap only the compacted live labels.
             for i in range(self.next_free_idx):
                 self.indices_buffer[i] = i
-                lbl = self.tree_labels[i]
+                lbl = at1(self.tree_labels, i)
                 self._map_put(lbl, i)
                 self.tree_data[i, IDX_VALID] = 1
                 self.tree_data[i, IDX_LEFT] = -1
@@ -285,11 +307,11 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                 self.tree_parents[self.root] = -1
                 for idx in range(self.next_free_idx):
                     for side in (IDX_LEFT, IDX_RIGHT):
-                        child = self.tree_data[idx, side]
+                        child = at2(self.tree_data, idx, side)
                         if child != -1:
                             self.tree_parents[child] = idx
 
-        def _refit_bounds_upward(self, idx):
+        def _refit_bounds_upward(self, idx: Integer):
             """Recompute live bounds through the first unchanged ancestor."""
             while idx != -1:
                 changed = False
@@ -297,23 +319,23 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                     # Empty subtrees have inverted bounds on every axis.
                     low = EMPTY_BOUND_LOW
                     high = EMPTY_BOUND_HIGH
-                    if self.tree_data[idx, IDX_VALID] == 1:
-                        low = self.points[idx, d]
+                    if at2(self.tree_data, idx, IDX_VALID) == 1:
+                        low = at2(self.points, idx, d)
                         high = low
                     for side in (IDX_LEFT, IDX_RIGHT):
-                        child = self.tree_data[idx, side]
+                        child = at2(self.tree_data, idx, side)
                         if child != -1:
-                            low = min(low, self.tree_bounds[child, d, 0])
-                            high = max(high, self.tree_bounds[child, d, 1])
-                    if low != self.tree_bounds[idx, d, 0] or high != self.tree_bounds[idx, d, 1]:
+                            low = min(low, at3(self.tree_bounds, child, d, 0))
+                            high = max(high, at3(self.tree_bounds, child, d, 1))
+                    if low != at3(self.tree_bounds, idx, d, 0) or high != at3(self.tree_bounds, idx, d, 1):
                         self.tree_bounds[idx, d, 0] = low
                         self.tree_bounds[idx, d, 1] = high
                         changed = True
                 if not changed:
                     break
-                idx = self.tree_parents[idx]
+                idx = at1(self.tree_parents, idx)
 
-        def __setitem__(self, label: label_type, point: Sequence[coordinate_type]):
+        def __setitem__(self, label: Integer, point: Array[Coordinate | np.int32 | np.int64]):
             if label < 0 or label >= self.max_label_size:
                 raise IndexError("Label out of bounds for direct mapping.")
 
@@ -345,7 +367,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             # Initialize bounds for new leaf
             for d in range(self.dim):
-                self.tree_bounds[idx, d, :] = point[d]
+                self.tree_bounds[idx, d, :] = at1(point, d)
 
             self._map_put(label, idx)
             self.num_active += 1
@@ -359,14 +381,14 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             while True:
                 # Update bounds of the current ancestor to include the new point
                 for d in range(self.dim):
-                    if point[d] < self.tree_bounds[curr, d, 0]:
-                        self.tree_bounds[curr, d, 0] = point[d]
-                    if point[d] > self.tree_bounds[curr, d, 1]:
-                        self.tree_bounds[curr, d, 1] = point[d]
+                    if at1(point, d) < at3(self.tree_bounds, curr, d, 0):
+                        self.tree_bounds[curr, d, 0] = at1(point, d)
+                    if at1(point, d) > at3(self.tree_bounds, curr, d, 1):
+                        self.tree_bounds[curr, d, 1] = at1(point, d)
 
-                axis = self.tree_data[curr, IDX_AXIS]
-                if point[axis] < self.points[curr, axis]:
-                    next_node = self.tree_data[curr, IDX_LEFT]
+                axis = at2(self.tree_data, curr, IDX_AXIS)
+                if at1(point, axis) < at2(self.points, curr, axis):
+                    next_node = at2(self.tree_data, curr, IDX_LEFT)
                     if next_node == -1:
                         self.tree_data[curr, IDX_LEFT] = idx
                         if maintain_tight_bounds:
@@ -375,7 +397,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                         break
                     curr = next_node
                 else:
-                    next_node = self.tree_data[curr, IDX_RIGHT]
+                    next_node = at2(self.tree_data, curr, IDX_RIGHT)
                     if next_node == -1:
                         self.tree_data[curr, IDX_RIGHT] = idx
                         if maintain_tight_bounds:
@@ -384,7 +406,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                         break
                     curr = next_node
 
-        def remove(self, label: label_type):
+        def remove(self, label: Integer):
             idx = self._map_get(label)
             if idx == -1:
                 raise KeyError("Label not found for deletion.")
@@ -394,7 +416,9 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             if maintain_tight_bounds:
                 self._refit_bounds_upward(idx)
 
-        def nearest(self, reference_point: Sequence[coordinate_type]) -> tuple[label_type, NDArray[coordinate_type]]:
+        def nearest(
+            self, reference_point: Array[Coordinate | np.int32 | np.int64]
+        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
             '''Return the nearest point's label and coordinates as measured from the reference point using AABB pruning.
             In case of ties (dist_sq == min_dist_sq), returns the point with the smallest label.
             Tolerance (self.atol) is IGNORED.'''
@@ -411,40 +435,41 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             while stack_top > 0:
                 stack_top -= 1
-                curr = stack[stack_top]
+                curr = at1(stack, stack_top)
 
                 # Check point at current node
-                if self.tree_data[curr, IDX_VALID] == 1:
+                if at2(self.tree_data, curr, IDX_VALID) == 1:
                     dist_sq = 0.0
                     for d in range(self.dim):
-                        diff = self.points[curr, d] - reference_point[d]
+                        diff = at2(self.points, curr, d) - at1(reference_point, d)
                         dist_sq += diff * diff
 
                     if dist_sq < min_dist_sq:
                         min_dist_sq = dist_sq
                         best_idx = curr
-                        best_label = self.tree_labels[curr]
+                        best_label = at1(self.tree_labels, curr)
                     elif dist_sq == min_dist_sq:
                         # Strictly prefer smaller label on tie
-                        curr_label = self.tree_labels[curr]
+                        curr_label = at1(self.tree_labels, curr)
                         if curr_label < best_label:
                             best_idx = curr
                             best_label = curr_label
 
                 # Determine children
-                axis = self.tree_data[curr, IDX_AXIS]
-                diff = reference_point[axis] - self.points[curr, axis]
+                axis = at2(self.tree_data, curr, IDX_AXIS)
+                diff = at1(reference_point, axis) - at2(self.points, curr, axis)
 
                 # Standard traversal order: Near then Far
-                near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
-                far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
+                near_child = at2(self.tree_data, curr, IDX_LEFT) if diff < 0 else at2(self.tree_data, curr, IDX_RIGHT)
+                far_child = at2(self.tree_data, curr, IDX_RIGHT) if diff < 0 else at2(self.tree_data, curr, IDX_LEFT)
 
                 # Process Far Child (Push first so it's processed last)
                 if far_child != -1 and (
-                    not maintain_tight_bounds or self.tree_bounds[far_child, 0, 0] <= self.tree_bounds[far_child, 0, 1]
+                    not maintain_tight_bounds
+                    or at3(self.tree_bounds, far_child, 0, 0) <= at3(self.tree_bounds, far_child, 0, 1)
                 ):
                     # AABB Pruning
-                    dist_to_box = _aabb_dist_sq(reference_point, self.tree_bounds[far_child], self.dim)
+                    dist_to_box = _aabb_dist_sq(reference_point, self.tree_bounds[far_child, :, :], self.dim)
                     # Use <= to ensure we handle ties.
                     # If dist_to_box == min_dist_sq, a point inside might be the tie-breaker with a smaller label.
                     if dist_to_box <= min_dist_sq:
@@ -454,20 +479,20 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                 # Process Near Child
                 if near_child != -1 and (
                     not maintain_tight_bounds
-                    or self.tree_bounds[near_child, 0, 0] <= self.tree_bounds[near_child, 0, 1]
+                    or at3(self.tree_bounds, near_child, 0, 0) <= at3(self.tree_bounds, near_child, 0, 1)
                 ):
                     # Optional: AABB check on near child can strictly prune cases where the node is close
                     # but the points inside the near bounding box are actually far away.
-                    dist_to_box = _aabb_dist_sq(reference_point, self.tree_bounds[near_child], self.dim)
+                    dist_to_box = _aabb_dist_sq(reference_point, self.tree_bounds[near_child, :, :], self.dim)
                     if dist_to_box <= min_dist_sq:
                         stack[stack_top] = near_child
                         stack_top += 1
 
-            return self.tree_labels[best_idx], self.points[best_idx]
+            return at1(self.tree_labels, best_idx), self.points[best_idx, :]
 
         def _nearest_metric(
-            self, reference_point: Sequence[coordinate_type], metric_code: int, p: float
-        ) -> tuple[label_type, NDArray[coordinate_type]]:
+            self, reference_point: Array[Coordinate | np.int32 | np.int64], metric_code: int, p: float
+        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
             '''Shared traversal behind the non-Euclidean queries, comparing distances in the measure space of
             metric_code (see vir.core.structures.nearest_neighbor.metrics).
 
@@ -489,38 +514,39 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             while stack_top > 0:
                 stack_top -= 1
-                curr = stack[stack_top]
+                curr = at1(stack, stack_top)
 
                 # Check point at current node
-                if self.tree_data[curr, IDX_VALID] == 1:
+                if at2(self.tree_data, curr, IDX_VALID) == 1:
                     measure = point_distance_measure(self.points, curr, reference_point, self.dim, metric_code, p)
 
                     if measure < min_measure:
                         min_measure = measure
                         best_idx = curr
-                        best_label = self.tree_labels[curr]
+                        best_label = at1(self.tree_labels, curr)
                     elif measure == min_measure:
                         # Strictly prefer smaller label on tie
-                        curr_label = self.tree_labels[curr]
+                        curr_label = at1(self.tree_labels, curr)
                         if curr_label < best_label:
                             best_idx = curr
                             best_label = curr_label
 
                 # Determine children
-                axis = self.tree_data[curr, IDX_AXIS]
-                diff = reference_point[axis] - self.points[curr, axis]
+                axis = at2(self.tree_data, curr, IDX_AXIS)
+                diff = at1(reference_point, axis) - at2(self.points, curr, axis)
 
                 # Standard traversal order: Near then Far
-                near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
-                far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
+                near_child = at2(self.tree_data, curr, IDX_LEFT) if diff < 0 else at2(self.tree_data, curr, IDX_RIGHT)
+                far_child = at2(self.tree_data, curr, IDX_RIGHT) if diff < 0 else at2(self.tree_data, curr, IDX_LEFT)
 
                 # Both box tests use <= so that a box exactly at the current best radius is still searched: a point
                 # inside it may be the tie-breaker with a smaller label.
                 if far_child != -1 and (
-                    not maintain_tight_bounds or self.tree_bounds[far_child, 0, 0] <= self.tree_bounds[far_child, 0, 1]
+                    not maintain_tight_bounds
+                    or at3(self.tree_bounds, far_child, 0, 0) <= at3(self.tree_bounds, far_child, 0, 1)
                 ):
                     box_measure = aabb_distance_measure(
-                        reference_point, self.tree_bounds[far_child], self.dim, metric_code, p
+                        reference_point, self.tree_bounds[far_child, :, :], self.dim, metric_code, p
                     )
                     if box_measure <= min_measure:
                         stack[stack_top] = far_child
@@ -528,32 +554,34 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
                 if near_child != -1 and (
                     not maintain_tight_bounds
-                    or self.tree_bounds[near_child, 0, 0] <= self.tree_bounds[near_child, 0, 1]
+                    or at3(self.tree_bounds, near_child, 0, 0) <= at3(self.tree_bounds, near_child, 0, 1)
                 ):
                     box_measure = aabb_distance_measure(
-                        reference_point, self.tree_bounds[near_child], self.dim, metric_code, p
+                        reference_point, self.tree_bounds[near_child, :, :], self.dim, metric_code, p
                     )
                     if box_measure <= min_measure:
                         stack[stack_top] = near_child
                         stack_top += 1
 
-            return self.tree_labels[best_idx], self.points[best_idx]
+            return at1(self.tree_labels, best_idx), self.points[best_idx, :]
 
-        def nearest_l1(self, reference_point: Sequence[coordinate_type]) -> tuple[label_type, NDArray[coordinate_type]]:
+        def nearest_l1(
+            self, reference_point: Array[Coordinate | np.int32 | np.int64]
+        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
             '''Return the nearest point's label and coordinates under the L1 (Manhattan) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_L1, 0.0)
 
         def nearest_linf(
-            self, reference_point: Sequence[coordinate_type]
-        ) -> tuple[label_type, NDArray[coordinate_type]]:
+            self, reference_point: Array[Coordinate | np.int32 | np.int64]
+        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
             '''Return the nearest point's label and coordinates under the L-infinity (Chebyshev) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_LINF, 0.0)
 
         def nearest_lp(
-            self, reference_point: Sequence[coordinate_type], p: float
-        ) -> tuple[label_type, NDArray[coordinate_type]]:
+            self, reference_point: Array[Coordinate | np.int32 | np.int64], p: float
+        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
             '''Return the nearest point's label and coordinates under the Lp distance, for any p >= 1.
             In case of ties, return the point with the smallest label.
 
@@ -568,8 +596,8 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
         # --------------------------------------------------------------------------
 
         def nearest_with_tolerance(
-            self, reference_point: Sequence[coordinate_type]
-        ) -> tuple[label_type, NDArray[coordinate_type]]:
+            self, reference_point: Array[Coordinate | np.int32 | np.int64]
+        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
             '''!!! Legacy function. Not kept up to date.
 
             Return the nearest point's label and coordinates as measured from the reference point.
@@ -587,16 +615,16 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             while stack_top > 0:
                 stack_top -= 1
-                curr = stack[stack_top]
+                curr = at1(stack, stack_top)
 
                 dist_sq = 0.0
                 for d in range(self.dim):
-                    diff = self.points[curr, d] - reference_point[d]
+                    diff = at2(self.points, curr, d) - at1(reference_point, d)
                     dist_sq += diff * diff
                 dist = math.sqrt(dist_sq)
 
-                if self.tree_data[curr, IDX_VALID] == 1:
-                    curr_label = self.tree_labels[curr]
+                if at2(self.tree_data, curr, IDX_VALID) == 1:
+                    curr_label = at1(self.tree_labels, curr)
                     if dist < min_dist - self.atol:
                         # Clear winner
                         min_dist = dist
@@ -611,10 +639,10 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                         if dist < min_dist:
                             min_dist = dist
 
-                axis = self.tree_data[curr, IDX_AXIS]
-                diff = reference_point[axis] - self.points[curr, axis]
-                near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
-                far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
+                axis = at2(self.tree_data, curr, IDX_AXIS)
+                diff = at1(reference_point, axis) - at2(self.points, curr, axis)
+                near_child = at2(self.tree_data, curr, IDX_LEFT) if diff < 0 else at2(self.tree_data, curr, IDX_RIGHT)
+                far_child = at2(self.tree_data, curr, IDX_RIGHT) if diff < 0 else at2(self.tree_data, curr, IDX_LEFT)
 
                 if far_child != -1 and abs(diff) <= min_dist + self.atol:
                     stack[stack_top] = far_child
@@ -623,11 +651,11 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                     stack[stack_top] = near_child
                     stack_top += 1
 
-            return self.tree_labels[best_idx], self.points[best_idx]
+            return at1(self.tree_labels, best_idx), self.points[best_idx, :]
 
         # One pass algorithm, worse if many ties can occur at all levels in the tree
         def nearest_ties_labels_assign(
-            self, reference_point: Sequence[coordinate_type], labels_buffer: NDArray[label_type]
+            self, reference_point: Array[Coordinate | np.int32 | np.int64], labels_buffer: NDArray[np.int32 | np.int64]
         ) -> int:
             '''!!! Legacy function. Not kept up to date.'''
             if self.root == -1 or self.num_active == 0:
@@ -650,31 +678,31 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             while stack_top > 0:
                 stack_top -= 1
-                curr = stack[stack_top]
+                curr = at1(stack, stack_top)
 
                 dist_sq = 0.0
                 for d in range(self.dim):
-                    diff = self.points[curr, d] - reference_point[d]
+                    diff = at2(self.points, curr, d) - at1(reference_point, d)
                     dist_sq += diff * diff
 
-                if self.tree_data[curr, IDX_VALID] == 1:
+                if at2(self.tree_data, curr, IDX_VALID) == 1:
                     is_close = np.isclose(dist_sq, min_dist_sq, rtol=rtol, atol=atol)
                     if dist_sq < min_dist_sq and not is_close:
                         min_dist_sq = dist_sq
                         buffer_count = 0
-                        labels_buffer[buffer_count] = self.tree_labels[curr]
+                        labels_buffer[buffer_count] = at1(self.tree_labels, curr)
                         buffer_count += 1
                     elif is_close:
                         if buffer_count < max_buffer_len:
-                            labels_buffer[buffer_count] = self.tree_labels[curr]
+                            labels_buffer[buffer_count] = at1(self.tree_labels, curr)
                             buffer_count += 1
                         else:
                             raise IndexError("labels_buffer too small to hold all closest points.")
 
-                axis = self.tree_data[curr, IDX_AXIS]
-                diff = reference_point[axis] - self.points[curr, axis]
-                near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
-                far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
+                axis = at2(self.tree_data, curr, IDX_AXIS)
+                diff = at1(reference_point, axis) - at2(self.points, curr, axis)
+                near_child = at2(self.tree_data, curr, IDX_LEFT) if diff < 0 else at2(self.tree_data, curr, IDX_RIGHT)
+                far_child = at2(self.tree_data, curr, IDX_RIGHT) if diff < 0 else at2(self.tree_data, curr, IDX_LEFT)
 
                 if far_child != -1 and (
                     diff * diff <= min_dist_sq or np.isclose(diff * diff, min_dist_sq, rtol=rtol, atol=atol)
@@ -690,8 +718,8 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
         # Two pass algorithm. Too slow when there aren't many ties.
         def nearest_ties_labels_assign_two_pass(
             self,
-            reference_point: Sequence[coordinate_type],
-            labels_buffer: NDArray[label_type],
+            reference_point: Array[Coordinate | np.int32 | np.int64],
+            labels_buffer: NDArray[np.int32 | np.int64],
         ) -> int:
             """
             !!! Legacy function. Not kept up to date.
@@ -714,26 +742,26 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             while stack_top > 0:
                 stack_top -= 1
-                curr = stack[stack_top]
+                curr = at1(stack, stack_top)
                 if curr == -1:
                     continue
 
                 # Distance
                 dist_sq = 0.0
                 for d in range(self.dim):
-                    diff = self.points[curr, d] - reference_point[d]
+                    diff = at2(self.points, curr, d) - at1(reference_point, d)
                     dist_sq += diff * diff
 
-                if self.tree_data[curr, IDX_VALID] == 1 and (
+                if at2(self.tree_data, curr, IDX_VALID) == 1 and (
                     dist_sq < min_dist_sq and not np.isclose(dist_sq, min_dist_sq, rtol=rtol, atol=atol)
                 ):
                     min_dist_sq = dist_sq
 
-                axis = self.tree_data[curr, IDX_AXIS]
-                diff = reference_point[axis] - self.points[curr, axis]
+                axis = at2(self.tree_data, curr, IDX_AXIS)
+                diff = at1(reference_point, axis) - at2(self.points, curr, axis)
 
-                near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
-                far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
+                near_child = at2(self.tree_data, curr, IDX_LEFT) if diff < 0 else at2(self.tree_data, curr, IDX_RIGHT)
+                far_child = at2(self.tree_data, curr, IDX_RIGHT) if diff < 0 else at2(self.tree_data, curr, IDX_LEFT)
 
                 if near_child != -1:
                     stack[stack_top] = near_child
@@ -758,28 +786,28 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             while stack_top > 0:
                 stack_top -= 1
-                curr = stack[stack_top]
+                curr = at1(stack, stack_top)
                 if curr == -1:
                     continue
 
                 # Distance
                 dist_sq = 0.0
                 for d in range(self.dim):
-                    diff = self.points[curr, d] - reference_point[d]
+                    diff = at2(self.points, curr, d) - at1(reference_point, d)
                     dist_sq += diff * diff
 
-                if self.tree_data[curr, IDX_VALID] == 1 and np.isclose(dist_sq, min_dist_sq, rtol=rtol, atol=atol):
+                if at2(self.tree_data, curr, IDX_VALID) == 1 and np.isclose(dist_sq, min_dist_sq, rtol=rtol, atol=atol):
                     if buffer_count < max_buffer_len:
-                        labels_buffer[buffer_count] = self.tree_labels[curr]
+                        labels_buffer[buffer_count] = at1(self.tree_labels, curr)
                         buffer_count += 1
                     else:
                         raise IndexError("labels_buffer too small to hold all nearest ties.")
 
-                axis = self.tree_data[curr, IDX_AXIS]
-                diff = reference_point[axis] - self.points[curr, axis]
+                axis = at2(self.tree_data, curr, IDX_AXIS)
+                diff = at1(reference_point, axis) - at2(self.points, curr, axis)
 
-                near_child = self.tree_data[curr, IDX_LEFT] if diff < 0 else self.tree_data[curr, IDX_RIGHT]
-                far_child = self.tree_data[curr, IDX_RIGHT] if diff < 0 else self.tree_data[curr, IDX_LEFT]
+                near_child = at2(self.tree_data, curr, IDX_LEFT) if diff < 0 else at2(self.tree_data, curr, IDX_RIGHT)
+                far_child = at2(self.tree_data, curr, IDX_RIGHT) if diff < 0 else at2(self.tree_data, curr, IDX_LEFT)
 
                 if near_child != -1:
                     stack[stack_top] = near_child

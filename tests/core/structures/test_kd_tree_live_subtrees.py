@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from vir.core.base.numeric_types import CoordinateType, IndexType, at1
 from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_hyperplane import (
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
 )
@@ -18,7 +19,14 @@ def float_type(request):
     return request.param
 
 
-def _make_index(int_type, float_type, *, capacity=40, dim=3, prune_empty_subtrees=True):
+def _make_index(
+    int_type: IndexType,
+    float_type: CoordinateType,
+    *,
+    capacity: int = 40,
+    dim: int = 3,
+    prune_empty_subtrees: bool = True,
+):
     tree = get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
         int_type, float_type, int_type, prune_empty_subtrees=prune_empty_subtrees
     )
@@ -72,7 +80,7 @@ def _assert_same_queries(index, original, reference):
             np.testing.assert_array_equal(point, expected_point)
 
 
-def test_tracking_storage_is_compact_and_optional(int_type, float_type):
+def test_tracking_storage_is_compact_and_optional(int_type: IndexType, float_type: CoordinateType):
     default_tree = get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(int_type, float_type, int_type)
     default = default_tree(8, 3, 1024)
     tracked = _make_index(int_type, float_type, capacity=8)
@@ -84,7 +92,7 @@ def test_tracking_storage_is_compact_and_optional(int_type, float_type):
         assert not hasattr(index, 'tree_bounds')
 
 
-def test_deletion_and_reinsertion_revive_empty_ancestors(int_type, float_type):
+def test_deletion_and_reinsertion_revive_empty_ancestors(int_type: IndexType, float_type: CoordinateType):
     index = _make_index(int_type, float_type, capacity=16, dim=2)
     expected = {
         50: np.array([0.0, 0.0], dtype=float_type),
@@ -95,7 +103,7 @@ def test_deletion_and_reinsertion_revive_empty_ancestors(int_type, float_type):
     for label, point in expected.items():
         index[label] = point
     root = index.root
-    left = index.label_to_index_map[20]
+    left = at1(index.label_to_index_map, 20)
 
     index.remove(20)
     del expected[20]
@@ -142,7 +150,7 @@ def test_deletion_and_reinsertion_revive_empty_ancestors(int_type, float_type):
     assert index.nearest(expected[997])[0] == 997
 
 
-def test_tolerance_and_tie_queries_with_empty_branches(int_type, float_type):
+def test_tolerance_and_tie_queries_with_empty_branches(int_type: IndexType, float_type: CoordinateType):
     index = _make_index(int_type, float_type, capacity=16, dim=2)
     for label, point in ((50, [0, 8]), (20, [1, 0]), (3, [-1, 0]), (7, [-1, 0]), (90, [-3, 0])):
         index[label] = np.array(point, dtype=float_type)
@@ -165,7 +173,9 @@ def test_tolerance_and_tie_queries_with_empty_branches(int_type, float_type):
 
 
 @pytest.mark.parametrize('dim', [1, 3])
-def test_random_mutations_preserve_live_subtrees_and_query_results(int_type, float_type, dim):
+def test_random_mutations_preserve_live_subtrees_and_query_results(
+    int_type: IndexType, float_type: CoordinateType, dim: int
+):
     rng = np.random.default_rng(27)
     index = _make_index(int_type, float_type, dim=dim)
     original = _make_index(int_type, float_type, dim=dim, prune_empty_subtrees=False)
