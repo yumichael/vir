@@ -35,7 +35,18 @@ def palette(name: str) -> DoubleArray:
 
 
 @pytest.mark.usefixtures('small_plans')
-@pytest.mark.parametrize('case', CASES, ids=[case.name for case in CASES])
+@pytest.mark.parametrize(
+    'case',
+    [
+        pytest.param(
+            case,
+            id=case.name,
+            # Every Hilbert case builds the full cube when run first.
+            marks=(pytest.mark.large,) if case.name.startswith('hilbert_') else (),
+        )
+        for case in CASES
+    ],
+)
 def test_public_artwork_golden(case: RainbowSmokeCase, monkeypatch: pytest.MonkeyPatch, golden: GoldenStore) -> None:
     if case.palette is not None:
         values = palette(case.palette)

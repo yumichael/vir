@@ -11,7 +11,9 @@ uv run poe test tests/systems/grid_trees/test_grid_trees_golden.py tests/systems
 uv run poe test-jit tests/systems/grid_trees/test_grid_trees_golden.py tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py tests/systems/rainbow_smoke_runtime/test_public_parity.py tests/test_golden_support.py
 ```
 
-To propose new expectations, append `--golden-record=/private/tmp/vir-goldens-python-new` to the ordinary command and `--golden-record=/private/tmp/vir-goldens-numba-new` to the compiled command. Each directory must be new and outside the repository. Recording checks all structural and legacy-equivalence assertions and rejects conflicting outputs for the same case. A failed run can leave a partial proposal; only successful complete runs are candidates for installation.
+The five Hilbert-order cases are marked `large` in both execution modes. Run them explicitly with `uv run poe test -m large -k hilbert` or `uv run poe test-jit -m large -k hilbert`. To include them in a complete run or recording, append `-m 'large or not large'` to either command above.
+
+To propose new expectations, append `--golden-record=/private/tmp/vir-goldens-python-new` to the complete non-JIT command and `--golden-record=/private/tmp/vir-goldens-numba-new` to the complete JIT command. Each directory must be new and outside the repository. Recording checks all structural and legacy-equivalence assertions and rejects conflicting outputs for the same case. A failed run can leave a partial proposal; only successful complete runs are candidates for installation.
 
 Review changes before copying proposed files into `tests/systems/<system>/fixtures/golden/`. Compare common Python/Numba files exactly, retain explicitly named mode-specific files from both runs, and merge the two manifests' case inventories and environment records. Repeat normal read-only tests in fresh processes after installation. Intentionally removed cases require removing their obsolete files and manifest entries. Do not regenerate fixtures simply because a dependency upgrade changes results.
 
@@ -49,7 +51,7 @@ Most Rainbow Smoke public tests keep the real selector but reduce grid allocatio
 
 Supplied-palette tests replace only Iris's generator/permuter boundary and retain the production conversion, ordering, growth, and rendering pipeline. Iris source execution is currently a zero-generator/identity-permuter scaffold; the tests do not claim coverage of the future language. Historical unused Grid Trees demonstration code and explicitly rejected options are outside the artwork inventory. Interactive plotting wrappers use the tested artifact generators; GUI screenshots are not golden outputs. Unsupported priority options have separate rejection tests. The Grid Trees writer currently assumes Moore output when cycles are requested; the supported artifact API's explicit no-Moore path is tested independently.
 
-The five Hilbert-order tests execute the real 256-cubed ordering path, even though their output images are small. This has a meaningful temporary memory/time cost; it is not replaced by a fake walk or omitted from the ordinary suite. Most other images are tiny; the largest Rainbow Smoke fixture is 64 by 64. Finite fixtures cannot exhaust arbitrary color sets, all numeric values, or every combination of options.
+The five Hilbert-order tests execute the real 256-cubed ordering path, even though their output images are small. They are marked `large` because whichever case runs first pays for the expensive shared cube setup. Most other images are tiny; the largest Rainbow Smoke fixture is 64 by 64. Finite fixtures cannot exhaust arbitrary color sets, all numeric values, or every combination of options.
 
 ## Runtime and compilation reuse
 
