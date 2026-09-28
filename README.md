@@ -148,21 +148,29 @@ CI runs `poe test` then `poe test-jit` on every push and pull request.
 
 ## Structure
 
-```
-src/vir/        # core library
+```text
+src/vir/         # maintained Python library
   core/          # math, data structures, algorithms, color, random utilities
-  framework/     # parameterization, search helpers
-  systems/       # generative art systems (rainbow_smoke, grid_trees, …)
-  io/            # notebook display and file I/O helpers
-  ops/           # curation scripts
-studio/          # working interface (play notebooks, systematic runs)
-tests/           # unit tests
-docs/            # specifications, public API contracts, and contributor documentation
-archives/        # legacy / reference code
+  framework/     # parameters, search helpers, progress reporting
+  systems/       # generative art systems and their runtime integration
+  io/            # display and file I/O helpers
+  ops/           # curation operations
+  studio.py      # convenience imports for notebooks
+studio/          # working notebooks and systematic art runs
+scripts/         # environment setup, formatting, type checking, and Git hooks
+tests/           # library and tooling tests
+
+docs/            # specifications, API contracts, and contributor documentation
 research/        # independent experiments, findings, and recorded evidence
-assets/          # saved media, possibly external sources
+
+assets/          # media and source assets
+archives/        # historical and reference code
 ```
 
-[Research investigations](research/README.md) collect findings, reproducible experiments, and measured results.
+## Documentation
 
-[Rainbow Smoke implementations](docs/systems/rainbow_smoke.md) describes index selection, implementation versions, and the boundary between growth rules and reusable data structures.
+- [Color representations and conversions](docs/core/color.md)
+- [Iris language, APIs, and implementation](docs/systems/iris/README.md)
+- [Rainbow Smoke growth rules and implementations](docs/systems/rainbow_smoke.md)
+- [Implementation plans](docs/plans/README.md)
+- [Research investigations](research/README.md)
