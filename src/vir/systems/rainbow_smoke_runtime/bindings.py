@@ -115,7 +115,7 @@ def color_lookup_class(
             metric,
             coordinate_type,
             fixed=plan.kind == 'fixed',
-            count_type=count_type,
+            count_type=np.int32 if plan.kind == 'fixed' else count_type,
             maintain_tight_bounds=plan.kind != 'legacy',
         )
 

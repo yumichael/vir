@@ -80,10 +80,18 @@ def test_mutations_match_exhaustive_search(kind: str, metric: float, dtype: Coor
 
 @pytest.mark.parametrize('fallback', ['adaptive', 'hierarchy', 'tight', 'fixed'])
 @pytest.mark.parametrize('metric', [1.0, 2.0, np.inf])
-def test_forced_migration_preserves_rows_and_membership(fallback: str, metric: float) -> None:
-    palette = np.random.default_rng(632).random((48, 3))
+@pytest.mark.parametrize('dtype', [np.float32, np.float64])
+def test_forced_migration_preserves_rows_and_membership(fallback: str, metric: float, dtype: CoordinateType) -> None:
+    palette = np.random.default_rng(632).random((48, 3)).astype(dtype)
     Index = get_guarded_color_index_class(
-        metric, grid_side=8, fallback_side=8, fallback=fallback, point_budget=0, grace_queries=0, fallback_divisor=1
+        metric,
+        dtype,
+        grid_side=8,
+        fallback_side=8,
+        fallback=fallback,
+        point_budget=0,
+        grace_queries=0,
+        fallback_divisor=1,
     )
     index = Index(palette, len(palette))
     points = np.empty_like(palette)

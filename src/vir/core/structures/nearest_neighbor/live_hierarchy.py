@@ -17,11 +17,13 @@ from vir.core.base.numeric_types import (
     IntArray,
     Integer,
     LongArray,
+    Real,
     at1,
     at2,
     at3,
     row2,
 )
+from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, validate_capacity
 
 
 @cache
@@ -34,7 +36,7 @@ def get_live_hierarchy_class(
 
     @njit(inline='always')
     def box_distance(bounds: FloatArray, node: Integer, reference: FloatArray):
-        value = np.float64(0.0)
+        value: Real = 0.0
         for d in range(3):
             gap = coordinate_type(
                 max(at3(bounds, node, d, 0) - at1(reference, d), at1(reference, d) - at3(bounds, node, d, 1), 0.0)
@@ -70,6 +72,7 @@ def get_live_hierarchy_class(
     @jitclass(spec)
     class Hierarchy:
         def __init__(self, colors: FloatArray, capacity: Integer) -> None:
+            validate_capacity(capacity, HIERARCHY_CAPACITY)
             if colors.shape[1] != 3:
                 raise ValueError('Expected three color coordinates.')
             self.points: FloatArray = np.empty((capacity, 3), coordinate_type)
@@ -255,7 +258,7 @@ def get_live_hierarchy_class(
                 left, right = (at2(self.children, node, 0), at2(self.children, node, 1))
                 if left == -1:
                     label = at1(self.minimum_labels, node)
-                    value = np.float64(0.0)
+                    value: Real = 0.0
                     for d in range(3):
                         delta = abs(at2(self.points, label, d) - at1(reference, d))
                         if metric == 2:

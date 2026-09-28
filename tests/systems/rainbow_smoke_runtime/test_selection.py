@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from vir.core.base.numeric_types import CoordinateType, FloatArray
+from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY
 from vir.systems.rainbow_smoke_runtime.features import exact_grid_work, palette_features
 from vir.systems.rainbow_smoke_runtime.selection import (
     ALGORITHM_NAMES,
@@ -94,6 +95,17 @@ def test_general_metric_and_canvas_fallbacks() -> None:
     assert _select(2, 'rgb', 2, colors, pixel_metric=3).pixel == 'occupancy'
     assert _select(2, 'rgb', 2, colors, pixel_metric=1.5).pixel == 'tight'
     assert _select(2, 'rgb', 2, colors, square_grid=False).pixel == 'tight'
+
+
+@pytest.mark.parametrize('algorithm', [0, 1, 2])
+@pytest.mark.parametrize('size', [HIERARCHY_CAPACITY, HIERARCHY_CAPACITY + 1, INT32_CAPACITY + 1])
+def test_node_capacity_error_without_large_allocation(algorithm: int, size: int) -> None:
+    colors = np.broadcast_to(np.zeros((1, 3)), (size, 3))
+    if size == HIERARCHY_CAPACITY:
+        assert _select(algorithm, 'oklab', 2, colors).color.kind == 'grid'
+    else:
+        with pytest.raises(ValueError, match='int32 node capacity'):
+            _ = _select(algorithm, 'oklab', 2, colors)
 
 
 def test_features_are_finite_for_constant_and_narrow_palettes() -> None:

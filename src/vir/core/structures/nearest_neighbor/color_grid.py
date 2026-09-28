@@ -26,6 +26,7 @@ from vir.core.base.numeric_types import (
     row2,
     sqrt_scalar,
 )
+from vir.core.structures.nearest_neighbor.capacity import INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_index import ColorGridState
 from vir.core.structures.nearest_neighbor.rgb_lattice import get_lattice_offsets
 
@@ -79,7 +80,8 @@ def _make_query(
 
     @njit(inline='always')
     def measure(points: FloatArray, label: Integer, query: FloatArray):
-        result = np.float64(0.0)
+        # Match the shared tree metrics' scalar promotion with and without JIT.
+        result: Real = 0.0
         for d in range(3):
             diff = abs(at2(points, label, d) - at1(query, d))
             if metric == 1.0:
@@ -318,6 +320,7 @@ def get_color_grid_class(
     @jitclass(spec)
     class MutableColorGrid:
         def __init__(self, palette: FloatArray, max_labels: Integer) -> None:
+            validate_capacity(max_labels, INT32_CAPACITY)
             self.points: FloatArray = np.empty((max_labels, 3), dtype=coordinate_type)
             self.heads: IntArray = np.full(grid_side**3, -1, dtype=np.int32)
             self.next: IntArray = np.empty(max_labels, dtype=np.int32)

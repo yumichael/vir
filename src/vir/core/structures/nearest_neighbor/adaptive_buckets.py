@@ -24,6 +24,7 @@ from vir.core.base.numeric_types import (
     floor_scalar,
     row2,
 )
+from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarchy_class
 
 
@@ -85,6 +86,7 @@ def get_adaptive_bucket_class(
     @jitclass(spec)
     class BucketOctree:
         def __init__(self, palette: FloatArray, max_labels: Integer) -> None:
+            validate_capacity(max_labels, HIERARCHY_CAPACITY)
             self.points: FloatArray = np.empty((max_labels, 3), dtype=coordinate_type)
             self.heads: IntArray = np.full(side**3, -1, dtype=np.int32)
             self.next: IntArray = np.empty(max_labels, dtype=np.int32)
@@ -267,7 +269,7 @@ def get_adaptive_bucket_class(
                         self.forest.root = at1(self.roots, cell)
                         before = at1(self.forest.stats, 2)
                         candidate, _ = self.forest.nearest(point)
-                        measure = np.float64(0.0)
+                        measure: Real = 0.0
                         for d in range(3):
                             diff = at2(self.points, candidate, d) - at1(point, d)
                             measure = accumulate(measure, diff)
@@ -279,7 +281,7 @@ def get_adaptive_bucket_class(
                     else:
                         label = at1(self.heads, cell)
                     while label != -1:
-                        measure = np.float64(0.0)
+                        measure = 0.0
                         for d in range(3):
                             diff = at2(self.points, label, d) - at1(point, d)
                             measure = accumulate(measure, diff)

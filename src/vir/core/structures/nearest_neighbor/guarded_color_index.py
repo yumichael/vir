@@ -14,14 +14,15 @@ from vir.core.base.jit import instance_type, jitclass, nb
 from vir.core.base.numeric_types import (
     CoordinateType,
     FloatArray,
+    IndexArray,
     IndexType,
-    IntArray,
     Integer,
     LongArray,
     at1,
     row2,
 )
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
+from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
 from vir.core.structures.nearest_neighbor.color_index import MutableTreeConstructor
 from vir.core.structures.nearest_neighbor.kd_tree_with_active_points import get_kd_tree_with_active_points_jitclass
@@ -41,15 +42,18 @@ def get_tree_color_index_class(
     maintain_tight_bounds: bool = True,
 ):
     """Bind a fixed-palette or tight mutable tree to the color-index operations."""
+    max_count = int(np.iinfo(count_type).max)
     if fixed:
-        FixedTree = get_kd_tree_with_active_points_jitclass(np.int32, coordinate_type, np.int32)
+        FixedTree = get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, count_type)
+        count_numba = nb.from_dtype(count_type)
 
         @final
-        @jitclass([('tree', instance_type(FixedTree)), ('rows', nb.int32[:])])
+        @jitclass([('tree', instance_type(FixedTree)), ('rows', count_numba[:])])
         class FixedColorIndex:
             def __init__(self, palette: FloatArray, capacity: Integer) -> None:
+                validate_capacity(capacity, max_count)
                 self.tree = FixedTree(palette)
-                self.rows: IntArray = np.full(capacity, -1, np.int32)
+                self.rows: IndexArray = np.full(capacity, -1, count_type)
 
             def __len__(self) -> int:
                 return len(self.tree)
@@ -94,6 +98,7 @@ def get_tree_color_index_class(
     @jitclass([('tree', instance_type(Tree))])
     class MutableColorIndex:
         def __init__(self, palette: FloatArray, capacity: Integer) -> None:
+            validate_capacity(capacity, max_count)
             self.tree = Tree(capacity, 3, capacity)
 
         def __len__(self) -> int:
@@ -149,6 +154,7 @@ def get_guarded_color_index_class(
         grace_queries=grace_queries,
     )
     fixed = fallback == 'fixed'
+    max_capacity = HIERARCHY_CAPACITY if fallback in ('adaptive', 'hierarchy') else INT32_CAPACITY
     if fallback == 'adaptive':
         Backup = get_adaptive_bucket_class(metric, fallback_side, coordinate_type)
     elif fallback == 'hierarchy':
@@ -176,6 +182,7 @@ def get_guarded_color_index_class(
     )
     class GuardedColorIndex:
         def __init__(self, palette: FloatArray, capacity: Integer) -> None:
+            validate_capacity(capacity, max_capacity)
             initial = Grid(palette, capacity)
             self.grid = initial
             self.backup = None

@@ -25,7 +25,11 @@ from vir.systems.rainbow_smoke.rainbow_smoke_helper import (
     is_legacy_color_order,
 )
 from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
-from vir.systems.rainbow_smoke_runtime.selection import resolve_algorithm_version, select_implementation
+from vir.systems.rainbow_smoke_runtime.selection import (
+    resolve_algorithm_version,
+    select_implementation,
+    validate_optimized_capacity,
+)
 
 
 class _IrisCompileSettings(TypedDict):
@@ -208,6 +212,11 @@ def rainbow_smoke(
 ):
     progress = ProgressReporter('rainbow_smoke')
     with progress.phase('validate_parameters'):
+        pixels_count = canvas_shape[0] * canvas_shape[1]
+        if min(canvas_shape) <= 0 or pixels_count > int(np.iinfo(int_type).max):
+            raise ValueError('Canvas dimensions must be positive and its pixel count must fit int_type.')
+        if resolve_algorithm_version(algorithm, legacy_algorithm) != 0:
+            validate_optimized_capacity(pixels_count)
         if isinstance(hue_offset, int):
             hue_offset = hue_offset / 360.0
 

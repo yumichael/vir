@@ -13,6 +13,7 @@ from typing import Literal
 import numpy as np
 
 from vir.core.base.numeric_types import CoordinateType, FloatArray
+from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY
 from vir.core.structures.nearest_neighbor.rgb_lattice import supports_rgb_lattice
 from vir.systems.rainbow_smoke_runtime.features import PaletteFeatures, exact_grid_work, palette_features
 
@@ -59,6 +60,14 @@ def resolve_algorithm_version(name: str, requested: int | None) -> int:
             f'Unsupported legacy_algorithm={requested!r} for {name}; supported versions: {SUPPORTED_ALGORITHMS[name]}'
         )
     return requested
+
+
+def validate_optimized_capacity(size: int) -> None:
+    """Reserve enough int32 node addresses for every candidate and fallback."""
+    if size > HIERARCHY_CAPACITY:
+        raise ValueError(
+            f'Palette exceeds the optimized indexes\' int32 node capacity ({HIERARCHY_CAPACITY} points); larger optimized indexes are not implemented.'
+        )
 
 
 def _base_palette_choice(algorithm: int, metric: float, oklab: bool, f: PaletteFeatures) -> tuple[ColorPlan, str]:
@@ -226,10 +235,7 @@ def select_implementation(
         coordinate_type = np.float64
     else:
         raise TypeError('Optimized color lookup supports float32 and float64.')
-    if len(colors) > np.iinfo(np.int32).max:
-        return ImplementationPlan(
-            1, ColorPlan('legacy'), 'legacy', 'Palette exceeds the optimized indexes\' int32 label capacity.'
-        )
+    validate_optimized_capacity(len(colors))
     oklab = colorspace == 'oklab'
     pixel: Literal['occupancy', 'tight'] | None = (
         'occupancy'

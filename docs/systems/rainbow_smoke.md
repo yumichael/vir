@@ -1,6 +1,20 @@
 # Rainbow Smoke implementations
 
-`rainbow_smoke` retains its three growth algorithms: best boundary neighbor (`a=0`), best frontier neighborhood representative (`a=1`), and sand circles (`a=2`). Its implementation selector chooses exact color and canvas indexes from the parameters and prepared color coordinates. The [research progression](../../research/2026-09-06_rainbow_smoke/resource_usage_summary.md) records the evidence and remaining performance limits.
+`rainbow_smoke` creates an image by placing an ordered sequence of colors onto a canvas. It first paints the chosen starting locations, then repeatedly chooses a location for the next color until the canvas is filled. The palette and its ordering determine the color sequence; the growth algorithm determines where each color goes.
+
+## Growth rules
+
+Neighbors are defined by the canvas connectivity parameter `g`. A **boundary pixel** is a painted pixel with at least one unpainted neighbor. A **frontier pixel** is an unpainted pixel with at least one painted neighbor.
+
+| Algorithm                               | Rule for placing the next color                                                                                                                                                                                                                                        |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a=0`: best boundary neighbor           | Find the boundary pixel whose color is closest to the next color. Choose one of its unpainted neighbors using the frontier-choice rule controlled by `fcp`.                                                                                                            |
+| `a=1`: best neighborhood representative | Give every frontier pixel a representative color computed from its painted neighbors. Place the next color at the frontier pixel with the closest representative. `nra` selects the representative, such as mean, coordinate-wise minimum, or coordinate-wise maximum. |
+| `a=2`: sand circles                     | Find the closest color among all painted pixels, then place the next color at the frontier pixel spatially closest to that painted pixel.                                                                                                                              |
+
+This project calls `a=0` and `a=1` the **Rainbow Smoke classic algorithms**, and `a=2` **sand circles**. The parameter `q` selects RGB or Oklab coordinates for color comparison, `cd` selects the color-distance exponent, and `pd` selects the spatial-distance exponent for `a=2`.
+
+Each rule requires exact nearest-neighbor searches, but their workloads differ: `a=0` adds and removes fixed boundary colors; `a=1` also changes representatives as neighbors are painted; `a=2` adds painted colors and separately updates the spatial frontier. The implementation selector chooses indexes for those workloads. The [research progression](../../research/2026-09-06_rainbow_smoke/resource_usage_summary.md) records the performance evidence and remaining limits.
 
 ## Choosing an implementation
 
@@ -50,6 +64,16 @@ For `a=2`, square-grid canvases up to 4096 pixels per dimension and pixel distan
 
 The existing active-points tree now partitions on the widest axis and prunes using live bounds and minimum labels. The RGB lattice now expands through empty regions and supports precision-specific bounds. Both are used by version 1. Existing AABB and hyperplane trees and shared quickselect remain useful; no earlier data structure is removed merely because the default changed.
 
-Grid cells retain original coordinates. Cell bounds only skip candidates that cannot win; they do not quantize representative colors or replace distances with bucket-center distances. Fixed-palette indexes receive input-row identity, while mutable indexes receive updated coordinates. Optimized indexes use int32 membership labels within their declared capacity, independently of the public paint dtype. The selector uses the original indexes beyond that label capacity.
+Grid cells retain original coordinates. Cell bounds only skip candidates that cannot win; they do not quantize representative colors or replace distances with bucket-center distances. Fixed-palette indexes receive input-row identity, while mutable indexes receive updated coordinates.
 
-Production imports maintained source only. The frozen research implementations remain independent. Focused tests live in [`tests/core/structures`](../../tests/core/structures) and [`tests/systems/rainbow_smoke_runtime`](../../tests/systems/rainbow_smoke_runtime); they cover exhaustive nearest-query comparisons, updates, duplicate ties, forced migration, selection eligibility, and growth/RNG parity with version 0. Run them through `uv run poe test` and `uv run poe test-jit`.
+## Integer storage and capacity
+
+Compact indexes use int32 membership labels and node addresses independently of the public paint dtype (`int`). This halves the storage of those arrays relative to int64; it is a memory choice, not a guarantee that every operation is faster. Work counters and packed canvas distance keys use wider types where required.
+
+Version 1 conservatively limits the canvas to `2**30` pixels so every candidate and fallback can address its internal nodes: a binary leaf hierarchy may need `2N - 1` nodes. Larger canvases raise a capacity error before canvas allocation. They require further optimized-index work; changing `int` to int64 does not remove this limit. The public paint dtype must also represent the pixel count. Explicit version 0 continues to use its requested int32 or int64 tree storage.
+
+Standalone compact grid constructors allow at most `2**31 - 1` labels; live hierarchies, adaptive buckets, and guards using either as a fallback allow at most `2**30`. Constructors check these capacities before allocating their arrays. Fixed-palette tree adapters support either int32 or int64 through `count_type`. The occupancy canvas index separately requires dimensions no larger than 4096 because of its packed distance representation.
+
+## Verification
+
+Production imports maintained source only. The frozen research implementations remain independent. Focused tests live in [`tests/core/structures`](../../tests/core/structures) and [`tests/systems/rainbow_smoke_runtime`](../../tests/systems/rainbow_smoke_runtime); they cover exhaustive nearest-query comparisons, updates, duplicate ties, forced migration in both precisions, capacity rejection, selection eligibility, and exact growth/RNG parity with version 0. Public-API comparisons include preparation, ordering, rendered color arrays, and every index/fallback family through small test configurations. The tests compare implementations at runtime; they do not store new golden outputs. Run them through `uv run poe test` and `uv run poe test-jit`.
