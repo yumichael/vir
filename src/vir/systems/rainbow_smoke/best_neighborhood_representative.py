@@ -1,14 +1,26 @@
 """Grow ordered colors at the closest frontier neighborhood representative."""
 
+from collections.abc import Iterable
 from functools import cache
 
 import numpy as np
 from numba import njit
 
-from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_aabb import (
-    get_kd_tree_with_labeled_points_aabb_pruning_jitclass as get_nearest_neighbor_index_jitclass,
+from vir.core.base.numeric_types import (
+    CoordinateType,
+    FloatArray,
+    IndexArray,
+    IndexType,
+    Integer,
+    row2,
 )
-from vir.systems.rainbow_smoke.growth_helpers import UNFILLED, get_nearest_query
+from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
+from vir.systems.rainbow_smoke_runtime.bindings import (
+    ColorLookupConstructor,
+    color_lookup_class,
+)
+from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
+from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
 
 
 @cache
@@ -61,23 +73,34 @@ def get_neighborhood_representative_algorithm(algorithm_name):
     return compute_representative_color
 
 
-def make_grow(*, int_type, float_type, color_distance_metric, neighborhood_representative_algorithm):
-    NearestNeighborIndex = get_nearest_neighbor_index_jitclass(
-        count_type=int_type, coordinate_type=float_type, label_type=int_type
-    )
-    nearest_color = get_nearest_query(color_distance_metric)
+def make_grow(
+    *,
+    int_type: IndexType,
+    float_type: CoordinateType,
+    color_distance_metric: float,
+    neighborhood_representative_algorithm: str,
+    color_lookup: ColorLookupConstructor | None = None,
+):
+    ColorIndex = color_lookup or color_lookup_class(ColorPlan('legacy'), color_distance_metric, float_type, int_type)
     compute_representative_color = get_neighborhood_representative_algorithm(neighborhood_representative_algorithm)
 
     @njit
-    def grow(*, rng, canvas, paint, starts, colors):
+    def grow(
+        *,
+        rng: np.random.Generator,
+        canvas: GrowthCanvas,
+        paint: IndexArray,
+        starts: Iterable[Integer],
+        colors: FloatArray,
+    ) -> IndexArray:
         graph = canvas.graph
         assert len(graph) == len(colors)
-        frontier = NearestNeighborIndex(len(graph), colors.shape[1], len(graph))
+        frontier = ColorIndex(colors)
         color_index = 0
         boundary_colors_buffer = np.empty((graph.max_neighbors_count, colors.shape[1]), dtype=float_type)
         representative_color_buffer = np.empty(colors.shape[1], dtype=float_type)
 
-        def place_color(node, is_start):
+        def place_color(node: Integer, is_start: bool):
             nonlocal color_index
             assert paint[node] == UNFILLED
             if is_start:
@@ -101,14 +124,14 @@ def make_grow(*, int_type, float_type, color_distance_metric, neighborhood_repre
                         frontier.remove(neighbor)
                     boundary_colors = boundary_colors_buffer[:boundary_nodes_count]
                     compute_representative_color(rng, boundary_colors, representative_color_buffer)
-                    frontier[neighbor] = representative_color_buffer
+                    frontier.put(neighbor, representative_color_buffer, -1)
 
         for start in starts:
             place_color(start, True)
 
         while frontier:
-            color = colors[color_index]
-            node, _ = nearest_color(frontier, color)
+            color = row2(colors, color_index)
+            node, _ = frontier.nearest(color, color_index)
             place_color(node, False)
 
         return paint

@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from numba import njit
 
+from vir.core.base.numeric_types import row2
 from vir.core.structures.nearest_neighbor import get_rgb_lattice_jitclass, supports_rgb_lattice
 
 
@@ -47,7 +48,7 @@ def _assert_nearest(lattice, points, active_rows, labels, query_row, metric):
 
 
 @pytest.mark.parametrize('side', [2, 4, 8, 16, 32, 64, 128, 256])
-def test_eligibility_respects_spacing_and_metric(side, metric):
+def test_eligibility_respects_spacing_and_metric(side: int, metric: float):
     spacing = (256 // side) / 255.0
     if metric == 1.0:
         accepted, rejected = spacing / 7, spacing / 6
@@ -67,7 +68,7 @@ def test_eligibility_respects_spacing_and_metric(side, metric):
 @pytest.mark.parametrize(
     'override',
     [{'palette_side': value} for value in (0, 1, 3, 257, 512, -8, 2.0, 2**80)]
-    + [{'coordinate_type': value} for value in (np.float32, np.int64)]
+    + [{'coordinate_type': value} for value in (np.float16, np.int64)]
     + [{'distance_metric': value} for value in (0.0, 1.5, 3.0, -np.inf, np.nan)]
     + [{'jitter': value} for value in (-1e-9, 1.0, np.nan, np.inf)],
 )
@@ -108,7 +109,7 @@ def test_jitter_selects_a_later_color_on_the_first_occupied_shell(metric):
     lattice.activate(1, 100)
     label, point = lattice.nearest(2)
     assert label == 100
-    np.testing.assert_array_equal(point, points[1])
+    np.testing.assert_array_equal(point, row2(points, 1))
 
 
 @pytest.mark.parametrize('labels', [[7, -9, 0], [7, 7, 0]])
@@ -237,7 +238,7 @@ def test_empty_palette_has_no_members():
     'parameters',
     [
         (np.int16, np.float64, np.int32, 2.0),
-        (np.int32, np.float32, np.int32, 2.0),
+        (np.int32, np.float16, np.int32, 2.0),
         (np.int32, np.float64, np.uint64, 2.0),
         (np.int32, np.float64, np.int32, 1.5),
     ],
@@ -265,3 +266,29 @@ def test_large_ordered_palette(metric):
     labels = len(points) - np.arange(len(points))
     for row in (1, len(points) // 2 + 7, len(points) - 1):
         _assert_nearest(lattice, points, active_rows, labels, row, metric)
+
+
+@pytest.mark.parametrize('distance_metric', [1.0, 2.0, np.inf])
+def test_expanding_cube_finds_nearest_beyond_initial_ball(distance_metric: float):
+    # More live rows than the next cube's volume / 8 force expansion rather than scanning.
+    cells = np.indices((47, 64, 64)).reshape(3, -1).T[:5000]
+    cells[:, 0] += 17
+    points = np.concatenate((np.zeros((1, 3)), cells.astype(np.float64))) * (4 / 255)
+    lattice = get_rgb_lattice_jitclass(np.int32, np.float64, np.int32, distance_metric=distance_metric)(points, 64, 0.0)
+    for row in range(1, len(points)):
+        lattice.activate(row, row)
+    label, point = lattice.nearest(0)
+    assert label == 1
+    np.testing.assert_array_equal(point, row2(points, 1))
+
+
+def test_float32_storage_and_precision_specific_eligibility():
+    assert supports_rgb_lattice(palette_side=256, coordinate_type=np.float32, distance_metric=2, jitter=1e-9)
+    assert not supports_rgb_lattice(palette_side=256, coordinate_type=np.float32, distance_metric=2, jitter=1.2e-6)
+    assert supports_rgb_lattice(palette_side=256, coordinate_type=np.float64, distance_metric=2, jitter=1.2e-6)
+    points = np.array([(0, 0, 0), (1, 0, 0), (0, 1, 0)], np.float32) / np.float32(255)
+    lattice = get_rgb_lattice_jitclass(np.int32, np.float32, np.int32, distance_metric=2)(points, 256, 1e-9)
+    lattice.activate(1, 8)
+    lattice.activate(2, 3)
+    assert lattice.points.dtype == np.float32
+    assert lattice.nearest(0)[0] == 3

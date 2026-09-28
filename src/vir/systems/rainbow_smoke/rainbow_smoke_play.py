@@ -1,8 +1,13 @@
+from collections.abc import Iterable, Mapping
+from dataclasses import asdict
+from typing import TypedDict, cast
+
 import numpy as np
 from numba import njit
 
 from vir.core.algorithms.array import flatten_indices
 from vir.core.base.misc import set_seed
+from vir.core.base.numeric_types import CoordinateType, IndexArray, IndexType, Integer
 from vir.core.color import ColorArray, ColorRepresentation, ColorTranslations
 from vir.core.color.color_utilities import get_all_rgb_colors
 from vir.core.structures.grid import create_connected_2d_grid, neighborhoods
@@ -19,6 +24,17 @@ from vir.systems.rainbow_smoke.rainbow_smoke_helper import (
     get_color_reorder,
     is_legacy_color_order,
 )
+from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
+from vir.systems.rainbow_smoke_runtime.selection import resolve_algorithm_version, select_implementation
+
+
+class _IrisCompileSettings(TypedDict):
+    environment: str
+    count_dtype: IndexType
+    value_dtype: CoordinateType
+    inexact_index_policy: Policy
+    representative_read_policy: Policy
+
 
 inf = np.inf
 
@@ -38,8 +54,12 @@ def is_int_2tuple(z):
     return isinstance(z, tuple) and len(z) == 2 and isinstance(z[0], int) and isinstance(z[1], int)
 
 
-def _validate_algorithm_parameters(values, supplied):
+def _validate_algorithm_parameters(values: Mapping[str, object], supplied: frozenset[str]) -> None:
     algorithm = values['algorithm']
+    version = values['legacy_algorithm']
+    assert isinstance(algorithm, str)
+    assert version is None or isinstance(version, int)
+    _ = resolve_algorithm_version(algorithm, version)
     algorithm_by_parameter = dict(
         frontier_choice_power='grow_by_best_neighbor_from_ordered_colors',
         neighborhood_representative_algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
@@ -51,7 +71,7 @@ def _validate_algorithm_parameters(values, supplied):
 
 
 rainbow_smoke_specs = ParamAliasHelper(
-    dict(
+    dict[str, object](
         seed=dict(alias='x', type=int, allow=lambda seed: seed >= 0),
         canvas_shape=dict(alias='z', type=tuple, allow=is_int_2tuple),
         algorithm=dict(
@@ -62,6 +82,7 @@ rainbow_smoke_specs = ParamAliasHelper(
                 ('grow_by_closest_pixel_to_best_from_ordered_colors', 2),
             ),
         ),
+        legacy_algorithm=dict(alias='la', type=int | None, default=None),
         connectivity=dict(
             alias='g',
             values=AliasedValues(
@@ -162,27 +183,28 @@ rainbow_smoke_specs = ParamAliasHelper(
 
 @rainbow_smoke_specs
 def rainbow_smoke(
-    parameters,
+    parameters: dict[str, object],
     /,
     *,
-    seed,
-    canvas_shape,
-    algorithm,
-    connectivity,
-    color_generator,
-    frontier_choice_power,
-    neighborhood_representative_algorithm,
-    color_distance_metric,
-    pixel_distance_metric,
-    color_permuter,
-    colorspace,
-    hue_offset,
-    start,
-    starts,
-    starts_count,
-    color_jitter,
-    int_type,
-    float_type,
+    seed: int,
+    canvas_shape: tuple[int, int],
+    algorithm: str,
+    legacy_algorithm: int | None,
+    connectivity: str,
+    color_generator: str,
+    frontier_choice_power: float,
+    neighborhood_representative_algorithm: str,
+    color_distance_metric: float,
+    pixel_distance_metric: float,
+    color_permuter: str | None,
+    colorspace: str,
+    hue_offset: int | float,
+    start: str,
+    starts: list[tuple[int, int]] | None,
+    starts_count: int | None,
+    color_jitter: float,
+    int_type: IndexType,
+    float_type: CoordinateType,
 ):
     progress = ProgressReporter('rainbow_smoke')
     with progress.phase('validate_parameters'):
@@ -225,7 +247,7 @@ def rainbow_smoke(
 
     with progress.phase('generate_colors'):
         pixels_count = canvas.graph.nodes_count
-        iris_compile_settings = dict(
+        iris_compile_settings = _IrisCompileSettings(
             environment='color',
             count_dtype=int_type,
             value_dtype=float_type,
@@ -282,6 +304,21 @@ def rainbow_smoke(
         ordered_colors = ColorArray(color_translations.get(representation).values[color_reorder], representation)
         ordered_colors.values[...] += rng_color_jitter.random(ordered_colors.values.shape) * color_jitter
 
+    with progress.phase('select_implementation'):
+        implementation_plan = select_implementation(
+            algorithm_name=algorithm,
+            requested_version=legacy_algorithm,
+            colors=ordered_colors.values,
+            colorspace=colorspace,
+            allrgb=color_generator == 'allrgb',
+            color_jitter=color_jitter,
+            color_metric=color_distance_metric,
+            representative=neighborhood_representative_algorithm,
+            pixel_metric=pixel_distance_metric,
+            canvas_shape=canvas_shape,
+            starts_count=len(cast(IndexArray, start_nodes)),
+        )
+
     with progress.phase('compile_algorithm'):
         rainbow_smoke_internal = rainbow_smoke_internal_factory(
             int_type=int_type,
@@ -291,14 +328,15 @@ def rainbow_smoke(
             neighborhood_representative_algorithm=neighborhood_representative_algorithm,
             color_distance_metric=color_distance_metric,
             pixel_distance_metric=pixel_distance_metric,
+            implementation_plan=implementation_plan,
         )
 
     with progress.phase('grow'):
-        rainbow_smoke_internal(
+        _ = rainbow_smoke_internal(
             rng=rng_growth,
-            canvas=canvas,
+            canvas=cast(GrowthCanvas, cast(object, canvas)),
             paint=paint,
-            starts=start_nodes,
+            starts=cast(Iterable[Integer], start_nodes),
             colors=ordered_colors.values,
         )
 
@@ -306,12 +344,14 @@ def rainbow_smoke(
         image = make_image_from_paint(canvas_shape, paint, ordered_rgb_uint8)
 
     total_time = progress.finish()
-    return dict(
+    result: dict[str, object] = dict(
         params=parameters,
         params_aliased=rainbow_smoke_specs.convert_to_alias(**parameters),
         paint=paint,
         image=image,
+        implementation=asdict(implementation_plan),
         timings=dict(progress.timings),
         time_internal=progress.timings['grow'],
         time=total_time,
     )
+    return result

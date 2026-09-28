@@ -1,31 +1,61 @@
 """Grow ordered colors at the frontier pixel closest to the best color match."""
 
+from collections.abc import Iterable
+
 import numpy as np
 from numba import njit
 
-from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_aabb import (
-    get_kd_tree_with_labeled_points_aabb_pruning_jitclass as get_nearest_neighbor_index_jitclass,
+from vir.core.base.numeric_types import (
+    CoordinateType,
+    FloatArray,
+    IndexArray,
+    IndexType,
+    Integer,
+    at1,
+    row2,
 )
-from vir.systems.rainbow_smoke.growth_helpers import UNFILLED, get_nearest_query
+from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
+from vir.systems.rainbow_smoke_runtime.bindings import (
+    ColorLookupConstructor,
+    PixelLookupConstructor,
+    color_lookup_class,
+    pixel_lookup_class,
+)
+from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
+from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
 
 
-def make_grow(*, int_type, float_type, color_distance_metric, pixel_distance_metric):
-    NearestNeighborIndex = get_nearest_neighbor_index_jitclass(
-        count_type=int_type, coordinate_type=float_type, label_type=int_type
-    )
-    nearest_color = get_nearest_query(color_distance_metric)
-    nearest_pixel = get_nearest_query(pixel_distance_metric)
+def make_grow(
+    *,
+    int_type: IndexType,
+    float_type: CoordinateType,
+    color_distance_metric: float,
+    pixel_distance_metric: float,
+    color_lookup: ColorLookupConstructor | None = None,
+    pixel_lookup: PixelLookupConstructor | None = None,
+):
+    ColorIndex = color_lookup or color_lookup_class(ColorPlan('legacy'), color_distance_metric, float_type, int_type)
+    PixelIndex = pixel_lookup or pixel_lookup_class('legacy', pixel_distance_metric, float_type, int_type)
 
     @njit
-    def grow(*, rng, canvas, paint, starts, colors):
+    def grow(
+        *,
+        rng: np.random.Generator,
+        canvas: GrowthCanvas,
+        paint: IndexArray,
+        starts: Iterable[Integer],
+        colors: FloatArray,
+    ) -> IndexArray:
+        # This deterministic rule shares the growth RNG interface with the classic algorithms.
+        _ = rng
         graph = canvas.graph
         assert len(graph) == len(colors)
         has_been_marked_as_frontier = np.zeros(len(graph), dtype=np.bool_)
-        placed = NearestNeighborIndex(len(graph), colors.shape[1], len(graph))
-        frontier = NearestNeighborIndex(len(graph), len(canvas.shape), len(graph))
+        placed = ColorIndex(colors)
+        frontier = PixelIndex(canvas.shape[0], canvas.shape[1])
         color_index = 0
 
-        def place_color(node, is_start):
+        def place_color(node: Integer, is_start: bool):
             nonlocal color_index
             assert paint[node] == UNFILLED
             if is_start:
@@ -37,7 +67,7 @@ def make_grow(*, int_type, float_type, color_distance_metric, pixel_distance_met
                 frontier.remove(node)
             paint[node] = color_index
             color_index += 1
-            placed[node] = colors[paint[node]]
+            placed.put(node, row2(colors, at1(paint, node)), at1(paint, node))
             for neighbor in graph.get_neighbors(node):
                 if paint[neighbor] == UNFILLED and not has_been_marked_as_frontier[neighbor]:
                     frontier[neighbor] = canvas.get_coordinates(neighbor)
@@ -47,10 +77,10 @@ def make_grow(*, int_type, float_type, color_distance_metric, pixel_distance_met
             place_color(start, True)
 
         while frontier:
-            color = colors[color_index]
-            closest_color_node, _ = nearest_color(placed, color)
+            color = row2(colors, color_index)
+            closest_color_node, _ = placed.nearest(color, color_index)
             closest_color_coordinates = canvas.get_coordinates(closest_color_node)
-            closest_pixel_node, _ = nearest_pixel(frontier, closest_color_coordinates)
+            closest_pixel_node, _ = frontier.nearest(closest_color_coordinates)
             place_color(closest_pixel_node, False)
 
         return paint

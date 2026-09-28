@@ -1,0 +1,23 @@
+"""The local graph/coordinate interface consumed by Rainbow Smoke growth."""
+
+from collections.abc import Iterable
+from typing import Protocol
+
+from vir.core.base.numeric_types import IndexArray, Integer
+
+
+class GrowthGraph(Protocol):
+    @property
+    def neighbor_counts(self) -> IndexArray: ...
+    @property
+    def max_neighbors_count(self) -> int: ...
+    def __len__(self) -> int: ...
+    def get_neighbors(self, node: Integer, /) -> Iterable[Integer]: ...
+
+
+class GrowthCanvas(Protocol):
+    @property
+    def graph(self) -> GrowthGraph: ...
+    @property
+    def shape(self) -> tuple[int, int]: ...
+    def get_coordinates(self, node: Integer, /) -> tuple[Integer, Integer]: ...

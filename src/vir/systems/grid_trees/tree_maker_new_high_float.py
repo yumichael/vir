@@ -4,6 +4,7 @@ import struct
 from functools import cache, lru_cache
 from itertools import product
 from numbers import Number
+from typing import cast
 
 import numba as nb
 import numpy as np
@@ -1277,7 +1278,7 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
         assert not generate_cycle
 
     m, n = tree_shape
-    empty = create_connected_2d_grid(tree_shape, connectivity)
+    empty = create_connected_2d_grid(cast(tuple[int, int], tree_shape), connectivity)
     tree = create_not_connected_2d_grid(tree_shape, connectivity)
     set_seed(seed + 1)
     empty.graph.randomize_neighbors_orders()

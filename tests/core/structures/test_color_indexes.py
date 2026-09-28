@@ -1,0 +1,158 @@
+"""Exact updates, ties, and one-time migration for the researched color indexes."""
+
+from collections.abc import Callable
+
+import numpy as np
+import pytest
+
+from vir.core.base.jit import njit
+from vir.core.base.numeric_types import CoordinateType, FloatArray, Integer, at1, at2, row2
+from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
+from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
+from vir.core.structures.nearest_neighbor.color_index import ColorIndex, ColorIndexConstructor
+from vir.core.structures.nearest_neighbor.guarded_color_index import get_guarded_color_index_class
+from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarchy_class
+
+
+@njit
+def _measure(points: FloatArray, label: Integer, query: FloatArray, metric: float):
+    result = np.float64(0)
+    for d in range(3):
+        delta = abs(at2(points, label, d) - at1(query, d))
+        if metric == 1:
+            result += delta
+        elif metric == 2:
+            result += delta * delta
+        else:
+            result = max(result, delta)
+    return result
+
+
+def _assert_nearest(index: ColorIndex, points: FloatArray, live: set[int], query: FloatArray, metric: float) -> None:
+    expected = min(live, key=lambda label: (_measure(points, label, query, metric), label))
+    label, point = index.nearest(query)
+    assert int(label) == expected
+    np.testing.assert_array_equal(point, row2(points, expected))
+
+
+def _factory(kind: str, metric: float, dtype: CoordinateType) -> ColorIndexConstructor:
+    if kind == 'shell':
+        return get_color_grid_class(metric, 8, dtype)
+    if kind == 'template':
+        return get_color_grid_class(metric, 8, dtype, phases=4)
+    if kind == 'adaptive':
+        return get_adaptive_bucket_class(metric, 8, dtype, promotion_threshold=3)
+    return get_live_hierarchy_class(metric, dtype)
+
+
+@pytest.mark.parametrize('kind', ['shell', 'template', 'adaptive', 'hierarchy'])
+@pytest.mark.parametrize('metric', [1.0, 2.0, np.inf])
+@pytest.mark.parametrize('dtype', [np.float32, np.float64])
+def test_mutations_match_exhaustive_search(kind: str, metric: float, dtype: CoordinateType) -> None:
+    rng = np.random.default_rng(831)
+    palette = rng.integers(0, 17, size=(64, 3)).astype(dtype) / dtype(16)
+    palette[1::4] = palette[0]
+    palette[-2:] = ((0, 0, 0), (1, 1, 1))
+    points = palette.copy()
+    index = _factory(kind, metric, dtype)(palette, len(palette))
+    live: set[int] = set()
+    for label in range(39, -1, -1):
+        index.put(label, row2(points, label), label)
+        live.add(label)
+    for step in range(40):
+        label = int(rng.integers(0, 48))
+        if label in live:
+            index.remove(label)
+            live.remove(label)
+        if step % 3:
+            points[label] = (row2(palette, label) + row2(palette, (label + 7) % 64)) / dtype(2)
+            index.put(label, row2(points, label), -1)
+            live.add(label)
+        assert len(index) == len(live)
+        for query_row in (0, 15, 63):
+            _assert_nearest(index, points, live, row2(palette, query_row), metric)
+    for label in sorted(live):
+        index.remove(label)
+    assert len(index) == 0
+    with pytest.raises(ValueError, match=r'empty|Empty'):
+        _ = index.nearest(row2(palette, 0))
+
+
+@pytest.mark.parametrize('fallback', ['adaptive', 'hierarchy', 'tight', 'fixed'])
+@pytest.mark.parametrize('metric', [1.0, 2.0, np.inf])
+def test_forced_migration_preserves_rows_and_membership(fallback: str, metric: float) -> None:
+    palette = np.random.default_rng(632).random((48, 3))
+    Index = get_guarded_color_index_class(
+        metric, grid_side=8, fallback_side=8, fallback=fallback, point_budget=0, grace_queries=0, fallback_divisor=1
+    )
+    index = Index(palette, len(palette))
+    points = np.empty_like(palette)
+    live: set[int] = set()
+    # Labels deliberately differ from palette rows.
+    for row in range(24):
+        label = 47 - row
+        points[label] = palette[row]
+        index.put(label, row2(palette, row), row)
+        live.add(label)
+    _assert_nearest(index, points, live, row2(palette, 25), metric)
+    assert index.grid is None and index.backup is not None
+    assert index.switched_at == 1 and index.migrated == 24
+    for row in range(8):
+        label = 47 - row
+        index.remove(label)
+        live.remove(label)
+    for row in range(24, 36):
+        label = 47 - row
+        points[label] = palette[row]
+        index.put(label, row2(palette, row), row)
+        live.add(label)
+    for row in range(36, 48):
+        _assert_nearest(index, points, live, row2(palette, row), metric)
+    assert index.switched_at == 1
+
+
+def test_compaction_keeps_lowest_label_through_migration() -> None:
+    palette = np.array([(x, y, z) for x in (0.0, 1.0) for y in (0.0, 1.0) for z in (0.0, 1.0)])
+    palette = np.repeat(palette, 4, axis=0)
+    Index = get_guarded_color_index_class(
+        grid_side=8, fallback='fixed', compact=True, point_budget=0, grace_queries=0, fallback_divisor=1
+    )
+    index = Index(palette, len(palette))
+    for row in range(len(palette) - 1, -1, -1):
+        index.put(row, row2(palette, row), row)
+    assert len(index) == 8
+    label, _ = index.nearest(row2(palette, 5))
+    assert label == 4 and index.migrated == 8
+    assert index.grid is None
+    for row in range(len(palette)):
+        label, _ = index.nearest(row2(palette, row))
+        assert label == row // 4 * 4
+
+
+def test_cumulative_offset_guard_and_local_guard_are_independent() -> None:
+    palette = np.array([(0.0, 0.0, 0.0), (1.0, 1.0, 1.0)])
+    factory = get_color_grid_class(
+        grid_side=64, guarded=True, image_offset_budget=1, local_offset_guard=False, point_budget=100000
+    )
+    index = factory(palette, 2)
+    index.put(0, row2(palette, 0), 0)
+    label, _ = index.nearest(row2(palette, 1))
+    assert label == -1 and at1(index.stats, 14) == 2
+
+
+def _compiled_updates(factory: ColorIndexConstructor) -> Callable[[FloatArray], Integer]:
+    @njit
+    def run(palette: FloatArray) -> Integer:
+        index = factory(palette, len(palette))
+        for row in range(len(palette)):
+            index.put(row, row2(palette, row), row)
+        index.remove(0)
+        return index.nearest(row2(palette, 0))[0]
+
+    return run
+
+
+def test_index_inside_compiled_caller() -> None:
+    palette = np.zeros((8, 3), np.float64)
+    for kind in ('shell', 'template', 'adaptive', 'hierarchy'):
+        assert _compiled_updates(_factory(kind, 2, np.float64))(palette) == 1

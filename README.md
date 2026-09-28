@@ -164,3 +164,5 @@ assets/          # saved media, possibly external sources
 ```
 
 [Research investigations](research/README.md) collect findings, reproducible experiments, and measured results.
+
+[Rainbow Smoke implementations](docs/systems/rainbow_smoke.md) describes index selection, implementation versions, and the boundary between growth rules and reusable data structures.

@@ -1,0 +1,55 @@
+"""Integer frontier search under updates, sparse scans, and exact label ties."""
+
+import numpy as np
+import pytest
+
+from vir.core.structures.nearest_neighbor.pixel_frontier import get_pixel_frontier_class
+
+
+@pytest.mark.parametrize('metric', [1.0, 2.0, 3.0, np.inf])
+@pytest.mark.parametrize('shape', [(1, 1), (7, 11), (32, 45)])
+def test_pixel_frontier_matches_exhaustive_search(metric: float, shape: tuple[int, int]) -> None:
+    height, width = shape
+    index = get_pixel_frontier_class(metric)(height, width)
+    rng = np.random.default_rng(592)
+    live: set[int] = set()
+    for _ in range(min(90, height * width * 3)):
+        label = int(rng.integers(height * width))
+        if label in live:
+            index.remove(label)
+            live.remove(label)
+        else:
+            index[label] = divmod(label, width)
+            live.add(label)
+        assert bool(index) == bool(live)
+        if not live:
+            with pytest.raises(ValueError, match='Empty'):
+                _ = index.nearest((0, 0))
+            continue
+        qy, qx = int(rng.integers(height)), int(rng.integers(width))
+
+        def key(candidate: int, query_y: int = qy, query_x: int = qx) -> tuple[float, int]:
+            y, x = divmod(candidate, width)
+            dy, dx = abs(y - query_y), abs(x - query_x)
+            return (max(dy, dx) if metric == np.inf else dy**metric + dx**metric, candidate)
+
+        expected = min(live, key=key)
+        answer, coordinates = index.nearest((qy, qx))
+        assert answer == expected and coordinates == divmod(expected, width)
+
+
+@pytest.mark.parametrize('metric', [1.0, 2.0, 3.0, np.inf])
+def test_full_tile_ties_and_distant_sparse_pixels(metric: float) -> None:
+    index = get_pixel_frontier_class(metric, instrument=True)(4096, 4096)
+    for y in range(8):
+        for x in range(8):
+            index[y * 4096 + x] = (y, x)
+    answer, _ = index.nearest((100, 100))
+    assert answer == 7 * 4096 + 7
+    for y in range(8):
+        for x in range(8):
+            index.remove(y * 4096 + x)
+    index[0] = (0, 0)
+    index[4096**2 - 1] = (4095, 4095)
+    answer, _ = index.nearest((4095, 0))
+    assert answer == 0

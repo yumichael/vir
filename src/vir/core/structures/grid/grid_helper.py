@@ -82,7 +82,7 @@ def create_not_connected_2d_grid(shape, neighborhood_name):
     return create_not_connected_2d_grid_core(shape, neighborhoods[neighborhood_name])
 
 
-def create_connected_2d_grid(shape, neighborhood_name):
+def create_connected_2d_grid(shape: tuple[int, int], neighborhood_name: str):
     return create_connected_2d_grid_core(shape, neighborhoods[neighborhood_name])
 
 

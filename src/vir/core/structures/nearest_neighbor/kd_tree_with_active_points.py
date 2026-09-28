@@ -5,13 +5,28 @@ queries without changing the tree's geometry. Bounds contain only active points.
 ties by the smallest label, then the smallest input row for repeated labels.
 """
 
+from collections.abc import Callable
 from functools import cache
+from typing import cast, final
 
-import numba as nb
 import numpy as np
-from numba import njit
-from numba.experimental import jitclass
+from numpy.typing import NDArray
 
+from vir.core.base.jit import jitclass, nb, njit
+from vir.core.base.numeric_types import (
+    CoordinateType,
+    DoubleArray,
+    FloatArray,
+    IndexArray,
+    IndexType,
+    Integer,
+    Real,
+    at1,
+    at2,
+    at3,
+    row2,
+)
+from vir.core.structures.nearest_neighbor.color_index import FixedTreeState
 from vir.core.structures.nearest_neighbor.metrics import (
     METRIC_L1,
     METRIC_LINF,
@@ -20,18 +35,24 @@ from vir.core.structures.nearest_neighbor.metrics import (
 )
 from vir.core.structures.nearest_neighbor.quickselect import quickselect_indices
 
+# Existing shared Numba kernels have dynamically inferred signatures.
+_point_measure = cast(
+    Callable[[FloatArray, Integer, FloatArray, Integer, int, float], Real], cast(object, point_distance_measure)
+)
+_partition = cast(Callable[[IndexArray, FloatArray, IndexArray, Integer], None], cast(object, quickselect_indices))
+
 _METRIC_L2 = 3
 
 
 @njit(inline='always')
-def _box_distance_measure(reference, bounds, dim, metric_code, p):
+def _box_distance_measure(reference: FloatArray, bounds: FloatArray, dim: Integer, metric_code: int, p: float):
     measure = 0.0
     for d in range(dim):
         # Keep the subtraction's dtype so float32 powers round as they do for point distances.
-        if reference[d] < bounds[d, 0]:
-            gap = bounds[d, 0] - reference[d]
-        elif reference[d] > bounds[d, 1]:
-            gap = reference[d] - bounds[d, 1]
+        if at1(reference, d) < at2(bounds, d, 0):
+            gap = at2(bounds, d, 0) - at1(reference, d)
+        elif at1(reference, d) > at2(bounds, d, 1):
+            gap = at1(reference, d) - at2(bounds, d, 1)
         else:
             continue
         if metric_code == METRIC_L1:
@@ -46,16 +67,34 @@ def _box_distance_measure(reference, bounds, dim, metric_code, p):
 
 
 @njit
-def _build_tree(points, children, parents, indices, row_ids, workspace, start, stop, depth, parent):
+def _build_tree(
+    points: FloatArray,
+    children: IndexArray,
+    parents: IndexArray,
+    indices: IndexArray,
+    row_ids: IndexArray,
+    workspace: FloatArray,
+    start: Integer,
+    stop: Integer,
+    depth: Integer,
+    parent: Integer,
+) -> Integer:
     if start == stop:
         return -1
     median = (start + stop) // 2
     if stop - start > 1:
-        axis = depth % points.shape[1]
+        axis, widest = 0, -1.0
+        for d in range(points.shape[1]):
+            lo, hi = np.inf, -np.inf
+            for i in range(start, stop):
+                value = at2(points, at1(indices, i), d)
+                lo, hi = min(lo, value), max(hi, value)
+            if hi - lo > widest:
+                axis, widest = d, hi - lo
         for i in range(start, stop):
-            workspace[i] = points[indices[i], axis]
-        quickselect_indices(indices[start:stop], workspace[start:stop], row_ids, median - start)
-    node = indices[median]
+            workspace[i] = at2(points, at1(indices, i), axis)
+        _partition(indices[start:stop], workspace[start:stop], row_ids, median - start)
+    node = at1(indices, median)
     parents[node] = parent
     children[node, 0] = _build_tree(
         points, children, parents, indices, row_ids, workspace, start, median, depth + 1, node
@@ -67,75 +106,95 @@ def _build_tree(points, children, parents, indices, row_ids, workspace, start, s
 
 
 @cache
-def _make_nearest_query(metric_code):
+def _make_nearest_query(metric_code: int):
     """Specialize the traversal by metric so Euclidean queries do not dispatch per coordinate."""
 
     @njit
-    def query(tree, reference_point, p):
+    def query(tree: FixedTreeState, reference_point: FloatArray, p: float):
         if tree.num_active == 0:
             raise ValueError('Tree is empty.')
         if len(reference_point) != tree.dim:
             raise ValueError('Reference point has incorrect dimension.')
         for d in range(tree.dim):
-            if not np.isfinite(reference_point[d]):
+            if not np.isfinite(at1(reference_point, d)):
                 raise ValueError('Reference point must be finite.')
 
-        stack = tree._query_stack
-        measures = tree._query_measures
+        stack = tree.query_stack
+        measures = tree.query_measures
         stack[0] = tree.root
         measures[0] = 0.0
         stack_top = 1
-        best_idx = -1
-        best_measure = np.inf
+        best_idx = at1(tree.tree_minimum_rows, tree.root)
+        if metric_code == _METRIC_L2:
+            best_measure = 0.0
+            for d in range(tree.dim):
+                diff = at2(tree.points, best_idx, d) - at1(reference_point, d)
+                best_measure += diff * diff
+        else:
+            best_measure = _point_measure(tree.points, best_idx, reference_point, tree.dim, metric_code, p)
 
         while stack_top:
             stack_top -= 1
-            curr = stack[stack_top]
+            curr = at1(stack, stack_top)
             # A better point found since this node was queued may now exclude its whole subtree.
-            if measures[stack_top] > best_measure:
+            minimum = at1(tree.tree_minimum_rows, curr)
+            if minimum == -1:
+                continue
+            if best_idx != -1 and at1(measures, stack_top) == best_measure:
+                if (at1(tree.tree_labels, minimum), minimum) >= (at1(tree.tree_labels, best_idx), best_idx):
+                    continue
+            if at1(measures, stack_top) > best_measure:
                 continue
 
-            if tree.active[curr]:
+            if at1(tree.active, curr):
                 if metric_code == _METRIC_L2:
                     measure = 0.0
                     for d in range(tree.dim):
-                        diff = tree.points[curr, d] - reference_point[d]
+                        diff = at2(tree.points, curr, d) - at1(reference_point, d)
                         measure += diff * diff
                 else:
-                    measure = point_distance_measure(tree.points, curr, reference_point, tree.dim, metric_code, p)
+                    measure = _point_measure(tree.points, curr, reference_point, tree.dim, metric_code, p)
                 if (
                     best_idx == -1
                     or measure < best_measure
                     or (
                         measure == best_measure
                         and (
-                            tree.tree_labels[curr] < tree.tree_labels[best_idx]
-                            or (tree.tree_labels[curr] == tree.tree_labels[best_idx] and curr < best_idx)
+                            at1(tree.tree_labels, curr) < at1(tree.tree_labels, best_idx)
+                            or (at1(tree.tree_labels, curr) == at1(tree.tree_labels, best_idx) and curr < best_idx)
                         )
                     )
                 ):
                     best_idx = curr
                     best_measure = measure
 
-            near = tree.tree_children[curr, 0]
-            far = tree.tree_children[curr, 1]
+            near = at2(tree.tree_children, curr, 0)
+            far = at2(tree.tree_children, curr, 1)
             near_measure = np.inf
             far_measure = np.inf
             if near != -1:
-                if tree.tree_bounds[near, 0, 0] > tree.tree_bounds[near, 0, 1]:
+                if at3(tree.tree_bounds, near, 0, 0) > at3(tree.tree_bounds, near, 0, 1):
                     near = -1
                 else:
                     near_measure = _box_distance_measure(
-                        reference_point, tree.tree_bounds[near], tree.dim, metric_code, p
+                        reference_point, row2(tree.tree_bounds, near), tree.dim, metric_code, p
                     )
             if far != -1:
-                if tree.tree_bounds[far, 0, 0] > tree.tree_bounds[far, 0, 1]:
+                if at3(tree.tree_bounds, far, 0, 0) > at3(tree.tree_bounds, far, 0, 1):
                     far = -1
                 else:
                     far_measure = _box_distance_measure(
-                        reference_point, tree.tree_bounds[far], tree.dim, metric_code, p
+                        reference_point, row2(tree.tree_bounds, far), tree.dim, metric_code, p
                     )
-            if far_measure < near_measure:
+            prefer_far = far_measure < near_measure
+            if far != -1 and near != -1 and far_measure == near_measure:
+                far_minimum = at1(tree.tree_minimum_rows, far)
+                near_minimum = at1(tree.tree_minimum_rows, near)
+                prefer_far = (at1(tree.tree_labels, far_minimum), far_minimum) < (
+                    at1(tree.tree_labels, near_minimum),
+                    near_minimum,
+                )
+            if prefer_far:
                 near, far = far, near
                 near_measure, far_measure = far_measure, near_measure
 
@@ -149,13 +208,15 @@ def _make_nearest_query(metric_code):
                 measures[stack_top] = near_measure
                 stack_top += 1
 
-        return tree.tree_labels[best_idx], tree.points[best_idx]
+        return at1(tree.tree_labels, best_idx), row2(tree.points, best_idx)
 
     return query
 
 
 @cache
-def get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, label_type):
+def get_kd_tree_with_active_points_jitclass(
+    count_type: IndexType, coordinate_type: CoordinateType, label_type: IndexType
+):
     """Create a tree class for a fixed array of points, initially all inactive.
 
     Construct with a finite ``(point_count, dimension_count)`` array. The tree owns a copy converted to coordinate_type;
@@ -191,16 +252,19 @@ def get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, label_t
         ('tree_bounds', coordinate_numba[:, :, :]),
         ('tree_labels', label_numba[:]),
         ('active', nb.boolean[:]),
+        ('tree_minimum_rows', count_numba[:]),
         ('root', count_numba),
         ('num_active', count_numba),
         ('dim', count_numba),
+        ('query_stack', count_numba[:]),
         ('_query_stack', count_numba[:]),
-        ('_query_measures', nb.float64[:]),
+        ('query_measures', nb.float64[:]),
     ]
 
+    @final
     @jitclass(spec)
     class KdTreeWithActivePoints:
-        def __init__(self, points):
+        def __init__(self, points: FloatArray) -> None:
             if points.ndim != 2:
                 raise ValueError('Points must be a two-dimensional array.')
             size, dim = points.shape
@@ -210,28 +274,30 @@ def get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, label_t
                 raise ValueError('Points must have at least one coordinate.')
             self.dim = dim
             self.num_active = 0
-            self.points = np.empty((size, dim), dtype=coordinate_type)
+            self.points: FloatArray = np.empty((size, dim), dtype=coordinate_type)
             for i in range(size):
                 for d in range(dim):
-                    value = coordinate_type(points[i, d])
+                    value = coordinate_type(at2(points, i, d))
                     if not np.isfinite(value):
                         raise ValueError('Point coordinates must be finite.')
                     self.points[i, d] = value
-            self.tree_children = np.full((size, 2), -1, dtype=count_type)
-            self.tree_parents = np.full(size, -1, dtype=count_type)
-            self.tree_bounds = np.empty((size, dim, 2), dtype=coordinate_type)
+            self.tree_children: IndexArray = np.full((size, 2), -1, dtype=count_type)
+            self.tree_parents: IndexArray = np.full(size, -1, dtype=count_type)
+            self.tree_bounds: FloatArray = np.empty((size, dim, 2), dtype=coordinate_type)
             self.tree_bounds[:, :, 0] = np.inf
             self.tree_bounds[:, :, 1] = -np.inf
-            self.tree_labels = np.zeros(size, dtype=label_type)
-            self.active = np.zeros(size, dtype=np.bool_)
+            self.tree_labels: IndexArray = np.zeros(size, dtype=label_type)
+            self.active: NDArray[np.bool_] = np.zeros(size, dtype=np.bool_)
+            self.tree_minimum_rows: IndexArray = np.full(size, -1, dtype=count_type)
 
             stack_size = 1
             subtree_size = size
             while subtree_size > 1:
                 stack_size += 1
                 subtree_size //= 2
-            self._query_stack = np.empty(stack_size, dtype=count_type)
-            self._query_measures = np.empty(stack_size, dtype=np.float64)
+            self.query_stack: IndexArray = np.empty(stack_size, dtype=count_type)
+            self._query_stack = self.query_stack
+            self.query_measures: DoubleArray = np.empty(stack_size, dtype=np.float64)
             row_ids = np.arange(size, dtype=count_type)
             indices = row_ids.copy()
             workspace = np.empty(size, dtype=coordinate_type)
@@ -239,16 +305,32 @@ def get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, label_t
                 self.points, self.tree_children, self.tree_parents, indices, row_ids, workspace, 0, size, 0, -1
             )
 
+        def _refit_minimum_row(self, node: Integer):
+            minimum = node if at1(self.active, node) else -1
+            for side in (0, 1):
+                child = at2(self.tree_children, node, side)
+                if child != -1:
+                    candidate = at1(self.tree_minimum_rows, child)
+                    if candidate != -1:
+                        if minimum == -1 or (at1(self.tree_labels, candidate), candidate) < (
+                            at1(self.tree_labels, minimum),
+                            minimum,
+                        ):
+                            minimum = candidate
+            changed = minimum != at1(self.tree_minimum_rows, node)
+            self.tree_minimum_rows[node] = minimum
+            return changed
+
         def __len__(self):
             return self.num_active
 
-        def activate(self, point_index, label):
+        def activate(self, point_index: Integer, label: Integer):
             """Activate a previously inactive input row with the supplied query label."""
             if point_index < 0 or point_index >= len(self.points):
                 raise IndexError('Point index out of bounds.')
             if label < min_label or label > max_label:
                 raise IndexError('Label out of bounds for label_type.')
-            if self.active[point_index]:
+            if at1(self.active, point_index):
                 raise ValueError('Point is already active.')
             self.tree_labels[point_index] = label
             self.active[point_index] = True
@@ -256,62 +338,62 @@ def get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, label_t
 
             curr = point_index
             while curr != -1:
-                changed = False
+                changed = self._refit_minimum_row(curr)
                 for d in range(self.dim):
-                    value = self.points[point_index, d]
-                    if value < self.tree_bounds[curr, d, 0]:
+                    value = at2(self.points, point_index, d)
+                    if value < at3(self.tree_bounds, curr, d, 0):
                         self.tree_bounds[curr, d, 0] = value
                         changed = True
-                    if value > self.tree_bounds[curr, d, 1]:
+                    if value > at3(self.tree_bounds, curr, d, 1):
                         self.tree_bounds[curr, d, 1] = value
                         changed = True
                 if not changed:
                     break
-                curr = self.tree_parents[curr]
+                curr = at1(self.tree_parents, curr)
 
-        def deactivate(self, point_index):
+        def deactivate(self, point_index: Integer):
             """Deactivate an input row and shrink the bounds that depended on it."""
             if point_index < 0 or point_index >= len(self.points):
                 raise IndexError('Point index out of bounds.')
-            if not self.active[point_index]:
+            if not at1(self.active, point_index):
                 raise KeyError('Point is not active.')
             self.active[point_index] = False
             self.num_active -= 1
             curr = point_index
             while curr != -1:
-                changed = False
+                changed = self._refit_minimum_row(curr)
                 for d in range(self.dim):
                     low = np.inf
                     high = -np.inf
-                    if self.active[curr]:
-                        low = self.points[curr, d]
+                    if at1(self.active, curr):
+                        low = at2(self.points, curr, d)
                         high = low
                     for side in (0, 1):
-                        child = self.tree_children[curr, side]
+                        child = at2(self.tree_children, curr, side)
                         if child != -1:
-                            low = min(low, self.tree_bounds[child, d, 0])
-                            high = max(high, self.tree_bounds[child, d, 1])
-                    if low != self.tree_bounds[curr, d, 0] or high != self.tree_bounds[curr, d, 1]:
+                            low = min(low, at3(self.tree_bounds, child, d, 0))
+                            high = max(high, at3(self.tree_bounds, child, d, 1))
+                    if low != at3(self.tree_bounds, curr, d, 0) or high != at3(self.tree_bounds, curr, d, 1):
                         self.tree_bounds[curr, d, 0] = low
                         self.tree_bounds[curr, d, 1] = high
                         changed = True
                 if not changed:
                     break
-                curr = self.tree_parents[curr]
+                curr = at1(self.tree_parents, curr)
 
-        def nearest(self, reference_point):
+        def nearest(self, reference_point: FloatArray):
             """Return the nearest active label and point under squared Euclidean distance."""
             return query_l2(self, reference_point, 0.0)
 
-        def nearest_l1(self, reference_point):
+        def nearest_l1(self, reference_point: FloatArray):
             """Return the nearest active label and point under Manhattan distance."""
             return query_l1(self, reference_point, 0.0)
 
-        def nearest_linf(self, reference_point):
+        def nearest_linf(self, reference_point: FloatArray):
             """Return the nearest active label and point under Chebyshev distance."""
             return query_linf(self, reference_point, 0.0)
 
-        def nearest_lp(self, reference_point, p):
+        def nearest_lp(self, reference_point: FloatArray, p: float):
             """Return the nearest active label and point under Lp for finite p >= 1.
 
             Large powers can overflow; use nearest_linf for the limiting metric.

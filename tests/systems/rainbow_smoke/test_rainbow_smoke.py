@@ -64,6 +64,7 @@ def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(capsys):
         'generate_colors',
         'permute_colors',
         'prepare_colors',
+        'select_implementation',
         'compile_algorithm',
         'grow',
         'render_image',

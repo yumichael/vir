@@ -1,11 +1,16 @@
 """Fixed balanced geometry, changing membership, and exact queries over active points."""
 
+from typing import cast
+
 import numpy as np
 import pytest
 from numba import njit
+from numpy.typing import NDArray
 
 from vir.core.base.misc import set_seed
+from vir.core.base.numeric_types import FloatArray, IndexArray, at1, at2, row2
 from vir.core.structures.nearest_neighbor import get_kd_tree_with_active_points_jitclass
+from vir.core.structures.nearest_neighbor.color_index import FixedTreeState
 
 
 @pytest.fixture(params=[np.int32, np.int64])
@@ -70,46 +75,48 @@ def _assert_queries(index, active, labels, reference):
             np.testing.assert_array_equal(point, index.points[row])
 
 
-def _assert_tree(index, active, labels):
-    seen = set()
+def _assert_tree(index: FixedTreeState, active: NDArray[np.bool_], labels: IndexArray):
+    seen: set[int] = set()
 
-    def visit(node, parent, depth):
+    def visit(node: int, parent: int) -> list[int]:
         assert node not in seen
         seen.add(node)
-        assert index.tree_parents[node] == parent
-        children = [[], []]
+        assert at1(index.tree_parents, node) == parent
+        children: list[list[int]] = [[], []]
         rows = [node]
         for side in (0, 1):
-            child = index.tree_children[node, side]
-            if child == -1:
-                continue
-            child_rows = visit(child, node, depth + 1)
-            children[side] = child_rows
-            rows.extend(child_rows)
-            axis = depth % index.dim
-            values = index.points[child_rows, axis]
-            assert (
-                np.all(values <= index.points[node, axis]) if side == 0 else np.all(values >= index.points[node, axis])
-            )
+            child = int(at2(index.tree_children, node, side))
+            if child != -1:
+                children[side] = visit(child, node)
+                rows.extend(children[side])
         assert abs(len(children[0]) - len(children[1])) <= 1
-        live_rows = [row for row in rows if active[row]]
+        # A balanced split must separate its two partitions on some coordinate.
+        assert any(
+            all(at2(index.points, row, d) <= at2(index.points, node, d) for row in children[0])
+            and all(at2(index.points, row, d) >= at2(index.points, node, d) for row in children[1])
+            for d in range(index.dim)
+        )
+        live_rows = [row for row in rows if at1(active, row)]
+        expected_minimum = min(live_rows, key=lambda row: (at1(labels, row), row)) if live_rows else -1
+        assert at1(index.tree_minimum_rows, node) == expected_minimum
+        bounds = row2(index.tree_bounds, node)
         if live_rows:
-            np.testing.assert_array_equal(index.tree_bounds[node, :, 0], index.points[live_rows].min(axis=0))
-            np.testing.assert_array_equal(index.tree_bounds[node, :, 1], index.points[live_rows].max(axis=0))
+            np.testing.assert_array_equal(bounds[:, 0], cast(FloatArray, index.points[live_rows].min(axis=0)))
+            np.testing.assert_array_equal(bounds[:, 1], cast(FloatArray, index.points[live_rows].max(axis=0)))
         else:
-            assert np.all(index.tree_bounds[node, :, 0] == np.inf)
-            assert np.all(index.tree_bounds[node, :, 1] == -np.inf)
+            assert np.all(cast(NDArray[np.bool_], bounds[:, 0] == np.inf))
+            assert np.all(cast(NDArray[np.bool_], bounds[:, 1] == -np.inf))
         return rows
 
     if len(index.points):
-        visit(index.root, -1, 0)
+        _ = visit(int(index.root), -1)
     else:
         assert index.root == -1
     assert len(seen) == len(index.points)
-    assert len(index) == active.sum()
+    assert len(index) == np.count_nonzero(active)
     np.testing.assert_array_equal(index.active, active)
     np.testing.assert_array_equal(index.tree_labels[active], labels[active])
-    assert len(index._query_stack) == max(1, len(index.points).bit_length())
+    assert len(index.query_stack) == max(1, len(index.points).bit_length())
 
 
 @pytest.mark.parametrize('order', ['ascending', 'descending', 'duplicates', 'clusters'])
