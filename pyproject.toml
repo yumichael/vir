@@ -39,6 +39,15 @@ markers = [
     "large: large data variant of a test (skip with '-m \"not large\"')",
 ]
 addopts = "-m 'not large'"
+filterwarnings = [
+    # CMasher 1.9.2 passes N=len(colors), which Matplotlib 3.11 deprecated.
+    # Remove when https://github.com/1313e/CMasher/blob/master/src/cmasher/utils.py drops N.
+    '''ignore:Passing 'N' to ListedColormap is deprecated since 3\.11 and will be removed in 3\.13\.:DeprecationWarning:cmasher\.utils$''',
+    # Colorspacious 1.1.2 has an unescaped \Delta in its deltaE docstring.
+    # Remove when https://github.com/njsmith/colorspacious/issues/32 is fixed.
+    # Compile-time warnings identify their module by source path without the .py suffix.
+    'ignore:"\\D" is an invalid escape sequence\.:SyntaxWarning:.*[\\/]colorspacious[\\/]comparison$:11',
+]
 
 [tool.poe.tasks]
 test = { cmd = "pytest", env = { NUMBA_DISABLE_JIT = "1" } }
