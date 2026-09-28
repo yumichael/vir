@@ -244,7 +244,7 @@ def rainbow_smoke(
         if start == '':
             if starts is not None:
                 assert starts_count is None
-                start_nodes = flatten_indices(starts, canvas, int_type)
+                start_nodes = flatten_indices(np.asarray(starts, dtype=int_type), canvas, int_type)
             elif starts_count is not None:
                 assert starts is None
                 start_nodes = rng_start.choice(canvas.graph.nodes_count, size=starts_count, replace=False)
