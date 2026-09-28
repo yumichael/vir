@@ -63,7 +63,7 @@ jobs:
       - run: scripts/run-prettier --check-repo
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
