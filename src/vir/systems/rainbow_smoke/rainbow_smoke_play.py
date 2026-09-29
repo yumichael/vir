@@ -178,8 +178,8 @@ rainbow_smoke_specs = ParamAliasHelper(
             values=AliasedValues((0.0, 0)),
             default=0.0,
         ),
-        int_type=dict(alias='int', values=(np.int32, np.int64), default=np.int32),
-        float_type=dict(alias='float', values=(np.float64, np.float32), default=np.float64),
+        int_type=dict(alias='int', values=AliasedValues((np.int32, 32), (np.int64, 64)), default=np.int32),
+        float_type=dict(alias='float', values=AliasedValues((np.float64, 64), (np.float32, 32)), default=np.float64),
     ),
     validators=[_validate_algorithm_parameters],
 )

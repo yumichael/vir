@@ -93,7 +93,7 @@ def test_required_aliases_and_defaults_are_passed_to_the_decorated_function():
         (
             dict(int=np.int32, float=np.float32),
             dict(int_type=np.int32, float_type=np.float32),
-            dict(int=np.int32, float=np.float32),
+            dict(int=32, float=32),
         ),
     ],
 )
