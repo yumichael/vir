@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from vir.core.base.jit import njit
-from vir.core.base.numeric_types import CoordinateType, FloatArray, Integer, at1, at2
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Integer, Matrix, Vector, at1, at2
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
 from vir.core.structures.nearest_neighbor.color_index import ColorIndex, ColorIndexConstructor
@@ -15,7 +15,7 @@ from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarc
 
 
 @njit
-def _measure(points: FloatArray, label: Integer, query: FloatArray, metric: float):
+def _measure(points: Matrix[Coordinate], label: Integer, query: Vector[Coordinate], metric: float):
     result = np.float64(0)
     for d in range(3):
         delta = abs(at2(points, label, d) - at1(query, d))
@@ -28,7 +28,9 @@ def _measure(points: FloatArray, label: Integer, query: FloatArray, metric: floa
     return result
 
 
-def _assert_nearest(index: ColorIndex, points: FloatArray, live: set[int], query: FloatArray, metric: float) -> None:
+def _assert_nearest(
+    index: ColorIndex, points: Matrix[Coordinate], live: set[int], query: Vector[Coordinate], metric: float
+) -> None:
     expected = min(live, key=lambda label: (_measure(points, label, query, metric), label))
     label, point = index.nearest(query)
     assert int(label) == expected
@@ -148,9 +150,9 @@ def test_cumulative_offset_guard_and_local_guard_are_independent() -> None:
     assert label == -1 and at1(index.stats, 14) == 2
 
 
-def _compiled_updates(factory: ColorIndexConstructor) -> Callable[[FloatArray], Integer]:
+def _compiled_updates(factory: ColorIndexConstructor) -> Callable[[Matrix[Coordinate]], Integer]:
     @njit
-    def run(palette: FloatArray) -> Integer:
+    def run(palette: Matrix[Coordinate]) -> Integer:
         index = factory(palette, len(palette))
         for row in range(len(palette)):
             index.put(row, palette[row, :], row)

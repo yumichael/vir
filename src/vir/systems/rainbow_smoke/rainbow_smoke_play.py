@@ -7,7 +7,7 @@ from numba import njit
 
 from vir.core.algorithms.array import flatten_indices
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Array, CoordinateType, IndexArray, IndexType, Integer, at1
+from vir.core.base.numeric_types import CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
 from vir.core.color import ColorArray, ColorRepresentation, ColorTranslations
 from vir.core.color.color_utilities import get_all_rgb_colors
 from vir.core.structures.grid import create_connected_2d_grid, neighborhoods
@@ -44,7 +44,7 @@ inf = np.inf
 
 
 @njit
-def make_image_from_paint(canvas_shape: tuple[int, int], paint: IndexArray, colors: Array[np.uint8]):
+def make_image_from_paint(canvas_shape: tuple[int, int], paint: Vector[Index], colors: Matrix[np.uint8]):
     image = np.zeros((*canvas_shape, 3), dtype=np.uint8)
     for i in range(canvas_shape[0]):
         for j in range(canvas_shape[1]):
@@ -326,7 +326,7 @@ def rainbow_smoke(
             representative=neighborhood_representative_algorithm,
             pixel_metric=pixel_distance_metric,
             canvas_shape=canvas_shape,
-            starts_count=len(cast(IndexArray, start_nodes)),
+            starts_count=len(cast(Vector[Index], start_nodes)),
         )
 
     with progress.phase('compile_algorithm'):

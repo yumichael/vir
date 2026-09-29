@@ -18,7 +18,7 @@ from numpy.typing import NDArray
 
 from tests.golden_support import Arrays, GoldenStore, array, invoke, json_bytes
 from vir.core.base.jit import instance_type, jitclass
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, Integer, at1
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, Integer, Matrix, Vector, at1
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY
 from vir.core.structures.nearest_neighbor.guarded_color_index import get_guarded_color_index_class
@@ -31,7 +31,7 @@ from vir.systems.rainbow_smoke_runtime.selection import ColorPlan, Implementatio
 
 
 class _Result(TypedDict):
-    paint: IndexArray
+    paint: Vector[Index]
     image: NDArray[np.uint8]
     implementation: dict[str, object]
 
@@ -243,19 +243,19 @@ def _check_migration(monkeypatch: pytest.MonkeyPatch, plan: ColorPlan, *, migrat
         @final
         @jitclass([('inner', instance_type(Index))])
         class CheckedIndex:
-            def __init__(self, palette: FloatArray, capacity: int) -> None:
+            def __init__(self, palette: Matrix[Coordinate], capacity: int) -> None:
                 self.inner = Index(palette, capacity)
 
             def __len__(self) -> int:
                 return len(self.inner)
 
-            def put(self, label: Integer, point: FloatArray, row: Integer) -> None:
+            def put(self, label: Integer, point: Vector[Coordinate], row: Integer) -> None:
                 self.inner.put(label, point, row)
 
             def remove(self, label: Integer) -> None:
                 self.inner.remove(label)
 
-            def nearest(self, point: FloatArray) -> tuple[Integer, FloatArray]:
+            def nearest(self, point: Vector[Coordinate]) -> tuple[Integer, Vector[Coordinate]]:
                 answer = self.inner.nearest(point)
                 # Explicit raises keep pytest's assertion-rewrite helpers out of
                 # code that Numba must compile inside the production growth loop.
@@ -350,7 +350,7 @@ def test_arbitrary_palette_public_selection_and_ordering_match_legacy(
     _use_repeated_palette(monkeypatch, dtype)
 
     class Permuter:
-        def get_permutation(self, input_array: VectorArray, *, rng_key: int) -> IndexArray:
+        def get_permutation(self, input_array: VectorArray, *, rng_key: int) -> Vector[Index]:
             assert rng_key == 19 and len(input_array.values) == 64
             return np.arange(63, -1, -1, dtype=np.int64)
 
@@ -405,19 +405,19 @@ def test_promoted_buckets_preserve_golden(
         @final
         @jitclass([('inner', instance_type(Index))])
         class CheckedIndex:
-            def __init__(self, palette: FloatArray, capacity: int) -> None:
+            def __init__(self, palette: Matrix[Coordinate], capacity: int) -> None:
                 self.inner = Index(palette, capacity)
 
             def __len__(self) -> int:
                 return len(self.inner)
 
-            def put(self, label: Integer, point: FloatArray, row: Integer) -> None:
+            def put(self, label: Integer, point: Vector[Coordinate], row: Integer) -> None:
                 self.inner.put(label, point, row)
 
             def remove(self, label: Integer) -> None:
                 self.inner.remove(label)
 
-            def nearest(self, point: FloatArray) -> tuple[Integer, FloatArray]:
+            def nearest(self, point: Vector[Coordinate]) -> tuple[Integer, Vector[Coordinate]]:
                 promoted = False
                 for cell in range(len(self.inner.roots)):
                     if at1(self.inner.roots, cell) != -2:

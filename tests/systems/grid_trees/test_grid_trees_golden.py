@@ -11,7 +11,7 @@ import pytest
 from tests.golden_support import Arrays, GoldenStore, array, invoke, mapping
 from tests.systems.grid_trees.grid_trees_golden_cases import CASES, GridTreesCase
 from vir.core.base.jit import njit
-from vir.core.base.numeric_types import LongArray, at1
+from vir.core.base.numeric_types import Matrix, Vector, at1
 from vir.core.color import ColorArray, ColorRepresentation
 from vir.systems.grid_trees import grid_trees_helper as artifacts
 from vir.systems.grid_trees import helper
@@ -24,9 +24,9 @@ _ = import_module('cmasher')
 
 class _Graph(Protocol):
     nodes_count: int
-    neighbor_counts: LongArray
+    neighbor_counts: Vector[np.int64]
 
-    def get_neighbors(self, node: int) -> LongArray: ...
+    def get_neighbors(self, node: int) -> Vector[np.int64]: ...
 
 
 class _Grid(Protocol):
@@ -34,7 +34,7 @@ class _Grid(Protocol):
 
 
 @njit
-def _rng_continuation() -> LongArray:
+def _rng_continuation() -> Vector[np.int64]:
     return np.random.randint(0, 2**30, 8)
 
 
@@ -169,7 +169,7 @@ def test_spiral_and_geometry_golden(shape: tuple[int, int], golden: GoldenStore)
             out = np.full((shape[0] * shape[1], 2), -1, dtype=np.int64)
             bounds = ((2, 3), (2 + shape[0], 3 + shape[1]))
             result = cast(
-                LongArray,
+                Matrix[np.int64],
                 array(invoke(cast(object, tiles.generate_spiral_coordinates), bounds, corner, clockwise, out)),
             )
             assert len(np.unique(result, axis=0)) == shape[0] * shape[1]
@@ -198,7 +198,7 @@ def test_mosaic_golden(circular: bool, squares_first: bool, golden: GoldenStore)
         else cast(object, tiles.make_all_rectangles)
     )
     shapes = invoke(make_shapes, 3)
-    result = cast(LongArray, array(invoke(cast(object, tiles.make_mosaic_walk), walk, shapes, circular)))
+    result = cast(Matrix[np.int64], array(invoke(cast(object, tiles.make_mosaic_walk), walk, shapes, circular)))
     assert np.all(result[:, 0] <= walk) and np.all(walk < result[:, 1])
     output: Arrays = dict(
         tile_map=result, unique=array(invoke(cast(object, tiles.remove_consecutive_duplicates), result.copy()))

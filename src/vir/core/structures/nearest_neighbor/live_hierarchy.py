@@ -12,13 +12,13 @@ import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
+    Array3D,
+    Coordinate,
     CoordinateType,
-    DoubleArray,
-    FloatArray,
-    IntArray,
+    Floating,
     Integer,
-    LongArray,
-    Real,
+    Matrix,
+    Vector,
     at1,
     at2,
     at3,
@@ -35,8 +35,8 @@ def get_live_hierarchy_class(
         raise ValueError('Hierarchy supports L1, L2, and Linf.')
 
     @njit(inline='always')
-    def box_distance(bounds: FloatArray, node: Integer, reference: FloatArray):
-        value: Real = 0.0
+    def box_distance(bounds: Array3D[Coordinate], node: Integer, reference: Vector[Coordinate]):
+        value: Floating = 0.0
         for d in range(3):
             gap = coordinate_type(
                 max(at3(bounds, node, d, 0) - at1(reference, d), at1(reference, d) - at3(bounds, node, d, 1), 0.0)
@@ -71,24 +71,24 @@ def get_live_hierarchy_class(
     @final
     @jitclass(spec)
     class Hierarchy:
-        def __init__(self, colors: FloatArray, capacity: Integer) -> None:
+        def __init__(self, colors: Matrix[Coordinate], capacity: Integer) -> None:
             validate_capacity(capacity, HIERARCHY_CAPACITY)
             if colors.shape[1] != 3:
                 raise ValueError('Expected three color coordinates.')
-            self.points: FloatArray = np.empty((capacity, 3), coordinate_type)
-            self.label_to_leaf: IntArray = np.full(capacity, -1, np.int32)
+            self.points: Matrix[Coordinate] = np.empty((capacity, 3), coordinate_type)
+            self.label_to_leaf: Vector[np.int32] = np.full(capacity, -1, np.int32)
             size = min(1024, max(1, 2 * capacity - 1))
-            self.children: IntArray = np.empty((size, 2), np.int32)
-            self.parents: IntArray = np.empty(size, np.int32)
-            self.heights: IntArray = np.empty(size, np.int32)
-            self.minimum_labels: IntArray = np.empty(size, np.int32)
-            self.bounds: FloatArray = np.empty((size, 3, 2), coordinate_type)
-            self.free_next: IntArray = np.empty(size, np.int32)
+            self.children: Matrix[np.int32] = np.empty((size, 2), np.int32)
+            self.parents: Vector[np.int32] = np.empty(size, np.int32)
+            self.heights: Vector[np.int32] = np.empty(size, np.int32)
+            self.minimum_labels: Vector[np.int32] = np.empty(size, np.int32)
+            self.bounds: Array3D[Coordinate] = np.empty((size, 3, 2), coordinate_type)
+            self.free_next: Vector[np.int32] = np.empty(size, np.int32)
             self.root = self.free_head = -1
             self.next_unused = self.num_active = 0
-            self.stack: IntArray = np.empty(128, np.int32)
-            self.measures: DoubleArray = np.empty(128, np.float64)
-            self.stats: LongArray = np.zeros(8, np.int64)
+            self.stack: Vector[np.int32] = np.empty(128, np.int32)
+            self.measures: Vector[np.float64] = np.empty(128, np.float64)
+            self.stats: Vector[np.int64] = np.zeros(8, np.int64)
 
         def __len__(self) -> int:
             return int(self.num_active)
@@ -174,7 +174,7 @@ def get_live_hierarchy_class(
                 node = self.balance(node)
                 node = at1(self.parents, node)
 
-        def enlargement(self, node: Integer, point: FloatArray):
+        def enlargement(self, node: Integer, point: Vector[Coordinate]):
             before, after = (0.0, 0.0)
             for d in range(3):
                 lo, hi = (at3(self.bounds, node, d, 0), at3(self.bounds, node, d, 1))
@@ -182,10 +182,10 @@ def get_live_hierarchy_class(
                 after += max(hi, at1(point, d)) - min(lo, at1(point, d))
             return (after - before, after, at1(self.heights, node))
 
-        def put(self, label: Integer, point: FloatArray, _row: Integer):
+        def put(self, label: Integer, point: Vector[Coordinate], _row: Integer):
             self[label] = point
 
-        def __setitem__(self, label: Integer, point: FloatArray):
+        def __setitem__(self, label: Integer, point: Vector[Coordinate]):
             if at1(self.label_to_leaf, label) != -1:
                 self.remove(label)
             leaf = self.allocate()
@@ -240,7 +240,7 @@ def get_live_hierarchy_class(
             if instrument:
                 self.stats[4] += 1
 
-        def nearest(self, reference: FloatArray):
+        def nearest(self, reference: Vector[Coordinate]):
             if self.root == -1:
                 raise ValueError('Empty hierarchy.')
             best, best_label = (np.inf, np.int32(2147483647))
@@ -258,7 +258,7 @@ def get_live_hierarchy_class(
                 left, right = (at2(self.children, node, 0), at2(self.children, node, 1))
                 if left == -1:
                     label = at1(self.minimum_labels, node)
-                    value: Real = 0.0
+                    value: Floating = 0.0
                     for d in range(3):
                         delta = abs(at2(self.points, label, d) - at1(reference, d))
                         if metric == 2:

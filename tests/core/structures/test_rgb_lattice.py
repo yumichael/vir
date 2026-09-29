@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from numba import njit
 
-from vir.core.base.numeric_types import FloatArray, IndexArray, IndexType, Integer, Vector, at1
+from vir.core.base.numeric_types import Coordinate, Index, IndexType, Integer, Matrix, Vector, at1
 from vir.core.structures.nearest_neighbor import get_rgb_lattice_jitclass, supports_rgb_lattice
 from vir.core.structures.nearest_neighbor.color_index import RgbLatticeState
 
@@ -21,13 +21,13 @@ def int_type(request):
     return request.param
 
 
-def _palette(side: int) -> FloatArray:
+def _palette(side: int) -> Matrix[Coordinate]:
     cells = np.indices((side, side, side)).reshape(3, -1).T
     return np.ascontiguousarray(cells * (256 // side) / 255.0)
 
 
 def _make_lattice(
-    points: FloatArray,
+    points: Matrix[Coordinate],
     side: int,
     jitter: float,
     metric: float,
@@ -42,9 +42,9 @@ def _make_lattice(
 
 def _assert_nearest(
     lattice: RgbLatticeState,
-    points: FloatArray,
-    active_rows: Sequence[Integer] | IndexArray,
-    labels: IndexArray,
+    points: Matrix[Coordinate],
+    active_rows: Sequence[Integer] | Vector[Index],
+    labels: Vector[Index],
     query_row: int,
     metric: float,
 ):
@@ -102,7 +102,7 @@ def test_arbitrary_activation_order_matches_exhaustive_search(metric: float, int
     points += rng.random(points.shape) * jitter
     lattice = _make_lattice(points, 4, jitter, metric, int_type)
     active: list[Integer] = []
-    labels: IndexArray = rng.integers(-100, 100, len(points), dtype=int_type)
+    labels: Vector[Index] = rng.integers(-100, 100, len(points), dtype=int_type)
     activation_order: Vector[np.int64] = rng.permutation(len(points))
     for i, row in enumerate(activation_order):
         lattice.activate(row, at1(labels, row))

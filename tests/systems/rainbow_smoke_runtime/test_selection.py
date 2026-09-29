@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import CoordinateType, FloatArray
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Matrix
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY
 from vir.systems.rainbow_smoke_runtime.features import exact_grid_work, palette_features
 from vir.systems.rainbow_smoke_runtime.selection import (
@@ -20,7 +20,7 @@ def _select(
     algorithm: int,
     space: str,
     metric: float,
-    colors: FloatArray,
+    colors: Matrix[Coordinate],
     representative: str = 'arithmetic_mean',
     jitter: float = 0.0,
     allrgb: bool = True,

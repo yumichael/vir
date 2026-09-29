@@ -5,7 +5,7 @@ from typing import Protocol, cast
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import IndexArray, IndexType
+from vir.core.base.numeric_types import Index, IndexType, Vector
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
@@ -18,7 +18,7 @@ from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarc
 
 
 class _FixedStorage(Protocol):
-    rows: IndexArray
+    rows: Vector[Index]
     tree: FixedTreeState
 
 

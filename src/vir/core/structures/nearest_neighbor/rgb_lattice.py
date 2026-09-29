@@ -17,13 +17,13 @@ from numpy.typing import DTypeLike, NDArray
 
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
+    Coordinate,
     CoordinateType,
-    FloatArray,
-    IndexArray,
+    Floating,
+    Index,
     IndexType,
-    IntArray,
     Integer,
-    Real,
+    Matrix,
     Vector,
     at1,
     at2,
@@ -34,7 +34,8 @@ from vir.core.structures.nearest_neighbor.metrics import METRIC_L1, METRIC_LINF,
 
 # Existing shared Numba kernels have dynamically inferred signatures.
 _point_measure = cast(
-    Callable[[FloatArray, Integer, FloatArray, Integer, int, float], Real], cast(object, point_distance_measure)
+    Callable[[Matrix[Coordinate], Integer, Vector[Coordinate], Integer, int, float], Floating],
+    cast(object, point_distance_measure),
 )
 
 _SEARCH_RADIUS = 16
@@ -128,7 +129,7 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
         raise ValueError('The scan divisor must be positive.')
 
     @njit(inline='always')
-    def measure(points: FloatArray, row: Integer, reference: FloatArray):
+    def measure(points: Matrix[Coordinate], row: Integer, reference: Vector[Coordinate]):
         value = 0.0
         for d in range(3):
             delta = abs(at2(points, row, d) - at1(reference, d))
@@ -141,7 +142,7 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
         return value
 
     @njit(inline='always')
-    def better(lattice: RgbLatticeState, row: Integer, best: Integer, value: Real, distance: Real):
+    def better(lattice: RgbLatticeState, row: Integer, best: Integer, value: Floating, distance: Floating):
         return (
             best == -1
             or value < distance
@@ -172,7 +173,7 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
             volume = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1)
             if lattice.num_active <= volume // scan_divisor:
                 # Charge the full scan to the next cube's size. Sparse startup keeps the cheap old path.
-                active_rows: Vector[np.int32 | np.int64] = lattice.active_rows[: lattice.num_active]
+                active_rows: Vector[Index] = lattice.active_rows[: lattice.num_active]
                 for row in active_rows:
                     value = measure(lattice.points, row, reference)
                     if better(lattice, row, best, value, distance):
@@ -216,7 +217,7 @@ def _make_nearest_query(distance_metric: float):
     metric_code = METRIC_L1 if distance_metric == 1.0 else METRIC_LINF
 
     @njit(inline='always')
-    def measure(points: FloatArray, row: Integer, reference: FloatArray):
+    def measure(points: Matrix[Coordinate], row: Integer, reference: Vector[Coordinate]):
         if distance_metric == 2.0:
             distance = 0.0
             for d in range(3):
@@ -313,7 +314,7 @@ def get_rgb_lattice_jitclass(
     @final
     @jitclass(spec)
     class RgbLattice:
-        def __init__(self, points: FloatArray, palette_side: Integer, jitter: float) -> None:
+        def __init__(self, points: Matrix[Coordinate], palette_side: Integer, jitter: float) -> None:
             if not _supported_parameters(palette_side, distance_metric, jitter, coordinate_margin, distance_margin):
                 raise ValueError('Unsupported RGB lattice side or jitter bound.')
             if points.ndim != 2:
@@ -329,11 +330,11 @@ def get_rgb_lattice_jitclass(
                 raise ValueError('Point count exceeds the RGB lattice size.')
             self.palette_side = side
             self.num_active = 0
-            self.points: FloatArray = points.astype(coordinate_type)
-            self.cell_ids: IntArray = np.empty(size, dtype=np.int32)
-            self.assigned: IntArray = np.full(side**3, -1, dtype=np.int32)
-            self.active_rows: Vector[np.int32 | np.int64] = np.empty(size, dtype=count_type)
-            self.labels: IndexArray = np.zeros(size, dtype=label_type)
+            self.points: Matrix[Coordinate] = points.astype(coordinate_type)
+            self.cell_ids: Vector[np.int32] = np.empty(size, dtype=np.int32)
+            self.assigned: Vector[np.int32] = np.full(side**3, -1, dtype=np.int32)
+            self.active_rows: Vector[Index] = np.empty(size, dtype=count_type)
+            self.labels: Vector[Index] = np.zeros(size, dtype=label_type)
             step = 256 // side
             scale = 255.0 / step
             maximum = ((side - 1) * step) / 255.0 + jitter + coordinate_margin

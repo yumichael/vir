@@ -9,17 +9,15 @@ from typing import final
 
 import numba as nb
 import numpy as np
-from numpy.typing import NDArray
 
 from vir.core.base.jit import from_dtype, instance_type, jitclass, njit
 from vir.core.base.numeric_types import (
+    Coordinate,
     CoordinateType,
-    DoubleArray,
-    FloatArray,
-    IntArray,
+    Floating,
     Integer,
-    LongArray,
-    Real,
+    Matrix,
+    Vector,
     at1,
     at2,
     floor_scalar,
@@ -51,7 +49,7 @@ def get_adaptive_bucket_class(
     coordinate_numba = from_dtype(coordinate_type)
 
     @njit(inline='always')
-    def accumulate(value: Real, delta: Real):
+    def accumulate(value: Floating, delta: Floating):
         gap = abs(delta)
         if metric == 2:
             return value + gap * gap
@@ -85,15 +83,15 @@ def get_adaptive_bucket_class(
     @final
     @jitclass(spec)
     class BucketOctree:
-        def __init__(self, palette: FloatArray, max_labels: Integer) -> None:
+        def __init__(self, palette: Matrix[Coordinate], max_labels: Integer) -> None:
             validate_capacity(max_labels, HIERARCHY_CAPACITY)
-            self.points: FloatArray = np.empty((max_labels, 3), dtype=coordinate_type)
-            self.heads: IntArray = np.full(side**3, -1, dtype=np.int32)
-            self.next: IntArray = np.empty(max_labels, dtype=np.int32)
-            self.previous: IntArray = np.empty(max_labels, dtype=np.int32)
-            self.cells: IntArray = np.full(max_labels, -1, dtype=np.int32)
-            self.masks: NDArray[np.uint8] = np.zeros(leaf_start, dtype=np.uint8)
-            self.origin: DoubleArray = np.empty(3, dtype=np.float64)
+            self.points: Matrix[Coordinate] = np.empty((max_labels, 3), dtype=coordinate_type)
+            self.heads: Vector[np.int32] = np.full(side**3, -1, dtype=np.int32)
+            self.next: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
+            self.previous: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
+            self.cells: Vector[np.int32] = np.full(max_labels, -1, dtype=np.int32)
+            self.masks: Vector[np.uint8] = np.zeros(leaf_start, dtype=np.uint8)
+            self.origin: Vector[np.float64] = np.empty(3, dtype=np.float64)
             extent = np.float64(0.0)
             for d in range(3):
                 low, high = (np.inf, -np.inf)
@@ -102,20 +100,20 @@ def get_adaptive_bucket_class(
                     high = max(high, at2(palette, i, d))
                 self.origin[d] = low
                 extent = max(extent, high - low)
-            self.widths: DoubleArray = np.empty(depth + 1, dtype=np.float64)
+            self.widths: Vector[np.float64] = np.empty(depth + 1, dtype=np.float64)
             for level in range(depth + 1):
                 self.widths[level] = max(extent, padding) / 2**level
             self.num_active: Integer = 0
-            self.query_nodes: IntArray = np.empty(64, dtype=np.int32)
-            self.query_depths: IntArray = np.empty(64, dtype=np.int32)
-            self.query_origins: DoubleArray = np.empty((64, 3), dtype=np.float64)
-            self.query_distances: DoubleArray = np.empty(64, dtype=np.float64)
+            self.query_nodes: Vector[np.int32] = np.empty(64, dtype=np.int32)
+            self.query_depths: Vector[np.int32] = np.empty(64, dtype=np.int32)
+            self.query_origins: Matrix[np.float64] = np.empty((64, 3), dtype=np.float64)
+            self.query_distances: Vector[np.float64] = np.empty(64, dtype=np.float64)
             self.query_count: Integer = 0
-            self.stats: LongArray = np.zeros(11, dtype=np.int64)
+            self.stats: Vector[np.int64] = np.zeros(11, dtype=np.int64)
             self.forest = Forest(palette, max_labels)
             self.forest.points = self.points
-            self.roots: IntArray = np.full(side**3, -2, np.int32)
-            self.leaf_counts: IntArray = np.zeros(side**3, np.int32)
+            self.roots: Vector[np.int32] = np.full(side**3, -2, np.int32)
+            self.leaf_counts: Vector[np.int32] = np.zeros(side**3, np.int32)
 
         def __len__(self) -> int:
             return int(self.num_active)
@@ -151,10 +149,10 @@ def get_adaptive_bucket_class(
             if instrument:
                 self.stats[7] += 1
 
-        def put(self, label: Integer, point: FloatArray, _row: Integer):
+        def put(self, label: Integer, point: Vector[Coordinate], _row: Integer):
             self[label] = point
 
-        def __setitem__(self, label: Integer, point: FloatArray):
+        def __setitem__(self, label: Integer, point: Vector[Coordinate]):
             if label < 0 or label >= len(self.cells):
                 raise IndexError('Label out of range.')
             if at1(self.cells, label) != -1:
@@ -214,7 +212,7 @@ def get_adaptive_bucket_class(
             for d in range(3):
                 self.query_origins[destination, d] = at2(self.query_origins, source, d)
 
-        def _push(self, node: Integer, level: Integer, x: Real, y: Real, z: Real, distance: Real):
+        def _push(self, node: Integer, level: Integer, x: Floating, y: Floating, z: Floating, distance: Floating):
             count = self.query_count
             if count == len(self.query_nodes):
                 nodes = np.empty(count * 2, dtype=np.int32)
@@ -239,7 +237,7 @@ def get_adaptive_bucket_class(
                 self.stats[4] += 1
                 self.stats[5] = max(at1(self.stats, 5), self.query_count)
 
-        def nearest(self, point: FloatArray):
+        def nearest(self, point: Vector[Coordinate]):
             if self.num_active == 0:
                 raise ValueError('Index is empty.')
             if instrument:
@@ -269,7 +267,7 @@ def get_adaptive_bucket_class(
                         self.forest.root = at1(self.roots, cell)
                         before = at1(self.forest.stats, 2)
                         candidate, _ = self.forest.nearest(point)
-                        measure: Real = 0.0
+                        measure: Floating = 0.0
                         for d in range(3):
                             diff = at2(self.points, candidate, d) - at1(point, d)
                             measure = accumulate(measure, diff)

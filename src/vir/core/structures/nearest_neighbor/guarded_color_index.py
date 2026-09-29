@@ -12,7 +12,7 @@ import numba as nb
 import numpy as np
 
 from vir.core.base.jit import from_dtype, instance_type, jitclass
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, IndexType, Integer, LongArray, at1
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
@@ -42,15 +42,15 @@ def get_tree_color_index_class(
         @final
         @jitclass([('tree', instance_type(FixedTree)), ('rows', count_numba[:])])
         class FixedColorIndex:
-            def __init__(self, palette: FloatArray, capacity: Integer) -> None:
+            def __init__(self, palette: Matrix[Coordinate], capacity: Integer) -> None:
                 validate_capacity(capacity, max_count)
                 self.tree = FixedTree(palette)
-                self.rows: IndexArray = np.full(capacity, -1, count_type)
+                self.rows: Vector[Index] = np.full(capacity, -1, count_type)
 
             def __len__(self) -> int:
                 return len(self.tree)
 
-            def put(self, label: Integer, _point: FloatArray, row: Integer) -> None:
+            def put(self, label: Integer, _point: Vector[Coordinate], row: Integer) -> None:
                 if row < 0:
                     raise ValueError('A fixed-palette insertion requires its input row.')
                 self.rows[label] = row
@@ -63,7 +63,7 @@ def get_tree_color_index_class(
                 self.tree.deactivate(row)
                 self.rows[label] = -1
 
-            def nearest(self, point: FloatArray) -> tuple[Integer, FloatArray]:
+            def nearest(self, point: Vector[Coordinate]) -> tuple[Integer, Vector[Coordinate]]:
                 if metric == 2:
                     return self.tree.nearest(point)
                 if metric == 1:
@@ -89,20 +89,20 @@ def get_tree_color_index_class(
     @final
     @jitclass([('tree', instance_type(Tree))])
     class MutableColorIndex:
-        def __init__(self, palette: FloatArray, capacity: Integer) -> None:
+        def __init__(self, palette: Matrix[Coordinate], capacity: Integer) -> None:
             validate_capacity(capacity, max_count)
             self.tree = Tree(capacity, 3, capacity)
 
         def __len__(self) -> int:
             return len(self.tree)
 
-        def put(self, label: Integer, point: FloatArray, _row: Integer) -> None:
+        def put(self, label: Integer, point: Vector[Coordinate], _row: Integer) -> None:
             self.tree[label] = point
 
         def remove(self, label: Integer) -> None:
             self.tree.remove(label)
 
-        def nearest(self, point: FloatArray) -> tuple[Integer, FloatArray]:
+        def nearest(self, point: Vector[Coordinate]) -> tuple[Integer, Vector[Coordinate]]:
             if metric == 2:
                 return self.tree.nearest(point)
             if metric == 1:
@@ -173,15 +173,15 @@ def get_guarded_color_index_class(
         ]
     )
     class GuardedColorIndex:
-        def __init__(self, palette: FloatArray, capacity: Integer) -> None:
+        def __init__(self, palette: Matrix[Coordinate], capacity: Integer) -> None:
             validate_capacity(capacity, max_capacity)
             initial = Grid(palette, capacity)
             self.grid = initial
             self.backup = None
-            self.palette: FloatArray = palette
+            self.palette: Matrix[Coordinate] = palette
             self.capacity: Integer = capacity
             self.rows = np.empty(capacity if fixed else 0, np.int32)
-            self.work: LongArray = initial.stats
+            self.work: Vector[np.int64] = initial.stats
             self.switched_at = self.migrated = 0
 
         def __len__(self) -> int:
@@ -193,7 +193,7 @@ def get_guarded_color_index_class(
                 raise RuntimeError('No active index.')
             return len(backup)
 
-        def put(self, label: Integer, point: FloatArray, row: Integer):
+        def put(self, label: Integer, point: Vector[Coordinate], row: Integer):
             if fixed:
                 if row < 0:
                     raise ValueError('A fixed-palette insertion requires its input row.')
@@ -207,7 +207,7 @@ def get_guarded_color_index_class(
                     raise RuntimeError('No active index.')
                 backup.put(label, point, row)
 
-        def __setitem__(self, label: Integer, point: FloatArray):
+        def __setitem__(self, label: Integer, point: Vector[Coordinate]):
             self.put(label, point, -1)
 
         def remove(self, label: Integer):
@@ -220,7 +220,7 @@ def get_guarded_color_index_class(
                     raise RuntimeError('No active index.')
                 backup.remove(label)
 
-        def nearest(self, point: FloatArray):
+        def nearest(self, point: Vector[Coordinate]):
             initial = self.grid
             if initial is not None:
                 label, answer = initial.nearest(point)

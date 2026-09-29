@@ -5,11 +5,11 @@ import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import array_is_less, stringify_1d_array
-from vir.core.base.numeric_types import Matrix, Vector, at1
+from vir.core.base.numeric_types import Coordinate, Index, Matrix, Vector, at1
 
 
 @cache
-def get_array_heap_1d_items_jitclass_direct[T: np.int32 | np.int64 | np.float32 | np.float64](data_type: type[T]):
+def get_array_heap_1d_items_jitclass_direct[T: Index | Coordinate](data_type: type[T]):
     '''
     Creates a Heap class that stores indices in the heap structure.
     Puts the user data directly in the array heap, requiring sift up/down to shuffle user data directly all the time.
@@ -129,7 +129,7 @@ def get_array_heap_1d_items_jitclass_direct[T: np.int32 | np.int64 | np.float32 
 
 
 @cache
-def get_array_heap_1d_items_jitclass_indirect[T: np.int32 | np.int64 | np.float32 | np.float64](data_type: type[T]):
+def get_array_heap_1d_items_jitclass_indirect[T: Index | Coordinate](data_type: type[T]):
     """
     Creates a Heap class that stores indices in the heap structure,
     referencing a separate data array.

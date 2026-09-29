@@ -3,11 +3,11 @@ from numba import njit, prange
 
 from vir.core.base.math import prod_njit
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Array, IndexArray, IndexType
+from vir.core.base.numeric_types import Array, Index, IndexType, Matrix, Vector
 
 
 @njit(parallel=True)
-def walk_along[T: np.generic](input: Array[T], output: Array[T], walk: IndexArray, step: int = 0):
+def walk_along[T: np.generic](input: Array[T], output: Array[T], walk: Vector[Index], step: int = 0):
     assert input.shape == output.shape
     length = prod_njit(input.shape[:2])
     assert len(walk) == length
@@ -18,7 +18,7 @@ def walk_along[T: np.generic](input: Array[T], output: Array[T], walk: IndexArra
 
 
 @njit(parallel=True)
-def set_walk[T: np.generic](array: Array[T], walk: IndexArray):
+def set_walk[T: np.generic](array: Array[T], walk: Vector[Index]):
     length = prod_njit(array.shape[:2])
     assert len(walk) == length
     array1 = array.reshape((length, *array.shape[2:]))
@@ -27,7 +27,7 @@ def set_walk[T: np.generic](array: Array[T], walk: IndexArray):
 
 
 @njit(parallel=True)
-def copy_colors_using_walk(colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: IndexArray):
+def copy_colors_using_walk(colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: Vector[Index]):
     m, n = canvas_shape
     p = m * n
     assert len(colors_walk) == p
@@ -40,7 +40,9 @@ def copy_colors_using_walk(colors_walk: Array[np.generic], canvas_shape: tuple[i
 
 
 @njit(parallel=True)
-def copy_colors_using_unflattened_walk(colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: IndexArray):
+def copy_colors_using_unflattened_walk(
+    colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: Matrix[Index]
+):
     m, n = canvas_shape
     p = m * n
     output = np.empty((m, n, *colors_walk.shape[1:]), dtype=colors_walk.dtype)
@@ -51,7 +53,7 @@ def copy_colors_using_unflattened_walk(colors_walk: Array[np.generic], canvas_sh
 
 @njit(parallel=True)
 def copy_colors_using_walk_length_mismatch(
-    colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: IndexArray
+    colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: Vector[Index]
 ):
     m, n = canvas_shape
     p = m * n
@@ -64,7 +66,7 @@ def copy_colors_using_walk_length_mismatch(
 
 @njit(parallel=True)
 def copy_colors_using_unflattened_walk_length_mismatch(
-    colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: IndexArray
+    colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: Matrix[Index]
 ):
     m, n = canvas_shape
     p = m * n
@@ -76,7 +78,7 @@ def copy_colors_using_unflattened_walk_length_mismatch(
 
 
 @njit(parallel=True)
-def make_grayscale_using_walk(canvas_shape: tuple[int, int], walk: IndexArray):
+def make_grayscale_using_walk(canvas_shape: tuple[int, int], walk: Vector[Index]):
     m, n = canvas_shape
     p = m * n
     assert len(walk) == p
@@ -87,7 +89,7 @@ def make_grayscale_using_walk(canvas_shape: tuple[int, int], walk: IndexArray):
     return output
 
 
-def generate_grayscale_from_cycle_walk(seed, canvas_shape: tuple[int, int], walk: IndexArray):
+def generate_grayscale_from_cycle_walk(seed, canvas_shape: tuple[int, int], walk: Vector[Index]):
     set_seed(seed)
     shift = np.random.randint(len(walk))
     grayscale_walk = np.roll(walk, shift=shift, axis=0)
@@ -97,5 +99,5 @@ def generate_grayscale_from_cycle_walk(seed, canvas_shape: tuple[int, int], walk
 
 
 @njit
-def flatten_indices(indices, grid, dtype: IndexType) -> IndexArray:
+def flatten_indices(indices, grid, dtype: IndexType) -> Vector[Index]:
     return np.asarray([grid.flatten_index(index) for index in indices], dtype=dtype)

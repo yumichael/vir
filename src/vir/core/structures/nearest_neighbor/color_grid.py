@@ -14,13 +14,12 @@ import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
+    Coordinate,
     CoordinateType,
-    DoubleArray,
-    FloatArray,
-    IntArray,
+    Floating,
     Integer,
-    LongArray,
-    Real,
+    Matrix,
+    Vector,
     at1,
     at2,
     floor_scalar,
@@ -41,13 +40,13 @@ def _templates(phases: int, metric: float):
         cell = np.asarray(cell_tuple)
         gap = np.maximum(0, np.maximum(offsets * phases - cell - 1, cell - (offsets + 1) * phases))
         if metric == 2:
-            lower = cast(LongArray, np.sum(gap * gap, axis=1)).astype(np.float64)
+            lower = cast(Vector[np.int64], np.sum(gap * gap, axis=1)).astype(np.float64)
         elif metric == 1:
-            lower = cast(LongArray, np.sum(gap, axis=1)).astype(np.float64)
+            lower = cast(Vector[np.int64], np.sum(gap, axis=1)).astype(np.float64)
         else:
-            lower = cast(LongArray, np.max(gap, axis=1)).astype(np.float64)
-        center = cast(DoubleArray, np.sum((phases * (offsets + 0.5) - (cell + 0.5)) ** 2, axis=1))
-        order = cast(LongArray, np.lexsort((center, lower)))
+            lower = cast(Vector[np.int64], np.max(gap, axis=1)).astype(np.float64)
+        center = cast(Vector[np.float64], np.sum((phases * (offsets + 0.5) - (cell + 0.5)) ** 2, axis=1))
+        order = cast(Vector[np.int64], np.lexsort((center, lower)))
         deltas[number] = offsets[order]
         norms[number] = (np.sqrt(lower[order]) if metric == 2 else lower[order]) / phases
     return (deltas, norms)
@@ -74,14 +73,16 @@ def _make_query(
         beyond = 16.0
     else:
         offsets, shells = get_lattice_offsets(metric)
-        norms = cast(DoubleArray, np.sqrt(shells.astype(np.float64))) if metric == 2 else shells.astype(np.float64)
+        norms = (
+            cast(Vector[np.float64], np.sqrt(shells.astype(np.float64))) if metric == 2 else shells.astype(np.float64)
+        )
         offset_tables, norm_tables = (offsets[None, :, :], norms[None, :])
         beyond = np.sqrt(257.0) if metric == 2 else 17.0
 
     @njit(inline='always')
-    def measure(points: FloatArray, label: Integer, query: FloatArray):
+    def measure(points: Matrix[Coordinate], label: Integer, query: Vector[Coordinate]):
         # Match the shared tree metrics' scalar promotion with and without JIT.
-        result: Real = 0.0
+        result: Floating = 0.0
         for d in range(3):
             diff = abs(at2(points, label, d) - at1(query, d))
             if metric == 1.0:
@@ -93,7 +94,7 @@ def _make_query(
         return result
 
     @njit(inline='always')
-    def lower_measure(norm: Real, width: Real, error: Real):
+    def lower_measure(norm: Floating, width: Floating, error: Floating):
         gap = max(0.0, norm * width - error - rounding_padding)
         return gap * gap if metric == 2.0 else gap
 
@@ -131,7 +132,7 @@ def _make_query(
         index.stats[14] = cause
 
     @njit
-    def query(index: ColorGridState, point: FloatArray):
+    def query(index: ColorGridState, point: Vector[Coordinate]):
         if index.num_active == 0:
             raise ValueError('Index is empty.')
         if at1(index.stats, 0) % window_queries == 0:
@@ -319,21 +320,21 @@ def get_color_grid_class(
     @final
     @jitclass(spec)
     class MutableColorGrid:
-        def __init__(self, palette: FloatArray, max_labels: Integer) -> None:
+        def __init__(self, palette: Matrix[Coordinate], max_labels: Integer) -> None:
             validate_capacity(max_labels, INT32_CAPACITY)
-            self.points: FloatArray = np.empty((max_labels, 3), dtype=coordinate_type)
-            self.heads: IntArray = np.full(grid_side**3, -1, dtype=np.int32)
-            self.next: IntArray = np.empty(max_labels, dtype=np.int32)
-            self.previous: IntArray = np.empty(max_labels, dtype=np.int32)
-            self.cells: IntArray = np.empty(max_labels, dtype=np.int32)
-            self.active_labels: IntArray = np.empty(max_labels, dtype=np.int32)
-            self.positions: IntArray = np.full(max_labels, -1, dtype=np.int32)
-            self.origin: DoubleArray = np.zeros(3, dtype=np.float64)
+            self.points: Matrix[Coordinate] = np.empty((max_labels, 3), dtype=coordinate_type)
+            self.heads: Vector[np.int32] = np.full(grid_side**3, -1, dtype=np.int32)
+            self.next: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
+            self.previous: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
+            self.cells: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
+            self.active_labels: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
+            self.positions: Vector[np.int32] = np.full(max_labels, -1, dtype=np.int32)
+            self.origin: Vector[np.float64] = np.zeros(3, dtype=np.float64)
             self.num_active: Integer = 0
             # Counter positions retain the experiment's layout for trace comparison:
             # 0 queries, 1 offsets, 2 comparisons, 3 scans, 4 scan comparisons;
             # 5-9 reserved; 10-12 window work, 13 offset allowance, 14 migration cause.
-            self.stats: LongArray = np.zeros(15, dtype=np.int64)
+            self.stats: Vector[np.int64] = np.zeros(15, dtype=np.int64)
             extent = 0.0
             for d in range(3):
                 low, high = (np.inf, -np.inf)
@@ -342,7 +343,7 @@ def get_color_grid_class(
                     high = max(high, at2(palette, row, d))
                 self.origin[d] = low
                 extent = max(extent, high - low)
-            self.width: Real = np.float64(max(extent, rounding_padding) / grid_side)
+            self.width: Floating = np.float64(max(extent, rounding_padding) / grid_side)
             self.side = grid_side
 
         def __len__(self) -> int:
@@ -367,7 +368,7 @@ def get_color_grid_class(
             self.positions[label] = -1
             self.num_active -= 1
 
-        def __setitem__(self, label: Integer, point: FloatArray):
+        def __setitem__(self, label: Integer, point: Vector[Coordinate]):
             if label < 0 or label >= len(self.positions):
                 raise IndexError('Label out of range.')
             if at1(self.positions, label) != -1:
@@ -417,10 +418,10 @@ def get_color_grid_class(
             self.positions[label] = self.num_active
             self.num_active += 1
 
-        def put(self, label: Integer, point: FloatArray, _row: Integer):
+        def put(self, label: Integer, point: Vector[Coordinate], _row: Integer):
             self[label] = point
 
-        def nearest(self, point: FloatArray):
+        def nearest(self, point: Vector[Coordinate]):
             return query(self, point)
 
     return MutableColorGrid

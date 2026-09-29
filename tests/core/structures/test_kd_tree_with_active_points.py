@@ -8,7 +8,7 @@ from numba import njit
 from numpy.typing import NDArray
 
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, IndexType, at1, at2
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Matrix, Vector, at1, at2
 from vir.core.structures.nearest_neighbor import get_kd_tree_with_active_points_jitclass
 from vir.core.structures.nearest_neighbor.color_index import FixedTreeState
 
@@ -53,7 +53,9 @@ def _brute_force(points, active, labels, reference, metric: float, p: float):
     return best
 
 
-def _assert_queries(index: FixedTreeState, active: NDArray[np.bool_], labels: IndexArray, reference: FloatArray):
+def _assert_queries(
+    index: FixedTreeState, active: Vector[np.bool_], labels: Vector[Index], reference: Vector[Coordinate]
+):
     for method, metric, p in (
         ('nearest_linf', 0, 0.0),
         ('nearest_l1', 1, 0.0),
@@ -69,14 +71,14 @@ def _assert_queries(index: FixedTreeState, active: NDArray[np.bool_], labels: In
             with pytest.raises(ValueError, match='empty'):
                 query(*args)
         else:
-            points: FloatArray = index.points
+            points: Matrix[Coordinate] = index.points
             row = _brute_force(points, active, labels, reference, metric, p)
             label, point = query(*args)
             assert label == labels[row], (method, p, reference)
             np.testing.assert_array_equal(point, points[row, :])
 
 
-def _assert_tree(index: FixedTreeState, active: NDArray[np.bool_], labels: IndexArray):
+def _assert_tree(index: FixedTreeState, active: Vector[np.bool_], labels: Vector[Index]):
     seen: set[int] = set()
 
     def visit(node: int, parent: int) -> list[int]:
@@ -102,8 +104,8 @@ def _assert_tree(index: FixedTreeState, active: NDArray[np.bool_], labels: Index
         assert at1(index.tree_minimum_rows, node) == expected_minimum
         bounds = index.tree_bounds[node, :]
         if live_rows:
-            np.testing.assert_array_equal(bounds[:, 0], cast(FloatArray, index.points[live_rows].min(axis=0)))
-            np.testing.assert_array_equal(bounds[:, 1], cast(FloatArray, index.points[live_rows].max(axis=0)))
+            np.testing.assert_array_equal(bounds[:, 0], cast(Vector[Coordinate], index.points[live_rows].min(axis=0)))
+            np.testing.assert_array_equal(bounds[:, 1], cast(Vector[Coordinate], index.points[live_rows].max(axis=0)))
         else:
             assert np.all(cast(NDArray[np.bool_], bounds[:, 0] == np.inf))
             assert np.all(cast(NDArray[np.bool_], bounds[:, 1] == -np.inf))

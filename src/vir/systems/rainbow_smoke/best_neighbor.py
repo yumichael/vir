@@ -6,7 +6,7 @@ from functools import lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import CoordinateType, DoubleArray, FloatArray, IndexArray, IndexType, Integer, at1
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -17,7 +17,7 @@ from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
 
 
 @njit
-def weighted_random_index(rng: np.random.Generator, weights: DoubleArray) -> Integer:
+def weighted_random_index(rng: np.random.Generator, weights: Vector[np.float64]) -> Integer:
     n = len(weights)
     if n == 0:
         raise ValueError("weights must be non-empty")
@@ -31,7 +31,7 @@ def weighted_random_index(rng: np.random.Generator, weights: DoubleArray) -> Int
 
 
 @njit
-def custom_weighted_random_index(rng: np.random.Generator, weights: DoubleArray, power: float) -> Integer:
+def custom_weighted_random_index(rng: np.random.Generator, weights: Vector[np.float64], power: float) -> Integer:
     if power == 0.0:
         return rng.integers(0, len(weights))
     if np.isfinite(power):
@@ -48,11 +48,11 @@ def custom_weighted_random_index(rng: np.random.Generator, weights: DoubleArray,
 def choose_frontier_node(
     rng: np.random.Generator,
     canvas: GrowthCanvas,
-    paint: IndexArray,
-    neighbor_counts: IndexArray,
+    paint: Vector[Index],
+    neighbor_counts: Vector[Index],
     boundary_node: Integer,
-    frontier_nodes_buffer: IndexArray,
-    frontier_neighbor_counts_buffer: DoubleArray,
+    frontier_nodes_buffer: Vector[Index],
+    frontier_neighbor_counts_buffer: Vector[np.float64],
     frontier_choice_power: float,
 ) -> Integer:
     graph = canvas.graph
@@ -84,10 +84,10 @@ def make_grow(
         *,
         rng: np.random.Generator,
         canvas: GrowthCanvas,
-        paint: IndexArray,
+        paint: Vector[Index],
         starts: Iterable[Integer],
-        colors: FloatArray,
-    ) -> IndexArray:
+        colors: Matrix[Coordinate],
+    ) -> Vector[Index]:
         graph = canvas.graph
         assert len(graph) == len(colors)
         neighbor_counts = np.zeros(len(graph), dtype=int_type)

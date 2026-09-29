@@ -12,7 +12,7 @@ from typing import Literal
 
 import numpy as np
 
-from vir.core.base.numeric_types import CoordinateType, FloatArray
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Matrix
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY
 from vir.core.structures.nearest_neighbor.rgb_lattice import supports_rgb_lattice
 from vir.systems.rainbow_smoke_runtime.features import PaletteFeatures, exact_grid_work, palette_features
@@ -203,7 +203,7 @@ def select_implementation(
     *,
     algorithm_name: str,
     requested_version: int | None,
-    colors: FloatArray,
+    colors: Matrix[Coordinate],
     colorspace: str,
     allrgb: bool,
     color_jitter: float,

@@ -6,7 +6,7 @@ from functools import lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, IndexType, Integer, at1
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -36,10 +36,10 @@ def make_grow(
         *,
         rng: np.random.Generator,
         canvas: GrowthCanvas,
-        paint: IndexArray,
+        paint: Vector[Index],
         starts: Iterable[Integer],
-        colors: FloatArray,
-    ) -> IndexArray:
+        colors: Matrix[Coordinate],
+    ) -> Vector[Index]:
         # This deterministic rule shares the growth RNG interface with the classic algorithms.
         _ = rng
         graph = canvas.graph

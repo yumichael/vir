@@ -11,7 +11,7 @@ from typing import Protocol, cast, final
 import numpy as np
 
 from vir.core.base.jit import instance_type, jitclass
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexType, Integer
+from vir.core.base.numeric_types import Coordinate, CoordinateType, IndexType, Integer, Matrix, Vector
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.color_index import ColorIndexConstructor
 from vir.core.structures.nearest_neighbor.guarded_color_index import (
@@ -31,13 +31,13 @@ type Pixel = tuple[Integer, Integer]
 
 class ColorLookup(Protocol):
     def __len__(self) -> int: ...
-    def put(self, label: Integer, point: FloatArray, row: Integer, /) -> None: ...
+    def put(self, label: Integer, point: Vector[Coordinate], row: Integer, /) -> None: ...
     def remove(self, label: Integer, /) -> None: ...
-    def nearest(self, point: FloatArray, row: Integer, /) -> tuple[Integer, FloatArray]: ...
+    def nearest(self, point: Vector[Coordinate], row: Integer, /) -> tuple[Integer, Vector[Coordinate]]: ...
 
 
 class ColorLookupConstructor(Protocol):
-    def __call__(self, colors: FloatArray, /) -> ColorLookup: ...
+    def __call__(self, colors: Matrix[Coordinate], /) -> ColorLookup: ...
 
 
 class PixelLookup(Protocol):
@@ -55,10 +55,10 @@ class _PixelTree(Protocol):
     def __len__(self) -> int: ...
     def __setitem__(self, label: Integer, coordinates: Pixel, /) -> None: ...
     def remove(self, label: Integer, /) -> None: ...
-    def nearest(self, point: Pixel, /) -> tuple[Integer, FloatArray]: ...
-    def nearest_l1(self, point: Pixel, /) -> tuple[Integer, FloatArray]: ...
-    def nearest_linf(self, point: Pixel, /) -> tuple[Integer, FloatArray]: ...
-    def nearest_lp(self, point: Pixel, exponent: float, /) -> tuple[Integer, FloatArray]: ...
+    def nearest(self, point: Pixel, /) -> tuple[Integer, Vector[Coordinate]]: ...
+    def nearest_l1(self, point: Pixel, /) -> tuple[Integer, Vector[Coordinate]]: ...
+    def nearest_linf(self, point: Pixel, /) -> tuple[Integer, Vector[Coordinate]]: ...
+    def nearest_lp(self, point: Pixel, exponent: float, /) -> tuple[Integer, Vector[Coordinate]]: ...
 
 
 class _PixelTreeConstructor(Protocol):
@@ -76,19 +76,19 @@ def color_lookup_class(
         @final
         @jitclass([('index', instance_type(Lattice))])
         class LatticeLookup:
-            def __init__(self, colors: FloatArray) -> None:
+            def __init__(self, colors: Matrix[Coordinate]) -> None:
                 self.index = Lattice(colors, side, jitter)
 
             def __len__(self) -> int:
                 return len(self.index)
 
-            def put(self, label: Integer, _point: FloatArray, row: Integer) -> None:
+            def put(self, label: Integer, _point: Vector[Coordinate], row: Integer) -> None:
                 self.index.activate(row, label)
 
             def remove(self, _label: Integer) -> None:
                 raise ValueError('An RGB lattice lookup is insertion-only.')
 
-            def nearest(self, _point: FloatArray, row: Integer) -> tuple[Integer, FloatArray]:
+            def nearest(self, _point: Vector[Coordinate], row: Integer) -> tuple[Integer, Vector[Coordinate]]:
                 return self.index.nearest(row)
 
         return LatticeLookup
@@ -122,19 +122,19 @@ def color_lookup_class(
     @final
     @jitclass([('index', instance_type(Index))])
     class CoordinateLookup:
-        def __init__(self, colors: FloatArray) -> None:
+        def __init__(self, colors: Matrix[Coordinate]) -> None:
             self.index = Index(colors, len(colors))
 
         def __len__(self) -> int:
             return len(self.index)
 
-        def put(self, label: Integer, point: FloatArray, row: Integer) -> None:
+        def put(self, label: Integer, point: Vector[Coordinate], row: Integer) -> None:
             self.index.put(label, point, row)
 
         def remove(self, label: Integer) -> None:
             self.index.remove(label)
 
-        def nearest(self, point: FloatArray, _row: Integer) -> tuple[Integer, FloatArray]:
+        def nearest(self, point: Vector[Coordinate], _row: Integer) -> tuple[Integer, Vector[Coordinate]]:
             return self.index.nearest(point)
 
     return CoordinateLookup
@@ -173,7 +173,7 @@ def pixel_lookup_class(
         def remove(self, label: Integer) -> None:
             self.index.remove(label)
 
-        def nearest(self, point: Pixel) -> tuple[Integer, FloatArray]:
+        def nearest(self, point: Pixel) -> tuple[Integer, Vector[Coordinate]]:
             if metric == 2:
                 return self.index.nearest(point)
             if metric == 1:

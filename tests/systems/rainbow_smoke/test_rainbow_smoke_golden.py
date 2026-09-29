@@ -6,7 +6,7 @@ import pytest
 from tests.golden_support import GoldenStore
 from tests.systems.rainbow_smoke.rainbow_smoke_golden_cases import CASES, RainbowSmokeCase
 from tests.systems.rainbow_smoke_runtime.test_public_parity import assert_public_pair, small_plans
-from vir.core.base.numeric_types import DoubleArray
+from vir.core.base.numeric_types import Matrix
 from vir.systems.iris import ColorVectorSpace, VectorArray
 from vir.systems.rainbow_smoke import rainbow_smoke_play
 
@@ -14,7 +14,7 @@ from vir.systems.rainbow_smoke import rainbow_smoke_play
 small_plans = small_plans
 
 
-def palette(name: str) -> DoubleArray:
+def palette(name: str) -> Matrix[np.float64]:
     i = np.arange(64, dtype=np.float64)
     if name == 'constant':
         return np.full((64, 3), 0.375)

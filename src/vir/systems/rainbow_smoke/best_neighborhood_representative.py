@@ -6,7 +6,7 @@ from functools import cache, lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray, IndexType, Integer
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -83,10 +83,10 @@ def make_grow(
         *,
         rng: np.random.Generator,
         canvas: GrowthCanvas,
-        paint: IndexArray,
+        paint: Vector[Index],
         starts: Iterable[Integer],
-        colors: FloatArray,
-    ) -> IndexArray:
+        colors: Matrix[Coordinate],
+    ) -> Vector[Index]:
         graph = canvas.graph
         assert len(graph) == len(colors)
         frontier = ColorIndex(colors)

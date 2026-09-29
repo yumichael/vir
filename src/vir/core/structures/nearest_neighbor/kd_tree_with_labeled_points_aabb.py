@@ -3,16 +3,17 @@ from functools import cache
 
 import numpy as np
 from numba import njit
-from numpy.typing import NDArray
 
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.numeric_types import (
-    Array,
+    Array3D,
     Coordinate,
     CoordinateType,
-    IndexArray,
+    Index,
     IndexType,
     Integer,
+    Matrix,
+    Vector,
     at1,
     at2,
     at3,
@@ -55,16 +56,16 @@ def _aabb_dist_sq(point, bounds, dim):
 
 @njit
 def _build_tree_recursive_njit(
-    points: Array[Coordinate | np.int32 | np.int64],
-    tree_data: IndexArray,
-    tree_bounds: Array[Coordinate | np.int32 | np.int64],
-    tree_labels: IndexArray,
-    indices: IndexArray,
+    points: Matrix[Coordinate | Index],
+    tree_data: Matrix[Index],
+    tree_bounds: Array3D[Coordinate | Index],
+    tree_labels: Vector[Index],
+    indices: Vector[Index],
     depth: int,
     dim: int,
     count_type: IndexType,
     coordinate_type: CoordinateType | IndexType,
-    workspace: Array[Coordinate | np.int32 | np.int64],
+    workspace: Vector[Coordinate | Index],
 ) -> Integer:
     """
     Recursive helper to build the tree and compute AABBs for every node.
@@ -335,7 +336,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                     break
                 idx = at1(self.tree_parents, idx)
 
-        def __setitem__(self, label: Integer, point: Array[Coordinate | np.int32 | np.int64]):
+        def __setitem__(self, label: Integer, point: Vector[Coordinate | Index]):
             if label < 0 or label >= self.max_label_size:
                 raise IndexError("Label out of bounds for direct mapping.")
 
@@ -416,9 +417,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             if maintain_tight_bounds:
                 self._refit_bounds_upward(idx)
 
-        def nearest(
-            self, reference_point: Array[Coordinate | np.int32 | np.int64]
-        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
+        def nearest(self, reference_point: Vector[Coordinate | Index]) -> tuple[Integer, Vector[Coordinate | Index]]:
             '''Return the nearest point's label and coordinates as measured from the reference point using AABB pruning.
             In case of ties (dist_sq == min_dist_sq), returns the point with the smallest label.
             Tolerance (self.atol) is IGNORED.'''
@@ -491,8 +490,8 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             return at1(self.tree_labels, best_idx), self.points[best_idx, :]
 
         def _nearest_metric(
-            self, reference_point: Array[Coordinate | np.int32 | np.int64], metric_code: int, p: float
-        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
+            self, reference_point: Vector[Coordinate | Index], metric_code: int, p: float
+        ) -> tuple[Integer, Vector[Coordinate | Index]]:
             '''Shared traversal behind the non-Euclidean queries, comparing distances in the measure space of
             metric_code (see vir.core.structures.nearest_neighbor.metrics).
 
@@ -565,23 +564,21 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
             return at1(self.tree_labels, best_idx), self.points[best_idx, :]
 
-        def nearest_l1(
-            self, reference_point: Array[Coordinate | np.int32 | np.int64]
-        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
+        def nearest_l1(self, reference_point: Vector[Coordinate | Index]) -> tuple[Integer, Vector[Coordinate | Index]]:
             '''Return the nearest point's label and coordinates under the L1 (Manhattan) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_L1, 0.0)
 
         def nearest_linf(
-            self, reference_point: Array[Coordinate | np.int32 | np.int64]
-        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
+            self, reference_point: Vector[Coordinate | Index]
+        ) -> tuple[Integer, Vector[Coordinate | Index]]:
             '''Return the nearest point's label and coordinates under the L-infinity (Chebyshev) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_LINF, 0.0)
 
         def nearest_lp(
-            self, reference_point: Array[Coordinate | np.int32 | np.int64], p: float
-        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
+            self, reference_point: Vector[Coordinate | Index], p: float
+        ) -> tuple[Integer, Vector[Coordinate | Index]]:
             '''Return the nearest point's label and coordinates under the Lp distance, for any p >= 1.
             In case of ties, return the point with the smallest label.
 
@@ -596,8 +593,8 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
         # --------------------------------------------------------------------------
 
         def nearest_with_tolerance(
-            self, reference_point: Array[Coordinate | np.int32 | np.int64]
-        ) -> tuple[Integer, Array[Coordinate | np.int32 | np.int64]]:
+            self, reference_point: Vector[Coordinate | Index]
+        ) -> tuple[Integer, Vector[Coordinate | Index]]:
             '''!!! Legacy function. Not kept up to date.
 
             Return the nearest point's label and coordinates as measured from the reference point.
@@ -655,7 +652,7 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
 
         # One pass algorithm, worse if many ties can occur at all levels in the tree
         def nearest_ties_labels_assign(
-            self, reference_point: Array[Coordinate | np.int32 | np.int64], labels_buffer: NDArray[np.int32 | np.int64]
+            self, reference_point: Vector[Coordinate | Index], labels_buffer: Vector[Index]
         ) -> int:
             '''!!! Legacy function. Not kept up to date.'''
             if self.root == -1 or self.num_active == 0:
@@ -718,8 +715,8 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
         # Two pass algorithm. Too slow when there aren't many ties.
         def nearest_ties_labels_assign_two_pass(
             self,
-            reference_point: Array[Coordinate | np.int32 | np.int64],
-            labels_buffer: NDArray[np.int32 | np.int64],
+            reference_point: Vector[Coordinate | Index],
+            labels_buffer: Vector[Index],
         ) -> int:
             """
             !!! Legacy function. Not kept up to date.

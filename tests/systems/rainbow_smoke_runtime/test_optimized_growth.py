@@ -6,7 +6,7 @@ from typing import cast
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import CoordinateType, FloatArray, IndexArray
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, Matrix, Vector
 from vir.core.structures.grid.grid_helper import create_connected_2d_grid
 from vir.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
 from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
@@ -14,7 +14,7 @@ from vir.systems.rainbow_smoke_runtime.selection import ALGORITHM_NAMES, select_
 
 
 def _grow(
-    colors: FloatArray,
+    colors: Matrix[Coordinate],
     algorithm: int,
     metric: float,
     representative: str,
@@ -23,7 +23,7 @@ def _grow(
     allrgb: bool,
     pixel_metric: float = 2,
     power: float = np.inf,
-) -> tuple[IndexArray, str]:
+) -> tuple[Vector[Index], str]:
     shape = (8, 8)
     canvas = cast(GrowthCanvas, cast(object, create_connected_2d_grid(shape, connectivity)))
     plan = select_implementation(

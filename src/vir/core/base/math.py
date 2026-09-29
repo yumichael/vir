@@ -3,7 +3,7 @@ from collections.abc import Collection
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import ScalarT
+from vir.core.base.numeric_types import ArithmeticT
 
 tau = np.pi * 2
 
@@ -24,7 +24,7 @@ def identity(x):
 
 
 @njit(inline='always')
-def prod_njit(a: Collection[ScalarT]) -> ScalarT:
+def prod_njit(a: Collection[ArithmeticT]) -> ArithmeticT:
     assert len(a) >= 1
     values = iter(a)
     out = next(values)

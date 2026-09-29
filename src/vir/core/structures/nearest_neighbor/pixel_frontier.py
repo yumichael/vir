@@ -11,10 +11,9 @@ from typing import cast, final
 
 import numba as nb
 import numpy as np
-from numpy.typing import NDArray
 
 from vir.core.base.jit import config, instance_type, jitclass, njit
-from vir.core.base.numeric_types import IntArray, Integer, LongArray, at1, at2
+from vir.core.base.numeric_types import Integer, Matrix, Vector, at1, at2
 
 
 def _python_trailing_zeros(value: Integer):
@@ -54,10 +53,10 @@ def packed_scan_class(metric: float):
         def __init__(self, height: Integer, width: Integer) -> None:
             assert 0 < height <= 4096 and 0 < width <= 4096
             count = height * width
-            self.ys: IntArray = np.empty(count, np.int32)
-            self.xs: IntArray = np.empty(count, np.int32)
-            self.active_labels: IntArray = np.empty(count, np.int32)
-            self.positions: IntArray = np.full(count, -1, np.int32)
+            self.ys: Vector[np.int32] = np.empty(count, np.int32)
+            self.xs: Vector[np.int32] = np.empty(count, np.int32)
+            self.active_labels: Vector[np.int32] = np.empty(count, np.int32)
+            self.positions: Vector[np.int32] = np.full(count, -1, np.int32)
             self.num_active, self.width, self.label_bits = (0, width, 0)
             while 1 << self.label_bits < count:
                 self.label_bits += 1
@@ -158,10 +157,10 @@ def get_pixel_frontier_class(metric: float = 2, *, scan_factor: int = 32, instru
                 self.side *= 2
             tiles_side = self.side // tile
             self.internal_count: Integer = (tiles_side * tiles_side - 1) // 3
-            self.bits: NDArray[np.uint64] = np.zeros(tiles_side * tiles_side, np.uint64)
-            self.masks: NDArray[np.uint8] = np.zeros(self.internal_count, np.uint8)
-            self.ycodes: IntArray = np.empty(tiles_side, np.int32)
-            self.xcodes: IntArray = np.empty(tiles_side, np.int32)
+            self.bits: Vector[np.uint64] = np.zeros(tiles_side * tiles_side, np.uint64)
+            self.masks: Vector[np.uint8] = np.zeros(self.internal_count, np.uint8)
+            self.ycodes: Vector[np.int32] = np.empty(tiles_side, np.int32)
+            self.xcodes: Vector[np.int32] = np.empty(tiles_side, np.int32)
             for coordinate in range(tiles_side):
                 code, value, shift = (0, coordinate, 0)
                 while value:
@@ -170,9 +169,9 @@ def get_pixel_frontier_class(metric: float = 2, *, scan_factor: int = 32, instru
                     shift += 2
                 self.xcodes[coordinate] = code
                 self.ycodes[coordinate] = code << 1
-            self.stack: LongArray = np.empty((128, 5), np.int64)
-            self.children: LongArray = np.empty((4, 5), np.int64)
-            self.stats: LongArray = np.zeros(9, np.int64)
+            self.stack: Matrix[np.int64] = np.empty((128, 5), np.int64)
+            self.children: Matrix[np.int64] = np.empty((4, 5), np.int64)
+            self.stats: Vector[np.int64] = np.zeros(9, np.int64)
             self.num_active: Integer = 0
 
         def __bool__(self):

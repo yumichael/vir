@@ -19,7 +19,7 @@ from vir.core.base.jit import jitclass
 from vir.core.base.math import identity, tau
 from vir.core.base.meta import closure, null, safe_jitclass_instance_type
 from vir.core.base.misc import set_seed, stringify_1d_array
-from vir.core.base.numeric_types import IndexArray, Integer, Matrix, Scalar, ScalarT, Vector, at1, at2
+from vir.core.base.numeric_types import ArithmeticT, Index, Integer, Matrix, Real, Vector, at1, at2
 from vir.core.structures.disjoint_set_union import (
     get_disjoint_set_union_special_jitclass,
 )
@@ -109,8 +109,8 @@ class _TreeGraph(Protocol):
     @property
     def nodes_count(self) -> int: ...
     @property
-    def neighbor_counts(self) -> IndexArray: ...
-    def get_neighbors(self, node: Integer, /) -> Vector[np.int32 | np.int64]: ...
+    def neighbor_counts(self) -> Vector[Index]: ...
+    def get_neighbors(self, node: Integer, /) -> Vector[Index]: ...
 
 
 class _Components(Protocol):
@@ -142,8 +142,8 @@ class TreeMakingPriorityParameters:
     next_node: Integer
     node_tags: Matrix[np.float64]
     previous_node: Integer
-    each_node_start_node: IndexArray
-    each_node_previous_node: IndexArray
+    each_node_start_node: Vector[Index]
+    each_node_previous_node: Vector[Index]
     previous_nodes_data: Vector[np.float64]
 
     def __init__(
@@ -523,7 +523,7 @@ def get_euclidean_norm2_distance(point0: tuple[float, float], point1: tuple[floa
 
 
 @njit(inline='always')
-def get_p_norm(vector: Iterable[Scalar], p: float) -> float:
+def get_p_norm(vector: Iterable[Real], p: float) -> float:
     if p == np.inf:
         return float(max(abs_2d(vector)))
     if TYPE_CHECKING:
@@ -543,7 +543,7 @@ def make_get_p_norm(p):
 
 
 @njit(inline='always')
-def get_p_norm_distance(point0: Iterable[ScalarT], point1: Iterable[ScalarT], p: float) -> float:
+def get_p_norm_distance(point0: Iterable[ArithmeticT], point1: Iterable[ArithmeticT], p: float) -> float:
     return get_p_norm(sub_2d(point1, point0), p)
 
 
@@ -1265,7 +1265,7 @@ def construct_start_nodes(tree, starts):
 
 @njit
 def construct_each_node_origin(
-    nodes_count: int, start_nodes: IndexArray, matching_origins: Matrix[np.float64]
+    nodes_count: int, start_nodes: Vector[Index], matching_origins: Matrix[np.float64]
 ) -> Matrix[np.float64]:
     each_node_origin: Matrix[np.float64] = np.empty((nodes_count, 2), dtype=np.float64)
     for i in range(len(start_nodes)):

@@ -11,7 +11,7 @@ from typing import cast
 import numpy as np
 from numpy.typing import NDArray
 
-from vir.core.base.numeric_types import DoubleArray, FloatArray, LongArray, at1
+from vir.core.base.numeric_types import Coordinate, Matrix, Vector, at1
 
 
 @dataclass(frozen=True)
@@ -36,38 +36,38 @@ class PaletteFeatures:
     exact_grid_work: float | None = None
 
 
-def _rows(size: int, seed: int, limit: int) -> LongArray:
+def _rows(size: int, seed: int, limit: int) -> Vector[np.int64]:
     edges = np.linspace(0, size, min(size, limit) + 1, dtype=np.int64)
     return edges[:-1] + np.random.default_rng(seed).integers(0, np.diff(edges))
 
 
-def _eigenvalues(points: DoubleArray) -> DoubleArray:
+def _eigenvalues(points: Matrix[np.float64]) -> Vector[np.float64]:
     if len(points) < 2:
         return np.zeros(3, np.float64)
     return np.linalg.eigvalsh(np.cov(points.T))
 
 
-def _ratio(values: DoubleArray, position: int = 0) -> float:
+def _ratio(values: Vector[np.float64], position: int = 0) -> float:
     largest = at1(values, -1)
     return float(at1(values, position) / largest) if largest > 0 else 0.0
 
 
-def _rank_correlation(values: DoubleArray, positions: DoubleArray) -> float:
+def _rank_correlation(values: Vector[np.float64], positions: Vector[np.float64]) -> float:
     _, inverse, counts = np.unique(values, return_inverse=True, return_counts=True)
     ranks = (np.cumsum(counts) - 0.5 * counts)[inverse]
     ranks -= ranks.mean()
     positions = positions - positions.mean()
     numerator = float(cast(np.float64, np.dot(ranks, positions)))
-    denominator = float(cast(np.float64, np.dot(ranks, ranks))) * float(cast(np.float64, np.dot(positions, positions)))
+    denominator = float(cast(np.float64, np.dot(ranks, ranks))) * float(np.dot(positions, positions))
     return numerator / denominator**0.5 if denominator else 0.0
 
 
-def _cell_ids(points: DoubleArray, side: int) -> LongArray:
+def _cell_ids(points: Matrix[np.float64], side: int) -> Vector[np.int64]:
     cells = np.clip(np.floor(points * side), 0, side - 1).astype(np.int64)
     return (cells[:, 0] * side + cells[:, 1]) * side + cells[:, 2]
 
 
-def palette_features(colors: FloatArray, grid_side: int, *, sample_limit: int = 16384) -> PaletteFeatures:
+def palette_features(colors: Matrix[Coordinate], grid_side: int, *, sample_limit: int = 16384) -> PaletteFeatures:
     """Read full extrema and use at most 16,384 anchors per diagnostic stream."""
     if colors.ndim != 2 or colors.shape[1] != 3 or not len(colors):
         raise ValueError('Color selection requires a nonempty (N, 3) palette.')
@@ -144,7 +144,7 @@ def palette_features(colors: FloatArray, grid_side: int, *, sample_limit: int = 
     )
 
 
-def exact_grid_work(colors: FloatArray, side: int, starts_count: int) -> float:
+def exact_grid_work(colors: Matrix[Coordinate], side: int, starts_count: int) -> float:
     """Count own-cell comparisons for insertion-only growth, excluding seed pairs.
 
     Use a chunked int32 address array and sorting, without allocating dense heads.
