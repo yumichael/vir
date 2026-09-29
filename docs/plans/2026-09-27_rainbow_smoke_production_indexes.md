@@ -4,7 +4,7 @@ Status: Completed
 
 Created: 2026-09-27
 
-Author: Codex (GPT-6; reasoning effort not exposed)
+Author: Codex (GPT-6 Astra; Extra High effort)
 
 ## Outcome
 
