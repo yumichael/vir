@@ -20,12 +20,12 @@ class ColorIndexConstructor(Protocol):
 
 class ColorGridState(Protocol):
     points: Matrix[Coordinate]
-    heads: Vector[np.int32]
-    next: Vector[np.int32]
-    previous: Vector[np.int32]
-    cells: Vector[np.int32]
-    active_labels: Vector[np.int32]
-    positions: Vector[np.int32]
+    heads: Vector[Index]
+    next: Vector[Index]
+    previous: Vector[Index]
+    cells: Vector[Index]
+    active_labels: Vector[Index]
+    positions: Vector[Index]
     origin: Vector[np.float64]
     width: Floating
     side: int
@@ -67,9 +67,9 @@ class RgbLatticeState(Protocol):
     @property
     def points(self) -> Matrix[Coordinate]: ...
     @property
-    def cell_ids(self) -> Vector[np.int32]: ...
+    def cell_ids(self) -> Vector[Index]: ...
     @property
-    def assigned(self) -> Vector[np.int32]: ...
+    def assigned(self) -> Vector[Index]: ...
     @property
     def active_rows(self) -> Vector[Index]: ...
     @property

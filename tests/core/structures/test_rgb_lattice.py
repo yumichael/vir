@@ -37,7 +37,10 @@ def _make_lattice(
     if label_type is None:
         label_type = int_type
     lattice = get_rgb_lattice_jitclass(int_type, np.float64, label_type, distance_metric=metric)
-    return lattice(points, side, jitter)
+    result = lattice(points, side, jitter)
+    assert result.cell_ids.dtype == np.dtype(int_type)
+    assert result.assigned.dtype == np.dtype(int_type)
+    return result
 
 
 def _assert_nearest(
@@ -112,8 +115,8 @@ def test_arbitrary_activation_order_matches_exhaustive_search(metric: float, int
             for query_row in (0, 31, 63):
                 _assert_nearest(lattice, points, active, labels, query_row, metric)
     np.testing.assert_array_equal(lattice.active_rows[: len(lattice)], active)
-    assert lattice.assigned.dtype == np.int32
-    assert lattice.cell_ids.dtype == np.int32
+    assert lattice.assigned.dtype == np.dtype(int_type)
+    assert lattice.cell_ids.dtype == np.dtype(int_type)
     points[:] = -99
     assert np.all(lattice.points >= 0)
 

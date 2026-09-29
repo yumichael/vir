@@ -12,8 +12,9 @@ from typing import cast, final
 import numba as nb
 import numpy as np
 
-from vir.core.base.jit import config, instance_type, jitclass, njit
-from vir.core.base.numeric_types import Integer, Matrix, Vector, at1, at2
+from vir.core.base.jit import config, from_dtype, instance_type, jitclass, njit
+from vir.core.base.numeric_types import Index, IndexType, Integer, Matrix, Vector, at1, at2
+from vir.core.structures.nearest_neighbor.capacity import index_capacity
 
 
 def _python_trailing_zeros(value: Integer):
@@ -29,21 +30,23 @@ trailing_zeros = (
 
 
 @cache
-def packed_scan_class(metric: float):
+def packed_scan_class(metric: float, *, count_type: IndexType = np.int32):
     """Keep live pixels contiguous; reduce exact integer (distance, label) keys.
 
     Square-grid coordinates through 4095 keep squared distances within int32.
-    Shifting by the label width then preserves the exact tie rule in one int64 key.
+    Coordinate and label storage follow count_type. Shifting by the label width preserves the exact tie rule in one int64 key.
     """
     assert metric in (1, 2, 3, np.inf)
+    _ = index_capacity(count_type)
+    count_numba = from_dtype(count_type)
 
     @final
     @jitclass(
         [
-            ('ys', nb.int32[::1]),
-            ('xs', nb.int32[::1]),
-            ('active_labels', nb.int32[::1]),
-            ('positions', nb.int32[::1]),
+            ('ys', count_numba[::1]),
+            ('xs', count_numba[::1]),
+            ('active_labels', count_numba[::1]),
+            ('positions', count_numba[::1]),
             ('num_active', nb.int64),
             ('width', nb.int64),
             ('label_bits', nb.int64),
@@ -53,10 +56,10 @@ def packed_scan_class(metric: float):
         def __init__(self, height: Integer, width: Integer) -> None:
             assert 0 < height <= 4096 and 0 < width <= 4096
             count = height * width
-            self.ys: Vector[np.int32] = np.empty(count, np.int32)
-            self.xs: Vector[np.int32] = np.empty(count, np.int32)
-            self.active_labels: Vector[np.int32] = np.empty(count, np.int32)
-            self.positions: Vector[np.int32] = np.full(count, -1, np.int32)
+            self.ys: Vector[Index] = np.empty(count, count_type)
+            self.xs: Vector[Index] = np.empty(count, count_type)
+            self.active_labels: Vector[Index] = np.empty(count, count_type)
+            self.positions: Vector[Index] = np.full(count, -1, count_type)
             self.num_active, self.width, self.label_bits = (0, width, 0)
             while 1 << self.label_bits < count:
                 self.label_bits += 1
@@ -87,16 +90,16 @@ def packed_scan_class(metric: float):
             best = np.int64(2**62)
             shift = self.label_bits
             for i in range(self.num_active):
-                dy, dx = (np.int32(at1(self.ys, i) - point[0]), np.int32(at1(self.xs, i) - point[1]))
+                dy, dx = (count_type(at1(self.ys, i) - point[0]), count_type(at1(self.xs, i) - point[1]))
                 if metric == 2:
-                    distance = np.int32(dy * dy + dx * dx)
+                    distance = count_type(dy * dy + dx * dx)
                 elif metric == 1:
-                    distance = np.int32(abs(dy) + abs(dx))
+                    distance = count_type(abs(dy) + abs(dx))
                 elif metric == 3:
                     y, x = (np.int64(abs(dy)), np.int64(abs(dx)))
                     distance = y * y * y + x * x * x
                 else:
-                    distance = np.int32(max(abs(dy), abs(dx)))
+                    distance = count_type(max(abs(dy), abs(dx)))
                 key = np.int64(distance) << shift | at1(self.active_labels, i)
                 best = min(best, key)
             label = best & (np.int64(1) << shift) - 1
@@ -123,11 +126,15 @@ def box_measure(qy: Integer, qx: Integer, y: Integer, x: Integer, side: Integer,
 
 
 @cache
-def get_pixel_frontier_class(metric: float = 2, *, scan_factor: int = 32, instrument: bool = False):
+def get_pixel_frontier_class(
+    metric: float = 2, *, scan_factor: int = 32, instrument: bool = False, count_type: IndexType = np.int32
+):
     tile = 8
     assert metric in (1, 2, 3, np.inf)
+    _ = index_capacity(count_type)
+    count_numba = from_dtype(count_type)
     full_mask = np.uint64((1 << tile * tile) - 1)
-    Scan = packed_scan_class(metric)
+    Scan = packed_scan_class(metric, count_type=count_type)
 
     @final
     @jitclass(
@@ -139,8 +146,8 @@ def get_pixel_frontier_class(metric: float = 2, *, scan_factor: int = 32, instru
             ('num_active', nb.int64),
             ('bits', nb.uint64[:]),
             ('masks', nb.uint8[:]),
-            ('ycodes', nb.int32[:]),
-            ('xcodes', nb.int32[:]),
+            ('ycodes', count_numba[:]),
+            ('xcodes', count_numba[:]),
             ('stack', nb.int64[:, :]),
             ('children', nb.int64[:, :]),
             ('stats', nb.int64[:]),
@@ -159,8 +166,8 @@ def get_pixel_frontier_class(metric: float = 2, *, scan_factor: int = 32, instru
             self.internal_count: Integer = (tiles_side * tiles_side - 1) // 3
             self.bits: Vector[np.uint64] = np.zeros(tiles_side * tiles_side, np.uint64)
             self.masks: Vector[np.uint8] = np.zeros(self.internal_count, np.uint8)
-            self.ycodes: Vector[np.int32] = np.empty(tiles_side, np.int32)
-            self.xcodes: Vector[np.int32] = np.empty(tiles_side, np.int32)
+            self.ycodes: Vector[Index] = np.empty(tiles_side, count_type)
+            self.xcodes: Vector[Index] = np.empty(tiles_side, count_type)
             for coordinate in range(tiles_side):
                 code, value, shift = (0, coordinate, 0)
                 while value:

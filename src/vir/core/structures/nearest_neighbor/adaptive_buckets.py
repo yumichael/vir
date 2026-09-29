@@ -16,13 +16,15 @@ from vir.core.base.numeric_types import (
     Coordinate,
     CoordinateType,
     Floating,
+    Index,
+    IndexType,
     Integer,
     Matrix,
     Vector,
     at1,
     at2,
 )
-from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, validate_capacity
+from vir.core.structures.nearest_neighbor.capacity import index_capacity, validate_capacity
 from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarchy_class
 
 
@@ -33,6 +35,8 @@ def get_adaptive_bucket_class(
     coordinate_type: CoordinateType = np.float64,
     promotion_threshold: int = 32,
     instrument: bool = False,
+    *,
+    count_type: IndexType = np.int32,
 ):
     """Retain original point precision and smallest-label ties in depth-first search.
 
@@ -44,8 +48,10 @@ def get_adaptive_bucket_class(
     if metric not in (1, 2, np.inf) or promotion_threshold < 1:
         raise ValueError('Unsupported bucket metric or promotion threshold.')
     padding = 1e-06 if coordinate_type == np.float32 else 1e-12
-    Forest = get_live_hierarchy_class(metric, coordinate_type, instrument)
+    Forest = get_live_hierarchy_class(metric, coordinate_type, instrument, count_type=count_type)
     forest_type = instance_type(Forest)
+    max_capacity = index_capacity(count_type, hierarchy=True)
+    count_numba = from_dtype(count_type)
     coordinate_numba = from_dtype(coordinate_type)
 
     @njit(inline='always')
@@ -62,18 +68,18 @@ def get_adaptive_bucket_class(
     spec = [
         ('points', coordinate_numba[:, :]),
         ('forest', forest_type),
-        ('roots', nb.int32[:]),
-        ('leaf_counts', nb.int32[:]),
-        ('heads', nb.int32[:]),
-        ('next', nb.int32[:]),
-        ('previous', nb.int32[:]),
-        ('cells', nb.int32[:]),
+        ('roots', count_numba[:]),
+        ('leaf_counts', count_numba[:]),
+        ('heads', count_numba[:]),
+        ('next', count_numba[:]),
+        ('previous', count_numba[:]),
+        ('cells', count_numba[:]),
         ('masks', nb.uint8[:]),
         ('origin', nb.float64[:]),
         ('widths', nb.float64[:]),
         ('num_active', nb.int64),
-        ('query_nodes', nb.int32[:]),
-        ('query_depths', nb.int32[:]),
+        ('query_nodes', count_numba[:]),
+        ('query_depths', count_numba[:]),
         ('query_origins', nb.float64[:, :]),
         ('query_distances', nb.float64[:]),
         ('query_count', nb.int64),
@@ -84,12 +90,12 @@ def get_adaptive_bucket_class(
     @jitclass(spec)
     class BucketOctree:
         def __init__(self, palette: Matrix[Coordinate], max_labels: Integer) -> None:
-            validate_capacity(max_labels, HIERARCHY_CAPACITY)
+            validate_capacity(max_labels, max_capacity)
             self.points: Matrix[Coordinate] = np.empty((max_labels, 3), dtype=coordinate_type)
-            self.heads: Vector[np.int32] = np.full(side**3, -1, dtype=np.int32)
-            self.next: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
-            self.previous: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
-            self.cells: Vector[np.int32] = np.full(max_labels, -1, dtype=np.int32)
+            self.heads: Vector[Index] = np.full(side**3, -1, dtype=count_type)
+            self.next: Vector[Index] = np.empty(max_labels, dtype=count_type)
+            self.previous: Vector[Index] = np.empty(max_labels, dtype=count_type)
+            self.cells: Vector[Index] = np.full(max_labels, -1, dtype=count_type)
             self.masks: Vector[np.uint8] = np.zeros(leaf_start, dtype=np.uint8)
             self.origin: Vector[np.float64] = np.empty(3, dtype=np.float64)
             extent = np.float64(0.0)
@@ -104,16 +110,16 @@ def get_adaptive_bucket_class(
             for level in range(depth + 1):
                 self.widths[level] = max(extent, padding) / 2**level
             self.num_active: Integer = 0
-            self.query_nodes: Vector[np.int32] = np.empty(64, dtype=np.int32)
-            self.query_depths: Vector[np.int32] = np.empty(64, dtype=np.int32)
+            self.query_nodes: Vector[Index] = np.empty(64, dtype=count_type)
+            self.query_depths: Vector[Index] = np.empty(64, dtype=count_type)
             self.query_origins: Matrix[np.float64] = np.empty((64, 3), dtype=np.float64)
             self.query_distances: Vector[np.float64] = np.empty(64, dtype=np.float64)
             self.query_count: Integer = 0
             self.stats: Vector[np.int64] = np.zeros(11, dtype=np.int64)
             self.forest = Forest(palette, max_labels)
             self.forest.points = self.points
-            self.roots: Vector[np.int32] = np.full(side**3, -2, np.int32)
-            self.leaf_counts: Vector[np.int32] = np.zeros(side**3, np.int32)
+            self.roots: Vector[Index] = np.full(side**3, -2, count_type)
+            self.leaf_counts: Vector[Index] = np.zeros(side**3, count_type)
 
         def __len__(self) -> int:
             return int(self.num_active)
@@ -209,8 +215,8 @@ def get_adaptive_bucket_class(
         def _push(self, node: Integer, level: Integer, x: Floating, y: Floating, z: Floating, distance: Floating):
             count = self.query_count
             if count == len(self.query_nodes):
-                nodes = np.empty(count * 2, dtype=np.int32)
-                levels = np.empty(count * 2, dtype=np.int32)
+                nodes = np.empty(count * 2, dtype=count_type)
+                levels = np.empty(count * 2, dtype=count_type)
                 origins = np.empty((count * 2, 3), dtype=np.float64)
                 distances = np.empty(count * 2, dtype=np.float64)
                 nodes[:count] = self.query_nodes

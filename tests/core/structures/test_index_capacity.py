@@ -73,3 +73,48 @@ def test_fixed_adapter_honors_integer_dtype(dtype: IndexType) -> None:
     np.testing.assert_array_equal(point, points[0, :])
     index.remove(3)
     assert index.nearest(points[0, :])[0] == 1
+
+
+@pytest.mark.parametrize('count_type', [np.int32, np.int64])
+def test_storage_width_and_hierarchy_growth(count_type: IndexType) -> None:
+    # More than 512 leaves grows the hierarchy beyond its initial node pool.
+    points = np.zeros((520, 3))
+    grid = get_color_grid_class(grid_side=8, count_type=count_type)(points, len(points))
+    adaptive = get_adaptive_bucket_class(side=8, count_type=count_type)(points, len(points))
+    hierarchy = get_live_hierarchy_class(count_type=count_type)(points, len(points))
+    for label in range(len(points)):
+        hierarchy.put(label, points[label, :], label)
+        adaptive.put(label, points[label, :], label)
+    for array in (
+        grid.heads,
+        grid.next,
+        grid.cells,
+        grid.active_labels,
+        adaptive.heads,
+        adaptive.roots,
+        adaptive.query_nodes,
+        hierarchy.parents,
+        hierarchy.free_next,
+        hierarchy.minimum_labels,
+        adaptive.forest.parents,
+    ):
+        assert array.dtype == np.dtype(count_type)
+    assert hierarchy.children.dtype == np.dtype(count_type)
+    assert len(hierarchy.parents) > 1024
+    for label in range(7):
+        hierarchy.remove(label)
+        adaptive.remove(label)
+    assert hierarchy.nearest(points[0, :])[0] == 7
+    assert adaptive.nearest(points[0, :])[0] == 7
+
+
+@pytest.mark.parametrize('count_type', [np.int32, np.int64])
+def test_width_dependent_capacity(count_type: IndexType) -> None:
+    from vir.core.structures.nearest_neighbor.capacity import index_capacity
+
+    maximum = int(np.iinfo(count_type).max)
+    assert index_capacity(count_type) == maximum
+    assert index_capacity(count_type, hierarchy=True) == (maximum + 1) // 2
+    validate_capacity(index_capacity(count_type, hierarchy=True), index_capacity(count_type, hierarchy=True))
+    with pytest.raises(ValueError, match='capacity'):
+        validate_capacity(index_capacity(count_type, hierarchy=True) + 1, index_capacity(count_type, hierarchy=True))

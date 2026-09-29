@@ -11,7 +11,6 @@ from functools import cache
 from operator import index
 from typing import SupportsFloat, SupportsIndex, cast, final
 
-import numba as nb
 import numpy as np
 from numpy.typing import DTypeLike, NDArray
 
@@ -281,8 +280,8 @@ def get_rgb_lattice_jitclass(
     ``activate(input_row, label)`` to add a color and ``nearest(input_row)`` to query using a validated stored color.
     Queries return ``(label, point)`` and break computed-distance ties by label, then input row. Labels may repeat.
 
-    The dense cell table and cell addresses use int32: an 8-bit RGB lattice has at most 256³ cells. Counts and labels
-    support int32 and int64. Offset tables are cached by metric and search the radius-16 ball; when it is empty, queries
+    The dense cell table, cell addresses, active rows, and counts use count_type; labels use label_type.
+    Both support int32 and int64. Offset tables are cached by metric and search the radius-16 ball; when it is empty, queries
     expand the searched cube or scan active rows when that is cheaper. Treat returned points and storage arrays as read-only.
     """
     count_type = np.dtype(count_type).type
@@ -303,8 +302,8 @@ def get_rgb_lattice_jitclass(
     nearest_query = _make_nearest_query(distance_metric)
     spec = [
         ('points', coordinate_numba[:, :]),
-        ('cell_ids', nb.int32[:]),
-        ('assigned', nb.int32[:]),
+        ('cell_ids', count_numba[:]),
+        ('assigned', count_numba[:]),
         ('active_rows', count_numba[:]),
         ('labels', label_numba[:]),
         ('num_active', count_numba),
@@ -331,8 +330,8 @@ def get_rgb_lattice_jitclass(
             self.palette_side = side
             self.num_active = 0
             self.points: Matrix[Coordinate] = points.astype(coordinate_type)
-            self.cell_ids: Vector[np.int32] = np.empty(size, dtype=np.int32)
-            self.assigned: Vector[np.int32] = np.full(side**3, -1, dtype=np.int32)
+            self.cell_ids: Vector[Index] = np.empty(size, dtype=count_type)
+            self.assigned: Vector[Index] = np.full(side**3, -1, dtype=count_type)
             self.active_rows: Vector[Index] = np.empty(size, dtype=count_type)
             self.labels: Vector[Index] = np.zeros(size, dtype=label_type)
             step = 256 // side

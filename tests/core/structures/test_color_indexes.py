@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from vir.core.base.jit import njit
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Integer, Matrix, Vector, at1, at2
+from vir.core.base.numeric_types import Coordinate, CoordinateType, IndexType, Integer, Matrix, Vector, at1, at2
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
 from vir.core.structures.nearest_neighbor.color_index import ColorIndex, ColorIndexConstructor
@@ -37,26 +37,31 @@ def _assert_nearest(
     np.testing.assert_array_equal(point, points[expected, :])
 
 
-def _factory(kind: str, metric: float, dtype: CoordinateType) -> ColorIndexConstructor:
+def _factory(
+    kind: str, metric: float, dtype: CoordinateType, count_type: IndexType = np.int32
+) -> ColorIndexConstructor:
     if kind == 'shell':
-        return get_color_grid_class(metric, 8, dtype)
+        return get_color_grid_class(metric, 8, dtype, count_type=count_type)
     if kind == 'template':
-        return get_color_grid_class(metric, 8, dtype, phases=4)
+        return get_color_grid_class(metric, 8, dtype, phases=4, count_type=count_type)
     if kind == 'adaptive':
-        return get_adaptive_bucket_class(metric, 8, dtype, promotion_threshold=3)
-    return get_live_hierarchy_class(metric, dtype)
+        return get_adaptive_bucket_class(metric, 8, dtype, promotion_threshold=3, count_type=count_type)
+    return get_live_hierarchy_class(metric, dtype, count_type=count_type)
 
 
 @pytest.mark.parametrize('kind', ['shell', 'template', 'adaptive', 'hierarchy'])
 @pytest.mark.parametrize('metric', [1.0, 2.0, np.inf])
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
-def test_mutations_match_exhaustive_search(kind: str, metric: float, dtype: CoordinateType) -> None:
+@pytest.mark.parametrize('count_type', [np.int32, np.int64])
+def test_mutations_match_exhaustive_search(
+    kind: str, metric: float, dtype: CoordinateType, count_type: IndexType
+) -> None:
     rng = np.random.default_rng(831)
     palette = rng.integers(0, 17, size=(64, 3)).astype(dtype) / dtype(16)
     palette[1::4] = palette[0]
     palette[-2:] = ((0, 0, 0), (1, 1, 1))
     points = palette.copy()
-    index = _factory(kind, metric, dtype)(palette, len(palette))
+    index = _factory(kind, metric, dtype, count_type)(palette, len(palette))
     live: set[int] = set()
     for label in range(39, -1, -1):
         index.put(label, points[label, :], label)
@@ -83,7 +88,10 @@ def test_mutations_match_exhaustive_search(kind: str, metric: float, dtype: Coor
 @pytest.mark.parametrize('fallback', ['adaptive', 'hierarchy', 'tight', 'fixed'])
 @pytest.mark.parametrize('metric', [1.0, 2.0, np.inf])
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
-def test_forced_migration_preserves_rows_and_membership(fallback: str, metric: float, dtype: CoordinateType) -> None:
+@pytest.mark.parametrize('count_type', [np.int32, np.int64])
+def test_forced_migration_preserves_rows_and_membership(
+    fallback: str, metric: float, dtype: CoordinateType, count_type: IndexType
+) -> None:
     palette = np.random.default_rng(632).random((48, 3)).astype(dtype)
     Index = get_guarded_color_index_class(
         metric,
@@ -91,6 +99,7 @@ def test_forced_migration_preserves_rows_and_membership(fallback: str, metric: f
         grid_side=8,
         fallback_side=8,
         fallback=fallback,
+        count_type=count_type,
         point_budget=0,
         grace_queries=0,
         fallback_divisor=1,
@@ -121,11 +130,18 @@ def test_forced_migration_preserves_rows_and_membership(fallback: str, metric: f
     assert index.switched_at == 1
 
 
-def test_compaction_keeps_lowest_label_through_migration() -> None:
+@pytest.mark.parametrize('count_type', [np.int32, np.int64])
+def test_compaction_keeps_lowest_label_through_migration(count_type: IndexType) -> None:
     palette = np.array([(x, y, z) for x in (0.0, 1.0) for y in (0.0, 1.0) for z in (0.0, 1.0)])
     palette = np.repeat(palette, 4, axis=0)
     Index = get_guarded_color_index_class(
-        grid_side=8, fallback='fixed', compact=True, point_budget=0, grace_queries=0, fallback_divisor=1
+        grid_side=8,
+        fallback='fixed',
+        compact=True,
+        point_budget=0,
+        grace_queries=0,
+        fallback_divisor=1,
+        count_type=count_type,
     )
     index = Index(palette, len(palette))
     for row in range(len(palette) - 1, -1, -1):

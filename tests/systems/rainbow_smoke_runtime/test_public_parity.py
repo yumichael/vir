@@ -18,7 +18,7 @@ from numpy.typing import NDArray
 
 from tests.golden_support import Arrays, GoldenStore, array, invoke, json_bytes
 from vir.core.base.jit import instance_type, jitclass
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, Integer, Matrix, Vector, at1
+from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY
 from vir.core.structures.nearest_neighbor.guarded_color_index import get_guarded_color_index_class
@@ -227,7 +227,9 @@ def test_each_direct_color_route_matches_legacy(
 
 def _check_migration(monkeypatch: pytest.MonkeyPatch, plan: ColorPlan, *, migrate: bool = True) -> None:
 
-    def guarded(metric: float, coordinate_type: CoordinateType, **_settings: object):
+    def guarded(
+        metric: float, coordinate_type: CoordinateType, *, count_type: IndexType = np.int32, **_settings: object
+    ):
         Index = get_guarded_color_index_class(
             metric,
             coordinate_type,
@@ -236,6 +238,7 @@ def _check_migration(monkeypatch: pytest.MonkeyPatch, plan: ColorPlan, *, migrat
             fallback=plan.fallback,
             phases=plan.phases,
             compact=plan.compact,
+            count_type=count_type,
             point_budget=0 if migrate else 512,
             grace_queries=0,
         )
@@ -399,8 +402,8 @@ def test_promoted_buckets_preserve_golden(
     _use_repeated_palette(monkeypatch, np.float64)
     _force_plan(monkeypatch, ColorPlan('adaptive', side=8))
 
-    def promoted(metric: float, side: int, coordinate_type: CoordinateType):
-        Index = get_adaptive_bucket_class(metric, side, coordinate_type, promotion_threshold=1)
+    def promoted(metric: float, side: int, coordinate_type: CoordinateType, *, count_type: IndexType = np.int32):
+        Index = get_adaptive_bucket_class(metric, side, coordinate_type, promotion_threshold=1, count_type=count_type)
 
         @final
         @jitclass([('inner', instance_type(Index))])
@@ -447,11 +450,15 @@ def test_pixel_search_routes_preserve_golden(
 ) -> None:
     constructed: list[float] = []
 
-    def pixel_index(metric: float):
+    def pixel_index(metric: float, *, count_type: IndexType = np.int32):
         constructed.append(metric)
         # Exercise the production packed kernel directly and occupancy search
         # with its packed fallback disabled, so both implementations must work.
-        return packed_scan_class(metric) if packed else get_pixel_frontier_class(metric, scan_factor=0)
+        return (
+            packed_scan_class(metric, count_type=count_type)
+            if packed
+            else get_pixel_frontier_class(metric, scan_factor=0, count_type=count_type)
+        )
 
     monkeypatch.setattr(bindings, 'get_pixel_frontier_class', pixel_index)
     _ = assert_public_pair(

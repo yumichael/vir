@@ -3,14 +3,22 @@
 import numpy as np
 import pytest
 
+from vir.core.base.numeric_types import IndexType
 from vir.core.structures.nearest_neighbor.pixel_frontier import get_pixel_frontier_class
 
 
 @pytest.mark.parametrize('metric', [1.0, 2.0, 3.0, np.inf])
 @pytest.mark.parametrize('shape', [(1, 1), (7, 11), (32, 45)])
-def test_pixel_frontier_matches_exhaustive_search(metric: float, shape: tuple[int, int]) -> None:
+@pytest.mark.parametrize('count_type', [np.int32, np.int64])
+def test_pixel_frontier_matches_exhaustive_search(metric: float, shape: tuple[int, int], count_type: IndexType) -> None:
     height, width = shape
-    index = get_pixel_frontier_class(metric)(height, width)
+    index = get_pixel_frontier_class(metric, count_type=count_type)(height, width)
+    assert index.packed.positions.dtype == np.dtype(count_type)
+    assert index.packed.ys.dtype == np.dtype(count_type)
+    assert index.ycodes.dtype == np.dtype(count_type)
+    # Traversal entries include L3 distances; masks are fixed-width bitsets.
+    assert index.stack.dtype == np.dtype(np.int64)
+    assert index.bits.dtype == np.dtype(np.uint64)
     rng = np.random.default_rng(592)
     live: set[int] = set()
     for _ in range(min(90, height * width * 3)):
@@ -39,8 +47,9 @@ def test_pixel_frontier_matches_exhaustive_search(metric: float, shape: tuple[in
 
 
 @pytest.mark.parametrize('metric', [1.0, 2.0, 3.0, np.inf])
-def test_full_tile_ties_and_distant_sparse_pixels(metric: float) -> None:
-    index = get_pixel_frontier_class(metric, instrument=True)(4096, 4096)
+@pytest.mark.parametrize('count_type', [np.int32, np.int64])
+def test_full_tile_ties_and_distant_sparse_pixels(metric: float, count_type: IndexType) -> None:
+    index = get_pixel_frontier_class(metric, instrument=True, count_type=count_type)(4096, 4096)
     for y in range(8):
         for x in range(8):
             index[y * 4096 + x] = (y, x)

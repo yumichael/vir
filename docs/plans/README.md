@@ -4,14 +4,15 @@ Implementation plans coordinate multi-step repository changes. They record inten
 
 ## Plan index
 
-| Plan                                                                                                       | Status      | Outcome                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [Custom random-number generation](2026-08-02_custom_random_number_generation.md)                           | Planned     | Introduce a versioned, Numba-compatible keyed RNG service, migrate Rainbow Smoke, and provide Iris's RNG foundation.   |
-| [Generative art golden fixtures](2026-09-27_generative_art_golden_fixtures.md)                             | Completed   | Capture Grid Trees and Rainbow Smoke output baselines before environment upgrades.                                     |
-| [Rainbow Smoke production indexes](2026-09-27_rainbow_smoke_production_indexes.md)                         | Completed   | Integrate researched exact indexes and selection while preserving growth logic and selectable legacy behavior.         |
-| [Formatting and linting coverage](2026-09-06_formatting_and_linting_coverage.md)                           | On hold     | Extend correctness checks to shell scripts and configuration files, with compatible VS Code support.                   |
-| [Iris language implementation](2026-08-11_iris_language_implementation.md)                                 | Planned     | Compile and execute Iris source in the Digits and Color environments, with the conformance suite authored and passing. |
-| [Native color representations and conversions](2026-08-01_native_color_representations_and_conversions.md) | Completed   | Replace third-party runtime color conversion with tagged color arrays and native Numba kernels.                        |
+| Plan                                                                                                       | Status    | Outcome                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [Rainbow Smoke integer storage](2026-09-28_rainbow_smoke_integer_width.md)                                 | Completed | Parameterize production indexes and measure integer-width speed tradeoffs.                                             |
+| [Custom random-number generation](2026-08-02_custom_random_number_generation.md)                           | Planned   | Introduce a versioned, Numba-compatible keyed RNG service, migrate Rainbow Smoke, and provide Iris's RNG foundation.   |
+| [Generative art golden fixtures](2026-09-27_generative_art_golden_fixtures.md)                             | Completed | Capture Grid Trees and Rainbow Smoke output baselines before environment upgrades.                                     |
+| [Rainbow Smoke production indexes](2026-09-27_rainbow_smoke_production_indexes.md)                         | Completed | Integrate researched exact indexes and selection while preserving growth logic and selectable legacy behavior.         |
+| [Formatting and linting coverage](2026-09-06_formatting_and_linting_coverage.md)                           | On hold   | Extend correctness checks to shell scripts and configuration files, with compatible VS Code support.                   |
+| [Iris language implementation](2026-08-11_iris_language_implementation.md)                                 | Planned   | Compile and execute Iris source in the Digits and Color environments, with the conformance suite authored and passing. |
+| [Native color representations and conversions](2026-08-01_native_color_representations_and_conversions.md) | Completed | Replace third-party runtime color conversion with tagged color arrays and native Numba kernels.                        |
 
 ## Convention
 

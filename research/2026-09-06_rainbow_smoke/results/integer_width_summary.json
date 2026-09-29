@@ -1,0 +1,4046 @@
+{
+  "batches": {
+    "integer_width_attribution": {
+      "bits": 8,
+      "expected_workers": 5,
+      "growths": 15,
+      "workers": {
+        "completed": 5
+      }
+    },
+    "integer_width_confirmation": {
+      "bits": 8,
+      "expected_workers": 3,
+      "growths": 6,
+      "workers": {
+        "completed": 3
+      }
+    },
+    "integer_width_eight_confirmation": {
+      "bits": 8,
+      "expected_workers": 2,
+      "growths": 6,
+      "workers": {
+        "completed": 2
+      }
+    },
+    "integer_width_full": {
+      "bits": 8,
+      "expected_workers": 72,
+      "growths": 144,
+      "workers": {
+        "completed": 72
+      }
+    },
+    "integer_width_pilot": {
+      "bits": 6,
+      "expected_workers": 16,
+      "growths": 32,
+      "workers": {
+        "completed": 16
+      }
+    },
+    "integer_width_screen": {
+      "bits": 7,
+      "expected_workers": 66,
+      "growths": 132,
+      "workers": {
+        "completed": 66
+      }
+    }
+  },
+  "comparisons": {
+    "integer_width_attribution": {
+      "a2_rgb_~": {
+        "color64": {
+          "compilation_excess_seconds": 2.3230511671863496,
+          "graph_seconds": 2.121040374971926,
+          "max_seconds": 35.57688416610472,
+          "median_seconds": 35.43673025001772,
+          "min_seconds": 35.390406999969855,
+          "peak_rss_gib": 4.0031890869140625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "current": {
+          "compilation_excess_seconds": 2.359663834096864,
+          "graph_seconds": 2.1694041669834405,
+          "max_seconds": 35.579436749918386,
+          "median_seconds": 35.56130883307196,
+          "min_seconds": 35.53091900004074,
+          "peak_rss_gib": 3.7574005126953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 2.5537722499575466,
+          "graph_seconds": 0.3423989580478519,
+          "max_seconds": 36.15033862506971,
+          "median_seconds": 36.13905958388932,
+          "min_seconds": 35.73339366610162,
+          "peak_rss_gib": 3.1436767578125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.2824996660929173,
+          "graph_seconds": 1.9556515000294894,
+          "max_seconds": 36.45931987487711,
+          "median_seconds": 36.45071954210289,
+          "min_seconds": 36.36546920798719,
+          "peak_rss_gib": 4.12835693359375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "pixel64": {
+          "compilation_excess_seconds": 2.3344993330538273,
+          "graph_seconds": 2.7574970829300582,
+          "max_seconds": 36.203551416052505,
+          "median_seconds": 35.95048779202625,
+          "min_seconds": 35.88323683408089,
+          "peak_rss_gib": 3.820831298828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        }
+      }
+    },
+    "integer_width_confirmation": {
+      "a1_oklab_ok_h~_coordinate_minimum": {
+        "current": {
+          "compilation_excess_seconds": 7.169927125331014,
+          "graph_seconds": 2.510293124942109,
+          "max_seconds": 43.37616187497042,
+          "median_seconds": 43.24888639547862,
+          "min_seconds": 43.12161091598682,
+          "peak_rss_gib": 4.240631103515625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.206206667004153,
+          "graph_seconds": 0.3521047090180218,
+          "max_seconds": 42.60842874995433,
+          "median_seconds": 42.5999450419331,
+          "min_seconds": 42.591461333911866,
+          "peak_rss_gib": 4.25921630859375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.772855582879856,
+          "graph_seconds": 2.372266958002001,
+          "max_seconds": 45.4960506670177,
+          "median_seconds": 45.2675175415352,
+          "min_seconds": 45.0389844160527,
+          "peak_rss_gib": 4.329254150390625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      }
+    },
+    "integer_width_eight_confirmation": {
+      "a0_rgb_eight": {
+        "current": {
+          "compilation_excess_seconds": 7.368447332875803,
+          "graph_seconds": 0.7434784159995615,
+          "max_seconds": 11.4545161658898,
+          "median_seconds": 11.360233207931742,
+          "min_seconds": 11.282208167016506,
+          "peak_rss_gib": 4.57122802734375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.297191083198413,
+          "graph_seconds": 0.704032207839191,
+          "max_seconds": 11.028698875103146,
+          "median_seconds": 10.610319375060499,
+          "min_seconds": 10.364876541076228,
+          "peak_rss_gib": 3.8246002197265625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      }
+    },
+    "integer_width_full": {
+      "a0_clumps": {
+        "current": {
+          "compilation_excess_seconds": 5.114869457902387,
+          "graph_seconds": 2.435874250018969,
+          "max_seconds": 32.81953033292666,
+          "median_seconds": 32.692266770405695,
+          "min_seconds": 32.56500320788473,
+          "peak_rss_gib": 3.5441436767578125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Locally three-dimensional concentration.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 5.017753416206688,
+          "graph_seconds": 0.3471068749204278,
+          "max_seconds": 32.12543416605331,
+          "median_seconds": 32.124444187036715,
+          "min_seconds": 32.12345420802012,
+          "peak_rss_gib": 2.8568115234375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Locally three-dimensional concentration.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 4.853714915923774,
+          "graph_seconds": 2.740790209034458,
+          "max_seconds": 34.57053783303127,
+          "median_seconds": 34.566205562558025,
+          "min_seconds": 34.56187329208478,
+          "peak_rss_gib": 3.77508544921875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Locally three-dimensional concentration.",
+            "version": 1
+          }
+        }
+      },
+      "a0_oklab_ok_C~": {
+        "current": {
+          "compilation_excess_seconds": 7.715384416980669,
+          "graph_seconds": 2.129865250084549,
+          "max_seconds": 11.188708333997056,
+          "median_seconds": 11.185555396019481,
+          "min_seconds": 11.182402458041906,
+          "peak_rss_gib": 4.1385955810546875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.648962042061612,
+          "graph_seconds": 0.35438729100860655,
+          "max_seconds": 12.156287916004658,
+          "median_seconds": 11.745466353953816,
+          "min_seconds": 11.334644791902974,
+          "peak_rss_gib": 4.1412811279296875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 8.348740292014554,
+          "graph_seconds": 1.6505407919175923,
+          "max_seconds": 13.951468416955322,
+          "median_seconds": 13.048448562971316,
+          "min_seconds": 12.14542870898731,
+          "peak_rss_gib": 4.1300506591796875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_oklab_ok_h~": {
+        "current": {
+          "compilation_excess_seconds": 7.778317251009867,
+          "graph_seconds": 2.2983076660893857,
+          "max_seconds": 9.442438583122566,
+          "median_seconds": 9.305141645483673,
+          "min_seconds": 9.167844707844779,
+          "peak_rss_gib": 4.2624053955078125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.589234834071249,
+          "graph_seconds": 0.3575287498533726,
+          "max_seconds": 9.486296582967043,
+          "median_seconds": 9.369812207994983,
+          "min_seconds": 9.253327833022922,
+          "peak_rss_gib": 4.266082763671875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.557843167101964,
+          "graph_seconds": 1.9337310001719743,
+          "max_seconds": 10.450161959044635,
+          "median_seconds": 10.293893625610508,
+          "min_seconds": 10.13762529217638,
+          "peak_rss_gib": 4.251953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_eight": {
+        "current": {
+          "compilation_excess_seconds": 7.380728624993935,
+          "graph_seconds": 0.7328415000811219,
+          "max_seconds": 12.038926542038098,
+          "median_seconds": 11.968583583482541,
+          "min_seconds": 11.898240624926984,
+          "peak_rss_gib": 3.247283935546875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.262031458085403,
+          "graph_seconds": 0.6974925000686198,
+          "max_seconds": 11.134580416139215,
+          "median_seconds": 10.945780375157483,
+          "min_seconds": 10.75698033417575,
+          "peak_rss_gib": 2.69866943359375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.058647709200159,
+          "graph_seconds": 0.7511377499904484,
+          "max_seconds": 12.871531832963228,
+          "median_seconds": 12.810682145413011,
+          "min_seconds": 12.749832457862794,
+          "peak_rss_gib": 3.6042938232421875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_hue_stride": {
+        "current": {
+          "compilation_excess_seconds": 7.540257416898385,
+          "graph_seconds": 2.5344229999464005,
+          "max_seconds": 10.420257416088134,
+          "median_seconds": 10.232329958002083,
+          "min_seconds": 10.044402499916032,
+          "peak_rss_gib": 3.28240966796875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.473819917067885,
+          "graph_seconds": 0.35791958309710026,
+          "max_seconds": 9.983880624873564,
+          "median_seconds": 9.898303145891987,
+          "min_seconds": 9.81272566691041,
+          "peak_rss_gib": 3.183929443359375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.265337291872129,
+          "graph_seconds": 2.322565875016153,
+          "max_seconds": 11.22463083313778,
+          "median_seconds": 11.035846146056429,
+          "min_seconds": 10.847061458975077,
+          "peak_rss_gib": 3.607421875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_~": {
+        "current": {
+          "compilation_excess_seconds": 7.486262334277853,
+          "graph_seconds": 2.5159782918635756,
+          "max_seconds": 11.690268999896944,
+          "median_seconds": 11.63669439603109,
+          "min_seconds": 11.583119792165235,
+          "peak_rss_gib": 4.0738983154296875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.497190666850656,
+          "graph_seconds": 0.3409048751927912,
+          "max_seconds": 11.606757707893848,
+          "median_seconds": 11.554097249987535,
+          "min_seconds": 11.501436792081222,
+          "peak_rss_gib": 3.3246307373046875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.212464542128146,
+          "graph_seconds": 2.1245673750527203,
+          "max_seconds": 13.314654208021238,
+          "median_seconds": 13.19025431200862,
+          "min_seconds": 13.065854415996,
+          "peak_rss_gib": 3.1035003662109375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_line_min": {
+        "current": {
+          "compilation_excess_seconds": 4.68573270807974,
+          "graph_seconds": 2.733803665963933,
+          "max_seconds": 157.93059479095973,
+          "median_seconds": 157.59188766649459,
+          "min_seconds": 157.25318054202944,
+          "peak_rss_gib": 3.3968353271484375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Moving representative geometry.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 4.8061520010232925,
+          "graph_seconds": 0.3390444579999894,
+          "max_seconds": 156.20136766694486,
+          "median_seconds": 155.97937560395803,
+          "min_seconds": 155.7573835409712,
+          "peak_rss_gib": 2.8235321044921875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Moving representative geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 4.571949583012611,
+          "graph_seconds": 2.5710330000147223,
+          "max_seconds": 172.74915508297272,
+          "median_seconds": 172.25687499996275,
+          "min_seconds": 171.76459491695277,
+          "peak_rss_gib": 3.6415557861328125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Moving representative geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_eight_min": {
+        "current": {
+          "compilation_excess_seconds": 7.096037083072588,
+          "graph_seconds": 0.7309413340408355,
+          "max_seconds": 51.59724133298732,
+          "median_seconds": 51.51174583355896,
+          "min_seconds": 51.4262503341306,
+          "peak_rss_gib": 4.144256591796875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.453731333836913,
+          "graph_seconds": 0.7149645830504596,
+          "max_seconds": 51.20321408286691,
+          "median_seconds": 51.11910354148131,
+          "min_seconds": 51.03499300009571,
+          "peak_rss_gib": 4.1353302001953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.867765582865104,
+          "graph_seconds": 0.7273796249646693,
+          "max_seconds": 56.12986758397892,
+          "median_seconds": 56.052297916961834,
+          "min_seconds": 55.97472824994475,
+          "peak_rss_gib": 4.97052001953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_hue_stride_min": {
+        "current": {
+          "compilation_excess_seconds": 7.2668237909674644,
+          "graph_seconds": 2.6231247500982136,
+          "max_seconds": 30.821823416976258,
+          "median_seconds": 30.79756108345464,
+          "min_seconds": 30.77329874993302,
+          "peak_rss_gib": 3.950469970703125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.236781332874671,
+          "graph_seconds": 0.3554159589111805,
+          "max_seconds": 32.0184035000857,
+          "median_seconds": 31.872012979583815,
+          "min_seconds": 31.725622459081933,
+          "peak_rss_gib": 3.70367431640625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.111553042894229,
+          "graph_seconds": 2.213995791040361,
+          "max_seconds": 36.700186292175204,
+          "median_seconds": 36.31004366709385,
+          "min_seconds": 35.9199010420125,
+          "peak_rss_gib": 4.5776824951171875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_C~_arithmetic_mean": {
+        "current": {
+          "compilation_excess_seconds": 7.081607999745756,
+          "graph_seconds": 2.555726208956912,
+          "max_seconds": 14.545555874938145,
+          "median_seconds": 14.541584833408706,
+          "min_seconds": 14.537613791879267,
+          "peak_rss_gib": 4.111602783203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.132095959037542,
+          "graph_seconds": 0.3529245408717543,
+          "max_seconds": 14.35459708306007,
+          "median_seconds": 14.303938229102641,
+          "min_seconds": 14.253279375145212,
+          "peak_rss_gib": 4.1315765380859375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.64480987470597,
+          "graph_seconds": 2.2223892910405993,
+          "max_seconds": 15.778907666914165,
+          "median_seconds": 15.72537720843684,
+          "min_seconds": 15.671846749959514,
+          "peak_rss_gib": 4.510955810546875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_C~_coordinate_maximum": {
+        "current": {
+          "compilation_excess_seconds": 7.113896417198703,
+          "graph_seconds": 2.6001120421569794,
+          "max_seconds": 26.33497800002806,
+          "median_seconds": 26.200162645429373,
+          "min_seconds": 26.065347290830687,
+          "peak_rss_gib": 4.1128082275390625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.255934917135164,
+          "graph_seconds": 0.3571955419611186,
+          "max_seconds": 26.14559412491508,
+          "median_seconds": 25.778793582925573,
+          "min_seconds": 25.411993040936068,
+          "peak_rss_gib": 4.1445159912109375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.814355498878285,
+          "graph_seconds": 2.205304333008826,
+          "max_seconds": 28.49646675004624,
+          "median_seconds": 28.254071187460795,
+          "min_seconds": 28.011675624875352,
+          "peak_rss_gib": 4.2543487548828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_C~_coordinate_minimum": {
+        "current": {
+          "compilation_excess_seconds": 7.416345458012074,
+          "graph_seconds": 2.0804660418070853,
+          "max_seconds": 31.46088625001721,
+          "median_seconds": 31.326408249908127,
+          "min_seconds": 31.191930249799043,
+          "peak_rss_gib": 4.11114501953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.608611749717966,
+          "graph_seconds": 0.35594591684639454,
+          "max_seconds": 31.002840500092134,
+          "median_seconds": 30.91023945796769,
+          "min_seconds": 30.81763841584325,
+          "peak_rss_gib": 4.1297149658203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.2887400418985635,
+          "graph_seconds": 2.053639333928004,
+          "max_seconds": 36.690971333067864,
+          "median_seconds": 36.46427831205074,
+          "min_seconds": 36.23758529103361,
+          "peak_rss_gib": 4.2553863525390625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_h~_arithmetic_mean": {
+        "current": {
+          "compilation_excess_seconds": 7.284708459163085,
+          "graph_seconds": 2.2318589999340475,
+          "max_seconds": 19.39289987506345,
+          "median_seconds": 19.36306822951883,
+          "min_seconds": 19.333236583974212,
+          "peak_rss_gib": 4.234375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.438573834020644,
+          "graph_seconds": 0.35534441587515175,
+          "max_seconds": 19.483652874827385,
+          "median_seconds": 19.382128624944016,
+          "min_seconds": 19.280604375060648,
+          "peak_rss_gib": 4.2203521728515625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.813082708977163,
+          "graph_seconds": 2.462666207924485,
+          "max_seconds": 19.97431795904413,
+          "median_seconds": 19.82011254201643,
+          "min_seconds": 19.665907124988735,
+          "peak_rss_gib": 4.6345062255859375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_h~_coordinate_maximum": {
+        "current": {
+          "compilation_excess_seconds": 7.331607665866613,
+          "graph_seconds": 2.0907333749346435,
+          "max_seconds": 39.796367374947295,
+          "median_seconds": 39.566633562440984,
+          "min_seconds": 39.33689974993467,
+          "peak_rss_gib": 4.238616943359375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.374440124956891,
+          "graph_seconds": 0.351644542068243,
+          "max_seconds": 38.29302770784125,
+          "median_seconds": 38.07979937491473,
+          "min_seconds": 37.86657104198821,
+          "peak_rss_gib": 4.255828857421875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.806504123844206,
+          "graph_seconds": 2.46448712493293,
+          "max_seconds": 40.25612875004299,
+          "median_seconds": 39.9697446039645,
+          "min_seconds": 39.68336045788601,
+          "peak_rss_gib": 4.460479736328125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_h~_coordinate_minimum": {
+        "current": {
+          "compilation_excess_seconds": 7.0629854158032686,
+          "graph_seconds": 2.6045527081005275,
+          "max_seconds": 40.565646291011944,
+          "median_seconds": 39.69212552043609,
+          "min_seconds": 38.81860474986024,
+          "peak_rss_gib": 4.2378692626953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.2561886250041425,
+          "graph_seconds": 0.3537558331154287,
+          "max_seconds": 37.37829424999654,
+          "median_seconds": 37.0236302500125,
+          "min_seconds": 36.66896625002846,
+          "peak_rss_gib": 4.2585906982421875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.726903208298609,
+          "graph_seconds": 2.6046864590607584,
+          "max_seconds": 39.5999735831283,
+          "median_seconds": 39.32381337508559,
+          "min_seconds": 39.04765316704288,
+          "peak_rss_gib": 4.3301544189453125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_rgb_~_arithmetic_mean": {
+        "current": {
+          "compilation_excess_seconds": 7.117938624927774,
+          "graph_seconds": 2.092575291870162,
+          "max_seconds": 13.19168316712603,
+          "median_seconds": 12.758497853996232,
+          "min_seconds": 12.325312540866435,
+          "peak_rss_gib": 2.6826934814453125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.364677665987983,
+          "graph_seconds": 0.3645702921785414,
+          "max_seconds": 12.620641125133261,
+          "median_seconds": 12.359003604040481,
+          "min_seconds": 12.097366082947701,
+          "peak_rss_gib": 2.69403076171875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.925237333169207,
+          "graph_seconds": 2.1479845840949565,
+          "max_seconds": 13.54023391706869,
+          "median_seconds": 13.447655708529055,
+          "min_seconds": 13.35507749998942,
+          "peak_rss_gib": 4.0711517333984375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_rgb_~_coordinate_maximum": {
+        "current": {
+          "compilation_excess_seconds": 7.166053915861994,
+          "graph_seconds": 1.854485834017396,
+          "max_seconds": 15.709097042214125,
+          "median_seconds": 15.637749000103213,
+          "min_seconds": 15.5664009579923,
+          "peak_rss_gib": 2.68463134765625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.287023416953161,
+          "graph_seconds": 0.3569977921433747,
+          "max_seconds": 15.451643167063594,
+          "median_seconds": 15.175778188044205,
+          "min_seconds": 14.899913209024817,
+          "peak_rss_gib": 2.68902587890625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.816042999038473,
+          "graph_seconds": 1.8578893330413848,
+          "max_seconds": 16.988922083983198,
+          "median_seconds": 16.971586125553586,
+          "min_seconds": 16.954250167123973,
+          "peak_rss_gib": 2.9150390625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_rgb_~_coordinate_minimum": {
+        "current": {
+          "compilation_excess_seconds": 6.95325433393009,
+          "graph_seconds": 2.9395895830821246,
+          "max_seconds": 13.039948499994352,
+          "median_seconds": 13.039660520502366,
+          "min_seconds": 13.03937254101038,
+          "peak_rss_gib": 3.86834716796875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 7.086788292042911,
+          "graph_seconds": 0.3558189580217004,
+          "max_seconds": 12.649947999976575,
+          "median_seconds": 12.551283687585965,
+          "min_seconds": 12.452619375195354,
+          "peak_rss_gib": 2.6871490478515625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.632739666150883,
+          "graph_seconds": 2.5515682089608163,
+          "max_seconds": 13.859479458071291,
+          "median_seconds": 13.803802958573215,
+          "min_seconds": 13.748126459075138,
+          "peak_rss_gib": 2.9154052734375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a2_constant": {
+        "current": {
+          "compilation_excess_seconds": 3.1117412496823817,
+          "graph_seconds": 2.3536938750185072,
+          "max_seconds": 60.05427141697146,
+          "median_seconds": 59.81993643799797,
+          "min_seconds": 59.585601459024474,
+          "peak_rss_gib": 4.5460205078125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "fixed",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Computed-distance degeneracy.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 3.6362115831580013,
+          "graph_seconds": 0.36865829210728407,
+          "max_seconds": 60.375126499915496,
+          "median_seconds": 60.165164916892536,
+          "min_seconds": 59.95520333386958,
+          "peak_rss_gib": 3.8700103759765625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "fixed",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Computed-distance degeneracy.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.9933817079290748,
+          "graph_seconds": 2.524073417065665,
+          "max_seconds": 68.96494833310135,
+          "median_seconds": 68.74278483306989,
+          "min_seconds": 68.52062133303843,
+          "peak_rss_gib": 4.915802001953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "fixed",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Computed-distance degeneracy.",
+            "version": 1
+          }
+        }
+      },
+      "a2_oklab_eight": {
+        "current": {
+          "compilation_excess_seconds": 7.61077616782859,
+          "graph_seconds": 0.7535727908834815,
+          "max_seconds": 11.34353525005281,
+          "median_seconds": 11.292802228941582,
+          "min_seconds": 11.242069207830355,
+          "peak_rss_gib": 4.2472686767578125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 9.355851541040465,
+          "graph_seconds": 0.6771283340640366,
+          "max_seconds": 11.37001737486571,
+          "median_seconds": 11.259227604488842,
+          "min_seconds": 11.148437834111974,
+          "peak_rss_gib": 4.29150390625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.323828791966662,
+          "graph_seconds": 0.6899057920090854,
+          "max_seconds": 11.943091250024736,
+          "median_seconds": 11.84643308352679,
+          "min_seconds": 11.749774917028844,
+          "peak_rss_gib": 4.9293670654296875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a2_oklab_ok_C~": {
+        "current": {
+          "compilation_excess_seconds": 7.580106750130653,
+          "graph_seconds": 2.545135249849409,
+          "max_seconds": 14.077219208003953,
+          "median_seconds": 13.969422311987728,
+          "min_seconds": 13.861625415971503,
+          "peak_rss_gib": 4.6219024658203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 9.345398791134357,
+          "graph_seconds": 0.34450391586869955,
+          "max_seconds": 14.460913584101945,
+          "median_seconds": 14.252596770995297,
+          "min_seconds": 14.044279957888648,
+          "peak_rss_gib": 4.1658935546875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.326947417110205,
+          "graph_seconds": 1.3665010419208556,
+          "max_seconds": 15.202734291087836,
+          "median_seconds": 15.19391352054663,
+          "min_seconds": 15.185092750005424,
+          "peak_rss_gib": 4.930206298828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a2_oklab_ok_h~": {
+        "current": {
+          "compilation_excess_seconds": 7.598018208052963,
+          "graph_seconds": 1.5300163340289146,
+          "max_seconds": 10.862257875036448,
+          "median_seconds": 10.736871520522982,
+          "min_seconds": 10.611485166009516,
+          "peak_rss_gib": 4.2486114501953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 9.195261208806187,
+          "graph_seconds": 0.35082133300602436,
+          "max_seconds": 10.803796000080183,
+          "median_seconds": 10.731082187499851,
+          "min_seconds": 10.658368374919519,
+          "peak_rss_gib": 4.2866058349609375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.233222332783043,
+          "graph_seconds": 2.4410653330851346,
+          "max_seconds": 11.475532040931284,
+          "median_seconds": 11.444618416018784,
+          "min_seconds": 11.413704791106284,
+          "peak_rss_gib": 4.930938720703125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a2_rgb_corner_stride": {
+        "current": {
+          "compilation_excess_seconds": 2.3527806671336293,
+          "graph_seconds": 2.911253415979445,
+          "max_seconds": 8.798180792015046,
+          "median_seconds": 8.605479562538676,
+          "min_seconds": 8.412778333062306,
+          "peak_rss_gib": 4.3360443115234375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 2.650544125121087,
+          "graph_seconds": 0.3385062499437481,
+          "max_seconds": 8.433432375080884,
+          "median_seconds": 8.3233696045354,
+          "min_seconds": 8.213306833989918,
+          "peak_rss_gib": 3.7206878662109375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.4320734988432378,
+          "graph_seconds": 2.189495666185394,
+          "max_seconds": 9.418821207946166,
+          "median_seconds": 9.413015187485144,
+          "min_seconds": 9.40720916702412,
+          "peak_rss_gib": 4.8822174072265625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        }
+      },
+      "a2_rgb_~": {
+        "current": {
+          "compilation_excess_seconds": 2.3373296668287367,
+          "graph_seconds": 2.3162544169463217,
+          "max_seconds": 38.66343387495726,
+          "median_seconds": 38.53526672942098,
+          "min_seconds": 38.4070995838847,
+          "peak_rss_gib": 3.75604248046875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int32": {
+          "compilation_excess_seconds": 2.500577999977395,
+          "graph_seconds": 0.34719537501223385,
+          "max_seconds": 38.444694000063464,
+          "median_seconds": 38.40706777048763,
+          "min_seconds": 38.369441540911794,
+          "peak_rss_gib": 3.143829345703125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.2821447080932558,
+          "graph_seconds": 2.649706416996196,
+          "max_seconds": 38.69635279197246,
+          "median_seconds": 38.55681045842357,
+          "min_seconds": 38.41726812487468,
+          "peak_rss_gib": 4.503265380859375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 256,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        }
+      }
+    },
+    "integer_width_screen": {
+      "a0_clumps": {
+        "index32": {
+          "compilation_excess_seconds": 5.486383332870901,
+          "graph_seconds": 0.21496625011786819,
+          "max_seconds": 3.2928750419523567,
+          "median_seconds": 3.2783356874715537,
+          "min_seconds": 3.2637963329907507,
+          "peak_rss_gib": 0.7637176513671875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Locally three-dimensional concentration.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 5.18996770773083,
+          "graph_seconds": 0.2873539999127388,
+          "max_seconds": 3.4813773329369724,
+          "median_seconds": 3.4444590203929693,
+          "min_seconds": 3.407540707848966,
+          "peak_rss_gib": 0.814849853515625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Locally three-dimensional concentration.",
+            "version": 1
+          }
+        }
+      },
+      "a0_forced_fixed": {
+        "index32": {
+          "compilation_excess_seconds": 2.668721083784476,
+          "graph_seconds": 0.26505324989557266,
+          "max_seconds": 10.63681275001727,
+          "median_seconds": 10.494417395442724,
+          "min_seconds": 10.352022040868178,
+          "peak_rss_gib": 0.8308258056640625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "fixed",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": null,
+            "reason": "Explicit storage-route diagnostic",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.4879218749701977,
+          "graph_seconds": 0.2572587910108268,
+          "max_seconds": 11.268604041077197,
+          "median_seconds": 11.263507583062164,
+          "min_seconds": 11.258411125047132,
+          "peak_rss_gib": 0.86053466796875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "fixed",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": null,
+            "reason": "Explicit storage-route diagnostic",
+            "version": 1
+          }
+        }
+      },
+      "a0_oklab_ok_C~": {
+        "index32": {
+          "compilation_excess_seconds": 7.238696000073105,
+          "graph_seconds": 0.11708724987693131,
+          "max_seconds": 0.6843575420789421,
+          "median_seconds": 0.6817586875986308,
+          "min_seconds": 0.6791598331183195,
+          "peak_rss_gib": 0.825714111328125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.951462417142466,
+          "graph_seconds": 0.07715304102748632,
+          "max_seconds": 0.7965431250631809,
+          "median_seconds": 0.7926605415996164,
+          "min_seconds": 0.7887779581360519,
+          "peak_rss_gib": 1.0930938720703125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_oklab_ok_h~": {
+        "index32": {
+          "compilation_excess_seconds": 7.294496458955109,
+          "graph_seconds": 0.19571699993684888,
+          "max_seconds": 0.7129256250336766,
+          "median_seconds": 0.709588770987466,
+          "min_seconds": 0.7062519169412553,
+          "peak_rss_gib": 0.8257293701171875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.895293999928981,
+          "graph_seconds": 0.18313458422198892,
+          "max_seconds": 0.804131707875058,
+          "median_seconds": 0.7947727079736069,
+          "min_seconds": 0.7854137080721557,
+          "peak_rss_gib": 1.0950469970703125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_corner_stride": {
+        "index32": {
+          "compilation_excess_seconds": 7.908326125703752,
+          "graph_seconds": 0.24698841688223183,
+          "max_seconds": 1.0208319169469178,
+          "median_seconds": 1.0150761039694771,
+          "min_seconds": 1.0093202909920365,
+          "peak_rss_gib": 0.9221954345703125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.534969499101862,
+          "graph_seconds": 0.2777925000991672,
+          "max_seconds": 1.1116355420090258,
+          "median_seconds": 1.0990510835545138,
+          "min_seconds": 1.0864666251000017,
+          "peak_rss_gib": 0.8022003173828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_eight": {
+        "index32": {
+          "compilation_excess_seconds": 7.509201499866322,
+          "graph_seconds": 0.09178891591727734,
+          "max_seconds": 1.1879805829375982,
+          "median_seconds": 1.1635639164596796,
+          "min_seconds": 1.139147249981761,
+          "peak_rss_gib": 0.7852783203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.352749207755551,
+          "graph_seconds": 0.09034133283421397,
+          "max_seconds": 1.2762140000704676,
+          "median_seconds": 1.2743251875508577,
+          "min_seconds": 1.2724363750312477,
+          "peak_rss_gib": 0.8244781494140625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_hue_stride": {
+        "index32": {
+          "compilation_excess_seconds": 8.029610125115141,
+          "graph_seconds": 0.26576054212637246,
+          "max_seconds": 1.0404345830902457,
+          "median_seconds": 1.021059166523628,
+          "min_seconds": 1.0016837499570101,
+          "peak_rss_gib": 0.7968292236328125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.617851166985929,
+          "graph_seconds": 0.25215362501330674,
+          "max_seconds": 1.1388497080188245,
+          "median_seconds": 1.1233540830435231,
+          "min_seconds": 1.1078584580682218,
+          "peak_rss_gib": 0.8252105712890625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_linf": {
+        "index32": {
+          "compilation_excess_seconds": 7.674245415953919,
+          "graph_seconds": 0.278449083911255,
+          "max_seconds": 0.9351016669534147,
+          "median_seconds": 0.9264444169821218,
+          "min_seconds": 0.9177871670108289,
+          "peak_rss_gib": 0.797119140625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.301327625056729,
+          "graph_seconds": 0.26787620806135237,
+          "max_seconds": 1.0399435840081424,
+          "median_seconds": 1.0272712709847838,
+          "min_seconds": 1.0145989579614252,
+          "peak_rss_gib": 0.8249969482421875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_lp": {
+        "index32": {
+          "compilation_excess_seconds": 3.4573262080084532,
+          "graph_seconds": 0.2468222079332918,
+          "max_seconds": 4.5406671250239015,
+          "median_seconds": 4.5374089375836775,
+          "min_seconds": 4.5341507501434535,
+          "peak_rss_gib": 0.8500213623046875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "tight",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": null,
+            "reason": "General-Lp allrgb boundary growth favors tight bounds.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 3.3308369999285787,
+          "graph_seconds": 0.2653325831051916,
+          "max_seconds": 4.633711917093024,
+          "median_seconds": 4.608490562532097,
+          "min_seconds": 4.5832692079711705,
+          "peak_rss_gib": 0.9537200927734375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "tight",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": null,
+            "reason": "General-Lp allrgb boundary growth favors tight bounds.",
+            "version": 1
+          }
+        }
+      },
+      "a0_rgb_~": {
+        "index32": {
+          "compilation_excess_seconds": 7.309993792092428,
+          "graph_seconds": 0.3283290001563728,
+          "max_seconds": 1.0511894170194864,
+          "median_seconds": 1.0447080630110577,
+          "min_seconds": 1.038226709002629,
+          "peak_rss_gib": 0.72540283203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.797353666974232,
+          "graph_seconds": 0.31278366688638926,
+          "max_seconds": 1.1320820420514792,
+          "median_seconds": 1.1304831670131534,
+          "min_seconds": 1.1288842919748276,
+          "peak_rss_gib": 0.760711669921875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_forced_hierarchy": {
+        "index32": {
+          "compilation_excess_seconds": 3.050502625061199,
+          "graph_seconds": 0.25697424984537065,
+          "max_seconds": 3.9386641250457615,
+          "median_seconds": 3.924694958492182,
+          "min_seconds": 3.910725791938603,
+          "peak_rss_gib": 0.6338958740234375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "hierarchy",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": null,
+            "reason": "Explicit storage-route diagnostic",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.880549290915951,
+          "graph_seconds": 0.24130024993792176,
+          "max_seconds": 4.129788874881342,
+          "median_seconds": 4.114814541419037,
+          "min_seconds": 4.099840207956731,
+          "peak_rss_gib": 0.6456298828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "hierarchy",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": null,
+            "reason": "Explicit storage-route diagnostic",
+            "version": 1
+          }
+        }
+      },
+      "a1_line_min": {
+        "index32": {
+          "compilation_excess_seconds": 4.993913499172777,
+          "graph_seconds": 0.283350583165884,
+          "max_seconds": 7.920790416188538,
+          "median_seconds": 7.91386993706692,
+          "min_seconds": 7.906949457945302,
+          "peak_rss_gib": 0.769195556640625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Moving representative geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 4.836217624833807,
+          "graph_seconds": 0.24405716708861291,
+          "max_seconds": 9.019696041941643,
+          "median_seconds": 8.907941708457656,
+          "min_seconds": 8.79618737497367,
+          "peak_rss_gib": 0.840728759765625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Moving representative geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_eight_min": {
+        "index32": {
+          "compilation_excess_seconds": 7.241683166008443,
+          "graph_seconds": 0.09137820801697671,
+          "max_seconds": 3.204206832917407,
+          "median_seconds": 3.1977874789154157,
+          "min_seconds": 3.1913681249134243,
+          "peak_rss_gib": 1.1230316162109375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.887788292020559,
+          "graph_seconds": 0.08408270892687142,
+          "max_seconds": 3.5446917910594493,
+          "median_seconds": 3.491281145485118,
+          "min_seconds": 3.4378704999107867,
+          "peak_rss_gib": 1.2992706298828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_hue_stride_min": {
+        "index32": {
+          "compilation_excess_seconds": 7.804021083982661,
+          "graph_seconds": 0.17164308298379183,
+          "max_seconds": 1.8872136250138283,
+          "median_seconds": 1.8861984375398606,
+          "min_seconds": 1.885183250065893,
+          "peak_rss_gib": 1.11962890625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.292518707923591,
+          "graph_seconds": 0.09041391708888113,
+          "max_seconds": 1.9271655410993844,
+          "median_seconds": 1.8880007290281355,
+          "min_seconds": 1.8488359169568866,
+          "peak_rss_gib": 1.3583526611328125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_linf_max": {
+        "index32": {
+          "compilation_excess_seconds": 5.046363333938643,
+          "graph_seconds": 0.2727885420899838,
+          "max_seconds": 2.799350082874298,
+          "median_seconds": 2.7782711868640035,
+          "min_seconds": 2.757192290853709,
+          "peak_rss_gib": 1.1795196533203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "tight",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 4.9061930840834975,
+          "graph_seconds": 0.2519481659401208,
+          "max_seconds": 2.9821616660337895,
+          "median_seconds": 2.953567728982307,
+          "min_seconds": 2.9249737919308245,
+          "peak_rss_gib": 1.35443115234375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "tight",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_C~_arithmetic_mean": {
+        "index32": {
+          "compilation_excess_seconds": 6.811707458924502,
+          "graph_seconds": 0.12761666695587337,
+          "max_seconds": 1.071190208895132,
+          "median_seconds": 1.064733145874925,
+          "min_seconds": 1.058276082854718,
+          "peak_rss_gib": 1.0600128173828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.406086584087461,
+          "graph_seconds": 0.26139333308674395,
+          "max_seconds": 1.188657000195235,
+          "median_seconds": 1.1836636046646163,
+          "min_seconds": 1.1786702091339976,
+          "peak_rss_gib": 1.2667388916015625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_C~_coordinate_maximum": {
+        "index32": {
+          "compilation_excess_seconds": 6.931705459021032,
+          "graph_seconds": 0.09556583315134048,
+          "max_seconds": 1.6575474999845028,
+          "median_seconds": 1.6556590205291286,
+          "min_seconds": 1.6537705410737544,
+          "peak_rss_gib": 1.0607757568359375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.539144458016381,
+          "graph_seconds": 0.16514433291740716,
+          "max_seconds": 1.8257940839976072,
+          "median_seconds": 1.794647375587374,
+          "min_seconds": 1.7635006671771407,
+          "peak_rss_gib": 1.3002471923828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_C~_coordinate_minimum": {
+        "index32": {
+          "compilation_excess_seconds": 6.852184958057478,
+          "graph_seconds": 0.1382844999898225,
+          "max_seconds": 1.7300985830370337,
+          "median_seconds": 1.7214298750041053,
+          "min_seconds": 1.7127611669711769,
+          "peak_rss_gib": 1.060638427734375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.524331417866051,
+          "graph_seconds": 0.15355933387763798,
+          "max_seconds": 1.8820470829959959,
+          "median_seconds": 1.8560932914260775,
+          "min_seconds": 1.830139499856159,
+          "peak_rss_gib": 1.3039398193359375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_h~_arithmetic_mean": {
+        "index32": {
+          "compilation_excess_seconds": 6.774932208005339,
+          "graph_seconds": 0.18500649998895824,
+          "max_seconds": 1.7178481658920646,
+          "median_seconds": 1.7132953954860568,
+          "min_seconds": 1.708742625080049,
+          "peak_rss_gib": 1.0615386962890625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.389506875071675,
+          "graph_seconds": 0.31504512508399785,
+          "max_seconds": 1.8406727500259876,
+          "median_seconds": 1.818302353960462,
+          "min_seconds": 1.7959319578949362,
+          "peak_rss_gib": 1.281890869140625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_h~_coordinate_maximum": {
+        "index32": {
+          "compilation_excess_seconds": 6.883412375114858,
+          "graph_seconds": 0.3722397501114756,
+          "max_seconds": 3.5070185421500355,
+          "median_seconds": 3.502091500093229,
+          "min_seconds": 3.4971644580364227,
+          "peak_rss_gib": 1.061309814453125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.585953957866877,
+          "graph_seconds": 0.12178274989128113,
+          "max_seconds": 3.6026982499752194,
+          "median_seconds": 3.597110375063494,
+          "min_seconds": 3.5915225001517683,
+          "peak_rss_gib": 1.30426025390625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_oklab_ok_h~_coordinate_minimum": {
+        "index32": {
+          "compilation_excess_seconds": 6.893346624216065,
+          "graph_seconds": 0.18939658300951123,
+          "max_seconds": 2.849787666229531,
+          "median_seconds": 2.84619677066803,
+          "min_seconds": 2.8426058751065284,
+          "peak_rss_gib": 1.0606689453125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.555315541801974,
+          "graph_seconds": 0.1204825839959085,
+          "max_seconds": 2.996199583169073,
+          "median_seconds": 2.9935050001367927,
+          "min_seconds": 2.9908104171045125,
+          "peak_rss_gib": 1.3012847900390625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_repeats_max": {
+        "index32": {
+          "compilation_excess_seconds": 4.796903625363484,
+          "graph_seconds": 0.22983129089698195,
+          "max_seconds": 2.6953620000276715,
+          "median_seconds": 2.6841950829839334,
+          "min_seconds": 2.6730281659401953,
+          "peak_rss_gib": 0.7438201904296875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Repeated moving representatives or extreme range.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 4.6266067093238235,
+          "graph_seconds": 0.26550054200924933,
+          "max_seconds": 2.8086212079506367,
+          "median_seconds": 2.7873037704266608,
+          "min_seconds": 2.765986332902685,
+          "peak_rss_gib": 0.8030548095703125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "adaptive",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 128
+            },
+            "pixel": null,
+            "reason": "Repeated moving representatives or extreme range.",
+            "version": 1
+          }
+        }
+      },
+      "a1_rgb_~_arithmetic_mean": {
+        "index32": {
+          "compilation_excess_seconds": 6.662253791932017,
+          "graph_seconds": 0.30921962508000433,
+          "max_seconds": 1.0708250410389155,
+          "median_seconds": 1.0547791034914553,
+          "min_seconds": 1.0387331659439951,
+          "peak_rss_gib": 0.6954803466796875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.378831791225821,
+          "graph_seconds": 0.37303108419291675,
+          "max_seconds": 1.1609767500776798,
+          "median_seconds": 1.157245020964183,
+          "min_seconds": 1.153513291850686,
+          "peak_rss_gib": 0.725921630859375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_rgb_~_coordinate_maximum": {
+        "index32": {
+          "compilation_excess_seconds": 6.806679208064452,
+          "graph_seconds": 0.3527835418935865,
+          "max_seconds": 1.303196334047243,
+          "median_seconds": 1.2935215210309252,
+          "min_seconds": 1.2838467080146074,
+          "peak_rss_gib": 0.952667236328125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.457865291973576,
+          "graph_seconds": 0.25554279214702547,
+          "max_seconds": 1.4093069999944419,
+          "median_seconds": 1.404089687508531,
+          "min_seconds": 1.39887237502262,
+          "peak_rss_gib": 1.049285888671875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a1_rgb_~_coordinate_minimum": {
+        "index32": {
+          "compilation_excess_seconds": 6.758137708995491,
+          "graph_seconds": 0.34765362506732345,
+          "max_seconds": 1.2711032920051366,
+          "median_seconds": 1.2594482919666916,
+          "min_seconds": 1.2477932919282466,
+          "peak_rss_gib": 0.8505859375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 6.411357333883643,
+          "graph_seconds": 0.36669775005429983,
+          "max_seconds": 1.3773790418636054,
+          "median_seconds": 1.366617958410643,
+          "min_seconds": 1.3558568749576807,
+          "peak_rss_gib": 0.7364654541015625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 128,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": false,
+              "phases": 4,
+              "scan_divisor": 16,
+              "side": 64
+            },
+            "pixel": null,
+            "reason": "Allrgb classic query templates with cumulative work protection.",
+            "version": 1
+          }
+        }
+      },
+      "a2_constant": {
+        "index32": {
+          "compilation_excess_seconds": 3.1349504999816418,
+          "graph_seconds": 0.2846944578923285,
+          "max_seconds": 3.409665749873966,
+          "median_seconds": 3.397450687480159,
+          "min_seconds": 3.3852356250863522,
+          "peak_rss_gib": 0.8111572265625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "fixed",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Computed-distance degeneracy.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 3.061585874063894,
+          "graph_seconds": 0.2266368749551475,
+          "max_seconds": 3.8551119999028742,
+          "median_seconds": 3.8445253749378026,
+          "min_seconds": 3.833938749972731,
+          "peak_rss_gib": 0.8534088134765625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "fixed",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Computed-distance degeneracy.",
+            "version": 1
+          }
+        }
+      },
+      "a2_oklab_eight": {
+        "index32": {
+          "compilation_excess_seconds": 7.740509583847597,
+          "graph_seconds": 0.09173283306881785,
+          "max_seconds": 1.2928794170729816,
+          "median_seconds": 1.2661522295093164,
+          "min_seconds": 1.2394250419456512,
+          "peak_rss_gib": 1.3985137939453125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.395617417059839,
+          "graph_seconds": 0.09283887501806021,
+          "max_seconds": 1.303478583926335,
+          "median_seconds": 1.2996456460095942,
+          "min_seconds": 1.2958127080928534,
+          "peak_rss_gib": 1.849884033203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a2_oklab_ok_C~": {
+        "index32": {
+          "compilation_excess_seconds": 8.609950457932428,
+          "graph_seconds": 0.2025262920651585,
+          "max_seconds": 1.6894878749735653,
+          "median_seconds": 1.6089559374377131,
+          "min_seconds": 1.528423999901861,
+          "peak_rss_gib": 1.38800048828125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.952155833132565,
+          "graph_seconds": 0.2398109999485314,
+          "max_seconds": 1.6902362499386072,
+          "median_seconds": 1.6757733329432085,
+          "min_seconds": 1.6613104159478098,
+          "peak_rss_gib": 1.7898712158203125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a2_oklab_ok_h~": {
+        "index32": {
+          "compilation_excess_seconds": 7.690007541095838,
+          "graph_seconds": 0.2715570831205696,
+          "max_seconds": 1.170225749956444,
+          "median_seconds": 1.1599014374660328,
+          "min_seconds": 1.1495771249756217,
+          "peak_rss_gib": 1.39697265625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 7.399961625225842,
+          "graph_seconds": 0.2749031251296401,
+          "max_seconds": 1.2324372918810695,
+          "median_seconds": 1.2242068959167227,
+          "min_seconds": 1.2159764999523759,
+          "peak_rss_gib": 1.78778076171875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 256,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Guarded insertion-only grid outside eligible RGB lattice geometry.",
+            "version": 1
+          }
+        }
+      },
+      "a2_repeated": {
+        "index32": {
+          "compilation_excess_seconds": 4.663035374833271,
+          "graph_seconds": 0.2595999171026051,
+          "max_seconds": 3.9309601669665426,
+          "median_seconds": 3.92862493742723,
+          "min_seconds": 3.9262897078879178,
+          "peak_rss_gib": 1.23321533203125,
+          "plan": {
+            "color": {
+              "compact": true,
+              "fallback": "fixed",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Broad repeated support; compact exact duplicates and migrate to a protected fixed tree.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 4.496843917062506,
+          "graph_seconds": 0.2746290839277208,
+          "max_seconds": 4.181276750052348,
+          "median_seconds": 4.168665416538715,
+          "min_seconds": 4.156054083025083,
+          "peak_rss_gib": 1.7958831787109375,
+          "plan": {
+            "color": {
+              "compact": true,
+              "fallback": "fixed",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 0.0,
+              "kind": "grid",
+              "lattice_side": 0,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 512
+            },
+            "pixel": "occupancy",
+            "reason": "Broad repeated support; compact exact duplicates and migrate to a protected fixed tree.",
+            "version": 1
+          }
+        }
+      },
+      "a2_rgb_corner_stride": {
+        "index32": {
+          "compilation_excess_seconds": 2.3857001669239253,
+          "graph_seconds": 0.2445854591205716,
+          "max_seconds": 0.9203484579920769,
+          "median_seconds": 0.9009158329572529,
+          "min_seconds": 0.8814832079224288,
+          "peak_rss_gib": 0.7517242431640625,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 128,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.3345560838934034,
+          "graph_seconds": 0.22245062491856515,
+          "max_seconds": 0.903698124922812,
+          "median_seconds": 0.8977784579619765,
+          "min_seconds": 0.8918587910011411,
+          "peak_rss_gib": 0.820098876953125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 128,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        }
+      },
+      "a2_rgb_l3_canvas": {
+        "index32": {
+          "compilation_excess_seconds": 2.450513083022088,
+          "graph_seconds": 0.2647599170450121,
+          "max_seconds": 0.9112218751106411,
+          "median_seconds": 0.9007596665760502,
+          "min_seconds": 0.8902974580414593,
+          "peak_rss_gib": 0.7532958984375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 128,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.3635622090660036,
+          "graph_seconds": 0.2510987080167979,
+          "max_seconds": 0.9402013749349862,
+          "median_seconds": 0.9340139789273962,
+          "min_seconds": 0.9278265829198062,
+          "peak_rss_gib": 0.82080078125,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 128,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        }
+      },
+      "a2_rgb_~": {
+        "index32": {
+          "compilation_excess_seconds": 2.2605868747923523,
+          "graph_seconds": 0.2803847501054406,
+          "max_seconds": 2.651111208135262,
+          "median_seconds": 2.6425958125619218,
+          "min_seconds": 2.6340804169885814,
+          "peak_rss_gib": 0.7189788818359375,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 128,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        },
+        "int64": {
+          "compilation_excess_seconds": 2.2100387909449637,
+          "graph_seconds": 0.28257066709920764,
+          "max_seconds": 2.949957499979064,
+          "median_seconds": 2.940347833558917,
+          "min_seconds": 2.9307381671387702,
+          "peak_rss_gib": 0.7823944091796875,
+          "plan": {
+            "color": {
+              "compact": false,
+              "fallback": "adaptive",
+              "fallback_side": 128,
+              "image_offset_budget": 0,
+              "jitter": 1e-9,
+              "kind": "lattice",
+              "lattice_side": 128,
+              "local_offset_guard": true,
+              "phases": 0,
+              "scan_divisor": 64,
+              "side": 0
+            },
+            "pixel": "occupancy",
+            "reason": "Exact RGB shell ordering with dtype-aware jitter bounds and expanding search.",
+            "version": 1
+          }
+        }
+      }
+    }
+  },
+  "environment": {
+    "git_head": "c86299a98e201fdf3cb1fcb748e2b81de7d58381",
+    "packages": {
+      "llvmlite": "0.49.0",
+      "numba": "0.67.0",
+      "numpy": "2.5.3"
+    },
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7 (main, Sep 24 2026, 17:46:50) [Clang 22.1.3 ]"
+  },
+  "full_resolution_growths": 171,
+  "identity_errors": [],
+  "source_mismatches": [],
+  "total_growths": 335
+}

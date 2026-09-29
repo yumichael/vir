@@ -18,13 +18,15 @@ from vir.core.base.numeric_types import (
     Coordinate,
     CoordinateType,
     Floating,
+    Index,
+    IndexType,
     Integer,
     Matrix,
     Vector,
     at1,
     at2,
 )
-from vir.core.structures.nearest_neighbor.capacity import INT32_CAPACITY, validate_capacity
+from vir.core.structures.nearest_neighbor.capacity import index_capacity, validate_capacity
 from vir.core.structures.nearest_neighbor.color_index import ColorGridState
 from vir.core.structures.nearest_neighbor.rgb_lattice import get_lattice_offsets
 
@@ -262,6 +264,7 @@ def get_color_grid_class(
     grid_side: int = 64,
     coordinate_type: CoordinateType = np.float64,
     *,
+    count_type: IndexType = np.int32,
     phases: int = 0,
     guarded: bool = False,
     image_offset_budget: int = 0,
@@ -282,10 +285,12 @@ def get_color_grid_class(
         raise ValueError('Unsupported grid configuration.')
     if window_queries < 1 or fallback_divisor < 1 or point_budget < 0:
         raise ValueError('Invalid grid work budget.')
+    max_capacity = index_capacity(count_type)
+    count_numba = from_dtype(count_type)
     coordinate_numba = from_dtype(coordinate_type)
     rounding_padding = 1e-06 if coordinate_type == np.float32 else 1e-12
-    if grid_side**3 > np.iinfo(np.int32).max:
-        raise ValueError('Cell addresses exceed int32.')
+    if grid_side**3 > max_capacity:
+        raise ValueError('Cell addresses exceed index storage range.')
     query = _make_query(
         float(metric),
         coordinate_type,
@@ -301,12 +306,12 @@ def get_color_grid_class(
     )
     spec = [
         ('points', coordinate_numba[:, :]),
-        ('heads', nb.int32[:]),
-        ('next', nb.int32[:]),
-        ('previous', nb.int32[:]),
-        ('cells', nb.int32[:]),
-        ('active_labels', nb.int32[:]),
-        ('positions', nb.int32[:]),
+        ('heads', count_numba[:]),
+        ('next', count_numba[:]),
+        ('previous', count_numba[:]),
+        ('cells', count_numba[:]),
+        ('active_labels', count_numba[:]),
+        ('positions', count_numba[:]),
         ('origin', nb.float64[:]),
         ('width', nb.float64),
         ('side', nb.int64),
@@ -318,14 +323,14 @@ def get_color_grid_class(
     @jitclass(spec)
     class MutableColorGrid:
         def __init__(self, palette: Matrix[Coordinate], max_labels: Integer) -> None:
-            validate_capacity(max_labels, INT32_CAPACITY)
+            validate_capacity(max_labels, max_capacity)
             self.points: Matrix[Coordinate] = np.empty((max_labels, 3), dtype=coordinate_type)
-            self.heads: Vector[np.int32] = np.full(grid_side**3, -1, dtype=np.int32)
-            self.next: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
-            self.previous: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
-            self.cells: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
-            self.active_labels: Vector[np.int32] = np.empty(max_labels, dtype=np.int32)
-            self.positions: Vector[np.int32] = np.full(max_labels, -1, dtype=np.int32)
+            self.heads: Vector[Index] = np.full(grid_side**3, -1, dtype=count_type)
+            self.next: Vector[Index] = np.empty(max_labels, dtype=count_type)
+            self.previous: Vector[Index] = np.empty(max_labels, dtype=count_type)
+            self.cells: Vector[Index] = np.empty(max_labels, dtype=count_type)
+            self.active_labels: Vector[Index] = np.empty(max_labels, dtype=count_type)
+            self.positions: Vector[Index] = np.full(max_labels, -1, dtype=count_type)
             self.origin: Vector[np.float64] = np.zeros(3, dtype=np.float64)
             self.num_active: Integer = 0
             # Counter positions retain the experiment's layout for trace comparison:

@@ -16,6 +16,8 @@ from vir.core.base.numeric_types import (
     Coordinate,
     CoordinateType,
     Floating,
+    Index,
+    IndexType,
     Integer,
     Matrix,
     Vector,
@@ -23,12 +25,16 @@ from vir.core.base.numeric_types import (
     at2,
     at3,
 )
-from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, validate_capacity
+from vir.core.structures.nearest_neighbor.capacity import index_capacity, validate_capacity
 
 
 @cache
 def get_live_hierarchy_class(
-    metric: float = 2.0, coordinate_type: CoordinateType = np.float64, instrument: bool = False
+    metric: float = 2.0,
+    coordinate_type: CoordinateType = np.float64,
+    instrument: bool = False,
+    *,
+    count_type: IndexType = np.int32,
 ):
     """Exact 3D index with one leaf per label and AVL-style height rotations."""
     if metric not in (1, 2, np.inf):
@@ -49,21 +55,24 @@ def get_live_hierarchy_class(
                 value = max(value, gap)
         return value
 
+    max_capacity = index_capacity(count_type, hierarchy=True)
+    max_label = index_capacity(count_type)
+    count_numba = from_dtype(count_type)
     coordinate_numba = from_dtype(coordinate_type)
     spec = [
         ('points', coordinate_numba[:, :]),
-        ('label_to_leaf', nb.int32[:]),
-        ('children', nb.int32[:, :]),
-        ('parents', nb.int32[:]),
-        ('heights', nb.int32[:]),
-        ('minimum_labels', nb.int32[:]),
+        ('label_to_leaf', count_numba[:]),
+        ('children', count_numba[:, :]),
+        ('parents', count_numba[:]),
+        ('heights', count_numba[:]),
+        ('minimum_labels', count_numba[:]),
         ('bounds', coordinate_numba[:, :, :]),
-        ('free_next', nb.int32[:]),
-        ('root', nb.int32),
-        ('free_head', nb.int32),
-        ('next_unused', nb.int32),
-        ('num_active', nb.int32),
-        ('stack', nb.int32[:]),
+        ('free_next', count_numba[:]),
+        ('root', count_numba),
+        ('free_head', count_numba),
+        ('next_unused', count_numba),
+        ('num_active', count_numba),
+        ('stack', count_numba[:]),
         ('measures', nb.float64[:]),
         ('stats', nb.int64[:]),
     ]
@@ -72,21 +81,21 @@ def get_live_hierarchy_class(
     @jitclass(spec)
     class Hierarchy:
         def __init__(self, colors: Matrix[Coordinate], capacity: Integer) -> None:
-            validate_capacity(capacity, HIERARCHY_CAPACITY)
+            validate_capacity(capacity, max_capacity)
             if colors.shape[1] != 3:
                 raise ValueError('Expected three color coordinates.')
             self.points: Matrix[Coordinate] = np.empty((capacity, 3), coordinate_type)
-            self.label_to_leaf: Vector[np.int32] = np.full(capacity, -1, np.int32)
-            size = min(1024, max(1, 2 * capacity - 1))
-            self.children: Matrix[np.int32] = np.empty((size, 2), np.int32)
-            self.parents: Vector[np.int32] = np.empty(size, np.int32)
-            self.heights: Vector[np.int32] = np.empty(size, np.int32)
-            self.minimum_labels: Vector[np.int32] = np.empty(size, np.int32)
+            self.label_to_leaf: Vector[Index] = np.full(capacity, -1, count_type)
+            size = min(1024, max(1, capacity + (capacity - 1)))
+            self.children: Matrix[Index] = np.empty((size, 2), count_type)
+            self.parents: Vector[Index] = np.empty(size, count_type)
+            self.heights: Vector[Index] = np.empty(size, count_type)
+            self.minimum_labels: Vector[Index] = np.empty(size, count_type)
             self.bounds: Array3D[Coordinate] = np.empty((size, 3, 2), coordinate_type)
-            self.free_next: Vector[np.int32] = np.empty(size, np.int32)
+            self.free_next: Vector[Index] = np.empty(size, count_type)
             self.root = self.free_head = -1
             self.next_unused = self.num_active = 0
-            self.stack: Vector[np.int32] = np.empty(128, np.int32)
+            self.stack: Vector[Index] = np.empty(128, count_type)
             self.measures: Vector[np.float64] = np.empty(128, np.float64)
             self.stats: Vector[np.int64] = np.zeros(8, np.int64)
 
@@ -100,15 +109,15 @@ def get_live_hierarchy_class(
                 return node
             node = self.next_unused
             if node == len(self.parents):
-                size = min(2 * len(self.parents), 2 * len(self.points) - 1)
+                size = min(2 * len(self.parents), len(self.points) + (len(self.points) - 1))
                 if size <= node:
                     raise ValueError('Hierarchy capacity exceeded.')
-                children = np.empty((size, 2), np.int32)
-                parents = np.empty(size, np.int32)
-                heights = np.empty(size, np.int32)
-                labels = np.empty(size, np.int32)
+                children = np.empty((size, 2), count_type)
+                parents = np.empty(size, count_type)
+                heights = np.empty(size, count_type)
+                labels = np.empty(size, count_type)
                 bounds = np.empty((size, 3, 2), coordinate_type)
-                free_next = np.empty(size, np.int32)
+                free_next = np.empty(size, count_type)
                 children[:node] = self.children
                 parents[:node] = self.parents
                 heights[:node] = self.heights
@@ -243,7 +252,7 @@ def get_live_hierarchy_class(
         def nearest(self, reference: Vector[Coordinate]):
             if self.root == -1:
                 raise ValueError('Empty hierarchy.')
-            best, best_label = (np.inf, np.int32(2147483647))
+            best, best_label = (np.inf, count_type(max_label))
             self.stack[0], self.measures[0] = (self.root, 0.0)
             top = 1
             if instrument:

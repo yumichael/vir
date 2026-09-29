@@ -14,7 +14,7 @@ import numpy as np
 from vir.core.base.jit import from_dtype, instance_type, jitclass
 from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
-from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY, validate_capacity
+from vir.core.structures.nearest_neighbor.capacity import index_capacity, validate_capacity
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
 from vir.core.structures.nearest_neighbor.color_index import MutableTreeConstructor
 from vir.core.structures.nearest_neighbor.kd_tree_with_active_points import get_kd_tree_with_active_points_jitclass
@@ -34,7 +34,7 @@ def get_tree_color_index_class(
     maintain_tight_bounds: bool = True,
 ):
     """Bind a fixed-palette or tight mutable tree to the color-index operations."""
-    max_count = int(np.iinfo(count_type).max)
+    max_count = index_capacity(count_type)
     if fixed:
         FixedTree = get_kd_tree_with_active_points_jitclass(count_type, coordinate_type, count_type)
         count_numba = from_dtype(count_type)
@@ -119,6 +119,7 @@ def get_guarded_color_index_class(
     metric: float = 2.0,
     coordinate_type: CoordinateType = np.float64,
     *,
+    count_type: IndexType = np.int32,
     grid_side: int = 128,
     fallback_side: int = 256,
     fallback: str = 'adaptive',
@@ -135,6 +136,7 @@ def get_guarded_color_index_class(
         metric,
         grid_side,
         coordinate_type,
+        count_type=count_type,
         phases=phases,
         guarded=True,
         image_offset_budget=image_offset_budget,
@@ -146,17 +148,18 @@ def get_guarded_color_index_class(
         grace_queries=grace_queries,
     )
     fixed = fallback == 'fixed'
-    max_capacity = HIERARCHY_CAPACITY if fallback in ('adaptive', 'hierarchy') else INT32_CAPACITY
+    max_capacity = index_capacity(count_type, hierarchy=fallback in ('adaptive', 'hierarchy'))
     if fallback == 'adaptive':
-        Backup = get_adaptive_bucket_class(metric, fallback_side, coordinate_type)
+        Backup = get_adaptive_bucket_class(metric, fallback_side, coordinate_type, count_type=count_type)
     elif fallback == 'hierarchy':
-        Backup = get_live_hierarchy_class(metric, coordinate_type)
+        Backup = get_live_hierarchy_class(metric, coordinate_type, count_type=count_type)
     elif fallback in ('fixed', 'tight'):
-        Backup = get_tree_color_index_class(metric, coordinate_type, fixed=fixed)
+        Backup = get_tree_color_index_class(metric, coordinate_type, fixed=fixed, count_type=count_type)
     else:
         raise ValueError('Unknown color-index fallback.')
     grid_type = instance_type(Grid, optional=True)
     backup_type = instance_type(Backup, optional=True)
+    count_numba = from_dtype(count_type)
     coordinate_numba = from_dtype(coordinate_type)
 
     @final
@@ -166,7 +169,7 @@ def get_guarded_color_index_class(
             ('backup', backup_type),
             ('palette', coordinate_numba[:, :]),
             ('capacity', nb.int64),
-            ('rows', nb.int32[:]),
+            ('rows', count_numba[:]),
             ('work', nb.int64[:]),
             ('switched_at', nb.int64),
             ('migrated', nb.int64),
@@ -180,7 +183,7 @@ def get_guarded_color_index_class(
             self.backup = None
             self.palette: Matrix[Coordinate] = palette
             self.capacity: Integer = capacity
-            self.rows = np.empty(capacity if fixed else 0, np.int32)
+            self.rows = np.empty(capacity if fixed else 0, count_type)
             self.work: Vector[np.int64] = initial.stats
             self.switched_at = self.migrated = 0
 
