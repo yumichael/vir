@@ -23,6 +23,8 @@ NPZ files contain named numeric arrays and require no pickle loading. Tests chec
 
 Rainbow Smoke stores paint assignments, RGB image pixels, prepared matching colors, starting nodes, and all five artwork/preparation RNG states. Each test also compares legacy, current, and default-version output. Preparation snapshots help distinguish color conversion or ordering changes from growth changes. The historical literal paint arrays and RNG hashes in `systems/rainbow_smoke/test_growth.py` remain unchanged.
 
+Rainbow Smoke golden cases explicitly request the original int64 dtype unless a case specifies another width. This preserves their recorded dtype contract after the public default changed to int32. Separate public-API tests check the int32 default and matching image output with explicit int64.
+
 Grid Trees stores search order, parents, starting-node ownership, initialized graph edges in their actual neighbor order, graph degrees, walks, grayscale arrays, Vir-generated colors, and selected formatted pixels. Growth cases include an RNG continuation sample. Uninitialized graph capacity and private tree/heap storage are excluded. Structural assertions check permutations, edge symmetry and counts, cycle degrees, coordinate coverage, and tile containment.
 
 **CMasher-colored pixels are excluded.** Their underlying grayscale arrays are golden; writer tests check colormapped image dimensions and dtype. Vir's corner/Moore colors, custom cycle colors, and filler colors remain golden. Image-file tests use temporary directories and compare decoded pixels; no generated PNGs are checked in.

@@ -99,6 +99,8 @@ def assert_public_pair(
     golden: GoldenStore,
     case: str,
 ) -> _Result:
+    # Preserve the fixtures' original integer width; explicit width cases override it.
+    parameters = dict(z=(8, 8), x=19, q=1, g='e', sn=4, o='ok_`C~', cj=1e-9, int=np.int64) | parameters
     prepared: list[Arrays] = []
     original_factory = cast(object, vars(rainbow_smoke_play)['rainbow_smoke_internal_factory'])
 
@@ -126,7 +128,7 @@ def assert_public_pair(
     preparation_states: list[str] = []
     for version in (0, 1, None):
         generators.clear()
-        result = _run(**(dict(z=(8, 8), x=19, q=1, g='e', sn=4, o='ok_`C~', cj=1e-9) | parameters | dict(la=version)))
+        result = _run(**(parameters | dict(la=version)))
         results.append(result)
         # Initialization creates the artwork generator first, before the four
         # independent preparation generators and any selector sampling.
@@ -148,7 +150,7 @@ def assert_public_pair(
         'rainbow_smoke',
         case,
         dict(paint=current['paint'], image=current['image'], rng=json_bytes(preparation_states[0])) | prepared[0],
-        parameters=dict(z=(8, 8), x=19, q=1, g='e', sn=4, o='ok_`C~', cj=1e-9) | parameters,
+        parameters=parameters,
         covers=('public_pipeline', 'legacy_current_parity', 'five_rng_streams', case),
         mode_reason='Float32 preparation and distance arithmetic differ between NumPy and Numba.'
         if parameters.get('float') is np.float32

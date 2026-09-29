@@ -61,7 +61,7 @@ def test_required_aliases_and_defaults_are_passed_to_the_decorated_function():
         starts=None,
         starts_count=None,
         color_jitter=0.0,
-        int_type=np.int64,
+        int_type=np.int32,
         float_type=np.float64,
     )
 

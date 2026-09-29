@@ -6,11 +6,30 @@ from typing import cast
 import numpy as np
 import pytest
 
+from tests.golden_support import array, invoke, mapping
 from vir.core.structures.grid.grid_helper import create_connected_2d_grid
-from vir.systems.rainbow_smoke import best_neighbor, best_neighborhood_representative, closest_pixel_to_best
+from vir.systems.rainbow_smoke import (
+    best_neighbor,
+    best_neighborhood_representative,
+    closest_pixel_to_best,
+    rainbow_smoke_play,
+)
 from vir.systems.rainbow_smoke_runtime.bindings import color_lookup_class, pixel_lookup_class
 from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
 from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
+
+
+@pytest.mark.parametrize('algorithm', range(3))
+def test_public_integer_default_and_explicit_int64(algorithm: int) -> None:
+    settings = dict(z=(2, 4), a=algorithm, q=0, o='~', ss=[(0, 0), (1, 3)], cj=1e-9, x=19)
+    run = cast(object, rainbow_smoke_play.rainbow_smoke)
+    default = mapping(invoke(run, **settings))
+    wide = mapping(invoke(run, **settings, int=np.int64))
+    default_paint, wide_paint = array(default['paint']), array(wide['paint'])
+    assert default_paint.dtype == np.dtype(np.int32)
+    assert wide_paint.dtype == np.dtype(np.int64)
+    np.testing.assert_array_equal(default_paint, wide_paint)
+    np.testing.assert_array_equal(array(default['image']), array(wide['image']), strict=True)
 
 
 @pytest.mark.parametrize(
@@ -43,8 +62,8 @@ def test_growth_matches_across_integer_storage(
     canvas = cast(GrowthCanvas, cast(object, create_connected_2d_grid((8, 8), 'eight')))
     results: list[tuple[object, str]] = []
     for count_type in (np.int32, np.int64):
-        lookup = color_lookup_class(plan, 2, np.float64, count_type, index_type=count_type)
-        pixel = pixel_lookup_class('occupancy', 2, np.float64, count_type, index_type=count_type)
+        lookup = color_lookup_class(plan, 2, np.float64, count_type)
+        pixel = pixel_lookup_class('occupancy', 2, np.float64, count_type)
         if algorithm == 0:
             grow = best_neighbor.make_grow(
                 int_type=count_type,

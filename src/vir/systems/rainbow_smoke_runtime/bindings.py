@@ -71,13 +71,10 @@ def color_lookup_class(
     metric: float,
     coordinate_type: StandardFloatType,
     count_type: StandardIntType,
-    *,
-    index_type: StandardIntType | None = None,
 ) -> ColorLookupConstructor:
-    # None retains the production storage choices; an explicit width reaches every fallback.
-    storage_type = np.int32 if index_type is None else index_type
+    """Bind a color index with the resolved integer dtype, including its fallbacks."""
     if plan.kind == 'lattice':
-        Lattice = get_rgb_lattice_jitclass(storage_type, coordinate_type, storage_type, distance_metric=metric)
+        Lattice = get_rgb_lattice_jitclass(count_type, coordinate_type, count_type, distance_metric=metric)
         side, jitter = plan.lattice_side, plan.jitter
 
         @final
@@ -104,7 +101,7 @@ def color_lookup_class(
         Index = get_guarded_color_index_class(
             metric,
             coordinate_type,
-            count_type=storage_type,
+            count_type=count_type,
             grid_side=plan.side,
             fallback_side=plan.fallback_side,
             fallback=plan.fallback,
@@ -115,15 +112,15 @@ def color_lookup_class(
             compact=plan.compact,
         )
     elif plan.kind == 'adaptive':
-        Index = get_adaptive_bucket_class(metric, plan.side, coordinate_type, count_type=storage_type)
+        Index = get_adaptive_bucket_class(metric, plan.side, coordinate_type, count_type=count_type)
     elif plan.kind == 'hierarchy':
-        Index = get_live_hierarchy_class(metric, coordinate_type, count_type=storage_type)
+        Index = get_live_hierarchy_class(metric, coordinate_type, count_type=count_type)
     else:
         Index = get_tree_color_index_class(
             metric,
             coordinate_type,
             fixed=plan.kind == 'fixed',
-            count_type=storage_type if plan.kind == 'fixed' or index_type is not None else count_type,
+            count_type=count_type,
             maintain_tight_bounds=plan.kind != 'legacy',
         )
 
@@ -154,13 +151,10 @@ def pixel_lookup_class(
     metric: float,
     coordinate_type: StandardFloatType,
     count_type: StandardIntType,
-    *,
-    index_type: StandardIntType | None = None,
 ) -> PixelLookupConstructor:
+    """Bind a canvas index with the resolved integer dtype."""
     if kind == 'occupancy':
-        return get_pixel_frontier_class(metric, count_type=np.int32 if index_type is None else index_type)
-    if index_type is not None:
-        count_type = index_type
+        return get_pixel_frontier_class(metric, count_type=count_type)
     # The original tree's generated class has no static interface. Describe just
     # the existing integer-coordinate operations at this compatibility boundary.
     Tree = cast(
