@@ -51,7 +51,7 @@ def test_default_color_permuter_preserves_allrgb_uint8_order():
     np.testing.assert_array_equal(_colors_in_paint_order(result), expected)
 
 
-def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(capsys):
+def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(capsys: pytest.CaptureFixture[str]):
     result = rainbow_smoke(**_rainbow_smoke_kwargs())
     output = capsys.readouterr().err.splitlines()
 
@@ -73,9 +73,14 @@ def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(capsys):
     assert all(
         datetime.fromisoformat(message.split()[1].removeprefix('time=')).tzinfo is not None for message in output
     )
-    assert output[0].split(' phase=', 1)[1] == '-                    event=start  elapsed_s=        - total_s=    0.000'
     assert (
-        output[-1].split(' phase=', 1)[1].startswith('-                    event=done   elapsed_s=        - total_s=')
+        output[0].split(' phase=', 1)[1]
+        == '-                         event=start  elapsed_s=        - total_s=    0.000'
+    )
+    assert (
+        output[-1]
+        .split(' phase=', 1)[1]
+        .startswith('-                         event=done   elapsed_s=        - total_s=')
     )
     assert [message.split()[2].removeprefix('phase=') for message in output[1:-1:2]] == phases
     assert all('event=start' in message for message in output[1:-1:2])

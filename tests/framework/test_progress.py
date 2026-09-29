@@ -23,10 +23,10 @@ def test_progress_reporter_reports_aligned_start_done_and_timings():
     total = progress.finish()
 
     assert output == [
-        f'[example]        time={timestamps[0]} phase=-                    event=start  elapsed_s=        - total_s=    0.000',
-        f'[example]        time={timestamps[1]} phase=work                 event=start  elapsed_s=        - total_s=    1.000',
-        f'[example]        time={timestamps[2]} phase=work                 event=done   elapsed_s=    2.500 total_s=    3.500',
-        f'[example]        time={timestamps[3]} phase=-                    event=done   elapsed_s=        - total_s=    4.000',
+        f'[example]        time={timestamps[0]} phase=-                         event=start  elapsed_s=        - total_s=    0.000',
+        f'[example]        time={timestamps[1]} phase=work                      event=start  elapsed_s=        - total_s=    1.000',
+        f'[example]        time={timestamps[2]} phase=work                      event=done   elapsed_s=    2.500 total_s=    3.500',
+        f'[example]        time={timestamps[3]} phase=-                         event=done   elapsed_s=        - total_s=    4.000',
     ]
     assert progress.timings == {'work': 2.5}
     assert total == 4.0
@@ -45,8 +45,8 @@ def test_progress_reporter_reports_failed_phase_and_reraises():
         raise ValueError('broken')
 
     assert output[-2:] == [
-        f'[example]        time={timestamp} phase=work                 event=failed elapsed_s=    1.000 total_s=    2.000 error=ValueError',
-        f'[example]        time={timestamp} phase=-                    event=failed elapsed_s=        - total_s=    2.000 error=ValueError',
+        f'[example]        time={timestamp} phase=work                      event=failed elapsed_s=    1.000 total_s=    2.000 error=ValueError',
+        f'[example]        time={timestamp} phase=-                         event=failed elapsed_s=        - total_s=    2.000 error=ValueError',
     ]
     assert progress.timings == {'work': 1.0}
 

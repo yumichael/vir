@@ -5,7 +5,7 @@ from datetime import datetime
 from time import perf_counter
 
 _REPORTER_WIDTH = 16
-_PHASE_WIDTH = 20
+_PHASE_WIDTH = 25
 _EVENT_WIDTH = 6
 _ELAPSED_WIDTH = 9
 _TOTAL_WIDTH = 9
