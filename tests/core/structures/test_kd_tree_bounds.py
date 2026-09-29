@@ -5,7 +5,7 @@ import pytest
 from numba import njit
 
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import CoordinateType, IndexType
+from vir.core.base.numeric_types import StandardFloatType, StandardIntType
 from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_aabb import (
     IDX_LEFT,
     IDX_RIGHT,
@@ -25,8 +25,8 @@ def float_type(request):
 
 
 def _make_index(
-    int_type: IndexType,
-    float_type: CoordinateType | IndexType,
+    int_type: StandardIntType,
+    float_type: StandardFloatType | StandardIntType,
     *,
     capacity: int = 40,
     dim: int = 3,
@@ -117,7 +117,7 @@ def _assert_queries(index, expected, reference):
             np.testing.assert_array_equal(point, expected[label])
 
 
-def test_bound_maintenance_is_optional(int_type: IndexType, float_type: CoordinateType):
+def test_bound_maintenance_is_optional(int_type: StandardIntType, float_type: StandardFloatType):
     default_tree = get_kd_tree_with_labeled_points_aabb_pruning_jitclass(int_type, float_type, int_type)
     default = default_tree(8, 2, 1024)
     tight = _make_index(int_type, float_type, capacity=8, dim=2)
@@ -133,7 +133,7 @@ def test_bound_maintenance_is_optional(int_type: IndexType, float_type: Coordina
 
 
 @pytest.mark.parametrize('coordinate_type', [np.int32, np.int64])
-def test_integer_coordinates_preserve_extreme_bounds(coordinate_type: IndexType):
+def test_integer_coordinates_preserve_extreme_bounds(coordinate_type: StandardIntType):
     index = _make_index(np.int32, coordinate_type, capacity=8, dim=2)
     limits = np.iinfo(coordinate_type)
     low = np.array([limits.min, 0], dtype=coordinate_type)
@@ -149,7 +149,7 @@ def test_integer_coordinates_preserve_extreme_bounds(coordinate_type: IndexType)
     np.testing.assert_array_equal(index.tree_bounds[index.root, :, :], np.zeros((2, 2), dtype=coordinate_type))
 
 
-def test_deletion_replacement_and_rebuild_refit_every_subtree(int_type: IndexType, float_type: CoordinateType):
+def test_deletion_replacement_and_rebuild_refit_every_subtree(int_type: StandardIntType, float_type: StandardFloatType):
     index = _make_index(int_type, float_type, capacity=16, dim=2)
     expected = {
         51: np.array([0.0, 0.0], dtype=float_type),
@@ -191,7 +191,9 @@ def test_deletion_replacement_and_rebuild_refit_every_subtree(int_type: IndexTyp
     _assert_queries(index, expected, expected[997])
 
 
-def test_unchanged_boxes_and_equal_distance_children_preserve_ties(int_type: IndexType, float_type: CoordinateType):
+def test_unchanged_boxes_and_equal_distance_children_preserve_ties(
+    int_type: StandardIntType, float_type: StandardFloatType
+):
     index = _make_index(int_type, float_type, capacity=16, dim=2)
     expected = {
         50: np.array([0.0, 8.0], dtype=float_type),
@@ -215,7 +217,9 @@ def test_unchanged_boxes_and_equal_distance_children_preserve_ties(int_type: Ind
 
 
 @pytest.mark.parametrize('dim', [1, 3])
-def test_mutations_keep_bounds_tight_and_queries_exact(int_type: IndexType, float_type: CoordinateType, dim: int):
+def test_mutations_keep_bounds_tight_and_queries_exact(
+    int_type: StandardIntType, float_type: StandardFloatType, dim: int
+):
     set_seed(27)
     rng = np.random.default_rng(27)
     index = _make_index(int_type, float_type, dim=dim)

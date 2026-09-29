@@ -6,7 +6,16 @@ from functools import lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+)
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -48,10 +57,10 @@ def custom_weighted_random_index(rng: np.random.Generator, weights: Vector[np.fl
 def choose_frontier_node(
     rng: np.random.Generator,
     canvas: GrowthCanvas,
-    paint: Vector[Index],
-    neighbor_counts: Vector[Index],
+    paint: Vector[StandardInt],
+    neighbor_counts: Vector[StandardInt],
     boundary_node: Integer,
-    frontier_nodes_buffer: Vector[Index],
+    frontier_nodes_buffer: Vector[StandardInt],
     frontier_neighbor_counts_buffer: Vector[np.float64],
     frontier_choice_power: float,
 ) -> Integer:
@@ -71,8 +80,8 @@ def choose_frontier_node(
 @lru_cache(256)
 def make_grow(
     *,
-    int_type: IndexType,
-    float_type: CoordinateType,
+    int_type: StandardIntType,
+    float_type: StandardFloatType,
     color_distance_metric: float,
     frontier_choice_power: float,
     color_lookup: ColorLookupConstructor | None = None,
@@ -84,10 +93,10 @@ def make_grow(
         *,
         rng: np.random.Generator,
         canvas: GrowthCanvas,
-        paint: Vector[Index],
+        paint: Vector[StandardInt],
         starts: Iterable[Integer],
-        colors: Matrix[Coordinate],
-    ) -> Vector[Index]:
+        colors: Matrix[StandardFloat],
+    ) -> Vector[StandardInt]:
         graph = canvas.graph
         assert len(graph) == len(colors)
         neighbor_counts = np.zeros(len(graph), dtype=int_type)

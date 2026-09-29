@@ -13,7 +13,7 @@ import numba as nb
 import numpy as np
 
 from vir.core.base.jit import config, from_dtype, instance_type, jitclass, njit
-from vir.core.base.numeric_types import Index, IndexType, Integer, Matrix, Vector, at1, at2
+from vir.core.base.numeric_types import Integer, Matrix, StandardInt, StandardIntType, Vector, at1, at2
 from vir.core.structures.nearest_neighbor.capacity import index_capacity
 
 
@@ -30,7 +30,7 @@ trailing_zeros = (
 
 
 @cache
-def packed_scan_class(metric: float, *, count_type: IndexType = np.int32):
+def packed_scan_class(metric: float, *, count_type: StandardIntType = np.int32):
     """Keep live pixels contiguous; reduce exact integer (distance, label) keys.
 
     Square-grid coordinates through 4095 keep squared distances within int32.
@@ -56,10 +56,10 @@ def packed_scan_class(metric: float, *, count_type: IndexType = np.int32):
         def __init__(self, height: Integer, width: Integer) -> None:
             assert 0 < height <= 4096 and 0 < width <= 4096
             count = height * width
-            self.ys: Vector[Index] = np.empty(count, count_type)
-            self.xs: Vector[Index] = np.empty(count, count_type)
-            self.active_labels: Vector[Index] = np.empty(count, count_type)
-            self.positions: Vector[Index] = np.full(count, -1, count_type)
+            self.ys: Vector[StandardInt] = np.empty(count, count_type)
+            self.xs: Vector[StandardInt] = np.empty(count, count_type)
+            self.active_labels: Vector[StandardInt] = np.empty(count, count_type)
+            self.positions: Vector[StandardInt] = np.full(count, -1, count_type)
             self.num_active, self.width, self.label_bits = (0, width, 0)
             while 1 << self.label_bits < count:
                 self.label_bits += 1
@@ -127,7 +127,7 @@ def box_measure(qy: Integer, qx: Integer, y: Integer, x: Integer, side: Integer,
 
 @cache
 def get_pixel_frontier_class(
-    metric: float = 2, *, scan_factor: int = 32, instrument: bool = False, count_type: IndexType = np.int32
+    metric: float = 2, *, scan_factor: int = 32, instrument: bool = False, count_type: StandardIntType = np.int32
 ):
     tile = 8
     assert metric in (1, 2, 3, np.inf)
@@ -166,8 +166,8 @@ def get_pixel_frontier_class(
             self.internal_count: Integer = (tiles_side * tiles_side - 1) // 3
             self.bits: Vector[np.uint64] = np.zeros(tiles_side * tiles_side, np.uint64)
             self.masks: Vector[np.uint8] = np.zeros(self.internal_count, np.uint8)
-            self.ycodes: Vector[Index] = np.empty(tiles_side, count_type)
-            self.xcodes: Vector[Index] = np.empty(tiles_side, count_type)
+            self.ycodes: Vector[StandardInt] = np.empty(tiles_side, count_type)
+            self.xcodes: Vector[StandardInt] = np.empty(tiles_side, count_type)
             for coordinate in range(tiles_side):
                 code, value, shift = (0, coordinate, 0)
                 while value:

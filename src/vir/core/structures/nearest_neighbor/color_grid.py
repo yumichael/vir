@@ -15,13 +15,13 @@ import numpy as np
 from vir.core.base import ufuncs as uf
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
-    Coordinate,
-    CoordinateType,
     Floating,
-    Index,
-    IndexType,
     Integer,
     Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
     Vector,
     at1,
     at2,
@@ -56,7 +56,7 @@ def _templates(phases: int, metric: float):
 @cache
 def _make_query(
     metric: float,
-    coordinate_type: CoordinateType,
+    coordinate_type: StandardFloatType,
     phases: int,
     guarded: bool,
     image_offset_budget: int,
@@ -79,7 +79,7 @@ def _make_query(
         beyond = uf.sqrt(257.0) if metric == 2 else 17.0
 
     @njit(inline='always')
-    def measure(points: Matrix[Coordinate], label: Integer, query: Vector[Coordinate]):
+    def measure(points: Matrix[StandardFloat], label: Integer, query: Vector[StandardFloat]):
         # Match the shared tree metrics' scalar promotion with and without JIT.
         result: Floating = 0.0
         for d in range(3):
@@ -131,7 +131,7 @@ def _make_query(
         index.stats[14] = cause
 
     @njit
-    def query(index: ColorGridState, point: Vector[Coordinate]):
+    def query(index: ColorGridState, point: Vector[StandardFloat]):
         if index.num_active == 0:
             raise ValueError('Index is empty.')
         if at1(index.stats, 0) % window_queries == 0:
@@ -262,9 +262,9 @@ def _make_query(
 def get_color_grid_class(
     metric: float = 2.0,
     grid_side: int = 64,
-    coordinate_type: CoordinateType = np.float64,
+    coordinate_type: StandardFloatType = np.float64,
     *,
-    count_type: IndexType = np.int32,
+    count_type: StandardIntType = np.int32,
     phases: int = 0,
     guarded: bool = False,
     image_offset_budget: int = 0,
@@ -322,15 +322,15 @@ def get_color_grid_class(
     @final
     @jitclass(spec)
     class MutableColorGrid:
-        def __init__(self, palette: Matrix[Coordinate], max_labels: Integer) -> None:
+        def __init__(self, palette: Matrix[StandardFloat], max_labels: Integer) -> None:
             validate_capacity(max_labels, max_capacity)
-            self.points: Matrix[Coordinate] = np.empty((max_labels, 3), dtype=coordinate_type)
-            self.heads: Vector[Index] = np.full(grid_side**3, -1, dtype=count_type)
-            self.next: Vector[Index] = np.empty(max_labels, dtype=count_type)
-            self.previous: Vector[Index] = np.empty(max_labels, dtype=count_type)
-            self.cells: Vector[Index] = np.empty(max_labels, dtype=count_type)
-            self.active_labels: Vector[Index] = np.empty(max_labels, dtype=count_type)
-            self.positions: Vector[Index] = np.full(max_labels, -1, dtype=count_type)
+            self.points: Matrix[StandardFloat] = np.empty((max_labels, 3), dtype=coordinate_type)
+            self.heads: Vector[StandardInt] = np.full(grid_side**3, -1, dtype=count_type)
+            self.next: Vector[StandardInt] = np.empty(max_labels, dtype=count_type)
+            self.previous: Vector[StandardInt] = np.empty(max_labels, dtype=count_type)
+            self.cells: Vector[StandardInt] = np.empty(max_labels, dtype=count_type)
+            self.active_labels: Vector[StandardInt] = np.empty(max_labels, dtype=count_type)
+            self.positions: Vector[StandardInt] = np.full(max_labels, -1, dtype=count_type)
             self.origin: Vector[np.float64] = np.zeros(3, dtype=np.float64)
             self.num_active: Integer = 0
             # Counter positions retain the experiment's layout for trace comparison:
@@ -370,7 +370,7 @@ def get_color_grid_class(
             self.positions[label] = -1
             self.num_active -= 1
 
-        def __setitem__(self, label: Integer, point: Vector[Coordinate]):
+        def __setitem__(self, label: Integer, point: Vector[StandardFloat]):
             if label < 0 or label >= len(self.positions):
                 raise IndexError('Label out of range.')
             if at1(self.positions, label) != -1:
@@ -420,10 +420,10 @@ def get_color_grid_class(
             self.positions[label] = self.num_active
             self.num_active += 1
 
-        def put(self, label: Integer, point: Vector[Coordinate], _row: Integer):
+        def put(self, label: Integer, point: Vector[StandardFloat], _row: Integer):
             self[label] = point
 
-        def nearest(self, point: Vector[Coordinate]):
+        def nearest(self, point: Vector[StandardFloat]):
             return query(self, point)
 
     return MutableColorGrid

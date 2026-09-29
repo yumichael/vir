@@ -11,7 +11,7 @@ import pytest
 
 from vir.core.base import ufuncs as uf
 from vir.core.base.jit import config, njit
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Matrix
+from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType
 
 
 def test_aliases_retain_numpy_objects() -> None:
@@ -29,7 +29,7 @@ def test_aliases_retain_numpy_objects() -> None:
 
 @pytest.mark.parametrize('dtype', [np.float16, np.float32, np.float64])
 @pytest.mark.parametrize('shape', [(), (0,), (3,), (2, 3), (2, 1, 3), (1, 2, 1, 3)])
-def test_unary_precision_and_rank(dtype: type[np.float16] | CoordinateType, shape: tuple[int, ...]) -> None:
+def test_unary_precision_and_rank(dtype: type[np.float16] | StandardFloatType, shape: tuple[int, ...]) -> None:
     scalar = dtype(0.25)
     values = np.full(shape, scalar, dtype=dtype)
     for operation in (uf.sqrt, uf.rint, uf.floor, uf.sign, uf.log, uf.log1p, uf.exp, uf.sin, uf.cos):
@@ -95,7 +95,7 @@ def test_binary_promotion() -> None:
 
 
 @njit
-def _scalar_kernel(value: Coordinate):
+def _scalar_kernel(value: StandardFloat):
     return (
         uf.sqrt(value),
         uf.rint(value),
@@ -111,12 +111,12 @@ def _scalar_kernel(value: Coordinate):
 
 
 @njit
-def _array_kernel(values: Matrix[Coordinate]):
+def _array_kernel(values: Matrix[StandardFloat]):
     return uf.sqrt(values), uf.floor(values)
 
 
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
-def test_numba_module_calls_preserve_precision(dtype: CoordinateType) -> None:
+def test_numba_module_calls_preserve_precision(dtype: StandardFloatType) -> None:
     actual = _scalar_kernel(dtype(0.25))
     expected = (
         uf.sqrt(dtype(0.25)),
@@ -146,7 +146,7 @@ def test_static_contracts(tmp_path: Path) -> None:
         'from typing import assert_type',
         'import numpy as np',
         'from vir.core.base import ufuncs as uf',
-        'from vir.core.base.numeric_types import Array, Array3D, Coordinate, Integer, Matrix, Vector',
+        'from vir.core.base.numeric_types import Array, Array3D, StandardFloat, Integer, Matrix, Vector',
         '',
         'def check(',
         '    f16: np.float16, f32: np.float32, f64: np.float64,',
@@ -189,8 +189,8 @@ def test_static_contracts(tmp_path: Path) -> None:
         ('uf.arctan2(f64, f32)', 'np.float64'),
         ('uf.arctan2(f32, f64)', 'np.float64'),
         ('uf.arctan2(f64, f64)', 'np.float64'),
-        ('uf.arctan2(f32, py)', 'Coordinate'),
-        ('uf.arctan2(py, f32)', 'Coordinate'),
+        ('uf.arctan2(f32, py)', 'StandardFloat'),
+        ('uf.arctan2(py, f32)', 'StandardFloat'),
         ('uf.arctan2(py, py)', 'np.float16 | np.float64'),
         ('uf.arctan2(boolean, boolean)', 'np.float16'),
     ):

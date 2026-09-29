@@ -8,7 +8,16 @@ from numba import njit
 from numpy.typing import NDArray
 
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Matrix, Vector, at1, at2
+from vir.core.base.numeric_types import (
+    Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+    at2,
+)
 from vir.core.structures.nearest_neighbor import get_kd_tree_with_active_points_jitclass
 from vir.core.structures.nearest_neighbor.color_index import FixedTreeState
 
@@ -54,7 +63,7 @@ def _brute_force(points, active, labels, reference, metric: float, p: float):
 
 
 def _assert_queries(
-    index: FixedTreeState, active: Vector[np.bool_], labels: Vector[Index], reference: Vector[Coordinate]
+    index: FixedTreeState, active: Vector[np.bool_], labels: Vector[StandardInt], reference: Vector[StandardFloat]
 ):
     for method, metric, p in (
         ('nearest_linf', 0, 0.0),
@@ -71,14 +80,14 @@ def _assert_queries(
             with pytest.raises(ValueError, match='empty'):
                 query(*args)
         else:
-            points: Matrix[Coordinate] = index.points
+            points: Matrix[StandardFloat] = index.points
             row = _brute_force(points, active, labels, reference, metric, p)
             label, point = query(*args)
             assert label == labels[row], (method, p, reference)
             np.testing.assert_array_equal(point, points[row, :])
 
 
-def _assert_tree(index: FixedTreeState, active: Vector[np.bool_], labels: Vector[Index]):
+def _assert_tree(index: FixedTreeState, active: Vector[np.bool_], labels: Vector[StandardInt]):
     seen: set[int] = set()
 
     def visit(node: int, parent: int) -> list[int]:
@@ -104,8 +113,12 @@ def _assert_tree(index: FixedTreeState, active: Vector[np.bool_], labels: Vector
         assert at1(index.tree_minimum_rows, node) == expected_minimum
         bounds = index.tree_bounds[node, :]
         if live_rows:
-            np.testing.assert_array_equal(bounds[:, 0], cast(Vector[Coordinate], index.points[live_rows].min(axis=0)))
-            np.testing.assert_array_equal(bounds[:, 1], cast(Vector[Coordinate], index.points[live_rows].max(axis=0)))
+            np.testing.assert_array_equal(
+                bounds[:, 0], cast(Vector[StandardFloat], index.points[live_rows].min(axis=0))
+            )
+            np.testing.assert_array_equal(
+                bounds[:, 1], cast(Vector[StandardFloat], index.points[live_rows].max(axis=0))
+            )
         else:
             assert np.all(cast(NDArray[np.bool_], bounds[:, 0] == np.inf))
             assert np.all(cast(NDArray[np.bool_], bounds[:, 1] == -np.inf))
@@ -123,7 +136,9 @@ def _assert_tree(index: FixedTreeState, active: Vector[np.bool_], labels: Vector
 
 
 @pytest.mark.parametrize('order', ['ascending', 'descending', 'duplicates', 'clusters'])
-def test_build_balances_ordered_and_repeated_points(int_type: IndexType, float_type: CoordinateType, order: str):
+def test_build_balances_ordered_and_repeated_points(
+    int_type: StandardIntType, float_type: StandardFloatType, order: str
+):
     rng = np.random.default_rng(18)
     points = rng.normal(size=(127, 3)).astype(float_type)
     if order == 'duplicates':
@@ -142,7 +157,7 @@ def test_build_balances_ordered_and_repeated_points(int_type: IndexType, float_t
     assert not np.any(index.points == 123)  # Caller mutations must not change the stored geometry.
 
 
-def test_build_topology_is_independent_of_random_seed(int_type: IndexType, float_type: CoordinateType):
+def test_build_topology_is_independent_of_random_seed(int_type: StandardIntType, float_type: StandardFloatType):
     points = np.random.default_rng(18).integers(0, 4, size=(63, 3)).astype(float_type)
     tree = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)
     set_seed(27)
@@ -155,7 +170,7 @@ def test_build_topology_is_independent_of_random_seed(int_type: IndexType, float
 
 
 @pytest.mark.parametrize('size', [0, 1, 8])
-def test_activate_deactivate_and_reactivate(int_type: IndexType, float_type: CoordinateType, size: int):
+def test_activate_deactivate_and_reactivate(int_type: StandardIntType, float_type: StandardFloatType, size: int):
     points = np.repeat(np.arange(size, dtype=float_type), 3).reshape(size, 3)
     index = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)(points)
     topology = index.tree_children.copy()
@@ -185,7 +200,7 @@ def test_activate_deactivate_and_reactivate(int_type: IndexType, float_type: Coo
     np.testing.assert_array_equal(index.tree_parents, parents)
 
 
-def test_ties_use_active_labels_and_then_input_rows(int_type: IndexType, float_type: CoordinateType):
+def test_ties_use_active_labels_and_then_input_rows(int_type: StandardIntType, float_type: StandardFloatType):
     points = np.array([[0, 8], [-1, 0], [1, 0], [-1, 0], [0, 0]], dtype=float_type)
     index = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)(points)
     active = np.zeros(len(points), dtype=np.bool_)
@@ -222,7 +237,9 @@ def test_float32_lp_bounds_preserve_ties_for_integer_and_float32_exponents(p):
 
 
 @pytest.mark.parametrize('dim', [1, 3, 5])
-def test_random_membership_changes_match_exhaustive_search(int_type: IndexType, float_type: CoordinateType, dim: int):
+def test_random_membership_changes_match_exhaustive_search(
+    int_type: StandardIntType, float_type: StandardFloatType, dim: int
+):
     rng = np.random.default_rng(97)
     points = rng.normal(size=(40, dim)).astype(float_type)
     points[20:30] = points[:10]
@@ -245,7 +262,7 @@ def test_random_membership_changes_match_exhaustive_search(int_type: IndexType, 
     _assert_tree(index, active, labels)
 
 
-def test_invalid_membership_operations_preserve_state(int_type: IndexType, float_type: CoordinateType):
+def test_invalid_membership_operations_preserve_state(int_type: StandardIntType, float_type: StandardFloatType):
     index = get_kd_tree_with_active_points_jitclass(int_type, float_type, int_type)(np.zeros((2, 1), dtype=float_type))
     for row in (-1, 2):
         with pytest.raises(IndexError, match='index'):

@@ -15,13 +15,13 @@ import numpy as np
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
     Array3D,
-    Coordinate,
-    CoordinateType,
     Floating,
-    Index,
-    IndexType,
     Integer,
     Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
     Vector,
     at1,
     at2,
@@ -38,11 +38,12 @@ from vir.core.structures.nearest_neighbor.quickselect import quickselect_indices
 
 # Existing shared Numba kernels have dynamically inferred signatures.
 _point_measure = cast(
-    Callable[[Matrix[Coordinate], Integer, Vector[Coordinate], Integer, int, float], Floating],
+    Callable[[Matrix[StandardFloat], Integer, Vector[StandardFloat], Integer, int, float], Floating],
     cast(object, point_distance_measure),
 )
 _partition = cast(
-    Callable[[Vector[Index], Vector[Coordinate], Vector[Index], Integer], None], cast(object, quickselect_indices)
+    Callable[[Vector[StandardInt], Vector[StandardFloat], Vector[StandardInt], Integer], None],
+    cast(object, quickselect_indices),
 )
 
 _METRIC_L2 = 3
@@ -50,7 +51,7 @@ _METRIC_L2 = 3
 
 @njit(inline='always')
 def _box_distance_measure(
-    reference: Vector[Coordinate], bounds: Matrix[Coordinate], dim: Integer, metric_code: int, p: float
+    reference: Vector[StandardFloat], bounds: Matrix[StandardFloat], dim: Integer, metric_code: int, p: float
 ):
     measure = 0.0
     for d in range(dim):
@@ -74,12 +75,12 @@ def _box_distance_measure(
 
 @njit
 def _build_tree(
-    points: Matrix[Coordinate],
-    children: Matrix[Index],
-    parents: Vector[Index],
-    indices: Vector[Index],
-    row_ids: Vector[Index],
-    workspace: Vector[Coordinate],
+    points: Matrix[StandardFloat],
+    children: Matrix[StandardInt],
+    parents: Vector[StandardInt],
+    indices: Vector[StandardInt],
+    row_ids: Vector[StandardInt],
+    workspace: Vector[StandardFloat],
     start: Integer,
     stop: Integer,
     depth: Integer,
@@ -116,7 +117,7 @@ def _make_nearest_query(metric_code: int):
     """Specialize the traversal by metric so Euclidean queries do not dispatch per coordinate."""
 
     @njit
-    def query(tree: FixedTreeState, reference_point: Vector[Coordinate], p: float):
+    def query(tree: FixedTreeState, reference_point: Vector[StandardFloat], p: float):
         if tree.num_active == 0:
             raise ValueError('Tree is empty.')
         if len(reference_point) != tree.dim:
@@ -221,7 +222,7 @@ def _make_nearest_query(metric_code: int):
 
 @cache
 def get_kd_tree_with_active_points_jitclass(
-    count_type: IndexType, coordinate_type: CoordinateType, label_type: IndexType
+    count_type: StandardIntType, coordinate_type: StandardFloatType, label_type: StandardIntType
 ):
     """Create a tree class for a fixed array of points, initially all inactive.
 
@@ -270,7 +271,7 @@ def get_kd_tree_with_active_points_jitclass(
     @final
     @jitclass(spec)
     class KdTreeWithActivePoints:
-        def __init__(self, points: Matrix[Coordinate]) -> None:
+        def __init__(self, points: Matrix[StandardFloat]) -> None:
             if points.ndim != 2:
                 raise ValueError('Points must be a two-dimensional array.')
             size, dim = points.shape
@@ -280,28 +281,28 @@ def get_kd_tree_with_active_points_jitclass(
                 raise ValueError('Points must have at least one coordinate.')
             self.dim = dim
             self.num_active = 0
-            self.points: Matrix[Coordinate] = np.empty((size, dim), dtype=coordinate_type)
+            self.points: Matrix[StandardFloat] = np.empty((size, dim), dtype=coordinate_type)
             for i in range(size):
                 for d in range(dim):
                     value = coordinate_type(at2(points, i, d))
                     if not np.isfinite(value):
                         raise ValueError('Point coordinates must be finite.')
                     self.points[i, d] = value
-            self.tree_children: Matrix[Index] = np.full((size, 2), -1, dtype=count_type)
-            self.tree_parents: Vector[Index] = np.full(size, -1, dtype=count_type)
-            self.tree_bounds: Array3D[Coordinate] = np.empty((size, dim, 2), dtype=coordinate_type)
+            self.tree_children: Matrix[StandardInt] = np.full((size, 2), -1, dtype=count_type)
+            self.tree_parents: Vector[StandardInt] = np.full(size, -1, dtype=count_type)
+            self.tree_bounds: Array3D[StandardFloat] = np.empty((size, dim, 2), dtype=coordinate_type)
             self.tree_bounds[:, :, 0] = np.inf
             self.tree_bounds[:, :, 1] = -np.inf
-            self.tree_labels: Vector[Index] = np.zeros(size, dtype=label_type)
+            self.tree_labels: Vector[StandardInt] = np.zeros(size, dtype=label_type)
             self.active: Vector[np.bool_] = np.zeros(size, dtype=np.bool_)
-            self.tree_minimum_rows: Vector[Index] = np.full(size, -1, dtype=count_type)
+            self.tree_minimum_rows: Vector[StandardInt] = np.full(size, -1, dtype=count_type)
 
             stack_size = 1
             subtree_size = size
             while subtree_size > 1:
                 stack_size += 1
                 subtree_size //= 2
-            self.query_stack: Vector[Index] = np.empty(stack_size, dtype=count_type)
+            self.query_stack: Vector[StandardInt] = np.empty(stack_size, dtype=count_type)
             self._query_stack = self.query_stack
             self.query_measures: Vector[np.float64] = np.empty(stack_size, dtype=np.float64)
             row_ids = np.arange(size, dtype=count_type)
@@ -387,19 +388,19 @@ def get_kd_tree_with_active_points_jitclass(
                     break
                 curr = at1(self.tree_parents, curr)
 
-        def nearest(self, reference_point: Vector[Coordinate]):
+        def nearest(self, reference_point: Vector[StandardFloat]):
             """Return the nearest active label and point under squared Euclidean distance."""
             return query_l2(self, reference_point, 0.0)
 
-        def nearest_l1(self, reference_point: Vector[Coordinate]):
+        def nearest_l1(self, reference_point: Vector[StandardFloat]):
             """Return the nearest active label and point under Manhattan distance."""
             return query_l1(self, reference_point, 0.0)
 
-        def nearest_linf(self, reference_point: Vector[Coordinate]):
+        def nearest_linf(self, reference_point: Vector[StandardFloat]):
             """Return the nearest active label and point under Chebyshev distance."""
             return query_linf(self, reference_point, 0.0)
 
-        def nearest_lp(self, reference_point: Vector[Coordinate], p: float):
+        def nearest_lp(self, reference_point: Vector[StandardFloat], p: float):
             """Return the nearest active label and point under Lp for finite p >= 1.
 
             Large powers can overflow; use nearest_linf for the limiting metric.

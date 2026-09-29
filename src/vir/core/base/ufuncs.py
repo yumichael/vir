@@ -15,13 +15,13 @@ from typing import Protocol, cast, overload
 
 import numpy as np
 
-from vir.core.base.numeric_types import Array, Coordinate, Floating, Index, Integer
+from vir.core.base.numeric_types import Array, Floating, Integer, StandardFloat, StandardInt
 
 __all__ = ['arctan2', 'cos', 'exp', 'floor', 'log', 'log1p', 'rint', 'sign', 'sin', 'sqrt']
 
 # float16 is also the result of passing a Python bool to floating unary ufuncs.
-type _Float = np.float16 | Coordinate
-type _Real = _Float | Index | np.bool_
+type _Float = np.float16 | StandardFloat
+type _Real = _Float | StandardInt | np.bool_
 # Python integers can select signed/unsigned loops or object arithmetic at large magnitudes.
 type _IntegerResult = Integer | np.longlong | np.ulonglong | np.bool_
 
@@ -125,10 +125,10 @@ class _FloatBinary(Protocol):
     def __call__(self, x: np.float32, y: np.float32, /) -> np.float32: ...
 
     @overload
-    def __call__(self, x: np.float32, y: float, /) -> Coordinate: ...
+    def __call__(self, x: np.float32, y: float, /) -> StandardFloat: ...
 
     @overload
-    def __call__(self, x: float, y: np.float32, /) -> Coordinate: ...
+    def __call__(self, x: float, y: np.float32, /) -> StandardFloat: ...
 
     @overload
     def __call__(self, x: bool, y: bool, /) -> np.float16: ...

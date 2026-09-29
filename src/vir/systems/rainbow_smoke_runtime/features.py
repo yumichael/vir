@@ -12,7 +12,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from vir.core.base import ufuncs as uf
-from vir.core.base.numeric_types import Coordinate, Matrix, Vector, at1
+from vir.core.base.numeric_types import Matrix, StandardFloat, Vector, at1
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ def _cell_ids(points: Matrix[np.float64], side: int) -> Vector[np.int64]:
     return (cells[:, 0] * side + cells[:, 1]) * side + cells[:, 2]
 
 
-def palette_features(colors: Matrix[Coordinate], grid_side: int, *, sample_limit: int = 16384) -> PaletteFeatures:
+def palette_features(colors: Matrix[StandardFloat], grid_side: int, *, sample_limit: int = 16384) -> PaletteFeatures:
     """Read full extrema and use at most 16,384 anchors per diagnostic stream."""
     if colors.ndim != 2 or colors.shape[1] != 3 or not len(colors):
         raise ValueError('Color selection requires a nonempty (N, 3) palette.')
@@ -145,7 +145,7 @@ def palette_features(colors: Matrix[Coordinate], grid_side: int, *, sample_limit
     )
 
 
-def exact_grid_work(colors: Matrix[Coordinate], side: int, starts_count: int) -> float:
+def exact_grid_work(colors: Matrix[StandardFloat], side: int, starts_count: int) -> float:
     """Count own-cell comparisons for insertion-only growth, excluding seed pairs.
 
     Use a chunked int32 address array and sorting, without allocating dense heads.

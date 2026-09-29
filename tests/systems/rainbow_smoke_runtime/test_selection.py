@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Matrix
+from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY
 from vir.systems.rainbow_smoke_runtime.features import exact_grid_work, palette_features
 from vir.systems.rainbow_smoke_runtime.selection import (
@@ -20,7 +20,7 @@ def _select(
     algorithm: int,
     space: str,
     metric: float,
-    colors: Matrix[Coordinate],
+    colors: Matrix[StandardFloat],
     representative: str = 'arithmetic_mean',
     jitter: float = 0.0,
     allrgb: bool = True,
@@ -46,7 +46,7 @@ def _select(
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
 @pytest.mark.parametrize('metric', [1.0, 2.0, np.inf])
 @pytest.mark.parametrize('space', ['rgb', 'oklab'])
-def test_allrgb_parameter_matrix(dtype: CoordinateType, metric: float, space: str) -> None:
+def test_allrgb_parameter_matrix(dtype: StandardFloatType, metric: float, space: str) -> None:
     # Selection needs the palette size/dtype; constructors separately validate actual lattice coordinates.
     colors = np.broadcast_to(np.zeros((1, 3), dtype), (4096**2, 3))
     for algorithm in (0, 1, 2):

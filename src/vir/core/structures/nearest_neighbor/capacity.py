@@ -7,13 +7,13 @@ up to 2 * capacity - 1 nodes, including its internal nodes.
 import numpy as np
 
 from vir.core.base.jit import njit
-from vir.core.base.numeric_types import IndexType, Integer
+from vir.core.base.numeric_types import Integer, StandardIntType
 
 INT32_CAPACITY = (1 << 31) - 1
 HIERARCHY_CAPACITY = (INT32_CAPACITY + 1) // 2
 
 
-def index_capacity(count_type: IndexType, *, hierarchy: bool = False) -> int:
+def index_capacity(count_type: StandardIntType, *, hierarchy: bool = False) -> int:
     """Capacity for signed index storage, reserving internal hierarchy nodes."""
     if count_type not in (np.int32, np.int64):
         raise TypeError('Index storage requires np.int32 or np.int64.')

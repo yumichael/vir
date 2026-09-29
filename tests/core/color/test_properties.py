@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import CoordinateType
+from vir.core.base.numeric_types import StandardFloatType
 from vir.core.color import (
     ColorArray,
     ColorProperty,
@@ -21,7 +21,7 @@ def test_color_property_identifies_its_vector_space_and_canonical_representation
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
-def test_get_srgb_chroma_preserves_shape_and_dtype(dtype: CoordinateType):
+def test_get_srgb_chroma_preserves_shape_and_dtype(dtype: StandardFloatType):
     backing = np.array(
         [
             [[0.1, 0.8, 0.3], [0.4, 0.4, 0.4], [0.9, -0.2, 0.5], [0.7, 0.2, 0.6]],
@@ -73,7 +73,7 @@ def test_get_srgb_chroma_accepts_one_color_and_empty_arrays():
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
-def test_get_srgb_chroma_accepts_every_supported_input_representation(dtype: CoordinateType):
+def test_get_srgb_chroma_accepts_every_supported_input_representation(dtype: StandardFloatType):
     source = ColorArray(
         np.array(
             [

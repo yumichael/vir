@@ -18,7 +18,16 @@ from numpy.typing import NDArray
 
 from tests.golden_support import Arrays, GoldenStore, array, invoke, json_bytes
 from vir.core.base.jit import instance_type, jitclass
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+)
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY
 from vir.core.structures.nearest_neighbor.guarded_color_index import get_guarded_color_index_class
@@ -31,7 +40,7 @@ from vir.systems.rainbow_smoke_runtime.selection import ColorPlan, Implementatio
 
 
 class _Result(TypedDict):
-    paint: Vector[Index]
+    paint: Vector[StandardInt]
     image: NDArray[np.uint8]
     implementation: dict[str, object]
 
@@ -177,7 +186,7 @@ def test_selected_public_outputs_and_rng_match_legacy(
     golden: GoldenStore,
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
-    dtype: CoordinateType,
+    dtype: StandardFloatType,
     parameters: dict[str, object],
 ) -> None:
     _ = assert_public_pair(monkeypatch, parameters | {'float': dtype}, golden=golden, case=_case(request))
@@ -213,7 +222,7 @@ def test_each_direct_color_route_matches_legacy(
     golden: GoldenStore,
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
-    dtype: CoordinateType,
+    dtype: StandardFloatType,
     algorithm: int,
     plan: ColorPlan,
 ) -> None:
@@ -228,7 +237,11 @@ def test_each_direct_color_route_matches_legacy(
 def _check_migration(monkeypatch: pytest.MonkeyPatch, plan: ColorPlan, *, migrate: bool = True) -> None:
 
     def guarded(
-        metric: float, coordinate_type: CoordinateType, *, count_type: IndexType = np.int32, **_settings: object
+        metric: float,
+        coordinate_type: StandardFloatType,
+        *,
+        count_type: StandardIntType = np.int32,
+        **_settings: object,
     ):
         Index = get_guarded_color_index_class(
             metric,
@@ -246,19 +259,19 @@ def _check_migration(monkeypatch: pytest.MonkeyPatch, plan: ColorPlan, *, migrat
         @final
         @jitclass([('inner', instance_type(Index))])
         class CheckedIndex:
-            def __init__(self, palette: Matrix[Coordinate], capacity: int) -> None:
+            def __init__(self, palette: Matrix[StandardFloat], capacity: int) -> None:
                 self.inner = Index(palette, capacity)
 
             def __len__(self) -> int:
                 return len(self.inner)
 
-            def put(self, label: Integer, point: Vector[Coordinate], row: Integer) -> None:
+            def put(self, label: Integer, point: Vector[StandardFloat], row: Integer) -> None:
                 self.inner.put(label, point, row)
 
             def remove(self, label: Integer) -> None:
                 self.inner.remove(label)
 
-            def nearest(self, point: Vector[Coordinate]) -> tuple[Integer, Vector[Coordinate]]:
+            def nearest(self, point: Vector[StandardFloat]) -> tuple[Integer, Vector[StandardFloat]]:
                 answer = self.inner.nearest(point)
                 # Explicit raises keep pytest's assertion-rewrite helpers out of
                 # code that Numba must compile inside the production growth loop.
@@ -287,7 +300,7 @@ def test_migration_during_public_growth_matches_legacy(
     golden: GoldenStore,
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
-    dtype: CoordinateType,
+    dtype: StandardFloatType,
     algorithm: int,
     fallback: str,
 ) -> None:
@@ -301,7 +314,7 @@ def test_migration_during_public_growth_matches_legacy(
     _ = assert_public_pair(monkeypatch, parameters, golden=golden, case=_case(request))
 
 
-def _use_repeated_palette(monkeypatch: pytest.MonkeyPatch, dtype: CoordinateType) -> None:
+def _use_repeated_palette(monkeypatch: pytest.MonkeyPatch, dtype: StandardFloatType) -> None:
     # Iris compilation is a separate subsystem. Supply its documented generator
     # boundary with repeated colors, while retaining public conversion/order/render.
     palette = np.tile(
@@ -326,7 +339,7 @@ def test_arbitrary_palette_compaction_and_migration_match_legacy(
     golden: GoldenStore,
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
-    dtype: CoordinateType,
+    dtype: StandardFloatType,
     migrate: bool,
 ) -> None:
     _use_repeated_palette(monkeypatch, dtype)
@@ -346,14 +359,14 @@ def test_arbitrary_palette_public_selection_and_ordering_match_legacy(
     golden: GoldenStore,
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
-    dtype: CoordinateType,
+    dtype: StandardFloatType,
     algorithm: int,
     order: str | None,
 ) -> None:
     _use_repeated_palette(monkeypatch, dtype)
 
     class Permuter:
-        def get_permutation(self, input_array: VectorArray, *, rng_key: int) -> Vector[Index]:
+        def get_permutation(self, input_array: VectorArray, *, rng_key: int) -> Vector[StandardInt]:
             assert rng_key == 19 and len(input_array.values) == 64
             return np.arange(63, -1, -1, dtype=np.int64)
 
@@ -402,25 +415,27 @@ def test_promoted_buckets_preserve_golden(
     _use_repeated_palette(monkeypatch, np.float64)
     _force_plan(monkeypatch, ColorPlan('adaptive', side=8))
 
-    def promoted(metric: float, side: int, coordinate_type: CoordinateType, *, count_type: IndexType = np.int32):
+    def promoted(
+        metric: float, side: int, coordinate_type: StandardFloatType, *, count_type: StandardIntType = np.int32
+    ):
         Index = get_adaptive_bucket_class(metric, side, coordinate_type, promotion_threshold=1, count_type=count_type)
 
         @final
         @jitclass([('inner', instance_type(Index))])
         class CheckedIndex:
-            def __init__(self, palette: Matrix[Coordinate], capacity: int) -> None:
+            def __init__(self, palette: Matrix[StandardFloat], capacity: int) -> None:
                 self.inner = Index(palette, capacity)
 
             def __len__(self) -> int:
                 return len(self.inner)
 
-            def put(self, label: Integer, point: Vector[Coordinate], row: Integer) -> None:
+            def put(self, label: Integer, point: Vector[StandardFloat], row: Integer) -> None:
                 self.inner.put(label, point, row)
 
             def remove(self, label: Integer) -> None:
                 self.inner.remove(label)
 
-            def nearest(self, point: Vector[Coordinate]) -> tuple[Integer, Vector[Coordinate]]:
+            def nearest(self, point: Vector[StandardFloat]) -> tuple[Integer, Vector[StandardFloat]]:
                 promoted = False
                 for cell in range(len(self.inner.roots)):
                     if at1(self.inner.roots, cell) != -2:
@@ -450,7 +465,7 @@ def test_pixel_search_routes_preserve_golden(
 ) -> None:
     constructed: list[float] = []
 
-    def pixel_index(metric: float, *, count_type: IndexType = np.int32):
+    def pixel_index(metric: float, *, count_type: StandardIntType = np.int32):
         constructed.append(metric)
         # Exercise the production packed kernel directly and occupancy search
         # with its packed fallback disabled, so both implementations must work.

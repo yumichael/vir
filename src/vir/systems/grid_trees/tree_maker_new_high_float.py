@@ -20,7 +20,7 @@ from vir.core.base.jit import jitclass
 from vir.core.base.math import identity, tau
 from vir.core.base.meta import closure, null, safe_jitclass_instance_type
 from vir.core.base.misc import set_seed, stringify_1d_array
-from vir.core.base.numeric_types import ArithmeticT, Floating, Index, Integer, Matrix, Real, Vector, at1, at2
+from vir.core.base.numeric_types import ArithmeticT, Floating, Integer, Matrix, Real, StandardInt, Vector, at1, at2
 from vir.core.structures.disjoint_set_union import (
     get_disjoint_set_union_special_jitclass,
 )
@@ -110,8 +110,8 @@ class _TreeGraph(Protocol):
     @property
     def nodes_count(self) -> int: ...
     @property
-    def neighbor_counts(self) -> Vector[Index]: ...
-    def get_neighbors(self, node: Integer, /) -> Vector[Index]: ...
+    def neighbor_counts(self) -> Vector[StandardInt]: ...
+    def get_neighbors(self, node: Integer, /) -> Vector[StandardInt]: ...
 
 
 class _Components(Protocol):
@@ -143,8 +143,8 @@ class TreeMakingPriorityParameters:
     next_node: Integer
     node_tags: Matrix[np.float64]
     previous_node: Integer
-    each_node_start_node: Vector[Index]
-    each_node_previous_node: Vector[Index]
+    each_node_start_node: Vector[StandardInt]
+    each_node_previous_node: Vector[StandardInt]
     previous_nodes_data: Vector[np.float64]
 
     def __init__(
@@ -1260,7 +1260,7 @@ def construct_start_nodes(tree, starts):
 
 @njit
 def construct_each_node_origin(
-    nodes_count: int, start_nodes: Vector[Index], matching_origins: Matrix[np.float64]
+    nodes_count: int, start_nodes: Vector[StandardInt], matching_origins: Matrix[np.float64]
 ) -> Matrix[np.float64]:
     each_node_origin: Matrix[np.float64] = np.empty((nodes_count, 2), dtype=np.float64)
     for i in range(len(start_nodes)):

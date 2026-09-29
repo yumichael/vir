@@ -21,7 +21,7 @@ from numpy.typing import NDArray
 
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Coordinate, CoordinateType, IndexType, Integer, Vector, at1
+from vir.core.base.numeric_types import Integer, StandardFloat, StandardFloatType, StandardIntType, Vector, at1
 from vir.core.structures.nearest_neighbor import (
     get_kd_tree_with_labeled_points_aabb_pruning_jitclass,
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
@@ -34,7 +34,7 @@ from vir.core.structures.nearest_neighbor import (
 
 
 @cache
-def get_label_sampler_jitclass(label_type: IndexType):
+def get_label_sampler_jitclass(label_type: StandardIntType):
     """
     Factory that creates a jitclass for efficiently sampling random labels by activity status.
 
@@ -480,15 +480,17 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
 
 class _TieBreakingIndex(Protocol):
     def set_absolute_tolerance(self, tolerance: float, /) -> None: ...
-    def __setitem__(self, label: Integer, point: Vector[Coordinate], /) -> None: ...
-    def nearest(self, point: Vector[Coordinate], /) -> tuple[Integer, object]: ...
+    def __setitem__(self, label: Integer, point: Vector[StandardFloat], /) -> None: ...
+    def nearest(self, point: Vector[StandardFloat], /) -> tuple[Integer, object]: ...
 
 
 def check_tie_breaking_ordering(
-    index_factory: Callable[[IndexType, CoordinateType, IndexType], Callable[[int, int, int], _TieBreakingIndex]],
-    count_type: IndexType,
-    coord_type: CoordinateType,
-    label_type: IndexType,
+    index_factory: Callable[
+        [StandardIntType, StandardFloatType, StandardIntType], Callable[[int, int, int], _TieBreakingIndex]
+    ],
+    count_type: StandardIntType,
+    coord_type: StandardFloatType,
+    label_type: StandardIntType,
     atol: float,
 ):
     """Specific test to verify that every nearest query returns the smallest label in case of ties."""

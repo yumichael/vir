@@ -1,12 +1,13 @@
 """Numeric contracts for exact kernels.
 
-Compose array rank and element type: Vector[Index], Matrix[Coordinate], or
-Array3D[Coordinate]. Use a concrete NumPy scalar such as np.float64 when precision
-is fixed. Reserve Array[T] for APIs that support arbitrary ranks.
+Compose array rank and element type: Vector[StandardInt], Matrix[StandardFloat],
+or Array3D[StandardFloat]. Use a concrete NumPy scalar such as np.float64 when
+precision is fixed. Reserve Array[T] for APIs that support arbitrary ranks.
 
-Index and Coordinate describe stored NumPy scalars; their Type counterparts are
-scalar classes passed as dtype arguments or to kernel factories. Integer,
-Floating, and Real describe arithmetic values that can also be Python scalars.
+StandardInt and StandardFloat describe 32/64-bit signed integer and floating-point
+NumPy scalars. Their Type counterparts are scalar classes passed as dtype
+arguments or to kernel factories. Integer, Floating, and Real describe arithmetic
+values that can also be Python scalars.
 
 NumPy's scalar indexing overload returns Any. The inlined at1/at2/at3 accessors
 narrow that boundary using the declared rank and element type, preserving native
@@ -19,15 +20,15 @@ import numpy as np
 
 from vir.core.base.jit import njit
 
-# Kernel storage: indices/labels use signed integers; coordinates use floating point.
-type Index = np.int32 | np.int64
-type Coordinate = np.float32 | np.float64
-type IndexType = type[Index]
-type CoordinateType = type[Coordinate]
+# Standard NumPy scalar families for kernels supporting either 32-bit or 64-bit storage.
+type StandardInt = np.int32 | np.int64
+type StandardFloat = np.float32 | np.float64
+type StandardIntType = type[StandardInt]
+type StandardFloatType = type[StandardFloat]
 
 # Arithmetic parameters/results can mix Python and supported NumPy scalar values.
-type Integer = int | Index | np.int8 | np.int16 | np.uint8 | np.uint16 | np.uint32 | np.uint64
-type Floating = float | np.float16 | Coordinate
+type Integer = int | StandardInt | np.int8 | np.int16 | np.uint8 | np.uint16 | np.uint32 | np.uint64
+type Floating = float | np.float16 | StandardFloat
 type Real = Integer | Floating
 
 # Tie generic arithmetic inputs/results to one concrete scalar class. The supported

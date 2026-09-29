@@ -6,7 +6,7 @@ from typing import cast
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, Matrix, Vector
+from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType, StandardInt, Vector
 from vir.core.structures.grid.grid_helper import create_connected_2d_grid
 from vir.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
 from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
@@ -14,7 +14,7 @@ from vir.systems.rainbow_smoke_runtime.selection import ALGORITHM_NAMES, select_
 
 
 def _grow(
-    colors: Matrix[Coordinate],
+    colors: Matrix[StandardFloat],
     algorithm: int,
     metric: float,
     representative: str,
@@ -23,7 +23,7 @@ def _grow(
     allrgb: bool,
     pixel_metric: float = 2,
     power: float = np.inf,
-) -> tuple[Vector[Index], str]:
+) -> tuple[Vector[StandardInt], str]:
     shape = (8, 8)
     canvas = cast(GrowthCanvas, cast(object, create_connected_2d_grid(shape, connectivity)))
     plan = select_implementation(
@@ -77,7 +77,7 @@ def _grow(
 )
 @pytest.mark.parametrize('dtype', [np.float64, np.float32])
 def test_duplicate_palette_growth_and_rng_match_legacy(
-    algorithm: int, metric: float, representative: str, pixel_metric: float, power: float, dtype: CoordinateType
+    algorithm: int, metric: float, representative: str, pixel_metric: float, power: float, dtype: StandardFloatType
 ) -> None:
     colors = np.random.default_rng(2718).integers(0, 4, size=(64, 3)).astype(dtype) / dtype(4)
     old, old_rng = _grow(colors, algorithm, metric, representative, 'eight', 0, False, pixel_metric, power)

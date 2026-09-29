@@ -12,7 +12,7 @@ from typing import Literal
 
 import numpy as np
 
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Matrix
+from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY
 from vir.core.structures.nearest_neighbor.rgb_lattice import supports_rgb_lattice
 from vir.systems.rainbow_smoke_runtime.features import PaletteFeatures, exact_grid_work, palette_features
@@ -203,7 +203,7 @@ def select_implementation(
     *,
     algorithm_name: str,
     requested_version: int | None,
-    colors: Matrix[Coordinate],
+    colors: Matrix[StandardFloat],
     colorspace: str,
     allrgb: bool,
     color_jitter: float,
@@ -228,7 +228,7 @@ def select_implementation(
         raise ValueError('Optimized color lookup requires RGB or Oklab coordinates with shape (N, 3).')
     if not isfinite(color_jitter) or color_jitter < 0 or not color_metric >= 1 or not pixel_metric >= 1:
         raise ValueError('Jitter must be finite and nonnegative; distance exponents must be at least one.')
-    coordinate_type: CoordinateType
+    coordinate_type: StandardFloatType
     if colors.dtype == np.float32:
         coordinate_type = np.float32
     elif colors.dtype == np.float64:

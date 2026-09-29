@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from vir.core.base.numeric_types import CoordinateType, IndexType
+from vir.core.base.numeric_types import StandardFloatType, StandardIntType
 from vir.systems.rainbow_smoke import best_neighbor, best_neighborhood_representative, closest_pixel_to_best
 from vir.systems.rainbow_smoke.best_neighbor import (
     choose_frontier_node,
@@ -28,8 +28,8 @@ __all__ = [
 @lru_cache(256)
 def rainbow_smoke_internal_factory(
     *,
-    int_type: IndexType,
-    float_type: CoordinateType,
+    int_type: StandardIntType,
+    float_type: StandardFloatType,
     algorithm_name: str,
     color_distance_metric: float,
     frontier_choice_power: float | None = None,

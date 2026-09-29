@@ -6,7 +6,15 @@ from functools import cache, lru_cache
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+)
 from vir.systems.rainbow_smoke.growth_helpers import UNFILLED
 from vir.systems.rainbow_smoke_runtime.bindings import (
     ColorLookupConstructor,
@@ -69,8 +77,8 @@ def get_neighborhood_representative_algorithm(algorithm_name):
 @lru_cache(256)
 def make_grow(
     *,
-    int_type: IndexType,
-    float_type: CoordinateType,
+    int_type: StandardIntType,
+    float_type: StandardFloatType,
     color_distance_metric: float,
     neighborhood_representative_algorithm: str,
     color_lookup: ColorLookupConstructor | None = None,
@@ -83,10 +91,10 @@ def make_grow(
         *,
         rng: np.random.Generator,
         canvas: GrowthCanvas,
-        paint: Vector[Index],
+        paint: Vector[StandardInt],
         starts: Iterable[Integer],
-        colors: Matrix[Coordinate],
-    ) -> Vector[Index]:
+        colors: Matrix[StandardFloat],
+    ) -> Vector[StandardInt]:
         graph = canvas.graph
         assert len(graph) == len(colors)
         frontier = ColorIndex(colors)

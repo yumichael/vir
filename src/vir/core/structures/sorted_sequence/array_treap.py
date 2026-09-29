@@ -5,11 +5,11 @@ import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import array_is_less, stringify_1d_array
-from vir.core.base.numeric_types import Coordinate, Index, Integer, Matrix, Vector, at1
+from vir.core.base.numeric_types import Integer, Matrix, StandardFloat, StandardInt, Vector, at1
 
 
 @cache
-def get_array_treap_1d_items_jitclass_slow[T: Index | Coordinate](data_type: type[T]):
+def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_type: type[T]):
     """
     Factory function to create a treap class specialized for 1D items
     using only 'array_is_less' to define BST ordering (and equality detection).
@@ -481,7 +481,7 @@ def get_array_treap_1d_items_jitclass_slow[T: Index | Coordinate](data_type: typ
 
 
 @cache
-def get_array_treap_1d_items_jitclass_fast[T: Index | Coordinate](data_type: type[T]):
+def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_type: type[T]):
     """
     Factory function to create a treap class specialized for 1D items
     using only 'array_is_less' to define BST ordering (and equality detection).

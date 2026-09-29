@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import CoordinateType, IndexType
+from vir.core.base.numeric_types import StandardFloatType, StandardIntType
 from vir.core.structures.grid import create_connected_2d_grid
 from vir.systems.rainbow_smoke import best_neighbor, best_neighborhood_representative, closest_pixel_to_best
 
@@ -213,7 +213,7 @@ GROWTH_FACTORIES = (
     ],
 )
 def test_dynamic_tree_growth_preserves_paint_and_rng(
-    algorithm, options, expected_paint, expected_rng_digest, int_type: IndexType, float_type: CoordinateType
+    algorithm, options, expected_paint, expected_rng_digest, int_type: StandardIntType, float_type: StandardFloatType
 ):
     set_seed(31415)
     canvas = create_connected_2d_grid((4, 8), 'eight')

@@ -6,7 +6,17 @@ import numpy as np
 from numba import njit
 
 from vir.core.base.jit import from_dtype, jitclass
-from vir.core.base.numeric_types import Coordinate, CoordinateType, Index, IndexType, Integer, Matrix, Vector, at1, at2
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+    at2,
+)
 from vir.core.structures.nearest_neighbor.metrics import (
     METRIC_L1,
     METRIC_LINF,
@@ -18,13 +28,13 @@ from vir.core.structures.nearest_neighbor.metrics import (
 
 @njit
 def _build_tree_recursive_njit(
-    points: Matrix[Coordinate | Index],
-    tree_data: Matrix[Index],
-    indices: Vector[Index],
+    points: Matrix[StandardFloat | StandardInt],
+    tree_data: Matrix[StandardInt],
+    indices: Vector[StandardInt],
     depth: int,
     dim: int,
-    count_type: IndexType,
-    coordinate_type: CoordinateType | IndexType,
+    count_type: StandardIntType,
+    coordinate_type: StandardFloatType | StandardIntType,
 ) -> Integer:
     """
     External njit helper function to recursively build a balanced KD-Tree.
@@ -69,9 +79,9 @@ def _build_tree_recursive_njit(
 
 @cache
 def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
-    count_type: IndexType,
-    coordinate_type: CoordinateType | IndexType,
-    label_type: IndexType,
+    count_type: StandardIntType,
+    coordinate_type: StandardFloatType | StandardIntType,
+    label_type: StandardIntType,
     *,
     prune_empty_subtrees: bool = False,
 ):
@@ -244,7 +254,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
                 self.subtree_has_live_points[idx] = has_live_points
                 idx = at1(self.tree_parents, idx)
 
-        def __setitem__(self, label: Integer, point: Vector[Coordinate | Index]):
+        def __setitem__(self, label: Integer, point: Vector[StandardFloat | StandardInt]):
             if label < 0 or label >= self.max_label_size:
                 raise IndexError("Label out of bounds for direct mapping.")
 
@@ -317,7 +327,9 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
             if prune_empty_subtrees:
                 self._refresh_live_subtrees(idx)
 
-        def nearest(self, reference_point: Vector[Coordinate | Index]) -> tuple[Integer, Vector[Coordinate | Index]]:
+        def nearest(
+            self, reference_point: Vector[StandardFloat | StandardInt]
+        ) -> tuple[Integer, Vector[StandardFloat | StandardInt]]:
             '''Return the nearest point's label and coordinates as measured from the reference point.
             In case of ties, return the point with the smallest label.'''
             if self.root == -1 or self.num_active == 0:
@@ -372,8 +384,8 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
             return at1(self.tree_labels, best_idx), self.points[best_idx, :]
 
         def _nearest_metric(
-            self, reference_point: Vector[Coordinate | Index], metric_code: int, p: float
-        ) -> tuple[Integer, Vector[Coordinate | Index]]:
+            self, reference_point: Vector[StandardFloat | StandardInt], metric_code: int, p: float
+        ) -> tuple[Integer, Vector[StandardFloat | StandardInt]]:
             '''Shared traversal behind the non-Euclidean queries, comparing distances in the measure space of
             metric_code (see vir.core.structures.nearest_neighbor.metrics).
 
@@ -430,21 +442,23 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
 
             return at1(self.tree_labels, best_idx), self.points[best_idx, :]
 
-        def nearest_l1(self, reference_point: Vector[Coordinate | Index]) -> tuple[Integer, Vector[Coordinate | Index]]:
+        def nearest_l1(
+            self, reference_point: Vector[StandardFloat | StandardInt]
+        ) -> tuple[Integer, Vector[StandardFloat | StandardInt]]:
             '''Return the nearest point's label and coordinates under the L1 (Manhattan) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_L1, 0.0)
 
         def nearest_linf(
-            self, reference_point: Vector[Coordinate | Index]
-        ) -> tuple[Integer, Vector[Coordinate | Index]]:
+            self, reference_point: Vector[StandardFloat | StandardInt]
+        ) -> tuple[Integer, Vector[StandardFloat | StandardInt]]:
             '''Return the nearest point's label and coordinates under the L-infinity (Chebyshev) distance.
             In case of ties, return the point with the smallest label.'''
             return self._nearest_metric(reference_point, METRIC_LINF, 0.0)
 
         def nearest_lp(
-            self, reference_point: Vector[Coordinate | Index], p: float
-        ) -> tuple[Integer, Vector[Coordinate | Index]]:
+            self, reference_point: Vector[StandardFloat | StandardInt], p: float
+        ) -> tuple[Integer, Vector[StandardFloat | StandardInt]]:
             '''Return the nearest point's label and coordinates under the Lp distance, for any p >= 1.
             In case of ties, return the point with the smallest label.
 
@@ -454,8 +468,8 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
             return self._nearest_metric(reference_point, METRIC_LP, p)
 
         def nearest_with_tolerance(
-            self, reference_point: Vector[Coordinate | Index]
-        ) -> tuple[Integer, Vector[Coordinate | Index]]:
+            self, reference_point: Vector[StandardFloat | StandardInt]
+        ) -> tuple[Integer, Vector[StandardFloat | StandardInt]]:
             '''!!! Legacy function. Not kept up to date.
 
             Return the nearest point's label and coordinates as measured from the reference point.
@@ -517,7 +531,7 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
 
         # One pass algorithm, worse if many ties can occur at all levels in the tree
         def nearest_ties_labels_assign(
-            self, reference_point: Vector[Coordinate | Index], labels_buffer: Vector[Index]
+            self, reference_point: Vector[StandardFloat | StandardInt], labels_buffer: Vector[StandardInt]
         ) -> int:
             '''!!! Legacy function. Not kept up to date.'''
             if self.root == -1 or self.num_active == 0:
@@ -575,8 +589,8 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
         # Two pass algorithm. Too slow when there aren't many ties.
         def nearest_ties_labels_assign_two_pass(
             self,
-            reference_point: Vector[Coordinate | Index],
-            labels_buffer: Vector[Index],
+            reference_point: Vector[StandardFloat | StandardInt],
+            labels_buffer: Vector[StandardInt],
         ) -> int:
             """
             !!! Legacy function. Not kept up to date.

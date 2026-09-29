@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from numba import njit
 
-from vir.core.base.numeric_types import Coordinate, Index, IndexType, Integer, Matrix, Vector, at1
+from vir.core.base.numeric_types import Integer, Matrix, StandardFloat, StandardInt, StandardIntType, Vector, at1
 from vir.core.structures.nearest_neighbor import get_rgb_lattice_jitclass, supports_rgb_lattice
 from vir.core.structures.nearest_neighbor.color_index import RgbLatticeState
 
@@ -21,18 +21,18 @@ def int_type(request):
     return request.param
 
 
-def _palette(side: int) -> Matrix[Coordinate]:
+def _palette(side: int) -> Matrix[StandardFloat]:
     cells = np.indices((side, side, side)).reshape(3, -1).T
     return np.ascontiguousarray(cells * (256 // side) / 255.0)
 
 
 def _make_lattice(
-    points: Matrix[Coordinate],
+    points: Matrix[StandardFloat],
     side: int,
     jitter: float,
     metric: float,
-    int_type: IndexType = np.int32,
-    label_type: IndexType | None = None,
+    int_type: StandardIntType = np.int32,
+    label_type: StandardIntType | None = None,
 ):
     if label_type is None:
         label_type = int_type
@@ -45,9 +45,9 @@ def _make_lattice(
 
 def _assert_nearest(
     lattice: RgbLatticeState,
-    points: Matrix[Coordinate],
-    active_rows: Sequence[Integer] | Vector[Index],
-    labels: Vector[Index],
+    points: Matrix[StandardFloat],
+    active_rows: Sequence[Integer] | Vector[StandardInt],
+    labels: Vector[StandardInt],
     query_row: int,
     metric: float,
 ):
@@ -99,13 +99,13 @@ def test_unsupported_configurations_are_ineligible(override):
 
 
 @pytest.mark.parametrize('jitter', [0.0, 1e-9, 0.001])
-def test_arbitrary_activation_order_matches_exhaustive_search(metric: float, int_type: IndexType, jitter: float):
+def test_arbitrary_activation_order_matches_exhaustive_search(metric: float, int_type: StandardIntType, jitter: float):
     rng = np.random.default_rng(802)
     points = _palette(4)[rng.permutation(64)]
     points += rng.random(points.shape) * jitter
     lattice = _make_lattice(points, 4, jitter, metric, int_type)
     active: list[Integer] = []
-    labels: Vector[Index] = rng.integers(-100, 100, len(points), dtype=int_type)
+    labels: Vector[StandardInt] = rng.integers(-100, 100, len(points), dtype=int_type)
     activation_order: Vector[np.int64] = rng.permutation(len(points))
     for i, row in enumerate(activation_order):
         lattice.activate(row, at1(labels, row))
@@ -183,7 +183,7 @@ def test_full_8bit_grid_with_larger_supported_jitter(metric: float, jitter: floa
         _assert_nearest(lattice, points, active, labels, query_row, metric)
 
 
-def test_membership_and_query_errors_preserve_state(int_type: IndexType):
+def test_membership_and_query_errors_preserve_state(int_type: StandardIntType):
     points = _palette(2)
     lattice = _make_lattice(points, 2, 0.0, 2.0, int_type)
     with pytest.raises(ValueError, match='no active'):

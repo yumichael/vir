@@ -17,13 +17,13 @@ from numpy.typing import DTypeLike, NDArray
 from vir.core.base import ufuncs as uf
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
-    Coordinate,
-    CoordinateType,
     Floating,
-    Index,
-    IndexType,
     Integer,
     Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
     Vector,
     at1,
     at2,
@@ -33,7 +33,7 @@ from vir.core.structures.nearest_neighbor.metrics import METRIC_L1, METRIC_LINF,
 
 # Existing shared Numba kernels have dynamically inferred signatures.
 _point_measure = cast(
-    Callable[[Matrix[Coordinate], Integer, Vector[Coordinate], Integer, int, float], Floating],
+    Callable[[Matrix[StandardFloat], Integer, Vector[StandardFloat], Integer, int, float], Floating],
     cast(object, point_distance_measure),
 )
 
@@ -66,7 +66,7 @@ def _supported_parameters(
     return bound < gap - distance_margin
 
 
-def _rounding_margins(coordinate_type: CoordinateType):
+def _rounding_margins(coordinate_type: StandardFloatType):
     if coordinate_type == np.float32:
         return float(0.5 * np.finfo(np.float32).eps + _COORDINATE_MARGIN), float(8.0 * np.finfo(np.float32).eps)
     return _COORDINATE_MARGIN, _DISTANCE_MARGIN
@@ -128,7 +128,7 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
         raise ValueError('The scan divisor must be positive.')
 
     @njit(inline='always')
-    def measure(points: Matrix[Coordinate], row: Integer, reference: Vector[Coordinate]):
+    def measure(points: Matrix[StandardFloat], row: Integer, reference: Vector[StandardFloat]):
         value = 0.0
         for d in range(3):
             delta = abs(at2(points, row, d) - at1(reference, d))
@@ -172,7 +172,7 @@ def _make_expanding_query(metric: float, scan_divisor: int = 8):
             volume = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1)
             if lattice.num_active <= volume // scan_divisor:
                 # Charge the full scan to the next cube's size. Sparse startup keeps the cheap old path.
-                active_rows: Vector[Index] = lattice.active_rows[: lattice.num_active]
+                active_rows: Vector[StandardInt] = lattice.active_rows[: lattice.num_active]
                 for row in active_rows:
                     value = measure(lattice.points, row, reference)
                     if better(lattice, row, best, value, distance):
@@ -216,7 +216,7 @@ def _make_nearest_query(distance_metric: float):
     metric_code = METRIC_L1 if distance_metric == 1.0 else METRIC_LINF
 
     @njit(inline='always')
-    def measure(points: Matrix[Coordinate], row: Integer, reference: Vector[Coordinate]):
+    def measure(points: Matrix[StandardFloat], row: Integer, reference: Vector[StandardFloat]):
         if distance_metric == 2.0:
             distance = 0.0
             for d in range(3):
@@ -271,7 +271,11 @@ def _make_nearest_query(distance_metric: float):
 
 @cache
 def get_rgb_lattice_jitclass(
-    count_type: IndexType, coordinate_type: CoordinateType, label_type: IndexType, *, distance_metric: float
+    count_type: StandardIntType,
+    coordinate_type: StandardFloatType,
+    label_type: StandardIntType,
+    *,
+    distance_metric: float,
 ):
     """Create an append-only index for L1, L2, or Linf queries over known RGB colors.
 
@@ -313,7 +317,7 @@ def get_rgb_lattice_jitclass(
     @final
     @jitclass(spec)
     class RgbLattice:
-        def __init__(self, points: Matrix[Coordinate], palette_side: Integer, jitter: float) -> None:
+        def __init__(self, points: Matrix[StandardFloat], palette_side: Integer, jitter: float) -> None:
             if not _supported_parameters(palette_side, distance_metric, jitter, coordinate_margin, distance_margin):
                 raise ValueError('Unsupported RGB lattice side or jitter bound.')
             if points.ndim != 2:
@@ -329,11 +333,11 @@ def get_rgb_lattice_jitclass(
                 raise ValueError('Point count exceeds the RGB lattice size.')
             self.palette_side = side
             self.num_active = 0
-            self.points: Matrix[Coordinate] = points.astype(coordinate_type)
-            self.cell_ids: Vector[Index] = np.empty(size, dtype=count_type)
-            self.assigned: Vector[Index] = np.full(side**3, -1, dtype=count_type)
-            self.active_rows: Vector[Index] = np.empty(size, dtype=count_type)
-            self.labels: Vector[Index] = np.zeros(size, dtype=label_type)
+            self.points: Matrix[StandardFloat] = points.astype(coordinate_type)
+            self.cell_ids: Vector[StandardInt] = np.empty(size, dtype=count_type)
+            self.assigned: Vector[StandardInt] = np.full(side**3, -1, dtype=count_type)
+            self.active_rows: Vector[StandardInt] = np.empty(size, dtype=count_type)
+            self.labels: Vector[StandardInt] = np.zeros(size, dtype=label_type)
             step = 256 // side
             scale = 255.0 / step
             maximum = ((side - 1) * step) / 255.0 + jitter + coordinate_margin

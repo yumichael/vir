@@ -7,12 +7,12 @@ from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.math import prod_njit
 from vir.core.base.meta import safe_jitclass_instance_type
 from vir.core.base.misc import stringify_1d_array
-from vir.core.base.numeric_types import IndexType, Integer
+from vir.core.base.numeric_types import Integer, StandardIntType
 from vir.core.structures.graph import get_graph_jitclass
 
 
 @cache
-def get_grid_jitclass_internals(count_type: IndexType):
+def get_grid_jitclass_internals(count_type: StandardIntType):
     assert issubclass(count_type, np.integer)
     count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
@@ -88,7 +88,7 @@ def get_grid_jitclass_internals(count_type: IndexType):
 
 
 @cache
-def get_grid_2d_jitclass(count_type: IndexType):
+def get_grid_2d_jitclass(count_type: StandardIntType):
     count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
     grid_2d_spec = (
@@ -115,7 +115,7 @@ def get_grid_2d_jitclass(count_type: IndexType):
 
 
 @cache
-def get_grid_3d_jitclass(count_type: IndexType):
+def get_grid_3d_jitclass(count_type: StandardIntType):
     count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
     grid_3d_spec = (

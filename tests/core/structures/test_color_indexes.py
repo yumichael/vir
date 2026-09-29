@@ -6,7 +6,16 @@ import numpy as np
 import pytest
 
 from vir.core.base.jit import njit
-from vir.core.base.numeric_types import Coordinate, CoordinateType, IndexType, Integer, Matrix, Vector, at1, at2
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardIntType,
+    Vector,
+    at1,
+    at2,
+)
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
 from vir.core.structures.nearest_neighbor.color_index import ColorIndex, ColorIndexConstructor
@@ -15,7 +24,7 @@ from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarc
 
 
 @njit
-def _measure(points: Matrix[Coordinate], label: Integer, query: Vector[Coordinate], metric: float):
+def _measure(points: Matrix[StandardFloat], label: Integer, query: Vector[StandardFloat], metric: float):
     result = np.float64(0)
     for d in range(3):
         delta = abs(at2(points, label, d) - at1(query, d))
@@ -29,7 +38,7 @@ def _measure(points: Matrix[Coordinate], label: Integer, query: Vector[Coordinat
 
 
 def _assert_nearest(
-    index: ColorIndex, points: Matrix[Coordinate], live: set[int], query: Vector[Coordinate], metric: float
+    index: ColorIndex, points: Matrix[StandardFloat], live: set[int], query: Vector[StandardFloat], metric: float
 ) -> None:
     expected = min(live, key=lambda label: (_measure(points, label, query, metric), label))
     label, point = index.nearest(query)
@@ -38,7 +47,7 @@ def _assert_nearest(
 
 
 def _factory(
-    kind: str, metric: float, dtype: CoordinateType, count_type: IndexType = np.int32
+    kind: str, metric: float, dtype: StandardFloatType, count_type: StandardIntType = np.int32
 ) -> ColorIndexConstructor:
     if kind == 'shell':
         return get_color_grid_class(metric, 8, dtype, count_type=count_type)
@@ -54,7 +63,7 @@ def _factory(
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
 @pytest.mark.parametrize('count_type', [np.int32, np.int64])
 def test_mutations_match_exhaustive_search(
-    kind: str, metric: float, dtype: CoordinateType, count_type: IndexType
+    kind: str, metric: float, dtype: StandardFloatType, count_type: StandardIntType
 ) -> None:
     rng = np.random.default_rng(831)
     palette = rng.integers(0, 17, size=(64, 3)).astype(dtype) / dtype(16)
@@ -90,7 +99,7 @@ def test_mutations_match_exhaustive_search(
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
 @pytest.mark.parametrize('count_type', [np.int32, np.int64])
 def test_forced_migration_preserves_rows_and_membership(
-    fallback: str, metric: float, dtype: CoordinateType, count_type: IndexType
+    fallback: str, metric: float, dtype: StandardFloatType, count_type: StandardIntType
 ) -> None:
     palette = np.random.default_rng(632).random((48, 3)).astype(dtype)
     Index = get_guarded_color_index_class(
@@ -131,7 +140,7 @@ def test_forced_migration_preserves_rows_and_membership(
 
 
 @pytest.mark.parametrize('count_type', [np.int32, np.int64])
-def test_compaction_keeps_lowest_label_through_migration(count_type: IndexType) -> None:
+def test_compaction_keeps_lowest_label_through_migration(count_type: StandardIntType) -> None:
     palette = np.array([(x, y, z) for x in (0.0, 1.0) for y in (0.0, 1.0) for z in (0.0, 1.0)])
     palette = np.repeat(palette, 4, axis=0)
     Index = get_guarded_color_index_class(
@@ -166,9 +175,9 @@ def test_cumulative_offset_guard_and_local_guard_are_independent() -> None:
     assert label == -1 and at1(index.stats, 14) == 2
 
 
-def _compiled_updates(factory: ColorIndexConstructor) -> Callable[[Matrix[Coordinate]], Integer]:
+def _compiled_updates(factory: ColorIndexConstructor) -> Callable[[Matrix[StandardFloat]], Integer]:
     @njit
-    def run(palette: Matrix[Coordinate]) -> Integer:
+    def run(palette: Matrix[StandardFloat]) -> Integer:
         index = factory(palette, len(palette))
         for row in range(len(palette)):
             index.put(row, palette[row, :], row)

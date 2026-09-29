@@ -3,12 +3,12 @@
 from collections.abc import Iterable
 from typing import Protocol
 
-from vir.core.base.numeric_types import Index, Integer, Vector
+from vir.core.base.numeric_types import Integer, StandardInt, Vector
 
 
 class GrowthGraph(Protocol):
     @property
-    def neighbor_counts(self) -> Vector[Index]: ...
+    def neighbor_counts(self) -> Vector[StandardInt]: ...
     @property
     def max_neighbors_count(self) -> int: ...
     def __len__(self) -> int: ...

@@ -13,13 +13,13 @@ import numpy as np
 from vir.core.base import ufuncs as uf
 from vir.core.base.jit import from_dtype, instance_type, jitclass, njit
 from vir.core.base.numeric_types import (
-    Coordinate,
-    CoordinateType,
     Floating,
-    Index,
-    IndexType,
     Integer,
     Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
     Vector,
     at1,
     at2,
@@ -32,11 +32,11 @@ from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarc
 def get_adaptive_bucket_class(
     metric: float = 2.0,
     side: int = 128,
-    coordinate_type: CoordinateType = np.float64,
+    coordinate_type: StandardFloatType = np.float64,
     promotion_threshold: int = 32,
     instrument: bool = False,
     *,
-    count_type: IndexType = np.int32,
+    count_type: StandardIntType = np.int32,
 ):
     """Retain original point precision and smallest-label ties in depth-first search.
 
@@ -89,13 +89,13 @@ def get_adaptive_bucket_class(
     @final
     @jitclass(spec)
     class BucketOctree:
-        def __init__(self, palette: Matrix[Coordinate], max_labels: Integer) -> None:
+        def __init__(self, palette: Matrix[StandardFloat], max_labels: Integer) -> None:
             validate_capacity(max_labels, max_capacity)
-            self.points: Matrix[Coordinate] = np.empty((max_labels, 3), dtype=coordinate_type)
-            self.heads: Vector[Index] = np.full(side**3, -1, dtype=count_type)
-            self.next: Vector[Index] = np.empty(max_labels, dtype=count_type)
-            self.previous: Vector[Index] = np.empty(max_labels, dtype=count_type)
-            self.cells: Vector[Index] = np.full(max_labels, -1, dtype=count_type)
+            self.points: Matrix[StandardFloat] = np.empty((max_labels, 3), dtype=coordinate_type)
+            self.heads: Vector[StandardInt] = np.full(side**3, -1, dtype=count_type)
+            self.next: Vector[StandardInt] = np.empty(max_labels, dtype=count_type)
+            self.previous: Vector[StandardInt] = np.empty(max_labels, dtype=count_type)
+            self.cells: Vector[StandardInt] = np.full(max_labels, -1, dtype=count_type)
             self.masks: Vector[np.uint8] = np.zeros(leaf_start, dtype=np.uint8)
             self.origin: Vector[np.float64] = np.empty(3, dtype=np.float64)
             extent = np.float64(0.0)
@@ -110,16 +110,16 @@ def get_adaptive_bucket_class(
             for level in range(depth + 1):
                 self.widths[level] = max(extent, padding) / 2**level
             self.num_active: Integer = 0
-            self.query_nodes: Vector[Index] = np.empty(64, dtype=count_type)
-            self.query_depths: Vector[Index] = np.empty(64, dtype=count_type)
+            self.query_nodes: Vector[StandardInt] = np.empty(64, dtype=count_type)
+            self.query_depths: Vector[StandardInt] = np.empty(64, dtype=count_type)
             self.query_origins: Matrix[np.float64] = np.empty((64, 3), dtype=np.float64)
             self.query_distances: Vector[np.float64] = np.empty(64, dtype=np.float64)
             self.query_count: Integer = 0
             self.stats: Vector[np.int64] = np.zeros(11, dtype=np.int64)
             self.forest = Forest(palette, max_labels)
             self.forest.points = self.points
-            self.roots: Vector[Index] = np.full(side**3, -2, count_type)
-            self.leaf_counts: Vector[Index] = np.zeros(side**3, count_type)
+            self.roots: Vector[StandardInt] = np.full(side**3, -2, count_type)
+            self.leaf_counts: Vector[StandardInt] = np.zeros(side**3, count_type)
 
         def __len__(self) -> int:
             return int(self.num_active)
@@ -155,10 +155,10 @@ def get_adaptive_bucket_class(
             if instrument:
                 self.stats[7] += 1
 
-        def put(self, label: Integer, point: Vector[Coordinate], _row: Integer):
+        def put(self, label: Integer, point: Vector[StandardFloat], _row: Integer):
             self[label] = point
 
-        def __setitem__(self, label: Integer, point: Vector[Coordinate]):
+        def __setitem__(self, label: Integer, point: Vector[StandardFloat]):
             if label < 0 or label >= len(self.cells):
                 raise IndexError('Label out of range.')
             if at1(self.cells, label) != -1:
@@ -237,7 +237,7 @@ def get_adaptive_bucket_class(
                 self.stats[4] += 1
                 self.stats[5] = max(at1(self.stats, 5), self.query_count)
 
-        def nearest(self, point: Vector[Coordinate]):
+        def nearest(self, point: Vector[StandardFloat]):
             if self.num_active == 0:
                 raise ValueError('Index is empty.')
             if instrument:

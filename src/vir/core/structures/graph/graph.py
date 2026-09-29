@@ -4,11 +4,11 @@ import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import stringify_1d_array
-from vir.core.base.numeric_types import Index, IndexType, Integer, Vector, at1
+from vir.core.base.numeric_types import Integer, StandardInt, StandardIntType, Vector, at1
 
 
 @cache
-def get_graph_jitclass(count_type: IndexType):
+def get_graph_jitclass(count_type: StandardIntType):
     assert issubclass(count_type, np.integer)
     count_type_numba = from_dtype(count_type)
     graph_spec = (
@@ -43,7 +43,7 @@ def get_graph_jitclass(count_type: IndexType):
                     return True
             return False
 
-        def get_neighbors(self, from_node: Integer) -> Vector[Index]:
+        def get_neighbors(self, from_node: Integer) -> Vector[StandardInt]:
             return self.neighbors_array[from_node, : at1(self.neighbor_counts, from_node)]
 
         def randomize_neighbors_orders(self):

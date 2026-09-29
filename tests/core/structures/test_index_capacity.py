@@ -5,7 +5,7 @@ from typing import Protocol, cast
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import Index, IndexType, Vector
+from vir.core.base.numeric_types import StandardInt, StandardIntType, Vector
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_grid import get_color_grid_class
@@ -18,7 +18,7 @@ from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarc
 
 
 class _FixedStorage(Protocol):
-    rows: Vector[Index]
+    rows: Vector[StandardInt]
     tree: FixedTreeState
 
 
@@ -58,7 +58,7 @@ def test_constructor_rejects_excess_capacity_before_allocation(kind: str) -> Non
 
 
 @pytest.mark.parametrize('dtype', [np.int32, np.int64])
-def test_fixed_adapter_honors_integer_dtype(dtype: IndexType) -> None:
+def test_fixed_adapter_honors_integer_dtype(dtype: StandardIntType) -> None:
     points = np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]])
     Index = get_tree_color_index_class(fixed=True, count_type=dtype)
     index = Index(points, 4)
@@ -76,7 +76,7 @@ def test_fixed_adapter_honors_integer_dtype(dtype: IndexType) -> None:
 
 
 @pytest.mark.parametrize('count_type', [np.int32, np.int64])
-def test_storage_width_and_hierarchy_growth(count_type: IndexType) -> None:
+def test_storage_width_and_hierarchy_growth(count_type: StandardIntType) -> None:
     # More than 512 leaves grows the hierarchy beyond its initial node pool.
     points = np.zeros((520, 3))
     grid = get_color_grid_class(grid_side=8, count_type=count_type)(points, len(points))
@@ -109,7 +109,7 @@ def test_storage_width_and_hierarchy_growth(count_type: IndexType) -> None:
 
 
 @pytest.mark.parametrize('count_type', [np.int32, np.int64])
-def test_width_dependent_capacity(count_type: IndexType) -> None:
+def test_width_dependent_capacity(count_type: StandardIntType) -> None:
     from vir.core.structures.nearest_neighbor.capacity import index_capacity
 
     maximum = int(np.iinfo(count_type).max)
