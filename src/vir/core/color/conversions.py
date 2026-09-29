@@ -5,7 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 from numba import njit, prange
 
-from vir.core.base.numeric_types import Coordinate, Matrix, Vector, at2
+from vir.core.base import ufuncs as uf
+from vir.core.base.numeric_types import Coordinate, Floating, Matrix, Vector, at2
 from vir.core.color.arrays import ColorArray
 from vir.core.color.representations import ColorRepresentation
 from vir.core.color.settings import ColorConversionSettings, get_color_conversion_settings
@@ -38,7 +39,7 @@ def _srgb_hue(r, g, b, maximum, chroma):
 
 
 @njit(inline="always", error_model="numpy")
-def _hue_sector_to_rgb(hue, chroma, offset):
+def _hue_sector_to_rgb(hue: Floating, chroma: Floating, offset: Floating):
     six_hue = 6.0 * hue
     phase = six_hue % 2.0
     selector = six_hue % 6.0
@@ -46,7 +47,7 @@ def _hue_sector_to_rgb(hue, chroma, offset):
         return np.nan, np.nan, np.nan
 
     x = chroma * (1.0 - abs(phase - 1.0))
-    sector = int(np.floor(selector))
+    sector = int(uf.floor(selector))
     if sector == 0:
         r, g, b = chroma, x, 0.0
     elif sector == 1:
@@ -228,7 +229,7 @@ def _oklab_to_oklch_impl(lab: Matrix[Coordinate], lch: Matrix[Coordinate]) -> No
         row: Vector[Coordinate] = lab[i, :]
         lightness, a, b = row
         chroma = np.hypot(a, b)
-        hue = np.nan if chroma == 0.0 else (np.arctan2(b, a) / _TAU) % 1.0
+        hue = np.nan if chroma == 0.0 else (uf.arctan2(b, a) / _TAU) % 1.0
         lch[i, 0] = lightness
         lch[i, 1] = chroma
         lch[i, 2] = hue
@@ -246,8 +247,8 @@ def _oklch_to_oklab_impl(lch: Matrix[Coordinate], lab: Matrix[Coordinate]) -> No
             lab[i, 1] = 0.0
             lab[i, 2] = 0.0
         else:
-            lab[i, 1] = chroma * np.cos(_TAU * hue)
-            lab[i, 2] = chroma * np.sin(_TAU * hue)
+            lab[i, 1] = chroma * uf.cos(_TAU * hue)
+            lab[i, 2] = chroma * uf.sin(_TAU * hue)
 
 
 _OKLCH_TO_OKLAB = _compile_conversion_kernels(_oklch_to_oklab_impl)

@@ -11,6 +11,7 @@ from typing import cast
 import numpy as np
 from numpy.typing import NDArray
 
+from vir.core.base import ufuncs as uf
 from vir.core.base.numeric_types import Coordinate, Matrix, Vector, at1
 
 
@@ -63,7 +64,7 @@ def _rank_correlation(values: Vector[np.float64], positions: Vector[np.float64])
 
 
 def _cell_ids(points: Matrix[np.float64], side: int) -> Vector[np.int64]:
-    cells = np.clip(np.floor(points * side), 0, side - 1).astype(np.int64)
+    cells = np.clip(uf.floor(points * side), 0, side - 1).astype(np.int64)
     return (cells[:, 0] * side + cells[:, 1]) * side + cells[:, 2]
 
 
@@ -158,7 +159,7 @@ def exact_grid_work(colors: Matrix[Coordinate], side: int, starts_count: int) ->
     addresses: NDArray[np.int32] = np.empty(len(colors), np.int32)
     for begin in range(0, len(colors), 262144):
         end = min(len(colors), begin + 262144)
-        cells = np.clip(np.floor((colors[begin:end] - origin) / width), 0, side - 1).astype(np.int32)
+        cells = np.clip(uf.floor((colors[begin:end] - origin) / width), 0, side - 1).astype(np.int32)
         addresses[begin:end] = (cells[:, 0] * side + cells[:, 1]) * side + cells[:, 2]
     _, seed_counts = np.unique(addresses[:starts_count], return_counts=True)
     _, counts = np.unique(addresses, return_counts=True)

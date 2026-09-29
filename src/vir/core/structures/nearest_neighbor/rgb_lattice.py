@@ -15,6 +15,7 @@ import numba as nb
 import numpy as np
 from numpy.typing import DTypeLike, NDArray
 
+from vir.core.base import ufuncs as uf
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
     Coordinate,
@@ -27,7 +28,6 @@ from vir.core.base.numeric_types import (
     Vector,
     at1,
     at2,
-    rint_scalar,
 )
 from vir.core.structures.nearest_neighbor.color_index import RgbLatticeState
 from vir.core.structures.nearest_neighbor.metrics import METRIC_L1, METRIC_LINF, point_distance_measure
@@ -104,7 +104,7 @@ def supports_rgb_lattice(
 
 
 @cache
-def get_lattice_offsets(distance_metric: float) -> tuple[NDArray[np.int16], NDArray[np.int32]]:
+def get_lattice_offsets(distance_metric: float) -> tuple[Matrix[np.int16], Vector[np.int32]]:
     coordinates = np.indices((2 * _SEARCH_RADIUS + 1,) * 3).reshape(3, -1).T - _SEARCH_RADIUS
     if distance_metric == 1.0:
         shells: NDArray[np.int64] = np.sum(np.abs(coordinates), axis=1)
@@ -346,7 +346,7 @@ def get_rgb_lattice_jitclass(
                         raise ValueError('RGB lattice coordinates must be finite.')
                     if value < -coordinate_margin or value > maximum:
                         raise ValueError('Point lies outside the RGB lattice.')
-                    coordinate = int(rint_scalar(value * scale))
+                    coordinate = int(uf.rint(value * scale))
                     if coordinate < 0 or coordinate >= side:
                         raise ValueError('Point lies outside the RGB lattice.')
                     base = (coordinate * step) / 255.0

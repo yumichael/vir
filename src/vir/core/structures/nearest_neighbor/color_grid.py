@@ -12,6 +12,7 @@ from typing import cast, final
 import numba as nb
 import numpy as np
 
+from vir.core.base import ufuncs as uf
 from vir.core.base.jit import from_dtype, jitclass, njit
 from vir.core.base.numeric_types import (
     Coordinate,
@@ -22,8 +23,6 @@ from vir.core.base.numeric_types import (
     Vector,
     at1,
     at2,
-    floor_scalar,
-    sqrt_scalar,
 )
 from vir.core.structures.nearest_neighbor.capacity import INT32_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.color_index import ColorGridState
@@ -48,7 +47,7 @@ def _templates(phases: int, metric: float):
         center = cast(Vector[np.float64], np.sum((phases * (offsets + 0.5) - (cell + 0.5)) ** 2, axis=1))
         order = cast(Vector[np.int64], np.lexsort((center, lower)))
         deltas[number] = offsets[order]
-        norms[number] = (np.sqrt(lower[order]) if metric == 2 else lower[order]) / phases
+        norms[number] = (uf.sqrt(lower[order]) if metric == 2 else lower[order]) / phases
     return (deltas, norms)
 
 
@@ -73,11 +72,9 @@ def _make_query(
         beyond = 16.0
     else:
         offsets, shells = get_lattice_offsets(metric)
-        norms = (
-            cast(Vector[np.float64], np.sqrt(shells.astype(np.float64))) if metric == 2 else shells.astype(np.float64)
-        )
+        norms = uf.sqrt(shells.astype(np.float64)) if metric == 2 else shells.astype(np.float64)
         offset_tables, norm_tables = (offsets[None, :, :], norms[None, :])
-        beyond = np.sqrt(257.0) if metric == 2 else 17.0
+        beyond = uf.sqrt(257.0) if metric == 2 else 17.0
 
     @njit(inline='always')
     def measure(points: Matrix[Coordinate], label: Integer, query: Vector[Coordinate]):
@@ -150,8 +147,8 @@ def _make_query(
             r = g = b = phase = 0
             for d in range(3):
                 relative = (at1(point, d) - at1(index.origin, d)) / width
-                coordinate = min(side - 1, max(0, int(floor_scalar(relative))))
-                part = min(phases - 1, max(0, int(floor_scalar(np.float64((relative - coordinate) * phases)))))
+                coordinate = min(side - 1, max(0, int(uf.floor(relative))))
+                part = min(phases - 1, max(0, int(uf.floor(np.float64((relative - coordinate) * phases)))))
                 phase = phase * phases + part
                 if d == 0:
                     r = coordinate
@@ -172,7 +169,7 @@ def _make_query(
             error = np.float64(0.0)
             for d in range(3):
                 relative = at1(point, d) - at1(index.origin, d)
-                coordinate = min(side - 1, max(0, int(floor_scalar(relative / width))))
+                coordinate = min(side - 1, max(0, int(uf.floor(relative / width))))
                 fraction = relative - coordinate * width
                 component_error = max(abs(fraction), abs(width - fraction))
                 if d == 0:
@@ -188,7 +185,7 @@ def _make_query(
                 else:
                     error = max(error, component_error)
             if metric == 2.0:
-                error = sqrt_scalar(error)
+                error = uf.sqrt(error)
             delta, norms = (offset_tables[0, :], norm_tables[0, :])
         q0 = at1(point, 0) - at1(index.origin, 0)
         q1 = at1(point, 1) - at1(index.origin, 1)
@@ -379,7 +376,7 @@ def get_color_grid_class(
             cell = 0
             for d in range(3):
                 relative = at1(point, d) - at1(self.origin, d)
-                coordinate = min(side - 1, max(0, int(floor_scalar(relative / self.width))))
+                coordinate = min(side - 1, max(0, int(uf.floor(relative / self.width))))
                 cell = cell * side + coordinate
             if merge_equal_points:
                 representative = at1(self.heads, cell)

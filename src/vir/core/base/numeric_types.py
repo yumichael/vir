@@ -13,7 +13,6 @@ narrow that boundary using the declared rank and element type, preserving native
 float32 arithmetic. Use explicit slices such as array[i, :] for rows.
 """
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING, TypeVar, cast
 
 import numpy as np
@@ -28,7 +27,7 @@ type CoordinateType = type[Coordinate]
 
 # Arithmetic parameters/results can mix Python and supported NumPy scalar values.
 type Integer = int | Index | np.int8 | np.int16 | np.uint8 | np.uint16 | np.uint32 | np.uint64
-type Floating = float | Coordinate
+type Floating = float | np.float16 | Coordinate
 type Real = Integer | Floating
 
 # Tie generic arithmetic inputs/results to one concrete scalar class. The supported
@@ -41,11 +40,6 @@ type Array[T: np.generic] = np.ndarray[tuple[int, ...], np.dtype[T]]
 type Vector[T: np.generic] = np.ndarray[tuple[int], np.dtype[T]]
 type Matrix[T: np.generic] = np.ndarray[tuple[int, int], np.dtype[T]]
 type Array3D[T: np.generic] = np.ndarray[tuple[int, int, int], np.dtype[T]]
-
-# The scalar ufunc overloads also return Any in NumPy's public stubs.
-sqrt_scalar = cast(Callable[[Floating], Floating], np.sqrt)
-rint_scalar = cast(Callable[[Floating], Floating], np.rint)
-floor_scalar = cast(Callable[[Floating], Floating], np.floor)
 
 
 @njit(inline='always')

@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import vir.core.color.conversions as conversion_module
+from vir.core.base import ufuncs as uf
 from vir.core.base.numeric_types import CoordinateType
 from vir.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
 
@@ -226,8 +227,8 @@ def test_oklab_to_oklch_uses_turns_and_zero_chroma_bypass():
     lch = convert_colors(lab, ColorRepresentation.OKLCH)
     restored = convert_colors(lch, ColorRepresentation.OKLAB)
 
-    expected_hue = np.arctan2(0.4, 0.3) / (2.0 * np.pi)
-    np.testing.assert_allclose(lch.values[0], [0.7, 0.5, expected_hue], rtol=1e-15, atol=1e-15)
+    expected_hue = uf.arctan2(0.4, 0.3) / (2.0 * np.pi)
+    np.testing.assert_allclose(lch.values[0], np.array([0.7, 0.5, expected_hue]), rtol=1e-15, atol=1e-15)
     assert lch.values[1, 0] == 0.2
     assert lch.values[1, 1] == 0.0
     assert np.isnan(lch.values[1, 2])

@@ -15,11 +15,12 @@ from numba.core.typing.templates import Signature
 from numba.extending import intrinsic, overload
 from typing_extensions import TypedDict
 
+from vir.core.base import ufuncs as uf
 from vir.core.base.jit import jitclass
 from vir.core.base.math import identity, tau
 from vir.core.base.meta import closure, null, safe_jitclass_instance_type
 from vir.core.base.misc import set_seed, stringify_1d_array
-from vir.core.base.numeric_types import ArithmeticT, Index, Integer, Matrix, Real, Vector, at1, at2
+from vir.core.base.numeric_types import ArithmeticT, Floating, Index, Integer, Matrix, Real, Vector, at1, at2
 from vir.core.structures.disjoint_set_union import (
     get_disjoint_set_union_special_jitclass,
 )
@@ -625,65 +626,59 @@ def windowpane_priority_function(a):
 
 
 @njit(inline='always')
-def angle_function(point0, point1):
-    x, y = point1 - point0
-    return np.arctan2(y, x) % tau
+def angle_function[T: (np.float32, np.float64)](point0: Vector[T], point1: Vector[T]):
+    x, y = sub_2d(point1, point0)
+    return uf.arctan2(y, x) % tau
 
 
-_arctan2: Callable[[float, float], float] = np.arctan2
-_sign: Callable[[float], float] = np.sign
 # Distance magnitudes passed to fractional powers are nonnegative.
 _power = cast(Callable[[float, float], float], pow)
-_log: Callable[[float], float] = np.log
-_log1p: Callable[[float], float] = np.log1p
-_sqrt: Callable[[float], float] = np.sqrt
-_exp: Callable[[float], float] = np.exp
 
-spiral_functions: dict[str, Callable[[float], float]] = dict(
-    log=lambda r: _log(r),
-    log1p=lambda r: _log1p(r),
+spiral_functions: dict[str, Callable[[float], Floating]] = dict(
+    log=lambda r: uf.log(r),
+    log1p=lambda r: uf.log1p(r),
     linear=lambda r: r,
-    sqrt=lambda r: _sqrt(r),
+    sqrt=lambda r: uf.sqrt(r),
     square=lambda r: r**2,
     cube=lambda r: r**3,
     fourth=lambda r: r**4,
-    exp=lambda r: _exp(r),
-    invlog=lambda r: 1 / _log(r),
-    invlog1p=lambda r: 1 / _log1p(r),
+    exp=lambda r: uf.exp(r),
+    invlog=lambda r: 1 / uf.log(r),
+    invlog1p=lambda r: 1 / uf.log1p(r),
     invlinear=lambda r: 1 / r,
-    invsqrt=lambda r: 1 / _sqrt(r),
+    invsqrt=lambda r: 1 / uf.sqrt(r),
     invsquare=lambda r: 1 / r**2,
     invcube=lambda r: 1 / r**3,
     invfourth=lambda r: 1 / r**4,
-    invexp=lambda r: 1 / _exp(r),
+    invexp=lambda r: 1 / uf.exp(r),
 )
 spiral_functions = {name: njit(inline="always")(function) for name, function in spiral_functions.items()}
 
 
-spiral_functions_on_r2: dict[str, Callable[[float], float]] = dict(
-    log=lambda r2: _log(r2) * 0.5,
-    log1p=lambda r2: _log1p(_sqrt(r2)),
-    linear=lambda r2: _sqrt(r2),
-    sqrt=lambda r2: _sqrt(_sqrt(r2)),
+spiral_functions_on_r2: dict[str, Callable[[float], Floating]] = dict(
+    log=lambda r2: uf.log(r2) * 0.5,
+    log1p=lambda r2: uf.log1p(uf.sqrt(r2)),
+    linear=lambda r2: uf.sqrt(r2),
+    sqrt=lambda r2: uf.sqrt(uf.sqrt(r2)),
     square=lambda r2: r2,
     cube=lambda r2: _power(r2, 1.5),
     fourth=lambda r2: r2**2,
-    exp=lambda r: _exp(_sqrt(r)),
-    invlog=lambda r2: 1 / (_log(r2) * 0.5),
-    invlog1p=lambda r2: 1 / _log1p(_sqrt(r2)),
-    invlinear=lambda r2: 1 / _sqrt(r2),
-    invsqrt=lambda r2: 1 / _sqrt(_sqrt(r2)),
+    exp=lambda r: uf.exp(uf.sqrt(r)),
+    invlog=lambda r2: 1 / (uf.log(r2) * 0.5),
+    invlog1p=lambda r2: 1 / uf.log1p(uf.sqrt(r2)),
+    invlinear=lambda r2: 1 / uf.sqrt(r2),
+    invsqrt=lambda r2: 1 / uf.sqrt(uf.sqrt(r2)),
     invsquare=lambda r2: 1 / r2,
     invcube=lambda r2: 1 / _power(r2, 1.5),
     invfourth=lambda r2: 1 / r2**2,
-    invexp=lambda r2: 1 / _exp(_sqrt(r2)),
+    invexp=lambda r2: 1 / uf.exp(uf.sqrt(r2)),
 )
 spiral_functions_on_r2 = {name: njit(inline="always")(function) for name, function in spiral_functions_on_r2.items()}
 
 assert set(spiral_functions.keys()) == set(spiral_functions_on_r2.keys())
 
-circular_bands_functions: dict[str, Callable[[float], float]] = dict(
-    identity=identity, mod_tau=lambda r: r % tau, sin=np.sin, cos=np.cos
+circular_bands_functions: dict[str, Callable[[float], Floating]] = dict(
+    identity=identity, mod_tau=lambda r: r % tau, sin=uf.sin, cos=uf.cos
 )
 circular_bands_functions["mod_tau"] = njit(inline="always")(circular_bands_functions["mod_tau"])
 
@@ -954,8 +949,8 @@ def get_zoom_functions(
                 if r == 0.0:
                     return np.nan  # DONE remember to change to np.nan when I go tree_maker_new_float
                 # NOTE: the final outside `% tau` is needed to get the spirals right # TODO why? # NOTE I removed it, add back in the %tau if results show it is needed
-                # return (np.arctan2(y, x) + spiral_factor * spiral_callable(r + spiral_preadd)) % tau
-                return _arctan2(y, x) + spiral_factor * spiral_callable(abs(r + spiral_preadd))
+                # return (uf.arctan2(y, x) + spiral_factor * spiral_callable(r + spiral_preadd)) % tau
+                return uf.arctan2(y, x) + spiral_factor * spiral_callable(abs(r + spiral_preadd))
 
             # circular_bands_callable = circular_bands_functions[circular_bands]
 
@@ -988,11 +983,11 @@ def get_zoom_functions(
             @njit(inline='always')
             def distance_function(point0, point1):
                 x, y = sub_2d(point1, point0)
-                angle = np.arctan2(x, y)
+                angle = uf.arctan2(x, y)
                 angle_scale = np.random.random() * tau + angle * (spokes_count / 4 - 1)
                 return (
-                    np.abs(x * np.cos(angle_scale) - y * np.sin(angle_scale)) ** p
-                    + np.abs(x * np.sin(angle_scale) + y * np.cos(angle_scale)) ** p
+                    np.abs(x * uf.cos(angle_scale) - y * uf.sin(angle_scale)) ** p
+                    + np.abs(x * uf.sin(angle_scale) + y * uf.cos(angle_scale)) ** p
                 )
 
         case 'altered':
@@ -1045,37 +1040,37 @@ def get_zoom_functions(
     elif cloudy is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority: float):
+        def cloudy_function(priority: float) -> Floating:
             cloudy_range = abs(priority * cloudy)
             return priority + np.random.uniform(-cloudy_range, cloudy_range)
 
     elif cloudy0 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority: float):
+        def cloudy_function(priority: float) -> Floating:
             return priority + np.random.uniform(-cloudy0, cloudy0)
 
     elif cloudy1 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority: float):
+        def cloudy_function(priority: float) -> Floating:
             return np.random.normal(priority, cloudy1)
 
     elif cloudy2 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority: float):
+        def cloudy_function(priority: float) -> Floating:
             cloudy_range = abs(priority * cloudy2)
             return np.random.normal(priority, cloudy_range)
 
     elif cloudy3 is not None:
 
         @njit(inline='always')
-        def cloudy_function(priority: float):
+        def cloudy_function(priority: float) -> Floating:
             if priority == 0.0:
                 return 0.0
-            sign = _sign(priority)
-            log_abs_priority = _log(abs(priority))
+            sign = uf.sign(priority)
+            log_abs_priority = float(uf.log(abs(priority)))
             return sign * np.random.lognormal(log_abs_priority, cloudy3)
 
     @njit

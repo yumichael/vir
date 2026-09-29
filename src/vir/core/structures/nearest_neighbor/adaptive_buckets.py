@@ -10,6 +10,7 @@ from typing import final
 import numba as nb
 import numpy as np
 
+from vir.core.base import ufuncs as uf
 from vir.core.base.jit import from_dtype, instance_type, jitclass, njit
 from vir.core.base.numeric_types import (
     Coordinate,
@@ -20,7 +21,6 @@ from vir.core.base.numeric_types import (
     Vector,
     at1,
     at2,
-    floor_scalar,
 )
 from vir.core.structures.nearest_neighbor.capacity import HIERARCHY_CAPACITY, validate_capacity
 from vir.core.structures.nearest_neighbor.live_hierarchy import get_live_hierarchy_class
@@ -157,15 +157,9 @@ def get_adaptive_bucket_class(
                 raise IndexError('Label out of range.')
             if at1(self.cells, label) != -1:
                 self.remove(label)
-            x = min(
-                side - 1, max(0, int(floor_scalar((at1(point, 0) - at1(self.origin, 0)) / at1(self.widths, depth))))
-            )
-            y = min(
-                side - 1, max(0, int(floor_scalar((at1(point, 1) - at1(self.origin, 1)) / at1(self.widths, depth))))
-            )
-            z = min(
-                side - 1, max(0, int(floor_scalar((at1(point, 2) - at1(self.origin, 2)) / at1(self.widths, depth))))
-            )
+            x = min(side - 1, max(0, int(uf.floor((at1(point, 0) - at1(self.origin, 0)) / at1(self.widths, depth)))))
+            y = min(side - 1, max(0, int(uf.floor((at1(point, 1) - at1(self.origin, 1)) / at1(self.widths, depth)))))
+            z = min(side - 1, max(0, int(uf.floor((at1(point, 2) - at1(self.origin, 2)) / at1(self.widths, depth)))))
             cell = 0
             for bit in range(depth - 1, -1, -1):
                 cell = cell * 8 + ((x >> bit & 1) * 4 + (y >> bit & 1) * 2 + (z >> bit & 1))
