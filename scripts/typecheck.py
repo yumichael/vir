@@ -13,7 +13,6 @@ import sys
 import sysconfig
 import tempfile
 import tomllib
-from collections import Counter
 from pathlib import Path
 from typing import cast
 
@@ -58,7 +57,7 @@ def working_files(root: Path) -> dict[str, bytes]:
 
 
 def check_import_boundaries(files: dict[str, bytes], local_paths: set[str]) -> None:
-    """Check static imports independently of diagnostic suppression and the baseline."""
+    """Check static imports independently of type diagnostics."""
     document = tomllib.loads(files['pyproject.toml'].decode())
     config = cast(dict[str, object], document['tool']['basedpyright'])
     # The snapshot and boundary resolver must agree with basedpyright's search roots.
@@ -142,100 +141,14 @@ GIT_COMMIT_METADATA = frozenset(
         'GIT_COMMITTER_DATE',
     }
 )
-# Permit only the already-approved initial baseline at its original parent.
-BOOTSTRAP_PARENT = '9a6c4fd33bfdf43d25bb512e9ef93594423b06f5'
-BOOTSTRAP_DIGEST = '009cba1860d6153ca0b133aff75bb9bbc4dd57268355782f4573da4739945a6e'
-type BaselineEntry = tuple[str, str, int, int, int | None]
 
 
-def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    result: dict[str, object] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f'Duplicate baseline JSON key: {key}')
-        result[key] = value
-    return result
-
-
-def baseline_object(value: object, keys: set[str]) -> dict[str, object]:
-    if not isinstance(value, dict):
-        raise ValueError('Expected a baseline JSON object')
-    result = cast(dict[str, object], value)
-    if set(result) != keys:
-        raise ValueError(f'Unexpected baseline fields: {set(result)}; expected {keys}')
-    return result
-
-
-def baseline_entries(content: bytes | None) -> Counter[BaselineEntry]:
-    if content is None:
-        return Counter()
-    data = cast(object, json.loads(content, object_pairs_hook=unique_object))
-    files = baseline_object(data, {'files'})['files']
-    if not isinstance(files, dict):
-        raise ValueError('Baseline files must be an object')
-    result: Counter[BaselineEntry] = Counter()
-    for path, entries in cast(dict[str, object], files).items():
-        if not isinstance(entries, list):
-            raise ValueError(f'Baseline entries for {path} must be an array')
-        for entry in cast(list[object], entries):
-            diagnostic = baseline_object(entry, {'code', 'range'})
-            code = diagnostic['code']
-            if not isinstance(code, str):
-                raise ValueError('Baseline diagnostic code must be a string')
-            position = diagnostic['range']
-            if not isinstance(position, dict):
-                raise ValueError('Baseline range must be an object')
-            fields = cast(dict[str, object], position)
-            expected = {'startColumn', 'endColumn'}
-            if 'lineCount' in fields:
-                expected.add('lineCount')
-            fields = baseline_object(fields, expected)
-            if any(type(value) is not int or value < 0 for value in fields.values()):
-                raise ValueError('Baseline positions must be nonnegative integers')
-            start = cast(int, fields['startColumn'])
-            end = cast(int, fields['endColumn'])
-            lines = cast(int | None, fields.get('lineCount'))
-            result[(path, code, start, end, lines)] += 1
-    return result
-
-
-def baseline_digest(entries: Counter[BaselineEntry]) -> str:
-    # Sorting serialized keys also handles legacy entries without lineCount.
-    records = sorted((json.dumps(key), count) for key, count in entries.items())
-    return hashlib.sha256(json.dumps(records).encode()).hexdigest()
-
-
-def require_baseline_subset(old: bytes | None, new: bytes | None, reference: str) -> None:
-    previous, current = baseline_entries(old), baseline_entries(new)
-    if old is None and reference == BOOTSTRAP_PARENT and baseline_digest(current) == BOOTSTRAP_DIGEST:
-        return
-    additions = current - previous
-    if additions:
-        example = next(iter(additions))
-        raise ValueError(
-            f'Baseline additions are forbidden: {sum(additions.values())} added occurrence(s); '
-            + f'first: {example}. Fix the diagnostics instead of expanding the baseline.'
-        )
-
-
-def baseline_at_ref(root: Path, reference: str) -> tuple[str, bytes | None]:
-    # Resolve first: an invalid or unavailable revision must never look like an empty baseline.
-    commit = subprocess.check_output(
-        ['git', 'rev-parse', '--verify', '--end-of-options', f'{reference}^{{commit}}'], cwd=root, text=True
-    ).strip()
-    entry = subprocess.check_output(['git', 'ls-tree', commit, '--', BASELINE_PATH], cwd=root)
-    if not entry:
-        return commit, None
-    metadata, _ = entry.split(b'\t', 1)
-    mode, kind, _ = metadata.split()
-    if mode not in (b'100644', b'100755') or kind != b'blob':
-        raise ValueError('Historical baseline must be a regular file')
-    return commit, subprocess.check_output(['git', 'show', f'{commit}:{BASELINE_PATH}'], cwd=root)
-
-
-def check_baseline(root: Path, content: bytes | None, reference: str) -> None:
-    commit, previous = baseline_at_ref(root, reference)
-    require_baseline_subset(previous, content, commit)
+def check_no_baseline(files: dict[str, bytes]) -> None:
+    """Require unsuppressed diagnostics, including before staged cache reuse."""
+    document = tomllib.loads(files['pyproject.toml'].decode())
+    config = cast(dict[str, object], document['tool']['basedpyright'])
+    if BASELINE_PATH in files or 'baselineFile' in config:
+        raise ValueError('Diagnostic baselines are forbidden; fix all type errors instead')
 
 
 def indexed_files(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
@@ -316,8 +229,11 @@ def run_checker(root: Path, *, staged: bool = False) -> int:
     config_path = root / 'pyproject.toml'
     document = tomllib.loads(config_path.read_text())
     config = cast(dict[str, object], document['tool']['basedpyright'])
-    if config.get('baselineFile', BASELINE_PATH) != BASELINE_PATH:
-        raise ValueError(f'baselineFile must remain {BASELINE_PATH} for the no-growth guard')
+    baseline = root / BASELINE_PATH
+    check_no_baseline(
+        {'pyproject.toml': config_path.read_bytes()}
+        | ({BASELINE_PATH: b''} if baseline.exists() or baseline.is_symlink() else {})
+    )
     if staged:
         # A synthetic environment blocks .pth files pointing back into the live checkout.
         isolated_environment(root, Path(sysconfig.get_path('purelib')))
@@ -389,7 +305,7 @@ def staged_cache_path(root: Path) -> Path:
 
 
 def run_staged(root: Path, files: dict[str, bytes], *, local_paths: set[str], use_cache: bool) -> int:
-    # Baseline comparison happens before this function, even on a cache hit.
+    # Baseline rejection happens before this function, even on a cache hit.
     cache = staged_cache_path(root)
     try:
         dependencies = dependency_state() if use_cache else ''
@@ -445,24 +361,20 @@ def run_staged(root: Path, files: dict[str, bytes], *, local_paths: set[str], us
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     _ = parser.add_argument('--staged', action='store_true', help="check Git's complete indexed Python state")
-    _ = parser.add_argument('--base-ref', help='compare the working baseline against this Git revision (CI)')
     _ = parser.add_argument('--no-cache', action='store_true', help='force a fresh staged check')
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    reference = cast(str | None, arguments.base_ref)
     if cast(bool, arguments.staged):
-        if reference is not None:
-            raise ValueError('--staged always compares against HEAD; do not supply --base-ref')
         local_paths: set[str] = set()
         files = indexed_files(root, local_paths=local_paths)
-        check_baseline(root, files.get(BASELINE_PATH), 'HEAD')
+        check_no_baseline(files)
         use_cache = (
             not cast(bool, arguments.no_cache) and not os.environ.get('CI') and not os.environ.get('GITHUB_ACTIONS')
         )
         return run_staged(root, files, local_paths=local_paths, use_cache=bool(use_cache))
-    baseline = root / BASELINE_PATH
-    check_baseline(root, baseline.read_bytes() if baseline.exists() else None, reference or 'HEAD')
-    check_import_boundaries(working_files(root), repository_paths(root, staged=False))
+    files = working_files(root)
+    check_no_baseline(files)
+    check_import_boundaries(files, repository_paths(root, staged=False))
     return run_checker(root)
 
 

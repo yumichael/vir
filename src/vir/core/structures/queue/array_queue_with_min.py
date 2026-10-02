@@ -1,10 +1,9 @@
-from functools import cache
-
 import numpy as np
 from numba import int64
 
 from vir.core.base.jit import from_dtype, jitclass
-from vir.core.base.numeric_types import at1
+from vir.core.base.meta import cache
+from vir.core.base.numeric_types import Real, Vector, at1
 
 type QueueScalar = (
     np.int8
@@ -22,7 +21,7 @@ type QueueScalar = (
 
 
 @cache
-def get_array_queue_with_min_0d_items_jitclass(data_type: type[QueueScalar]):
+def get_array_queue_with_min_0d_items_jitclass[T: QueueScalar](data_type: type[T]):
     """Create a scalar queue with a running minimum for a NumPy scalar type."""
 
     data_type_numba = from_dtype(np.dtype(data_type))
@@ -45,20 +44,20 @@ def get_array_queue_with_min_0d_items_jitclass(data_type: type[QueueScalar]):
     @jitclass(spec)
     class QueueWithMin0:
         def __init__(self, maxsize: int):
-            self.maxsize = maxsize
-            self.data = np.empty(maxsize, dtype=data_type)
-            self.pos_idx = np.empty(maxsize, dtype=np.int64)
-            self.head = 0
-            self.tail = 0
-            self.size = 0
-            self.idx_counter = 0
+            self.maxsize: int = maxsize
+            self.data: Vector[T] = np.empty(maxsize, dtype=data_type)
+            self.pos_idx: Vector[np.int64] = np.empty(maxsize, dtype=np.int64)
+            self.head: int = 0
+            self.tail: int = 0
+            self.size: int = 0
+            self.idx_counter: int = 0
 
             # deque capacity can be at most maxsize (worst case monotonic increasing)
-            self.deq_idx = np.empty(maxsize, dtype=np.int64)
-            self.deq_val = np.empty(maxsize, dtype=data_type)
-            self.deq_head = 0
-            self.deq_tail = 0
-            self.deq_size = 0  # <-- ADDED: initialize size
+            self.deq_idx: Vector[np.int64] = np.empty(maxsize, dtype=np.int64)
+            self.deq_val: Vector[T] = np.empty(maxsize, dtype=data_type)
+            self.deq_head: int = 0
+            self.deq_tail: int = 0
+            self.deq_size: int = 0  # <-- ADDED: initialize size
 
         def is_empty(self):
             return self.size == 0
@@ -75,7 +74,7 @@ def get_array_queue_with_min_0d_items_jitclass(data_type: type[QueueScalar]):
             self.deq_tail = 0
             self.deq_size = 0  # <-- ADDED: clear size
 
-        def enqueue(self, v):
+        def enqueue(self, v: Real) -> None:
             if self.size == self.maxsize:
                 raise IndexError("enqueue on full queue")
             # place value at tail
@@ -115,7 +114,7 @@ def get_array_queue_with_min_0d_items_jitclass(data_type: type[QueueScalar]):
             if self.size == 0:
                 raise IndexError("dequeue from empty queue")
             v = at1(self.data, self.head)
-            pos = self.pos_idx[self.head]
+            pos = at1(self.pos_idx, self.head)
 
             # --- MODIFIED: Deque logic (circular) ---
             # if the deque front corresponds to this position, pop it

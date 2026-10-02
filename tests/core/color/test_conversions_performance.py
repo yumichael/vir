@@ -1,9 +1,10 @@
+from collections.abc import Callable
 from time import perf_counter
 
 import numpy as np
 import pytest
-from numba import config
 
+from vir.core.base.jit import config
 from vir.core.color import ColorArray, ColorRepresentation, convert_colors
 
 _PALETTE_COLOR_COUNT = 256
@@ -12,12 +13,12 @@ _IMAGE_SHAPE = (512, 512)
 _IMAGE_MIN_COLORS_PER_SECOND = 5_000_000
 
 
-def _best_seconds_per_call(operation, calls_per_sample, sample_count):
+def _best_seconds_per_call(operation: Callable[[], object], calls_per_sample: int, sample_count: int):
     best = np.inf
     for _ in range(sample_count):
         start = perf_counter()
         for _ in range(calls_per_sample):
-            operation()
+            _ = operation()
         best = min(best, (perf_counter() - start) / calls_per_sample)
     return best
 
@@ -25,7 +26,7 @@ def _best_seconds_per_call(operation, calls_per_sample, sample_count):
 @pytest.mark.large
 @pytest.mark.skipif(config.DISABLE_JIT, reason="performance targets require Numba JIT")
 @pytest.mark.parametrize("representation", [ColorRepresentation.SRGB_HSV, ColorRepresentation.OKLCH])
-def test_warmed_native_conversion_meets_palette_and_image_performance_targets(representation):
+def test_warmed_native_conversion_meets_palette_and_image_performance_targets(representation: ColorRepresentation):
     rng = np.random.default_rng(2357)
     palette = ColorArray(
         rng.random((_PALETTE_COLOR_COUNT, 3), dtype=np.float32),
@@ -36,8 +37,8 @@ def test_warmed_native_conversion_meets_palette_and_image_performance_targets(re
         ColorRepresentation.SRGB,
     )
 
-    convert_colors(palette, representation)
-    convert_colors(image, representation)
+    _ = convert_colors(palette, representation)
+    _ = convert_colors(image, representation)
 
     palette_seconds = _best_seconds_per_call(
         lambda: convert_colors(palette, representation),

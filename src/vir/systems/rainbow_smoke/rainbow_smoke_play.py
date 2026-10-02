@@ -7,13 +7,23 @@ from numba import njit
 
 from vir.core.algorithms.array import flatten_indices
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Integer, Matrix, StandardFloatType, StandardInt, StandardIntType, Vector, at1
+from vir.core.base.numeric_types import (
+    Array3D,
+    Integer,
+    Matrix,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+)
 from vir.core.color import ColorArray, ColorRepresentation, ColorTranslations
 from vir.core.color.color_utilities import get_all_rgb_colors
 from vir.core.structures.grid import create_connected_2d_grid, neighborhoods
 from vir.framework.parameterization.param_alias_helper import (
     AliasedValues,
     ParamAliasHelper,
+    ParameterSpec,
 )
 from vir.framework.parameterization.param_utilities import clean_param_string
 from vir.framework.progress import ProgressReporter
@@ -30,6 +40,17 @@ from vir.systems.rainbow_smoke_runtime.selection import (
     select_implementation,
     validate_optimized_capacity,
 )
+
+
+class RainbowSmokeResult(TypedDict):
+    params: dict[str, object]
+    params_aliased: dict[str, object]
+    paint: Vector[StandardInt]
+    image: Array3D[np.uint8]
+    implementation: dict[str, object]
+    timings: dict[str, float]
+    time_internal: float
+    time: float
 
 
 class _IrisCompileSettings(TypedDict):
@@ -54,8 +75,13 @@ def make_image_from_paint(canvas_shape: tuple[int, int], paint: Vector[StandardI
     return image
 
 
-def is_int_2tuple(z):
-    return isinstance(z, tuple) and len(z) == 2 and isinstance(z[0], int) and isinstance(z[1], int)
+def is_int_2tuple(z: object) -> bool:
+    return (
+        isinstance(z, tuple)
+        and len(cast(tuple[object, ...], z)) == 2
+        and isinstance(z[0], int)
+        and isinstance(z[1], int)
+    )
 
 
 def _validate_algorithm_parameters(values: Mapping[str, object], supplied: frozenset[str]) -> None:
@@ -75,10 +101,10 @@ def _validate_algorithm_parameters(values: Mapping[str, object], supplied: froze
 
 
 rainbow_smoke_specs = ParamAliasHelper(
-    dict[str, object](
-        seed=dict(alias='x', type=int, allow=lambda seed: seed >= 0),
-        canvas_shape=dict(alias='z', type=tuple, allow=is_int_2tuple),
-        algorithm=dict(
+    dict[str, ParameterSpec](
+        seed=ParameterSpec(alias='x', type=int, allow=lambda seed: isinstance(seed, int) and seed >= 0),
+        canvas_shape=ParameterSpec(alias='z', type=tuple, allow=is_int_2tuple),
+        algorithm=ParameterSpec(
             alias='a',
             values=AliasedValues(
                 ('grow_by_best_neighbor_from_ordered_colors', 0, 'minimum_neighbor_ordered_colors'),
@@ -86,8 +112,8 @@ rainbow_smoke_specs = ParamAliasHelper(
                 ('grow_by_closest_pixel_to_best_from_ordered_colors', 2),
             ),
         ),
-        legacy_algorithm=dict(alias='la', type=int | None, default=None),
-        connectivity=dict(
+        legacy_algorithm=ParameterSpec(alias='la', type=int | None, default=None),
+        connectivity=ParameterSpec(
             alias='g',
             values=AliasedValues(
                 ('four', 'f'),
@@ -104,21 +130,21 @@ rainbow_smoke_specs = ParamAliasHelper(
             + tuple(neighborhoods.keys()),
             default='four',
         ),
-        color_generator=dict(
+        color_generator=ParameterSpec(
             alias=('c', 'color_set'),
             type=str,
-            allow=lambda color_generator: True,
+            allow=lambda _value: True,
             values=('allrgb',),
             default='allrgb',
         ),
-        frontier_choice_power=dict(
+        frontier_choice_power=ParameterSpec(
             alias='fcp',
             type=float,
-            allow=lambda fcp: True,
+            allow=lambda _value: True,
             values=AliasedValues((0.0, 0)),
             default=inf,
         ),
-        neighborhood_representative_algorithm=dict(
+        neighborhood_representative_algorithm=ParameterSpec(
             alias='nra',
             values=AliasedValues(
                 ('arithmetic_mean', 'a'),
@@ -132,54 +158,63 @@ rainbow_smoke_specs = ParamAliasHelper(
         ),
         # The metric measuring color distance when the growth loop looks up the nearest boundary color. A number
         # selects the Lp metric with that exponent; metrics outside the Lp family would be named by string.
-        color_distance_metric=dict(
+        color_distance_metric=ParameterSpec(
             alias='cd',
             type=int | float,
-            allow=lambda cd: cd >= 1.0,
+            allow=lambda cd: isinstance(cd, (int, float)) and cd >= 1.0,
             values=AliasedValues((1.0, 1), (2.0, 2), (3.0, 3), (4.0, 4), (5.0, 5), (6.0, 6), (7.0, 7), (8.0, 8)),
             default=2.0,
         ),
         # A number selects the Lp metric with that exponent; metrics outside the Lp family would be named by string.
-        pixel_distance_metric=dict(
+        pixel_distance_metric=ParameterSpec(
             alias='pd',
             type=int | float,
-            allow=lambda pd: pd >= 1.0,
+            allow=lambda pd: isinstance(pd, (int, float)) and pd >= 1.0,
             values=AliasedValues((1.0, 1), (2.0, 2), (3.0, 3), (4.0, 4), (5.0, 5), (6.0, 6), (7.0, 7), (8.0, 8)),
             default=2.0,
         ),
-        color_permuter=dict(alias=('o', 'co', 'color_order'), type=str | None, default=None),
-        colorspace=dict(
+        color_permuter=ParameterSpec(alias=('o', 'co', 'color_order'), type=str | None, default=None),
+        colorspace=ParameterSpec(
             alias=('q', 'cs'),
             values=AliasedValues(('rgb', 0), ('oklab', 1)),
         ),
-        hue_offset=dict(
+        hue_offset=ParameterSpec(
             alias='h',
             type=int | float,
-            allow=lambda h: 0.0 <= h < 1.0 if isinstance(h, float) else h in range(360),
+            allow=lambda h: 0.0 <= h < 1.0 if isinstance(h, float) else isinstance(h, int) and h in range(360),
             default=0.0,
         ),
-        start=dict(alias='s', type=str, allow=lambda start: True, values=('',), default=''),
-        starts=dict(
+        start=ParameterSpec(alias='s', type=str, allow=lambda _value: True, values=('',), default=''),
+        starts=ParameterSpec(
             alias='ss',
             type=list | None,
-            allow=lambda ss: ss is None or (len(ss) >= 1 and all(is_int_2tuple(s) for s in ss)),
+            allow=lambda ss: (
+                ss is None
+                or (
+                    isinstance(ss, list)
+                    and len(cast(list[object], ss)) >= 1
+                    and all(is_int_2tuple(s) for s in cast(list[object], ss))
+                )
+            ),
             default=None,
         ),
-        starts_count=dict(
+        starts_count=ParameterSpec(
             alias='sn',
             type=int | None,
-            allow=lambda sn: sn is None or sn >= 1,
+            allow=lambda sn: sn is None or (isinstance(sn, int) and sn >= 1),
             default=None,
         ),
-        color_jitter=dict(
+        color_jitter=ParameterSpec(
             alias='cj',
             type=float,
-            allow=lambda cj: cj >= 0.0,
+            allow=lambda cj: isinstance(cj, float) and cj >= 0.0,
             values=AliasedValues((0.0, 0)),
             default=0.0,
         ),
-        int_type=dict(alias='int', values=AliasedValues((np.int32, 32), (np.int64, 64)), default=np.int32),
-        float_type=dict(alias='float', values=AliasedValues((np.float64, 64), (np.float32, 32)), default=np.float64),
+        int_type=ParameterSpec(alias='int', values=AliasedValues((np.int32, 32), (np.int64, 64)), default=np.int32),
+        float_type=ParameterSpec(
+            alias='float', values=AliasedValues((np.float64, 64), (np.float32, 32)), default=np.float64
+        ),
     ),
     validators=[_validate_algorithm_parameters],
 )
@@ -269,7 +304,7 @@ def rainbow_smoke(
                     break
             else:
                 assert False, 'Canvas size wrong for all RGB'
-            rgb_uint8 = (get_all_rgb_colors(color_bits) * (256 // 2**color_bits)).astype(np.uint8)
+            rgb_uint8 = (get_all_rgb_colors(color_bits) * (256 // (1 << color_bits))).astype(np.uint8)
             source_colors = ColorArray(rgb_uint8.astype(float_type) / 255.0, ColorRepresentation.SRGB)
             source_vectors = ColorDomain.to_vector_array(source_colors)
             color_translations = ColorTranslations(colors=source_colors, rgb_uint8=rgb_uint8)
@@ -318,7 +353,7 @@ def rainbow_smoke(
         implementation_plan = select_implementation(
             algorithm_name=algorithm,
             requested_version=legacy_algorithm,
-            colors=ordered_colors.values,
+            colors=ordered_colors.values.reshape(-1, 3),
             colorspace=colorspace,
             allrgb=color_generator == 'allrgb',
             color_jitter=color_jitter,
@@ -347,14 +382,14 @@ def rainbow_smoke(
             canvas=cast(GrowthCanvas, cast(object, canvas)),
             paint=paint,
             starts=cast(Iterable[Integer], start_nodes),
-            colors=ordered_colors.values,
+            colors=ordered_colors.values.reshape(-1, 3),
         )
 
     with progress.phase('render_image'):
         image = make_image_from_paint(canvas_shape, paint, ordered_rgb_uint8)
 
     total_time = progress.finish()
-    result: dict[str, object] = dict(
+    result = RainbowSmokeResult(
         params=parameters,
         params_aliased=rainbow_smoke_specs.convert_to_alias(**parameters),
         paint=paint,

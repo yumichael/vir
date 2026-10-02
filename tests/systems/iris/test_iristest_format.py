@@ -1,15 +1,17 @@
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
-from iristest import ExpectedVector, IrisTestSyntaxError, load_iristest
 
+from tests.systems.iris.iristest import ExpectedVector, IrisTestSyntaxError, load_iristest
+from vir.core.base.numeric_types import at2
 from vir.systems.iris import AtomShape
 
 
-def test_iristest_v1_parses_recursive_atoms_and_digits_nan(tmp_path):
+def test_iristest_v1_parses_recursive_atoms_and_digits_nan(tmp_path: Path):
     fixture = tmp_path / "recursive.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -35,9 +37,9 @@ ten(abc): [({{{1?3 456}} {???}})]
     assert isinstance(case.expected[0], ExpectedVector)
 
 
-def test_iristest_v1_parses_iris_numbers_in_float_vectors(tmp_path):
+def test_iristest_v1_parses_iris_numbers_in_float_vectors(tmp_path: Path):
     fixture = tmp_path / "numbers.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: color
@@ -57,14 +59,14 @@ transformer
     assert case.input_array.values[0, 0] == 1 / 3
     assert case.input_array.values[0, 1] == math.inf
     assert case.input_array.values[0, 2] == -math.inf
-    assert math.isnan(case.input_array.values[1, 0])
+    assert math.isnan(at2(case.input_array.values, 1, 0))
     assert case.input_array.values[1, 1] == -0.5
     assert case.input_array.values[1, 2] == 0
 
 
-def test_iristest_accepts_tagged_environment_and_general_float_entries_in_digits(tmp_path):
+def test_iristest_accepts_tagged_environment_and_general_float_entries_in_digits(tmp_path: Path):
     fixture = tmp_path / "tagged_environment.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -84,9 +86,9 @@ transformer
     assert np.array_equal(case.input_array.values, np.array([[0.0, 0.5, 1.0], [1.0, 2.0, 3.0]]))
 
 
-def test_iristest_rejects_mismatched_tagged_environment(tmp_path):
+def test_iristest_rejects_mismatched_tagged_environment(tmp_path: Path):
     fixture = tmp_path / "mismatched_environment.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -100,12 +102,12 @@ transformer
     )
 
     with pytest.raises(IrisTestSyntaxError, match="does not match fixture environment"):
-        load_iristest(fixture)
+        _ = load_iristest(fixture)
 
 
-def test_iristest_rejects_unknown_version(tmp_path):
+def test_iristest_rejects_unknown_version(tmp_path: Path):
     fixture = tmp_path / "unknown_version.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 2
 environment: digits
@@ -119,4 +121,4 @@ ten(abc): 123
     )
 
     with pytest.raises(IrisTestSyntaxError, match="unsupported iristest version '2'"):
-        load_iristest(fixture)
+        _ = load_iristest(fixture)

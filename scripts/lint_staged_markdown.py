@@ -4,6 +4,16 @@ import json
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
+from typing import TypedDict, cast
+
+
+class _Diagnostic(TypedDict):
+    file: str
+    line: int
+    column: int
+    rule: str
+    message: str
+
 
 # Match rumdl's native directory discovery and the hook's Markdown selection.
 MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdown', '.mdwn', '.mkd', '.mkdn', '.mdx', '.qmd', '.rmd')
@@ -25,7 +35,7 @@ def index_documents(root: Path) -> dict[str, bytes]:
         documents[path] = content
         # Git tracks files, but Markdown can also link to their parent directories.
         for parent in PurePosixPath(path).parents:
-            documents.setdefault(str(parent), b'')
+            _ = documents.setdefault(str(parent), b'')
     return documents
 
 
@@ -85,11 +95,11 @@ def lint_staged(root: Path, paths: list[str]) -> int:
     # Inactive files supply link targets only. Check links in unchanged active
     # Markdown too, since editing or deleting a target can break those documents.
     failed = False
-    for diagnostic in json.loads(result.stdout):
+    for diagnostic in cast(list[_Diagnostic], json.loads(result.stdout)):
         if diagnostic['file'] in active and (diagnostic['file'] in staged or diagnostic['rule'] in LINK_RULES):
             print(
                 f'{diagnostic["file"]}:{diagnostic["line"]}:{diagnostic["column"]}: '
-                f'[{diagnostic["rule"]}] {diagnostic["message"]}'
+                + f'[{diagnostic["rule"]}] {diagnostic["message"]}'
             )
             failed = True
     return int(failed)

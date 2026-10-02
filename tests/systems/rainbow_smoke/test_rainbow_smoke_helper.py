@@ -34,12 +34,12 @@ def _make_translations():
 
 
 @pytest.mark.parametrize("color_order", ["sf_rk;0", "sf~_rk;0", "ok_lch", "_rgb", "_`R~"])
-def test_legacy_color_order_detection_accepts_only_the_defined_legacy_prefixes(color_order):
+def test_legacy_color_order_detection_accepts_only_the_defined_legacy_prefixes(color_order: str):
     assert is_legacy_color_order(color_order)
 
 
 @pytest.mark.parametrize("color_order", ["<!h", ":color:<!h", "  <!h", "*", "rgb"])
-def test_legacy_color_order_detection_defers_every_other_string_to_iris(color_order):
+def test_legacy_color_order_detection_defers_every_other_string_to_iris(color_order: str):
     assert not is_legacy_color_order(color_order)
 
 
@@ -50,7 +50,9 @@ def test_legacy_color_order_detection_defers_every_other_string_to_iris(color_or
         ("ok_lch", ColorRepresentation.OKLCH, (2, 1, 0)),
     ],
 )
-def test_get_color_reorder_uses_cached_tagged_representation(color_order, representation, coordinate_order):
+def test_get_color_reorder_uses_cached_tagged_representation(
+    color_order: str, representation: ColorRepresentation, coordinate_order: tuple[int, int, int]
+):
     colors = _make_translations()
 
     reorder = get_color_reorder(

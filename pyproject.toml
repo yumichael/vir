@@ -137,7 +137,6 @@ extraPaths = ["src"]
 pythonVersion = "3.14"
 pythonPlatform = "All"
 typeCheckingMode = "all"
-baselineFile = ".basedpyright/baseline.json"
 
 [[tool.basedpyright.executionEnvironments]]
 root = "studio"

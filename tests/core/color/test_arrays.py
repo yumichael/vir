@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from tests.typing_support import runtime_checked
 from vir.core.base.numeric_types import StandardFloatType
 from vir.core.color import ColorArray, ColorCoordinateSystem, ColorRepresentation, ColorVectorSpace
 
@@ -31,20 +32,20 @@ def test_color_array_accepts_one_color_and_empty_arrays():
 
 
 @pytest.mark.parametrize("shape", [(), (2,), (2, 4), (2, 4, 4)])
-def test_color_array_rejects_values_without_three_trailing_channels(shape):
+def test_color_array_rejects_values_without_three_trailing_channels(shape: tuple[int, ...]):
     with pytest.raises(ValueError, match=r"shape \(\.\.\., 3\)"):
-        ColorArray(np.empty(shape, dtype=np.float64), ColorRepresentation.SRGB)
+        _ = ColorArray(np.empty(shape, dtype=np.float64), ColorRepresentation.SRGB)
 
 
 @pytest.mark.parametrize("dtype", [np.float16, np.int64, np.uint8])
 def test_color_array_rejects_unsupported_dtypes(dtype: StandardFloatType):
     with pytest.raises(TypeError, match="dtype float32 or float64"):
-        ColorArray(np.empty((2, 3), dtype=dtype), ColorRepresentation.SRGB)
+        _ = ColorArray(np.empty((2, 3), dtype=dtype), ColorRepresentation.SRGB)
 
 
 def test_color_array_requires_numpy_values_and_representation_tag():
     with pytest.raises(TypeError, match="NumPy array"):
-        ColorArray([[0.0, 0.0, 0.0]], ColorRepresentation.SRGB)
+        _ = runtime_checked(ColorArray)([[0.0, 0.0, 0.0]], ColorRepresentation.SRGB)
 
     with pytest.raises(TypeError, match="ColorRepresentation"):
-        ColorArray(np.empty((2, 3), dtype=np.float64), "srgb")
+        _ = runtime_checked(ColorArray)(runtime_checked(np.empty)((2, 3), dtype=np.float64), "srgb")

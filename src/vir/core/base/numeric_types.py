@@ -14,9 +14,11 @@ narrow that boundary using the declared rank and element type, preserving native
 float32 arithmetic. Use explicit slices such as array[i, :] for rows.
 """
 
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, TypeVar, cast
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from vir.core.base.jit import njit
 
@@ -39,6 +41,8 @@ ArithmeticT = TypeVar('ArithmeticT', int, float, np.int32, np.int64, np.float32,
 # Elements must be NumPy scalar types; shapes carry integer dimensions rather than Any.
 type Array[T: np.generic] = np.ndarray[tuple[int, ...], np.dtype[T]]
 type Vector[T: np.generic] = np.ndarray[tuple[int], np.dtype[T]]
+type RealSequence = tuple[Real, ...] | list[Real] | Vector[StandardInt | StandardFloat]
+
 type Matrix[T: np.generic] = np.ndarray[tuple[int, int], np.dtype[T]]
 type Array3D[T: np.generic] = np.ndarray[tuple[int, int, int], np.dtype[T]]
 
@@ -65,3 +69,19 @@ def at3[T: np.generic](array: Array3D[T], i: Integer, j: Integer, k: Integer) ->
         return cast(T, array[i, j, k])
     else:
         return array[i, j, k]
+
+
+@njit(inline='always')
+def array_value(value: RealSequence) -> ArrayLike:
+    """Expose numeric rows to NumPy setters, including mixed Python/NumPy scalars."""
+    if TYPE_CHECKING:
+        # ArrayLike's nested-sequence union separates Python and NumPy scalars.
+        return cast(ArrayLike, value)
+    else:
+        return value
+
+
+def iter_scalars[T: np.generic](array: Vector[T]) -> Iterator[T]:
+    """Iterate a vector without losing its scalar type in NumPy's iteration stubs."""
+    for i in range(len(array)):
+        yield at1(array, i)

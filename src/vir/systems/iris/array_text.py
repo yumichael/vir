@@ -4,18 +4,21 @@ import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Never
 
 import numpy as np
 from numpy.typing import DTypeLike
 
+from vir.core.base.meta import validate_instance
+from vir.core.base.numeric_types import at1
 from vir.systems.iris.arrays import AtomShape, Division
 
 _TOKEN_RE = re.compile(r"<[^<>]*>|\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
 _IRIS_NUMBER_RE = re.compile(r"(?P<number>(?:\d+(?:\.\d+)?|\.\d+|\d+/\d+))(?P<primes>'*)")
 _TAGGED_ARRAY_RE = re.compile(
     r"^(?::(?P<environment>[^:\s]+):)?"
-    r"(?P<vector_space>[A-Za-z]+)\((?P<coord_system>[a-z]+)\):"
-    r"(?P<structure>[\s\S]*)$"
+    + r"(?P<vector_space>[A-Za-z]+)\((?P<coord_system>[a-z]+)\):"
+    + r"(?P<structure>[\s\S]*)$"
 )
 _ENVIRONMENT_RE = re.compile(r"[^:\s]+")
 _VECTOR_SPACE_RE = re.compile(r"[A-Za-z]+")
@@ -62,12 +65,12 @@ class _TextAtom:
 
 class _ArrayStructureParser:
     def __init__(self, text: str):
-        self.tokens = _TOKEN_RE.findall(text)
-        self.position = 0
+        self.tokens: list[str] = _TOKEN_RE.findall(text)
+        self.position: int = 0
 
     def parse(self) -> list[list[list[_TextAtom]]]:
         if self._peek() == "[":
-            partitions = []
+            partitions: list[list[list[_TextAtom]]] = []
             while self._peek() is not None:
                 if self._peek() != "[":
                     self._fail("partition markers must cover the entire array")
@@ -76,16 +79,16 @@ class _ArrayStructureParser:
         return [self._parse_partition_body(None)]
 
     def _parse_partition(self) -> list[list[_TextAtom]]:
-        self._take("[")
+        _ = self._take("[")
         result = self._parse_partition_body("]")
-        self._take("]")
+        _ = self._take("]")
         return result
 
     def _parse_partition_body(self, closing: str | None) -> list[list[_TextAtom]]:
         if self._peek() == closing or self._peek() is None:
             return [[]]
         if self._peek() == "(":
-            segments = []
+            segments: list[list[_TextAtom]] = []
             while self._peek() != closing:
                 if self._peek() is None:
                     self._fail("unterminated partition")
@@ -96,16 +99,16 @@ class _ArrayStructureParser:
         return [self._parse_segment_body(closing)]
 
     def _parse_segment(self) -> list[_TextAtom]:
-        self._take("(")
+        _ = self._take("(")
         result = self._parse_segment_body(")")
-        self._take(")")
+        _ = self._take(")")
         return result
 
     def _parse_segment_body(self, closing: str | None) -> list[_TextAtom]:
         if self._peek() == closing or self._peek() is None:
             return []
         if self._peek() == "{":
-            atoms = []
+            atoms: list[_TextAtom] = []
             while self._peek() != closing:
                 if self._peek() is None:
                     self._fail("unterminated segment")
@@ -117,29 +120,30 @@ class _ArrayStructureParser:
         atoms = []
         while self._peek() != closing and self._peek() is not None:
             token = self._peek()
+            assert token is not None
             if token in "[](){}":
                 self._fail(f"unexpected grouping marker {token!r}")
             atoms.append(_TextAtom((self._take(),)))
         return atoms
 
     def _parse_atom(self) -> _TextAtom:
-        self._take("{")
+        _ = self._take("{")
         if self._peek() == "}":
-            self._take("}")
+            _ = self._take("}")
             return _TextAtom()
 
         if self._peek() == "{":
-            children = []
+            children: list[_TextAtom] = []
             while self._peek() != "}":
                 if self._peek() is None:
                     self._fail("unterminated atom")
                 if self._peek() != "{":
                     self._fail("entries and latent atoms cannot be mixed in one atom")
                 children.append(self._parse_atom())
-            self._take("}")
+            _ = self._take("}")
             return _TextAtom(latent_atoms=tuple(children))
 
-        entries = []
+        entries: list[str] = []
         while self._peek() != "}":
             token = self._peek()
             if token is None:
@@ -147,7 +151,7 @@ class _ArrayStructureParser:
             if token in "[](){}":
                 self._fail(f"unexpected grouping marker {token!r} inside atom")
             entries.append(self._take())
-        self._take("}")
+        _ = self._take("}")
         return _TextAtom(tuple(entries))
 
     def _peek(self) -> str | None:
@@ -165,18 +169,17 @@ class _ArrayStructureParser:
         return token
 
     @staticmethod
-    def _fail(message: str) -> None:
+    def _fail(message: str) -> Never:
         raise ArrayTextSyntaxError(message)
 
 
 def parse_array_structure(text: str, *, count_dtype: DTypeLike = np.int64) -> ParsedArrayStructure:
-    if not isinstance(text, str):
-        raise TypeError("text must be a string")
+    validate_instance(text, str, "text must be a string")
     partitions = _ArrayStructureParser(text).parse()
-    entries = []
-    segments_per_partition = []
-    atoms_per_segment = []
-    atom_shapes = []
+    entries: list[str] = []
+    segments_per_partition: list[int] = []
+    atoms_per_segment: list[int] = []
+    atom_shapes: list[AtomShape] = []
     for partition in partitions:
         segments_per_partition.append(len(partition))
         for segment in partition:
@@ -195,8 +198,7 @@ def parse_array_structure(text: str, *, count_dtype: DTypeLike = np.int64) -> Pa
 
 
 def parse_tagged_array(text: str, *, count_dtype: DTypeLike = np.int64) -> ParsedTaggedArray:
-    if not isinstance(text, str):
-        raise TypeError("text must be a string")
+    validate_instance(text, str, "text must be a string")
     match = _TAGGED_ARRAY_RE.fullmatch(text.strip())
     if match is None:
         raise ArrayTextSyntaxError("expected tagged array such as 'ten(abc): 123' or ':color:s(rgb): <0.1 0.2 0.3>'")
@@ -215,7 +217,7 @@ def _format_atom(entries: Sequence[str], shape: AtomShape, start: int) -> tuple[
     if shape.latent_atoms is None:
         return "{" + " ".join(entries[start:stop]) + "}", stop
 
-    children = []
+    children: list[str] = []
     position = start
     for child in shape.latent_atoms:
         text, position = _format_atom(entries, child, position)
@@ -224,22 +226,22 @@ def _format_atom(entries: Sequence[str], shape: AtomShape, start: int) -> tuple[
 
 
 def format_array_structure(entries: Sequence[str], division: Division) -> str:
-    if not isinstance(division, Division):
-        raise TypeError("division must be a Division")
+    validate_instance(division, Division, "division must be a Division")
     entries = tuple(entries)
     if len(entries) != division.entry_count:
         raise ValueError(f"received {len(entries)} entries for a division containing {division.entry_count}")
 
-    partitions = []
+    assert division.atom_shapes is not None
+    partitions: list[str] = []
     position = 0
     for partition_index in range(division.partition_count):
-        segments = []
-        segment_start = int(division.partition_segment_offsets[partition_index])
-        segment_stop = int(division.partition_segment_offsets[partition_index + 1])
+        segments: list[str] = []
+        segment_start = int(at1(division.partition_segment_offsets, partition_index))
+        segment_stop = int(at1(division.partition_segment_offsets, partition_index + 1))
         for segment_index in range(segment_start, segment_stop):
-            atoms = []
-            atom_start = int(division.segment_atom_offsets[segment_index])
-            atom_stop = int(division.segment_atom_offsets[segment_index + 1])
+            atoms: list[str] = []
+            atom_start = int(at1(division.segment_atom_offsets, segment_index))
+            atom_stop = int(at1(division.segment_atom_offsets, segment_index + 1))
             for atom_index in range(atom_start, atom_stop):
                 text, position = _format_atom(entries, division.atom_shapes[atom_index], position)
                 atoms.append(text)
@@ -269,8 +271,7 @@ def format_tagged_array(
 
 
 def parse_iris_float(text: str) -> float:
-    if not isinstance(text, str):
-        raise TypeError("text must be a string")
+    validate_instance(text, str, "text must be a string")
     match = _IRIS_NUMBER_RE.fullmatch(text)
     if match is None:
         try:
@@ -297,8 +298,7 @@ def format_iris_float(value: float) -> str:
 
 
 def parse_float_vector_entry(text: str, *, dimension_count: int | None = None) -> tuple[float, ...]:
-    if not isinstance(text, str):
-        raise TypeError("text must be a string")
+    validate_instance(text, str, "text must be a string")
     if not text.startswith("<") or not text.endswith(">"):
         raise ValueError(f"float vector entry {text!r} must be enclosed in '<' and '>'")
     tokens = text[1:-1].split()
@@ -317,14 +317,15 @@ def format_float_vector_entry(values: Sequence[float]) -> str:
 def parse_digits_entry(text: str) -> tuple[float, float, float]:
     if re.fullmatch(r"[0-9?]{3}", text) is None:
         raise ValueError(f"Digits vector {text!r} must contain exactly three digits or '?' symbols")
-    return tuple(math.nan if character == "?" else float(character) for character in text)
+    first, second, third = (math.nan if character == "?" else float(character) for character in text)
+    return first, second, third
 
 
 def format_digits_entry(values: Sequence[float]) -> str:
     values = tuple(float(value) for value in values)
     if len(values) != 3:
         raise ValueError("a Digits vector must contain exactly three coordinates")
-    characters = []
+    characters: list[str] = []
     for value in values:
         if math.isnan(value):
             characters.append("?")

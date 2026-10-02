@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import StandardFloatType
+from tests.typing_support import runtime_checked
+from vir.core.base.numeric_types import StandardFloatType, at1
 from vir.core.color import (
     ColorArray,
     ColorProperty,
@@ -55,9 +56,9 @@ def test_get_srgb_chroma_propagates_nan_and_ieee_infinities():
     with np.errstate(invalid="ignore"):
         chroma = get_color_property(colors, ColorProperty.SRGB_CHROMA)
 
-    assert np.isnan(chroma[0])
-    assert np.isposinf(chroma[1])
-    assert np.isnan(chroma[2])
+    assert np.isnan(at1(chroma.reshape(-1), 0))
+    assert np.isposinf(at1(chroma.reshape(-1), 1))
+    assert np.isnan(at1(chroma.reshape(-1), 2))
 
 
 def test_get_srgb_chroma_accepts_one_color_and_empty_arrays():
@@ -99,6 +100,6 @@ def test_get_color_property_requires_typed_inputs():
     colors = ColorArray(np.zeros((2, 3), dtype=np.float64), ColorRepresentation.SRGB)
 
     with pytest.raises(TypeError, match="ColorArray"):
-        get_color_property(colors.values, ColorProperty.SRGB_CHROMA)
+        _ = runtime_checked(get_color_property)(colors.values, ColorProperty.SRGB_CHROMA)
     with pytest.raises(TypeError, match="ColorProperty"):
-        get_color_property(colors, "srgb_chroma")
+        _ = runtime_checked(get_color_property)(colors, "srgb_chroma")

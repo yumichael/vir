@@ -1,6 +1,7 @@
 """Guarded RGB lattice queries, exact jittered distances, and sparse-search fallbacks."""
 
 from collections.abc import Sequence
+from typing import cast
 
 import numpy as np
 import pytest
@@ -12,13 +13,13 @@ from vir.core.structures.nearest_neighbor.color_index import RgbLatticeState
 
 
 @pytest.fixture(params=[1.0, 2.0, np.inf], ids=['l1', 'l2', 'linf'])
-def metric(request):
-    return request.param
+def metric(request: pytest.FixtureRequest):
+    return cast(float, request.param)
 
 
 @pytest.fixture(params=[np.int32, np.int64])
-def int_type(request):
-    return request.param
+def int_type(request: pytest.FixtureRequest):
+    return cast(StandardIntType, request.param)
 
 
 def _palette(side: int) -> Matrix[StandardFloat]:
@@ -92,8 +93,8 @@ def test_eligibility_respects_spacing_and_metric(side: int, metric: float):
     + [{'distance_metric': value} for value in (0.0, 1.5, 3.0, -np.inf, np.nan)]
     + [{'jitter': value} for value in (-1e-9, 1.0, np.nan, np.inf)],
 )
-def test_unsupported_configurations_are_ineligible(override):
-    parameters = dict(palette_side=256, coordinate_type=np.float64, distance_metric=2.0, jitter=1e-9)
+def test_unsupported_configurations_are_ineligible(override: dict[str, object]):
+    parameters: dict[str, object] = dict(palette_side=256, coordinate_type=np.float64, distance_metric=2.0, jitter=1e-9)
     parameters.update(override)
     assert not supports_rgb_lattice(**parameters)
 
@@ -166,7 +167,7 @@ def test_empty_local_ball_scans_only_active_rows_and_preserves_ties(metric: floa
     lattice.activate(0, 5)
     label, point = lattice.nearest(2)
     assert label == 5
-    np.testing.assert_array_equal(point, points[0])
+    np.testing.assert_array_equal(point, points[0, :])
 
 
 @pytest.mark.parametrize('metric,jitter', [(1.0, 0.0005), (2.0, 1e-6), (np.inf, 0.0015)])
@@ -187,12 +188,12 @@ def test_membership_and_query_errors_preserve_state(int_type: StandardIntType):
     points = _palette(2)
     lattice = _make_lattice(points, 2, 0.0, 2.0, int_type)
     with pytest.raises(ValueError, match='no active'):
-        lattice.nearest(0)
+        _ = lattice.nearest(0)
     for row in (-1, len(points)):
         with pytest.raises(IndexError, match='Point index'):
             lattice.activate(row, 1)
         with pytest.raises(IndexError, match='Point index'):
-            lattice.nearest(row)
+            _ = lattice.nearest(row)
     lattice.activate(2, 30)
     assigned = lattice.assigned.copy()
     with pytest.raises(ValueError, match='already active'):
@@ -203,7 +204,7 @@ def test_membership_and_query_errors_preserve_state(int_type: StandardIntType):
 
 
 @pytest.mark.parametrize('label_type', [np.int32, np.int64])
-def test_label_dtype_is_independent_of_point_index_dtype(label_type):
+def test_label_dtype_is_independent_of_point_index_dtype(label_type: StandardIntType):
     count_type = np.int64 if label_type == np.int32 else np.int32
     points = _palette(2)
     lattice = _make_lattice(points, 2, 0.0, 2.0, count_type, label_type)
@@ -237,22 +238,22 @@ def test_out_of_range_labels_do_not_activate_points():
         np.array([[1.0, 0, 0]]),
     ],
 )
-def test_invalid_point_arrays_are_rejected(points):
+def test_invalid_point_arrays_are_rejected(points: Matrix[StandardFloat]):
     with pytest.raises((TypeError, ValueError)):
-        _make_lattice(points, 2, 1e-9, 2.0)
+        _ = _make_lattice(points, 2, 1e-9, 2.0)
 
 
 @pytest.mark.parametrize('side,jitter', [(1, 0.0), (3, 0.0), (512, 0.0), (256, -1e-9), (256, 1e-5)])
-def test_constructor_rejects_unsupported_lattice_parameters(side, jitter: float):
+def test_constructor_rejects_unsupported_lattice_parameters(side: int, jitter: float):
     with pytest.raises(ValueError, match='side or jitter'):
-        _make_lattice(np.zeros((1, 3)), side, jitter, 2.0)
+        _ = _make_lattice(np.zeros((1, 3)), side, jitter, 2.0)
 
 
 def test_empty_palette_has_no_members():
     lattice = _make_lattice(np.empty((0, 3)), 2, 0.0, 2.0)
     assert len(lattice) == 0
     with pytest.raises(IndexError):
-        lattice.nearest(0)
+        _ = lattice.nearest(0)
 
 
 @pytest.mark.parametrize(
@@ -264,14 +265,16 @@ def test_empty_palette_has_no_members():
         (np.int32, np.float64, np.int32, 1.5),
     ],
 )
-def test_factory_rejects_unsupported_types_and_metrics(parameters):
+def test_factory_rejects_unsupported_types_and_metrics(
+    parameters: tuple[type[np.generic], type[np.generic], type[np.generic], float],
+):
     count_type, coordinate_type, label_type, metric = parameters
     with pytest.raises((TypeError, ValueError)):
-        get_rgb_lattice_jitclass(count_type, coordinate_type, label_type, distance_metric=metric)
+        _ = get_rgb_lattice_jitclass(count_type, coordinate_type, label_type, distance_metric=metric)
 
 
 @njit
-def _activate_even_rows(lattice):
+def _activate_even_rows(lattice: RgbLatticeState):
     for row in range(0, len(lattice.points), 2):
         lattice.activate(row, len(lattice.points) - row)
 

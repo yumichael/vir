@@ -1,11 +1,22 @@
-from functools import cache
+from typing import override
 
 import numba as nb
 import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass
+from vir.core.base.meta import cache
 from vir.core.base.misc import array_is_less, stringify_1d_array
-from vir.core.base.numeric_types import Integer, Matrix, StandardFloat, StandardInt, Vector, at1
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    RealSequence,
+    StandardFloat,
+    StandardInt,
+    Vector,
+    array_value,
+    at1,
+    at2,
+)
 
 
 @cache
@@ -45,27 +56,27 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
             Initialize the treap with a maximum capacity and item size.
             Each row of 'data' is considered one item.
             """
-            self.capacity = capacity
-            self.item_size = item_size
-            self.size = 0
-            self.root = -1
+            self.capacity: int = capacity
+            self.item_size: int = item_size
+            self.size: int = 0
+            self.root: Integer = -1
 
             # Preallocate arrays
             self.data: Matrix[T] = np.empty((capacity, item_size), dtype=data_type)
-            self.priorities = np.empty(capacity, dtype=np.int64)
-            self.left = -np.ones(capacity, dtype=np.int64)
-            self.right = -np.ones(capacity, dtype=np.int64)
-            self.parent = -np.ones(capacity, dtype=np.int64)
-            self.path_buffer = np.empty(capacity, dtype=np.int64)
+            self.priorities: Vector[np.int64] = np.empty(capacity, dtype=np.int64)
+            self.left: Vector[np.int64] = -np.ones(capacity, dtype=np.int64)
+            self.right: Vector[np.int64] = -np.ones(capacity, dtype=np.int64)
+            self.parent: Vector[np.int64] = -np.ones(capacity, dtype=np.int64)
+            self.path_buffer: Vector[np.int64] = np.empty(capacity, dtype=np.int64)
 
             # Free list: stack of available node indices
-            self.free_list = np.empty(capacity, dtype=np.int64)
+            self.free_list: Vector[np.int64] = np.empty(capacity, dtype=np.int64)
             for i in range(capacity):
                 self.free_list[i] = capacity - 1 - i
-            self.free_list_top = capacity
+            self.free_list_top: int = capacity
 
             # For each node, store subtree size
-            self.subtree_size = np.zeros(capacity, dtype=np.int64)
+            self.subtree_size: Vector[np.int64] = np.zeros(capacity, dtype=np.int64)
 
         def _recalc(self, x: Integer):
             """
@@ -78,7 +89,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
                 s += at1(self.subtree_size, at1(self.right, x))
             self.subtree_size[x] = s
 
-        def _new_node(self, item):
+        def _new_node(self, item: RealSequence):
             """
             Allocate a new node from the free list and initialize it.
             """
@@ -87,7 +98,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
 
             self.free_list_top -= 1
             idx = at1(self.free_list, self.free_list_top)
-            self.data[idx] = item
+            self.data[idx] = array_value(item)
             self.priorities[idx] = np.random.randint(1, 10**9)  # random priority
             self.left[idx] = -1
             self.right[idx] = -1
@@ -152,7 +163,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
             #     self._recalc(temp)
             #     temp = self.parent[temp]
 
-        def insert(self, item):
+        def insert(self, item: RealSequence):
             """
             Insert a new item into the treap, maintaining BST order via array_is_less.
             """
@@ -197,7 +208,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
                 else:
                     self.rotate_left(p)
 
-        def __getitem__(self, index) -> Vector[T]:
+        def __getitem__(self, index: Integer) -> Vector[T]:
             """
             Retrieve the in-order item at position 'index', integer-only.
             Negative indices behave similarly to Python's sequence rules.
@@ -283,7 +294,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
                 # Continue until we've collected all nodes in [start, stop).
             return out
 
-        def search(self, item: Vector[np.number]):
+        def search(self, item: RealSequence):
             """
             Search for a node whose stored item is 'item', returning the node index if found, else -1.
             We assume 'item' <-> 'self.data[cur]' if array_is_less says so,
@@ -300,7 +311,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
                     return cur
             return -1
 
-        def remove(self, item: Vector[np.number]):
+        def remove(self, item: RealSequence):
             """
             Remove the node containing 'item' (found via BST search).
             Equivalent to the old 'delete(item)'.
@@ -369,7 +380,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
             self.free_list_top += 1
             self.size -= 1
 
-        def delitem(self, index):
+        def delitem(self, index: Integer):
             """
             Remove the item at in-order position 'index'. Negative indexing is supported.
             Uses select(index) to locate the node, then calls delete(node_idx).
@@ -386,7 +397,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
 
             self.delete(node_idx)
 
-        def select(self, order):
+        def select(self, order: Integer):
             """
             Return the index of the node that is the `order`-th element
             in the in-order (sorted) traversal, 0-indexed.
@@ -405,7 +416,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
                     cur = at1(self.right, cur)
             return -1
 
-        def pop(self, index) -> Vector[T]:
+        def pop(self, index: Integer) -> Vector[T]:
             """
             Remove and return the item at in-order position 'index'.
             Negative indices count from the end (like Python lists).
@@ -449,7 +460,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
                     cur = at1(self.right, cur)
             return result
 
-        def get(self, idx):
+        def get(self, idx: Integer):
             """
             Retrieve a direct reference to the item stored at node index 'idx'.
             """
@@ -461,7 +472,8 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
             """
             return self.size
 
-        def __str__(self):
+        @override
+        def __str__(self) -> str:
             """
             Return a string representation of the treap's items in in-order order.
             Uses `stringify_1d_array` for formatting.
@@ -529,17 +541,17 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             Initialize the treap with a maximum capacity and item size.
             Each row of 'data' is considered one item.
             """
-            self.capacity = capacity
-            self.item_size = item_size
-            self.size = 0
-            self.root = -1
+            self.capacity: int = capacity
+            self.item_size: int = item_size
+            self.size: int = 0
+            self.root: Integer = -1
 
             # Preallocate arrays
             self.data: Matrix[T] = np.empty((capacity, item_size), dtype=data_type)
-            self.path_buffer = np.empty(capacity, dtype=np.int64)
+            self.path_buffer: Vector[np.int64] = np.empty(capacity, dtype=np.int64)
 
             # Allocate and initialize the unified node metadata array
-            self.nodes = np.empty((capacity, NODE_FIELDS), dtype=np.int64)
+            self.nodes: Matrix[np.int64] = np.empty((capacity, NODE_FIELDS), dtype=np.int64)
             self.nodes[:, LEFT] = -1
             self.nodes[:, RIGHT] = -1
             self.nodes[:, PARENT] = -1
@@ -547,26 +559,26 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             self.nodes[:, SUBTREE_SIZE] = 0
 
             # Free list: stack of available node indices
-            self.free_list = np.empty(capacity, dtype=np.int64)
+            self.free_list: Vector[np.int64] = np.empty(capacity, dtype=np.int64)
             for i in range(capacity):
                 self.free_list[i] = capacity - 1 - i
-            self.free_list_top = capacity
+            self.free_list_top: int = capacity
 
         def _recalc(self, x: Integer):
             """
             Recalculate the subtree size for node x.
             """
             s = 1
-            left_child = self.nodes[x, LEFT]
-            right_child = self.nodes[x, RIGHT]
+            left_child = at2(self.nodes, x, LEFT)
+            right_child = at2(self.nodes, x, RIGHT)
 
             if left_child != -1:
-                s += self.nodes[left_child, SUBTREE_SIZE]
+                s += at2(self.nodes, left_child, SUBTREE_SIZE)
             if right_child != -1:
-                s += self.nodes[right_child, SUBTREE_SIZE]
+                s += at2(self.nodes, right_child, SUBTREE_SIZE)
             self.nodes[x, SUBTREE_SIZE] = s
 
-        def _new_node(self, item):
+        def _new_node(self, item: RealSequence):
             """
             Allocate a new node from the free list and initialize it.
             """
@@ -575,7 +587,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
 
             self.free_list_top -= 1
             idx = at1(self.free_list, self.free_list_top)
-            self.data[idx] = item
+            self.data[idx] = array_value(item)
 
             # Initialize node metadata
             self.nodes[idx, PRIORITY] = np.random.randint(1, 10**9)
@@ -588,20 +600,20 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             return idx
 
         def rotate_right(self, x: Integer):
-            y = self.nodes[x, LEFT]
-            self.nodes[x, LEFT] = self.nodes[y, RIGHT]
-            if self.nodes[y, RIGHT] != -1:
-                self.nodes[self.nodes[y, RIGHT], PARENT] = x
+            y = at2(self.nodes, x, LEFT)
+            self.nodes[x, LEFT] = at2(self.nodes, y, RIGHT)
+            if at2(self.nodes, y, RIGHT) != -1:
+                self.nodes[at2(self.nodes, y, RIGHT), PARENT] = x
 
             self.nodes[y, RIGHT] = x
-            parent_x = self.nodes[x, PARENT]
+            parent_x = at2(self.nodes, x, PARENT)
             self.nodes[y, PARENT] = parent_x
             self.nodes[x, PARENT] = y
 
             if parent_x == -1:
                 self.root = y
             else:
-                if self.nodes[parent_x, LEFT] == x:
+                if at2(self.nodes, parent_x, LEFT) == x:
                     self.nodes[parent_x, LEFT] = y
                 else:
                     self.nodes[parent_x, RIGHT] = y
@@ -617,20 +629,20 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             #     temp = self.nodes[temp, PARENT]
 
         def rotate_left(self, x: Integer):
-            y = self.nodes[x, RIGHT]
-            self.nodes[x, RIGHT] = self.nodes[y, LEFT]
-            if self.nodes[y, LEFT] != -1:
-                self.nodes[self.nodes[y, LEFT], PARENT] = x
+            y = at2(self.nodes, x, RIGHT)
+            self.nodes[x, RIGHT] = at2(self.nodes, y, LEFT)
+            if at2(self.nodes, y, LEFT) != -1:
+                self.nodes[at2(self.nodes, y, LEFT), PARENT] = x
 
             self.nodes[y, LEFT] = x
-            parent_x = self.nodes[x, PARENT]
+            parent_x = at2(self.nodes, x, PARENT)
             self.nodes[y, PARENT] = parent_x
             self.nodes[x, PARENT] = y
 
             if parent_x == -1:
                 self.root = y
             else:
-                if self.nodes[parent_x, LEFT] == x:
+                if at2(self.nodes, parent_x, LEFT) == x:
                     self.nodes[parent_x, LEFT] = y
                 else:
                     self.nodes[parent_x, RIGHT] = y
@@ -645,7 +657,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             #     self._recalc(temp)
             #     temp = self.nodes[temp, PARENT]
 
-        def insert(self, item):
+        def insert(self, item: RealSequence):
             """
             Insert a new item into the treap, maintaining BST order via array_is_less.
             """
@@ -665,10 +677,10 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                 path_size += 1
                 parent = cur
                 if array_is_less(item, self.data[cur, :]):
-                    cur = self.nodes[cur, LEFT]
+                    cur = at2(self.nodes, cur, LEFT)
                 else:
                     # If not less, go right
-                    cur = self.nodes[cur, RIGHT]
+                    cur = at2(self.nodes, cur, RIGHT)
 
             # Attach new_idx to parent
             self.nodes[new_idx, PARENT] = parent
@@ -683,17 +695,16 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
 
             # Bubble up based on priority
             cur = new_idx
-            while (
-                self.nodes[cur, PARENT] != -1
-                and self.nodes[self.nodes[cur, PARENT], PRIORITY] < self.nodes[cur, PRIORITY]
+            while at2(self.nodes, cur, PARENT) != -1 and at2(self.nodes, at2(self.nodes, cur, PARENT), PRIORITY) < at2(
+                self.nodes, cur, PRIORITY
             ):
-                p = self.nodes[cur, PARENT]
-                if self.nodes[p, LEFT] == cur:
+                p = at2(self.nodes, cur, PARENT)
+                if at2(self.nodes, p, LEFT) == cur:
                     self.rotate_right(p)
                 else:
                     self.rotate_left(p)
 
-        def __getitem__(self, index) -> Vector[T]:
+        def __getitem__(self, index: Integer) -> Vector[T]:
             """
             Retrieve the in-order item at position 'index', integer-only.
             Negative indices behave similarly to Python's sequence rules.
@@ -743,14 +754,14 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             cur = self.root
             while cur != -1:
                 # Compute the size of the left subtree, if any.
-                left = self.nodes[cur, LEFT]
-                left_count = self.nodes[left, SUBTREE_SIZE] if left != -1 else 0
+                left = at2(self.nodes, cur, LEFT)
+                left_count = at2(self.nodes, left, SUBTREE_SIZE) if left != -1 else 0
 
                 if order < left_count:
                     # The desired node is in the left subtree.
                     stack[stack_top] = cur
                     stack_top += 1
-                    cur = self.nodes[cur, LEFT]
+                    cur = at2(self.nodes, cur, LEFT)
                 elif order == left_count:
                     # The current node is exactly the start-th element.
                     stack[stack_top] = cur
@@ -759,7 +770,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                 else:
                     # Skip the entire left subtree and current node.
                     order -= left_count + 1
-                    cur = self.nodes[cur, RIGHT]
+                    cur = at2(self.nodes, cur, RIGHT)
 
             # Now perform an in-order traversal using the stack,
             # collecting exactly 'length' nodes.
@@ -772,15 +783,15 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                 out_pos += 1
 
                 # Process the right subtree of the current node:
-                cur = self.nodes[cur, RIGHT]
+                cur = at2(self.nodes, cur, RIGHT)
                 while cur != -1:
                     stack[stack_top] = cur
                     stack_top += 1
-                    cur = self.nodes[cur, LEFT]
+                    cur = at2(self.nodes, cur, LEFT)
                 # Continue until we've collected all nodes in [start, stop).
             return out
 
-        def search(self, item: Vector[np.number]):
+        def search(self, item: RealSequence):
             """
             Search for a node whose stored item is 'item', returning the node index if found, else -1.
             We assume 'item' <-> 'self.data[cur]' if array_is_less says so,
@@ -789,15 +800,15 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             cur = self.root
             while cur != -1:
                 if array_is_less(item, self.data[cur, :]):
-                    cur = self.nodes[cur, LEFT]
+                    cur = at2(self.nodes, cur, LEFT)
                 elif array_is_less(self.data[cur, :], item):
-                    cur = self.nodes[cur, RIGHT]
+                    cur = at2(self.nodes, cur, RIGHT)
                 else:
                     # Not less in either direction => they are equal
                     return cur
             return -1
 
-        def remove(self, item: Vector[np.number]):
+        def remove(self, item: RealSequence):
             """
             Remove the node containing 'item' (found via BST search).
             Equivalent to the old 'delete(item)'.
@@ -807,9 +818,9 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             cur = self.root
             while cur != -1:
                 if array_is_less(item, self.data[cur, :]):
-                    cur = self.nodes[cur, LEFT]
+                    cur = at2(self.nodes, cur, LEFT)
                 elif array_is_less(self.data[cur, :], item):
-                    cur = self.nodes[cur, RIGHT]
+                    cur = at2(self.nodes, cur, RIGHT)
                 else:
                     # Found
                     break
@@ -825,12 +836,12 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             Bubbles the node down until it becomes a leaf, then removes it.
             """
             # Bubble down until it becomes a leaf.
-            while self.nodes[node_idx, LEFT] != -1 or self.nodes[node_idx, RIGHT] != -1:
-                left_child = self.nodes[node_idx, LEFT]
-                right_child = self.nodes[node_idx, RIGHT]
+            while at2(self.nodes, node_idx, LEFT) != -1 or at2(self.nodes, node_idx, RIGHT) != -1:
+                left_child = at2(self.nodes, node_idx, LEFT)
+                right_child = at2(self.nodes, node_idx, RIGHT)
 
                 if right_child == -1 or (
-                    left_child != -1 and self.nodes[left_child, PRIORITY] > self.nodes[right_child, PRIORITY]
+                    left_child != -1 and at2(self.nodes, left_child, PRIORITY) > at2(self.nodes, right_child, PRIORITY)
                 ):
                     self.rotate_right(node_idx)
                 else:
@@ -838,14 +849,14 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
 
                 # If node_idx's parent is -1, then node_idx is now the root.
                 # (This branch is for when rotations change the root pointer.)
-                if self.nodes[node_idx, PARENT] == -1:
+                if at2(self.nodes, node_idx, PARENT) == -1:
                     self.root = node_idx
 
             # At this point, node_idx should be a leaf.
             # Remove the leaf node from its parent.
-            parent = self.nodes[node_idx, PARENT]
+            parent = at2(self.nodes, node_idx, PARENT)
             if parent != -1:
-                if self.nodes[parent, LEFT] == node_idx:
+                if at2(self.nodes, parent, LEFT) == node_idx:
                     self.nodes[parent, LEFT] = -1
                 else:
                     self.nodes[parent, RIGHT] = -1
@@ -853,7 +864,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                 # Update subtree sizes for all ancestors.
                 while parent != -1:
                     self._recalc(parent)
-                    parent = self.nodes[parent, PARENT]
+                    parent = at2(self.nodes, parent, PARENT)
             else:
                 # If the node is the root, then after deletion the tree is empty.
                 self.root = -1
@@ -868,7 +879,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             self.free_list_top += 1
             self.size -= 1
 
-        def delitem(self, index):
+        def delitem(self, index: Integer):
             """
             Remove the item at in-order position 'index'. Negative indexing is supported.
             Uses select(index) to locate the node, then calls delete(node_idx).
@@ -885,7 +896,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
 
             self.delete(node_idx)
 
-        def select(self, order):
+        def select(self, order: Integer):
             """
             Return the index of the node that is the `order`-th element
             in the in-order (sorted) traversal, 0-indexed.
@@ -894,8 +905,8 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                 return -1
             cur = self.root
             while cur != -1:
-                left_child = self.nodes[cur, LEFT]
-                left_count = self.nodes[left_child, SUBTREE_SIZE] if left_child != -1 else 0
+                left_child = at2(self.nodes, cur, LEFT)
+                left_count = at2(self.nodes, left_child, SUBTREE_SIZE) if left_child != -1 else 0
 
                 if order < left_count:
                     cur = left_child
@@ -903,10 +914,10 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                     return cur
                 else:
                     order -= left_count + 1
-                    cur = self.nodes[cur, RIGHT]
+                    cur = at2(self.nodes, cur, RIGHT)
             return -1
 
-        def pop(self, index) -> Vector[T]:
+        def pop(self, index: Integer) -> Vector[T]:
             """
             Remove and return the item at in-order position 'index'.
             Negative indices count from the end (like Python lists).
@@ -941,16 +952,16 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                 if cur != -1:
                     stack[stack_top] = cur
                     stack_top += 1
-                    cur = self.nodes[cur, LEFT]
+                    cur = at2(self.nodes, cur, LEFT)
                 else:
                     stack_top -= 1
                     cur = at1(stack, stack_top)
                     result[count] = cur
                     count += 1
-                    cur = self.nodes[cur, RIGHT]
+                    cur = at2(self.nodes, cur, RIGHT)
             return result
 
-        def get(self, idx):
+        def get(self, idx: Integer):
             """
             Retrieve a direct reference to the item stored at node index 'idx'.
             """
@@ -962,7 +973,8 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             """
             return self.size
 
-        def __str__(self):
+        @override
+        def __str__(self) -> str:
             """
             Return a string representation of the treap's items in in-order order.
             Uses `stringify_1d_array` for formatting.

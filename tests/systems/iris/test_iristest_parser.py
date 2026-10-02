@@ -1,9 +1,11 @@
+from collections.abc import Callable
 from pathlib import Path
 
-import iristest
 import numpy as np
 import pytest
-from iristest import (
+
+from tests.systems.iris import iristest
+from tests.systems.iris.iristest import (
     ExpectedError,
     ExpectedPermutation,
     ExpectedVector,
@@ -11,8 +13,16 @@ from iristest import (
     load_iristest,
     run_iristest_case,
 )
-
+from vir.core.base.numeric_types import at2
 from vir.systems.iris import ColorDomain, CompileKind, DigitsDomain, StructuredVectorArray, VectorArray
+
+
+def _constant_result[T](result: T) -> Callable[..., T]:
+    def compile_result(*_args: object, **_kwargs: object) -> T:
+        return result
+
+    return compile_result
+
 
 FIXTURE = Path(__file__).parent / "fixtures" / "digits" / "smoke.iristest"
 
@@ -67,9 +77,9 @@ def test_arrays_and_expected_results_are_materialized():
     assert isinstance(generator.expected[0], ExpectedVector)
 
 
-def test_color_float_entries_and_division_are_materialized(tmp_path):
+def test_color_float_entries_and_division_are_materialized(tmp_path: Path):
     fixture = tmp_path / "color.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: color
@@ -103,9 +113,9 @@ s(rgb): [{<0.5 1.0 -2.25> <inf nan 3e-09>}{<4.0 5.0 6.0>}]
     assert np.array_equal(case.input_array.division.atom_entry_offsets, np.array([0, 2, 3]))
 
 
-def test_environment_is_required_and_must_be_supported(tmp_path):
+def test_environment_is_required_and_must_be_supported(tmp_path: Path):
     missing = tmp_path / "missing_environment.iristest"
-    missing.write_text(
+    _ = missing.write_text(
         """\
 iristest: 1
 settings: error_all count_dtype=int64 value_dtype=float64
@@ -118,10 +128,10 @@ ten(abc): 123
 """
     )
     with pytest.raises(IrisTestSyntaxError, match="preamble requires environment"):
-        load_iristest(missing)
+        _ = load_iristest(missing)
 
     unsupported = tmp_path / "unsupported_environment.iristest"
-    unsupported.write_text(
+    _ = unsupported.write_text(
         """\
 iristest: 1
 environment: Color
@@ -135,13 +145,13 @@ s(rgb): <0.0 0.0 0.0>
 """
     )
     with pytest.raises(IrisTestSyntaxError, match="unsupported environment 'Color'"):
-        load_iristest(unsupported)
+        _ = load_iristest(unsupported)
 
 
 @pytest.mark.parametrize("source", ("<12", "<1 2", "<.5", "<0.5", "<1/2", "<1/", "</2", "<5."))
-def test_digits_source_rejects_non_single_digit_numeric_spellings(tmp_path, source):
+def test_digits_source_rejects_non_single_digit_numeric_spellings(tmp_path: Path, source: str):
     fixture = tmp_path / "digits_numeric_spelling.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         f"""\
 iristest: 1
 environment: digits
@@ -155,13 +165,13 @@ ten(abc): 123
     )
 
     with pytest.raises(IrisTestSyntaxError, match="violates the single-digit source convention"):
-        load_iristest(fixture)
+        _ = load_iristest(fixture)
 
 
 @pytest.mark.parametrize("source", ("<5", "<^3", "<[1,0,2]", "<1./2", "<1//2", "<#/4", "<5.F"))
-def test_digits_source_allows_single_digit_literals_around_other_syntax(tmp_path, source):
+def test_digits_source_allows_single_digit_literals_around_other_syntax(tmp_path: Path, source: str):
     fixture = tmp_path / "digits_single_digit_literals.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         f"""\
 iristest: 1
 environment: digits
@@ -177,9 +187,9 @@ ten(abc): 123
     assert load_iristest(fixture)[0].source == source
 
 
-def test_environment_controls_vector_spaces_and_float_coordinate_count(tmp_path):
+def test_environment_controls_vector_spaces_and_float_coordinate_count(tmp_path: Path):
     wrong_space = tmp_path / "wrong_space.iristest"
-    wrong_space.write_text(
+    _ = wrong_space.write_text(
         """\
 iristest: 1
 environment: color
@@ -193,10 +203,10 @@ compile_error
 """
     )
     with pytest.raises(IrisTestSyntaxError, match="not registered in environment 'color'"):
-        load_iristest(wrong_space)
+        _ = load_iristest(wrong_space)
 
     wrong_dimension = tmp_path / "wrong_dimension.iristest"
-    wrong_dimension.write_text(
+    _ = wrong_dimension.write_text(
         """\
 iristest: 1
 environment: color
@@ -210,12 +220,12 @@ s(rgb): <0.0 1.0 2.0>
 """
     )
     with pytest.raises(IrisTestSyntaxError, match="has 2 coordinates; expected 3"):
-        load_iristest(wrong_dimension)
+        _ = load_iristest(wrong_dimension)
 
 
-def test_multi_entry_atoms_and_empty_segments_are_preserved(tmp_path):
+def test_multi_entry_atoms_and_empty_segments_are_preserved(tmp_path: Path):
     fixture = tmp_path / "division.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -236,9 +246,9 @@ ten(abc): [{123 456}] [() ()]
     assert np.array_equal(case.input_array.division.atom_entry_offsets, np.array([0, 2]))
 
 
-def test_mixed_grouped_and_ungrouped_atoms_are_rejected(tmp_path):
+def test_mixed_grouped_and_ungrouped_atoms_are_rejected(tmp_path: Path):
     fixture = tmp_path / "invalid.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -253,12 +263,12 @@ ten(abc): 123 456
     )
 
     with pytest.raises(IrisTestSyntaxError, match="atom markers must cover"):
-        load_iristest(fixture)
+        _ = load_iristest(fixture)
 
 
-def test_file_settings_can_be_omitted(tmp_path):
+def test_file_settings_can_be_omitted(tmp_path: Path):
     fixture = tmp_path / "no_file_settings.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -276,9 +286,9 @@ ten(abc): 123
     assert case.settings_dict["value_dtype"] == "float64"
 
 
-def test_empty_settings_and_empty_mode_colons_are_rejected(tmp_path):
+def test_empty_settings_and_empty_mode_colons_are_rejected(tmp_path: Path):
     empty_settings = tmp_path / "empty_settings.iristest"
-    empty_settings.write_text(
+    _ = empty_settings.write_text(
         """\
 iristest: 1
 environment: digits
@@ -292,10 +302,10 @@ ten(abc): 123
 """
     )
     with pytest.raises(IrisTestSyntaxError, match="omit the settings directive"):
-        load_iristest(empty_settings)
+        _ = load_iristest(empty_settings)
 
     empty_mode = tmp_path / "empty_mode.iristest"
-    empty_mode.write_text(
+    _ = empty_mode.write_text(
         """\
 iristest: 1
 environment: digits
@@ -309,12 +319,12 @@ ten(abc): 123
 """
     )
     with pytest.raises(IrisTestSyntaxError, match="omit the mode colon"):
-        load_iristest(empty_mode)
+        _ = load_iristest(empty_mode)
 
 
-def test_presets_and_explicit_case_settings_have_defined_precedence(tmp_path):
+def test_presets_and_explicit_case_settings_have_defined_precedence(tmp_path: Path):
     fixture = tmp_path / "preset_precedence.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -338,9 +348,9 @@ ten(abc): 123
     }
 
 
-def test_file_settings_ignore_inapplicable_values_but_case_settings_reject_them(tmp_path):
+def test_file_settings_ignore_inapplicable_values_but_case_settings_reject_them(tmp_path: Path):
     blanket = tmp_path / "blanket.iristest"
-    blanket.write_text(
+    _ = blanket.write_text(
         """\
 iristest: 1
 environment: digits
@@ -358,7 +368,7 @@ indices: 0
     assert "nan_output_policy" not in case.settings_dict
 
     local = tmp_path / "local.iristest"
-    local.write_text(
+    _ = local.write_text(
         """\
 iristest: 1
 environment: digits
@@ -372,12 +382,12 @@ indices: 0
 """
     )
     with pytest.raises(IrisTestSyntaxError, match="settings do not apply to permuter: nan_output_policy"):
-        load_iristest(local)
+        _ = load_iristest(local)
 
 
-def test_settings_clause_accepts_at_most_one_preset(tmp_path):
+def test_settings_clause_accepts_at_most_one_preset(tmp_path: Path):
     fixture = tmp_path / "conflicting_presets.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -392,12 +402,12 @@ ten(abc): 123
     )
 
     with pytest.raises(IrisTestSyntaxError, match="at most one preset"):
-        load_iristest(fixture)
+        _ = load_iristest(fixture)
 
 
-def test_case_without_results_is_parsed_as_incomplete(tmp_path):
+def test_case_without_results_is_parsed_as_incomplete(tmp_path: Path):
     fixture = tmp_path / "incomplete.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -417,9 +427,11 @@ ten(abc): 123
         run_iristest_case(case)
 
 
-def test_source_is_verbatim_environment_is_separate_and_coordinates_are_exact(tmp_path, monkeypatch):
+def test_source_is_verbatim_environment_is_separate_and_coordinates_are_exact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     fixture = tmp_path / "comparison.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: color
@@ -433,13 +445,14 @@ s(rgb): <0.5 nan inf>
 """
     )
     case = load_iristest(fixture)[0]
-    calls = []
+    calls: list[tuple[str, dict[str, object]]] = []
 
     class IdentityResult:
-        def apply_structured(self, input_array, *, rng_key):
+        def apply_structured(self, input_array: StructuredVectorArray, *, rng_key: int):
+            _ = rng_key
             return input_array
 
-    def compile_identity(source, **settings):
+    def compile_identity(source: str, **settings: object):
         calls.append((source, settings))
         return IdentityResult()
 
@@ -461,19 +474,20 @@ s(rgb): <0.5 nan inf>
     ]
 
     class PerturbedResult:
-        def apply_structured(self, input_array, *, rng_key):
+        def apply_structured(self, input_array: StructuredVectorArray, *, rng_key: int):
+            _ = rng_key
             values = input_array.values.copy()
-            values[0, 0] = np.nextafter(values[0, 0], np.inf)
+            values[0, 0] = np.nextafter(at2(values, 0, 0), np.inf)
             return StructuredVectorArray(VectorArray(values, input_array.vector_space), input_array.division)
 
-    monkeypatch.setattr(iristest, "compile_transformer", lambda source, **settings: PerturbedResult())
+    monkeypatch.setattr(iristest, "compile_transformer", _constant_result(PerturbedResult()))
     with pytest.raises(AssertionError, match="vector result did not match"):
         run_iristest_case(case)
 
 
-def test_outputs_and_multiple_errors_are_independent_alternatives(tmp_path, monkeypatch):
+def test_outputs_and_multiple_errors_are_independent_alternatives(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     fixture = tmp_path / "alternatives.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -501,33 +515,36 @@ ten(abc): 123
     assert isinstance(case.expected[-1], ExpectedVector)
 
     class Diagnostic(Exception):
-        def __init__(self, code):
-            self.code = code
+        def __init__(self, code: str):
+            super().__init__(code)
+            self.code: str = code
 
     class IdentityResult:
-        def apply_structured(self, input_array, *, rng_key):
+        def apply_structured(self, input_array: StructuredVectorArray, *, rng_key: int):
+            _ = rng_key
             return input_array
 
     class RuntimeErrorResult:
-        def apply_structured(self, input_array, *, rng_key):
+        def apply_structured(self, input_array: StructuredVectorArray, *, rng_key: int):
+            _ = input_array, rng_key
             raise Diagnostic("RUNTIME_TWO")
 
-    def raise_compile_error(source, **settings):
+    def raise_compile_error(_source: str, **_settings: object):
         raise Diagnostic("COMPILE_TWO")
 
     monkeypatch.setattr(iristest, "compile_transformer", raise_compile_error)
     run_iristest_case(case)
 
-    monkeypatch.setattr(iristest, "compile_transformer", lambda source, **settings: RuntimeErrorResult())
+    monkeypatch.setattr(iristest, "compile_transformer", _constant_result(RuntimeErrorResult()))
     run_iristest_case(case)
 
-    monkeypatch.setattr(iristest, "compile_transformer", lambda source, **settings: IdentityResult())
+    monkeypatch.setattr(iristest, "compile_transformer", _constant_result(IdentityResult()))
     run_iristest_case(case)
 
 
-def test_bare_error_results_accept_any_error_at_their_stage(tmp_path, monkeypatch):
+def test_bare_error_results_accept_any_error_at_their_stage(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     fixture = tmp_path / "any_errors.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -548,23 +565,24 @@ runtime_error
         ("runtime", None),
     ]
 
-    def raise_compile_error(source, **settings):
+    def raise_compile_error(_source: str, **_settings: object):
         raise LookupError("any compile error is accepted")
 
     class RuntimeErrorResult:
-        def apply_structured(self, input_array, *, rng_key):
+        def apply_structured(self, input_array: StructuredVectorArray, *, rng_key: int):
+            _ = input_array, rng_key
             raise ArithmeticError("any runtime error is accepted")
 
     monkeypatch.setattr(iristest, "compile_transformer", raise_compile_error)
     run_iristest_case(case)
 
-    monkeypatch.setattr(iristest, "compile_transformer", lambda source, **settings: RuntimeErrorResult())
+    monkeypatch.setattr(iristest, "compile_transformer", _constant_result(RuntimeErrorResult()))
     run_iristest_case(case)
 
 
-def test_error_result_accepts_exactly_one_code(tmp_path):
+def test_error_result_accepts_exactly_one_code(tmp_path: Path):
     fixture = tmp_path / "multiple_codes.iristest"
-    fixture.write_text(
+    _ = fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -579,4 +597,4 @@ compile_error: FIRST SECOND
     )
 
     with pytest.raises(IrisTestSyntaxError, match="exactly one uppercase diagnostic code"):
-        load_iristest(fixture)
+        _ = load_iristest(fixture)

@@ -1,6 +1,6 @@
 from numba import njit, prange
 
-from vir.core.structures.grid.grid import Grid2D
+from vir.core.structures.grid.grid import Grid2D, GridCoordinates, GridState
 from vir.core.vector.vector_2d import (
     add_2d,
     eq_2d,
@@ -59,12 +59,12 @@ assert len({tuple(set(neighborhood)) for neighborhood in neighborhoods.values()}
 
 
 @njit
-def create_not_connected_2d_grid_core(shape, neighborhood):
+def create_not_connected_2d_grid_core(shape: tuple[int, int], neighborhood: tuple[tuple[int, int], ...]):
     return Grid2D(shape, len(neighborhood))
 
 
 @njit
-def create_connected_2d_grid_core(shape, neighborhood):
+def create_connected_2d_grid_core(shape: tuple[int, int], neighborhood: tuple[tuple[int, int], ...]):
     grid = create_not_connected_2d_grid_core(shape, neighborhood)
     m, n = shape
     # Can't use prange here for some not super clear reason
@@ -78,7 +78,7 @@ def create_connected_2d_grid_core(shape, neighborhood):
     return grid
 
 
-def create_not_connected_2d_grid(shape, neighborhood_name):
+def create_not_connected_2d_grid(shape: tuple[int, int], neighborhood_name: str):
     return create_not_connected_2d_grid_core(shape, neighborhoods[neighborhood_name])
 
 
@@ -87,19 +87,17 @@ def create_connected_2d_grid(shape: tuple[int, int], neighborhood_name: str):
 
 
 @njit(inline='always')
-def contains_passage(grid, from_, to):
+def contains_passage(grid: GridState, from_: GridCoordinates, to: GridCoordinates) -> bool:
     return grid.is_connected(from_, to)
 
 
 @njit
-def stringify_grid(grid):
+def stringify_grid(grid: GridState, border_horizontal: str = '_', border_vertical: str = '|') -> str:
     m, n = grid.shape
-    border_horizontal = '_'
-    border_vertical = '|'
-    lines = []
+    lines: list[list[str]] = []
     lines.append([' '] * (2 * n + 1) if border_horizontal == ' ' else ['ˍ'] + [border_horizontal] * (2 * n - 1) + ['ˍ'])
     for i in range(m):
-        line = []
+        line: list[str] = []
         if border_vertical == ' ':
             if i != m - 1 and not contains_passage(grid, (i, 0), (i + 1, 0)):
                 line.append('ˍ')
@@ -128,7 +126,7 @@ def stringify_grid(grid):
             else:
                 line.append('|')
         if border_vertical == ' ':
-            line.pop()
+            _ = line.pop()
             if i != m - 1 and not contains_passage(grid, (i, n - 1), (i + 1, n - 1)):
                 line.append('ˍ')
             else:
@@ -240,7 +238,7 @@ def stringify_grid(grid):
 #     return cycle
 # Fastest
 @njit(parallel=True)
-def create_hamiltonian_cycle_grid_from_tree_grid(tree):
+def create_hamiltonian_cycle_grid_from_tree_grid(tree: GridState):
     cycle_shape = mulscalar_2d(tree.shape, 2)
     cycle = Grid2D(cycle_shape, 2)
     for i in prange(cycle_shape[0]):

@@ -3,9 +3,9 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-import numpy as np
-
-from vir.systems.iris.arrays import AtomShape, Division, _validate_nonnegative_int
+from vir.core.base.meta import validate_instance
+from vir.core.base.numeric_types import at1, iter_scalars
+from vir.systems.iris.arrays import AtomShape, Division, validate_nonnegative_int
 
 
 def _targets_below(atom: AtomShape, depth: int) -> tuple[AtomShape, ...]:
@@ -15,8 +15,9 @@ def _targets_below(atom: AtomShape, depth: int) -> tuple[AtomShape, ...]:
 
 
 def _segment_atom_shapes(division: Division, segment_index: int) -> tuple[AtomShape, ...]:
-    start = int(division.segment_atom_offsets[segment_index])
-    stop = int(division.segment_atom_offsets[segment_index + 1])
+    start = int(at1(division.segment_atom_offsets, segment_index))
+    stop = int(at1(division.segment_atom_offsets, segment_index + 1))
+    assert division.atom_shapes is not None
     return division.atom_shapes[start:stop]
 
 
@@ -24,13 +25,13 @@ def _replacement_atoms(
     body: Division,
     partition_counts: Sequence[int],
 ) -> tuple[tuple[AtomShape, ...], ...]:
-    result = []
+    result: list[tuple[AtomShape, ...]] = []
     body_partition = 0
     for partition_count in partition_counts:
-        replacements = []
+        replacements: list[AtomShape] = []
         for partition_index in range(body_partition, body_partition + partition_count):
-            segment_start = int(body.partition_segment_offsets[partition_index])
-            segment_stop = int(body.partition_segment_offsets[partition_index + 1])
+            segment_start = int(at1(body.partition_segment_offsets, partition_index))
+            segment_stop = int(at1(body.partition_segment_offsets, partition_index + 1))
             for segment_index in range(segment_start, segment_stop):
                 atoms = _segment_atom_shapes(body, segment_index)
                 replacements.append(AtomShape(sum(atom.entry_count for atom in atoms), atoms))
@@ -55,7 +56,7 @@ def _validate_promoted_unit_entry_counts(
         if actual_entries != expected_entries:
             raise ValueError(
                 f"body partitions for promoted unit {target_index} contain {actual_entries} entries; "
-                f"expected {expected_entries}"
+                + f"expected {expected_entries}"
             )
         body_partition += partition_count
 
@@ -86,30 +87,27 @@ class ParenthesisGroupingFrame:
 
     @classmethod
     def enter(cls, division: Division, depth: int) -> ParenthesisGroupingFrame:
-        if not isinstance(division, Division):
-            raise TypeError("division must be a Division")
-        depth = _validate_nonnegative_int(depth, "depth")
+        validate_instance(division, Division, "division must be a Division")
+        depth = validate_nonnegative_int(depth, "depth")
         if depth == 0:
             raise ValueError("parenthesis grouping depth must be positive")
 
         if depth == 1:
-            targets = tuple(_segment_atom_shapes(division, i) for i in range(division.segment_count))
+            target_groups = tuple(_segment_atom_shapes(division, i) for i in range(division.segment_count))
+            target_entry_counts = tuple(sum(atom.entry_count for atom in group) for group in target_groups)
         else:
             target_depth = depth - 2
+            assert division.atom_shapes is not None
             targets = tuple(target for atom in division.atom_shapes for target in _targets_below(atom, target_depth))
-
-        target_entry_counts = tuple(
-            sum(atom.entry_count for atom in target) if depth == 1 else target.entry_count for target in targets
-        )
-        if not targets:
+            target_groups = tuple(target.effective_latent_atoms for target in targets)
+            target_entry_counts = tuple(target.entry_count for target in targets)
+        if not target_groups:
             return cls(division, depth, None, target_entry_counts)
 
-        body_atoms = tuple(
-            atom for target in targets for atom in (target if depth == 1 else target.effective_latent_atoms)
-        )
-        atoms_per_target = tuple(len(target if depth == 1 else target.effective_latent_atoms) for target in targets)
+        body_atoms = tuple(atom for group in target_groups for atom in group)
+        atoms_per_target = tuple(len(group) for group in target_groups)
         body_division = Division.from_counts(
-            [1] * len(targets),
+            [1] * len(target_groups),
             atoms_per_target,
             [atom.entry_count for atom in body_atoms],
             atom_shapes=body_atoms,
@@ -130,8 +128,7 @@ class ParenthesisGroupingFrame:
 
         if body_division is None:
             body_division = self.body_division
-        if not isinstance(body_division, Division):
-            raise TypeError("body_division must be a Division")
+        validate_instance(body_division, Division, "body_division must be a Division")
         if body_division.entry_count != self.source_division.entry_count:
             raise ValueError("grouping body must preserve the source entry count")
 
@@ -140,7 +137,7 @@ class ParenthesisGroupingFrame:
             partition_counts = (1,) * target_count
         else:
             partition_counts = tuple(
-                _validate_nonnegative_int(count, f"partitions_per_target[{i}]")
+                validate_nonnegative_int(count, f"partitions_per_target[{i}]")
                 for i, count in enumerate(partitions_per_target)
             )
             if any(count == 0 for count in partition_counts):
@@ -162,20 +159,20 @@ class ParenthesisGroupingFrame:
 
     def _exit_segments(self, body: Division, partition_counts: Sequence[int]) -> Division:
         output_segments: list[tuple[AtomShape, ...]] = []
-        segments_per_partition = []
+        segments_per_partition: list[int] = []
         target_index = 0
         body_partition = 0
         for source_segment_start, source_segment_stop in zip(
-            self.source_division.partition_segment_offsets[:-1],
-            self.source_division.partition_segment_offsets[1:],
+            iter_scalars(self.source_division.partition_segment_offsets[:-1]),
+            iter_scalars(self.source_division.partition_segment_offsets[1:]),
             strict=True,
         ):
             output_segment_start = len(output_segments)
             for _ in range(int(source_segment_start), int(source_segment_stop)):
                 partition_count = partition_counts[target_index]
                 for partition_index in range(body_partition, body_partition + partition_count):
-                    segment_start = int(body.partition_segment_offsets[partition_index])
-                    segment_stop = int(body.partition_segment_offsets[partition_index + 1])
+                    segment_start = int(at1(body.partition_segment_offsets, partition_index))
+                    segment_stop = int(at1(body.partition_segment_offsets, partition_index + 1))
                     output_segments.extend(_segment_atom_shapes(body, i) for i in range(segment_start, segment_stop))
                 target_index += 1
                 body_partition += partition_count
@@ -191,12 +188,12 @@ class ParenthesisGroupingFrame:
         )
 
     def _exit_current_atoms(self, replacements: Sequence[tuple[AtomShape, ...]]) -> Division:
-        output_segments = []
+        output_segments: list[tuple[AtomShape, ...]] = []
         replacement_index = 0
         for segment_index in range(self.source_division.segment_count):
-            atom_start = int(self.source_division.segment_atom_offsets[segment_index])
-            atom_stop = int(self.source_division.segment_atom_offsets[segment_index + 1])
-            segment = []
+            atom_start = int(at1(self.source_division.segment_atom_offsets, segment_index))
+            atom_stop = int(at1(self.source_division.segment_atom_offsets, segment_index + 1))
+            segment: list[AtomShape] = []
             for _ in range(atom_start, atom_stop):
                 segment.extend(replacements[replacement_index])
                 replacement_index += 1
@@ -207,7 +204,13 @@ class ParenthesisGroupingFrame:
 
         atom_shapes = tuple(atom for segment in output_segments for atom in segment)
         return Division.from_counts(
-            np.diff(self.source_division.partition_segment_offsets),
+            [
+                int(value)
+                for value in iter_scalars(
+                    self.source_division.partition_segment_offsets[1:]
+                    - self.source_division.partition_segment_offsets[:-1]
+                )
+            ],
             [len(segment) for segment in output_segments],
             [atom.entry_count for atom in atom_shapes],
             atom_shapes=atom_shapes,
@@ -215,6 +218,7 @@ class ParenthesisGroupingFrame:
         )
 
     def _exit_latent_atoms(self, replacements: Sequence[tuple[AtomShape, ...]]) -> Division:
+        assert self.source_division.atom_shapes is not None
         replacement_iterator = iter(replacements)
         depth_below_current = self.depth - 2
         atom_shapes = tuple(
@@ -223,7 +227,7 @@ class ParenthesisGroupingFrame:
             for rebuilt in _rebuild_below(atom, depth_below_current, replacement_iterator)
         )
         try:
-            next(replacement_iterator)
+            _ = next(replacement_iterator)
         except StopIteration:
             pass
         else:

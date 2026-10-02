@@ -17,11 +17,19 @@ from typing import Protocol
 import numpy as np
 import pytest
 from numba import njit
-from numpy.typing import NDArray
 
+from tests.core.structures.index_contracts import Coordinate, ExpectedPoints, IndexFactory, LabeledIndex, Point
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Integer, StandardFloat, StandardFloatType, StandardIntType, Vector, at1
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+)
 from vir.core.structures.nearest_neighbor import (
     get_kd_tree_with_labeled_points_aabb_pruning_jitclass,
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
@@ -31,6 +39,11 @@ from vir.core.structures.nearest_neighbor import (
 # ==============================================================================
 # 1. Random Sampling Data Structure for Labels
 # ==============================================================================
+
+
+class _LabelSampler(Protocol):
+    def get_active_count(self) -> Integer: ...
+    def get_active_label_at_index(self, idx: Integer) -> Integer: ...
 
 
 @cache
@@ -57,29 +70,29 @@ def get_label_sampler_jitclass(label_type: StandardIntType):
     class LabelSampler:
         def __init__(self, max_labels: int):
             """Initialize with all labels as inactive."""
-            self.capacity = label_type(max_labels)
-            self.num_active = label_type(0)
-            self.labels = np.arange(max_labels, dtype=label_type)
-            self.positions = np.arange(max_labels, dtype=label_type)
+            self.capacity: StandardInt = label_type(max_labels)
+            self.num_active: StandardInt = label_type(0)
+            self.labels: Vector[StandardInt] = np.arange(max_labels, dtype=label_type)
+            self.positions: Vector[StandardInt] = np.arange(max_labels, dtype=label_type)
 
-        def sample_active(self, rng):
+        def sample_active(self, rng: np.random.Generator):
             """Sample a random active label. Returns -1 if none available."""
             assert self.num_active > 0
 
-            idx = rng.integers(0, self.num_active)
-            return self.labels[idx]
+            idx = rng.integers(0, int(self.num_active))
+            return at1(self.labels, idx)
 
-        def sample_inactive(self, rng):
+        def sample_inactive(self, rng: np.random.Generator):
             """Sample a random inactive label. Returns -1 if none available."""
             num_inactive = self.capacity - self.num_active
             assert num_inactive > 0
 
-            idx = rng.integers(self.num_active, self.capacity)
-            return self.labels[idx]
+            idx = rng.integers(int(self.num_active), int(self.capacity))
+            return at1(self.labels, idx)
 
-        def mark_active(self, label):
+        def mark_active(self, label: Integer):
             """Mark a label as active (move to active partition)."""
-            pos = self.positions[label]
+            pos = at1(self.positions, label)
             assert pos >= self.num_active
 
             # Swap with first inactive label
@@ -94,9 +107,9 @@ def get_label_sampler_jitclass(label_type: StandardIntType):
 
             self.num_active += 1
 
-        def mark_inactive(self, label):
+        def mark_inactive(self, label: Integer):
             """Mark a label as inactive (move to inactive partition)."""
-            pos = self.positions[label]
+            pos = at1(self.positions, label)
             assert pos < self.num_active
 
             # Swap with last active label
@@ -111,9 +124,9 @@ def get_label_sampler_jitclass(label_type: StandardIntType):
 
             self.num_active -= 1
 
-        def is_active(self, label):
+        def is_active(self, label: Integer):
             """Check if a label is currently active."""
-            return self.positions[label] < self.num_active
+            return at1(self.positions, label) < self.num_active
 
         def has_active(self):
             """Check if there are any active labels available."""
@@ -127,9 +140,9 @@ def get_label_sampler_jitclass(label_type: StandardIntType):
             """Get the number of active labels."""
             return self.num_active
 
-        def get_active_label_at_index(self, idx):
+        def get_active_label_at_index(self, idx: Integer):
             """Get the active label at a specific index (0 to num_active-1)."""
-            return self.labels[idx]
+            return at1(self.labels, idx)
 
     return LabelSampler
 
@@ -153,7 +166,7 @@ METRIC_EXPONENTS = np.array([0.0, 0.0, 0.0, 1.0, 1.5, 2.0, 3.0], dtype=np.float6
 
 
 @njit
-def metric_name(metric_code):
+def metric_name(metric_code: Integer):
     if metric_code == METRIC_L1:
         return 'L1'
     if metric_code == METRIC_L2:
@@ -164,7 +177,7 @@ def metric_name(metric_code):
 
 
 @njit
-def query_nearest(nn_index, ref_point, metric_code, p):
+def query_nearest(nn_index: LabeledIndex, ref_point: Point, metric_code: Integer, p: float):
     """Run the index's query for the given metric."""
     if metric_code == METRIC_L1:
         return nn_index.nearest_l1(ref_point)
@@ -176,32 +189,32 @@ def query_nearest(nn_index, ref_point, metric_code, p):
 
 
 @njit
-def point_measure(point, ref_point, dim, metric_code, p):
+def point_measure(point: Point, ref_point: Point, dim: int, metric_code: Integer, p: float):
     """Distance between two points in the index's measure space for the given metric."""
     if metric_code == METRIC_L1:
         total = 0.0
         for d in range(dim):
-            total += abs(point[d] - ref_point[d])
+            total += abs(at1(point, d) - at1(ref_point, d))
         return total
 
     if metric_code == METRIC_L2:
         total = 0.0
         for d in range(dim):
-            diff = point[d] - ref_point[d]
+            diff = at1(point, d) - at1(ref_point, d)
             total += diff * diff
         return total
 
     if metric_code == METRIC_LINF:
         largest = 0.0
         for d in range(dim):
-            gap = abs(point[d] - ref_point[d])
+            gap = abs(at1(point, d) - at1(ref_point, d))
             if gap > largest:
                 largest = gap
         return largest
 
     total = 0.0
     for d in range(dim):
-        total += abs(point[d] - ref_point[d]) ** p
+        total += abs(at1(point, d) - at1(ref_point, d)) ** p
     return total
 
 
@@ -211,7 +224,13 @@ def point_measure(point, ref_point, dim, metric_code, p):
 
 
 @cache
-def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
+def get_nn_index_tests(
+    index_factory: IndexFactory,
+    count_type: StandardIntType,
+    coord_type: StandardFloatType,
+    label_type: StandardIntType,
+    atol: float,
+):
     """
     Factory that creates two specialized Numba-jitted functions:
     1. correctness_test(rng, n_ops, weights, target_size)
@@ -240,14 +259,14 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
     OP_DEL_MISSING = 5
 
     @njit
-    def make_random_point(rng):
+    def make_random_point(rng: np.random.Generator):
         res = np.empty(DIM, dtype=coord_type)
         for i in range(DIM):
             res[i] = rng.random()
         return res
 
     @njit
-    def pick_operation(rng, weights, current_size, target_size):
+    def pick_operation(rng: np.random.Generator, weights: Vector[np.float64], current_size: Integer, target_size: int):
         weights_length = len(weights)
         w = np.empty(weights_length, dtype=np.float64)
         for i in range(weights_length):
@@ -270,13 +289,20 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
         r = rng.random() * total
         cumulative = 0.0
         for i in range(weights_length):
-            cumulative += w[i]
+            cumulative += at1(w, i)
             if r < cumulative:
                 return i
         return weights_length - 1
 
     @njit
-    def oracle_closest_points(ref_point, oracle_points, label_sampler, labels_buffer, metric_code, p):
+    def oracle_closest_points(
+        ref_point: Point,
+        oracle_points: Matrix[Coordinate],
+        label_sampler: _LabelSampler,
+        labels_buffer: Vector[StandardInt],
+        metric_code: Integer,
+        p: float,
+    ):
         """Find all points at minimum distance under the given metric, using the same tolerance as the data
         structure."""
         min_measure = np.inf
@@ -284,19 +310,21 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
         num_active = label_sampler.get_active_count()
         for i in range(num_active):
             l = label_sampler.get_active_label_at_index(i)
-            min_measure = min(min_measure, point_measure(oracle_points[l], ref_point, DIM, metric_code, p))
+            min_measure = min(min_measure, point_measure(oracle_points[l, :], ref_point, DIM, metric_code, p))
 
         buffer_count = 0
         for i in range(num_active):
             l = label_sampler.get_active_label_at_index(i)
 
-            if point_measure(oracle_points[l], ref_point, DIM, metric_code, p) <= min_measure + atol:
+            if point_measure(oracle_points[l, :], ref_point, DIM, metric_code, p) <= min_measure + atol:
                 labels_buffer[buffer_count] = l
                 buffer_count += 1
         return buffer_count, min_measure
 
     @njit
-    def correctness_test(rng, n_ops: int, weights: NDArray, target_size: int, record: NDArray) -> tuple[bool, str]:
+    def correctness_test(
+        rng: np.random.Generator, n_ops: int, weights: Vector[np.float64], target_size: int, record: Vector[np.int64]
+    ) -> tuple[bool, str]:
         nn_index = NNIndexClass(MAX_CAPACITY, DIM, MAX_LABEL_SIZE)
         nn_index.set_absolute_tolerance(atol)
         label_sampler = LabelSampler(MAX_LABEL_SIZE)
@@ -305,7 +333,7 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
         oracle_points = np.zeros((MAX_LABEL_SIZE, DIM), dtype=coord_type)
 
         query_buffer_size = MAX_QUERY_BUFFER_SIZE
-        nn_index_labels_buffer = np.zeros(query_buffer_size, dtype=label_type)
+
         oracle_labels_buffer = np.zeros(query_buffer_size, dtype=label_type)
 
         for op_num in range(n_ops):
@@ -334,8 +362,8 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
 
                 # One reference point, checked under every metric.
                 for m in range(len(METRIC_CODES)):
-                    metric_code = METRIC_CODES[m]
-                    p = METRIC_EXPONENTS[m]
+                    metric_code = at1(METRIC_CODES, m)
+                    p = float(at1(METRIC_EXPONENTS, m))
                     name = metric_name(metric_code)
 
                     o_count, o_min_measure = oracle_closest_points(
@@ -379,20 +407,6 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
 
             elif op == OP_QUERY_ALL:
                 assert False, 'Not supported anymore'
-                ref_point = make_random_point(rng)
-                o_count, _ = oracle_closest_points(
-                    ref_point, oracle_points, label_sampler, oracle_labels_buffer, METRIC_L2, 0.0
-                )
-                m_count = nn_index.nearest_ties_labels_assign(ref_point, nn_index_labels_buffer)
-
-                if m_count != o_count:
-                    return False, f"QUERY_ALL count mismatch at op {op_num}: nn_index={m_count}, oracle={o_count}"
-
-                if m_count > 0:
-                    m_labels_sorted = np.sort(nn_index_labels_buffer[:m_count])
-                    o_labels_sorted = np.sort(oracle_labels_buffer[:o_count])
-                    if not np.all(m_labels_sorted == o_labels_sorted):
-                        return False, f"QUERY_ALL labels mismatch at op {op_num}: nn_index labels != oracle labels"
 
             elif op == OP_DEL_EXIST:
                 label = label_sampler.sample_active(rng)
@@ -422,12 +436,12 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
         return True, "All tests passed"
 
     @njit
-    def benchmark_test(rng, n_ops: int, weights: NDArray, target_size: int, record: NDArray):
+    def benchmark_test(
+        rng: np.random.Generator, n_ops: int, weights: Vector[np.float64], target_size: int, record: Vector[np.int64]
+    ):
         nn_index = NNIndexClass(MAX_CAPACITY, DIM, MAX_LABEL_SIZE)
         nn_index.set_absolute_tolerance(atol)
         label_sampler = LabelSampler(MAX_LABEL_SIZE)
-
-        labels_buffer = np.zeros(MAX_QUERY_BUFFER_SIZE, dtype=label_type)
 
         for _ in range(n_ops):
             bench_num_active = label_sampler.get_active_count()
@@ -438,14 +452,14 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
                 label = label_sampler.sample_inactive(rng)
 
                 point = make_random_point(rng)
-                nn_index[label] = (point[0], point[1], point[2])
+                nn_index[label] = point
                 label_sampler.mark_active(label)
 
             elif op == OP_UPDATE_EXIST:
                 label = label_sampler.sample_active(rng)
 
                 point = make_random_point(rng)
-                nn_index[label] = (point[0], point[1], point[2])
+                nn_index[label] = point
 
             elif op == OP_QUERY_NEAREST:
                 ref_point = make_random_point(rng)
@@ -453,8 +467,6 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
 
             elif op == OP_QUERY_ALL:
                 assert False, 'Not supported anymore'
-                ref_point = make_random_point(rng)
-                _count = nn_index.nearest_ties_labels_assign(ref_point, labels_buffer)
 
             elif op == OP_DEL_EXIST:
                 label = label_sampler.sample_active(rng)
@@ -478,15 +490,9 @@ def get_nn_index_tests(index_factory, count_type, coord_type, label_type, atol):
     return correctness_test, benchmark_test
 
 
-class _TieBreakingIndex(Protocol):
-    def set_absolute_tolerance(self, tolerance: float, /) -> None: ...
-    def __setitem__(self, label: Integer, point: Vector[StandardFloat], /) -> None: ...
-    def nearest(self, point: Vector[StandardFloat], /) -> tuple[Integer, object]: ...
-
-
 def check_tie_breaking_ordering(
     index_factory: Callable[
-        [StandardIntType, StandardFloatType, StandardIntType], Callable[[int, int, int], _TieBreakingIndex]
+        [StandardIntType, StandardFloatType, StandardIntType], Callable[[int, int, int], LabeledIndex]
     ],
     count_type: StandardIntType,
     coord_type: StandardFloatType,
@@ -514,8 +520,8 @@ def check_tie_breaking_ordering(
     # Query from the same location - should return label 1 (smallest) under every metric
     ref_point = np.array([0.5, 0.5], dtype=coord_type)
     for m in range(len(METRIC_CODES)):
-        metric_code = METRIC_CODES[m]
-        result_label, _ = query_nearest(nn_index, ref_point, metric_code, METRIC_EXPONENTS[m])
+        metric_code = at1(METRIC_CODES, m)
+        result_label, _ = query_nearest(nn_index, ref_point, metric_code, float(at1(METRIC_EXPONENTS, m)))
 
         if result_label != 1:
             return False, f"Expected label 1 (smallest) under metric {m}, got {result_label}"
@@ -533,8 +539,8 @@ def check_tie_breaking_ordering(
     # orders of magnitude, so this holds under every metric.
     ref_point2 = np.array([0.50000001, 0.50000001], dtype=coord_type)
     for m in range(len(METRIC_CODES)):
-        metric_code = METRIC_CODES[m]
-        result_label2, _ = query_nearest(nn_index, ref_point2, metric_code, METRIC_EXPONENTS[m])
+        metric_code = at1(METRIC_CODES, m)
+        result_label2, _ = query_nearest(nn_index, ref_point2, metric_code, float(at1(METRIC_EXPONENTS, m)))
 
         if result_label2 != 1:
             return False, f"Expected label 1 from near cluster under metric {m}, got {result_label2}"
@@ -572,13 +578,13 @@ def test_default_index_is_covered():
     assert get_nearest_neighbor_index_jitclass in NN_INDEX_FACTORIES
 
 
-def _assert_index_contents(nn_index, expected):
+def _assert_index_contents(nn_index: LabeledIndex, expected: ExpectedPoints):
     assert len(nn_index) == len(expected)
     np.testing.assert_array_equal(np.flatnonzero(nn_index.label_to_index_map >= 0), sorted(expected))
     for label, point in expected.items():
-        mapped_index = nn_index.label_to_index_map[label]
+        mapped_index = at1(nn_index.label_to_index_map, label)
         assert nn_index.tree_labels[mapped_index] == label
-        np.testing.assert_array_equal(nn_index.points[mapped_index], point)
+        np.testing.assert_array_equal(nn_index.points[mapped_index, :], point)
         result_label, result_point = nn_index.nearest(point)
         assert result_label == label
         np.testing.assert_array_equal(result_point, point)
@@ -586,7 +592,7 @@ def _assert_index_contents(nn_index, expected):
 
 @parametrize_index
 @pytest.mark.parametrize('int_type', [np.int32, np.int64])
-def test_rebuild_preserves_sparse_labels_and_capacity_failure(index_factory, int_type):
+def test_rebuild_preserves_sparse_labels_and_capacity_failure(index_factory: IndexFactory, int_type: StandardIntType):
     nn_index = index_factory(int_type, np.float64, int_type)(3, 2, 1024)
     expected = {997: np.array([0.0, 0.0]), 3: np.array([1.0, 1.0]), 700: np.array([2.0, 2.0])}
     for label, point in expected.items():
@@ -614,7 +620,9 @@ def test_rebuild_preserves_sparse_labels_and_capacity_failure(index_factory, int
 @parametrize_index
 @pytest.mark.parametrize('int_type', [np.int32, np.int64])
 @pytest.mark.parametrize('capacity', [1, 3], ids=['empty_rebuild', 'nonempty_rebuild'])
-def test_replacement_rebuild_preserves_label_mappings(index_factory, int_type, capacity):
+def test_replacement_rebuild_preserves_label_mappings(
+    index_factory: IndexFactory, int_type: StandardIntType, capacity: int
+):
     nn_index = index_factory(int_type, np.float64, int_type)(capacity, 2, 1024)
     expected = {label: np.full(2, float(i)) for i, label in enumerate((997, 3, 700)[:capacity])}
     for label, point in expected.items():
@@ -637,7 +645,7 @@ def test_replacement_rebuild_preserves_label_mappings(index_factory, int_type, c
 
 @parametrize_index
 @pytest.mark.parametrize('int_type', [np.int32, np.int64])
-def test_failed_replacement_after_rebuild_keeps_label_unmapped(index_factory, int_type):
+def test_failed_replacement_after_rebuild_keeps_label_unmapped(index_factory: IndexFactory, int_type: StandardIntType):
     nn_index = index_factory(int_type, np.float64, int_type)(1, 2, 1024)
     nn_index[997] = np.array([1.0, 2.0])
 
@@ -654,17 +662,17 @@ def test_failed_replacement_after_rebuild_keeps_label_unmapped(index_factory, in
 
 @parametrize_index
 @pytest.mark.parametrize('int_type', [np.int32, np.int64])
-def test_empty_rebuild_keeps_deleted_labels_unmapped(index_factory, int_type):
+def test_empty_rebuild_keeps_deleted_labels_unmapped(index_factory: IndexFactory, int_type: StandardIntType):
     nn_index = index_factory(int_type, np.float64, int_type)(3, 2, 1024)
     for label in (3, 997):
         nn_index[label] = np.full(2, float(label))
     for label in (3, 997):
         nn_index.remove(label)
 
-    nn_index._rebuild()
+    nn_index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     _assert_index_contents(nn_index, {})
     with pytest.raises(ValueError, match='empty'):
-        nn_index.nearest(np.zeros(2))
+        _ = nn_index.nearest(np.zeros(2))
     for label in (3, 997):
         with pytest.raises(KeyError):
             nn_index.remove(label)
@@ -676,7 +684,7 @@ def test_empty_rebuild_keeps_deleted_labels_unmapped(index_factory, int_type):
 
 
 @parametrize_index
-def test_nearest_with_tolerance_returns_label_then_point(index_factory):
+def test_nearest_with_tolerance_returns_label_then_point(index_factory: IndexFactory):
     nn_index = index_factory(*NN_TYPES)(8, 2, 8)
     nn_index.set_absolute_tolerance(0.0)
     nn_index[5] = np.array([1.0, 0.0])
@@ -689,13 +697,13 @@ def test_nearest_with_tolerance_returns_label_then_point(index_factory):
 
 
 @parametrize_index
-def test_tie_breaking_ordering(index_factory):
+def test_tie_breaking_ordering(index_factory: IndexFactory):
     ok, message = check_tie_breaking_ordering(index_factory, *NN_TYPES, NN_ATOL)
     assert ok, message
 
 
 @parametrize_index
-def test_correctness(index_factory):
+def test_correctness(index_factory: IndexFactory):
     correctness_func, _ = get_nn_index_tests(index_factory, *NN_TYPES, NN_ATOL)
     rng = _make_rng()
     record = np.zeros(len(W_CORRECTNESS), dtype=np.int64)
@@ -707,7 +715,7 @@ def test_correctness(index_factory):
 
 @pytest.mark.large
 @parametrize_index
-def test_correctness_large(index_factory):
+def test_correctness_large(index_factory: IndexFactory):
     correctness_func, _ = get_nn_index_tests(index_factory, *NN_TYPES, NN_ATOL)
     rng = _make_rng()
     record = np.zeros(len(W_CORRECTNESS), dtype=np.int64)
@@ -718,7 +726,7 @@ def test_correctness_large(index_factory):
 
 
 @pytest.mark.large
-def run_benchmark(index_factory=get_nearest_neighbor_index_jitclass):  # Not really a test
+def run_benchmark(index_factory: IndexFactory = get_nearest_neighbor_index_jitclass):  # Not really a test
     _, benchmark_func = get_nn_index_tests(index_factory, *NN_TYPES, NN_ATOL)
     rng = _make_rng()
     record = np.zeros(len(W_BENCHMARK), dtype=np.int64)
@@ -746,7 +754,7 @@ if __name__ == "__main__":
         w_correctness = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
         record = np.zeros(len(w_correctness), dtype=np.int64)
         t0 = time.time()
-        correctness_func(rng, 100, w_correctness, 50, record)  # Warmup
+        _ = correctness_func(rng, 100, w_correctness, 50, record)  # Warmup
         print(f"Compilation finished in {time.time() - t0:.4f}s")
 
         n_ops = 10_000

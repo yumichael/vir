@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from tests.typing_support import runtime_checked
 from vir.core.color import ColorArray, ColorRepresentation, ColorTranslations, convert_colors
 from vir.core.color.color_utilities import format_image_255
 
@@ -55,8 +56,8 @@ def test_color_translations_validates_packed_and_float_color_pair():
     srgb = ColorArray(np.zeros((2, 3), dtype=np.float64), ColorRepresentation.SRGB)
 
     with pytest.raises(TypeError, match="uint8"):
-        ColorTranslations(srgb, rgb_uint8.astype(np.int64))
+        _ = runtime_checked(ColorTranslations)(srgb, runtime_checked(rgb_uint8.astype)(np.int64))
     with pytest.raises(TypeError, match="ColorArray"):
-        ColorTranslations(srgb.values, rgb_uint8)
+        _ = runtime_checked(ColorTranslations)(srgb.values, rgb_uint8)
     with pytest.raises(ValueError, match="same shape"):
-        ColorTranslations(srgb, rgb_uint8[:1])
+        _ = ColorTranslations(srgb, rgb_uint8[:1])

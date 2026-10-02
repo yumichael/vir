@@ -1,18 +1,25 @@
+from collections.abc import Callable
 from functools import cache
+from importlib import import_module
 from typing import cast
 
 import numpy as np
 from numba import njit, prange
 
-from vir.core.algorithms._vendor.hilbert import decode
 from vir.core.base.math import is_power_of_two
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Matrix, Vector
+from vir.core.base.numeric_types import Matrix, Real, RealSequence, StandardInt, Vector
 from vir.core.structures.grid import Grid2D
+
+# The vendored decoder is unannotated; its public contract returns one row per index.
+decode = cast(
+    Callable[[Vector[StandardInt], int, int], Matrix[np.uint64]],
+    import_module("vir.core.algorithms._vendor.hilbert.decode").decode,
+)
 
 
 @njit(inline='always')
-def rot(s, x, y, rx, ry):
+def rot(s: int, x: int, y: int, rx: int, ry: int):
     if ry == 0:
         if rx == 1:
             x = s - 1 - x
@@ -23,7 +30,7 @@ def rot(s, x, y, rx, ry):
 
 
 @njit(inline='always')
-def hilbert_index_to_xy(n, d):
+def hilbert_index_to_xy(n: int, d: int):
     """
     Convert a Hilbert curve index 'd' to (x,y) coordinates in an n x n grid.
     n must be a power of 2.
@@ -44,7 +51,7 @@ def hilbert_index_to_xy(n, d):
 
 
 @njit(inline='always')
-def is_adjacent(a, b):
+def is_adjacent(a: tuple[int, int], b: tuple[int, int]):
     """
     Two cells (a and b) are adjacent if their Manhattan distance is 1.
     """
@@ -52,7 +59,7 @@ def is_adjacent(a, b):
 
 
 @njit
-def create_2d_moore_curve_walk(n):
+def create_2d_moore_curve_walk(n: int):
     if not is_power_of_two(n):
         raise ValueError("n must be a power of 2")
     m = n // 2
@@ -73,7 +80,7 @@ def create_2d_moore_curve_walk(n):
 
 
 @njit
-def create_2d_moore_curve_grid(n):
+def create_2d_moore_curve_grid(n: int):
     """
     Creates a Grid (using your Grid class) for an n x n grid (n = 2**k)
     whose underlying graph is a Hamiltonian cycle corresponding to a Moore curve.
@@ -108,7 +115,7 @@ def create_2d_moore_curve_grid(n):
     6. Finally, for each consecutive pair in final_order (wrapping around) we add a bidirectional connection.
     """
     final_order = create_2d_moore_curve_walk(n)
-    grid = Grid2D(np.asarray((n, n)), 2)
+    grid = Grid2D((n, n), 2)
     order_len = len(final_order)
     for i in range(order_len):
         a = final_order[i]
@@ -333,8 +340,8 @@ def check_3d_moore_walk_correctness(bits: int = 2):
     n = len(moore_walk)
     assert len({tuple(item) for item in moore_walk}) == n
     for i in range(len(moore_walk)):
-        a = moore_walk[i]
-        b = moore_walk[(i + 1) % n]
+        a = moore_walk[i, :]
+        b = moore_walk[(i + 1) % n, :]
         assert np.abs(a - b).sum() == 1
 
 
@@ -347,8 +354,8 @@ def check_3d_moore_walk_free_correctness(bits: int = 2):
         n = len(moore_walk)
         assert len({tuple(item) for item in moore_walk}) == n
         for i in range(len(moore_walk)):
-            a = moore_walk[i]
-            b = moore_walk[(i + 1) % n]
+            a = moore_walk[i, :]
+            b = moore_walk[(i + 1) % n, :]
             assert np.abs(a - b).sum() == 1, f"Failed for flips {flips.astype(np.int64)} at index {i}: {a}, {b}"
 
 
@@ -365,13 +372,13 @@ def check_3d_corner_walk_free_correctness(bits: int = 2):
             f"Failed for flips {flips.astype(np.int64)}"
         )
         for i in range(len(corner_walk) - 1):
-            a = corner_walk[i]
-            b = corner_walk[i + 1]
+            a = corner_walk[i, :]
+            b = corner_walk[i + 1, :]
             assert np.abs(a - b).sum() == 1, f"Failed for flips {flips.astype(np.int64)} at index {i}: {a}, {b}"
 
 
 @njit(parallel=True)
-def randomly_flip_colors(colors, color_value_limit):
+def randomly_flip_colors(colors: Matrix[StandardInt | np.uint64], color_value_limit: int) -> None:
     assert colors.shape[-1] == 3
     assert color_value_limit > 0
     if np.random.randint(2):
@@ -384,7 +391,7 @@ def randomly_flip_colors(colors, color_value_limit):
 
 @cache
 def get_hilbert_walk(bits: int, dims: int) -> Matrix[np.uint64]:
-    return cast(Matrix[np.uint64], decode(np.arange(1 << (bits * dims)), dims, bits))
+    return decode(np.arange(1 << (bits * dims)), dims, bits)
 
 
 def get_hilbert_walk_1_bit_lower(bits: int, dims: int):
@@ -419,11 +426,17 @@ def generate_corner_colors_walk(seed: int, bits: int) -> Matrix[np.float64]:
     return colors_walk.copy() / (1 << bits)
 
 
-def make_2d_color_gradient(canvas_shape, start_color0, end_color0, start_color1, end_color1):
+def make_2d_color_gradient(
+    canvas_shape: tuple[int, int],
+    start_color0: RealSequence,
+    end_color0: RealSequence,
+    start_color1: RealSequence,
+    end_color1: RealSequence,
+):
     m, n = canvas_shape
     color_width = len(start_color0)
     assert color_width == len(end_color0) == len(start_color1) == len(end_color1) == 3
-    color_dtype = type(start_color0[0])
+    color_dtype = type(cast(Real, start_color0[0]))
     assert color_dtype == type(end_color0[0]) == type(start_color1[0]) == type(end_color1[0])  # noqa: E721
     gradient = np.zeros((m, n, color_width), dtype=color_dtype)
     for i in range(color_width):
@@ -434,7 +447,9 @@ def make_2d_color_gradient(canvas_shape, start_color0, end_color0, start_color1,
     return gradient
 
 
-def make_2d_color_gradient_moore_walk(n, start_color0, end_color0, start_color1, end_color1):
+def make_2d_color_gradient_moore_walk(
+    n: int, start_color0: RealSequence, end_color0: RealSequence, start_color1: RealSequence, end_color1: RealSequence
+):
     assert is_power_of_two(n), "n must be a power of 2"
     canvas_shape = (n, n)
     moore_walk = np.asarray(create_2d_moore_curve_walk(n))
@@ -443,26 +458,28 @@ def make_2d_color_gradient_moore_walk(n, start_color0, end_color0, start_color1,
     return colors_walk
 
 
-def edge_axis_from_corners(start_corner, end_corner):
+def edge_axis_from_corners(
+    start_corner: RealSequence | Vector[np.uint64], end_corner: RealSequence | Vector[np.uint64]
+):
     start = np.asarray(start_corner)
     end = np.asarray(end_corner)
     diffs = np.abs(start - end)
     return int(np.argmax(diffs))
 
 
-def orientation_bit_from_corners(start_corner, edge_axis, max_coord):
+def orientation_bit_from_corners(start_corner: RealSequence | Vector[np.uint64], edge_axis: int, max_coord: int):
     start = np.asarray(start_corner)
     # Count inversions on the two non-edge axes
-    mask = np.arange(3) != edge_axis
-    return int(np.sum(start[mask] == max_coord) & 1)
+    mask = np.not_equal(np.arange(3), edge_axis)
+    return int(np.count_nonzero(np.equal(start[mask], max_coord)) & 1)
 
 
 def transform_hilbert_curve(
-    hilbert,  # (N,3) canonical curve
-    start_corner,  # (sx,sy,sz) ∈ {0,max_coord}
-    end_corner=None,  # optional, adjacent to start
-    edge_axis=None,  # optional override
-    orientation_bit=None,
+    hilbert: Matrix[np.uint64],  # (N,3) canonical curve
+    start_corner: RealSequence | Vector[np.uint64],  # (sx,sy,sz) ∈ {0,max_coord}
+    end_corner: RealSequence | Vector[np.uint64] | None = None,  # optional, adjacent to start
+    edge_axis: int | None = None,  # optional override
+    orientation_bit: int | None = None,
 ):
     """
     Returns a transformed Hilbert curve with arbitrary start corner,
@@ -504,7 +521,7 @@ def transform_hilbert_curve(
         orientation_bit = orientation_bit_from_corners(start_corner, edge_axis, max_coord)
 
     # ---- 1. Axis inversion so start_corner maps to (0,0,0)
-    invert_mask = start_corner == max_coord
+    invert_mask = np.equal(start_corner, max_coord)
     if np.any(invert_mask):
         h = h.copy()
         h[:, invert_mask] = max_coord - h[:, invert_mask]

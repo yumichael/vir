@@ -35,16 +35,16 @@ IDX_VALID = 3
 
 
 @njit(inline='always')
-def _aabb_dist_sq(point, bounds, dim):
+def _aabb_dist_sq(point: Vector[StandardFloat | StandardInt], bounds: Matrix[StandardFloat | StandardInt], dim: int):
     """
     Calculates the squared Euclidean distance from a point to an AABB.
     Bounds layout: (dim, 2) where [d, 0] is min and [d, 1] is max.
     """
     dist_sq = 0.0
     for d in range(dim):
-        v = point[d]
-        b_min = bounds[d, 0]
-        b_max = bounds[d, 1]
+        v = at1(point, d)
+        b_min = at2(bounds, d, 0)
+        b_max = at2(bounds, d, 1)
         if v < b_min:
             diff = b_min - v
             dist_sq += diff * diff
@@ -163,11 +163,11 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
     DEFAULT_ABSOLUTE_TOLERANCE = 0.0
 
     if issubclass(coordinate_type, np.integer):
-        EMPTY_BOUND_LOW = coordinate_type(np.iinfo(coordinate_type).max)
-        EMPTY_BOUND_HIGH = coordinate_type(np.iinfo(coordinate_type).min)
+        empty_bound_low = coordinate_type(np.iinfo(coordinate_type).max)
+        empty_bound_high = coordinate_type(np.iinfo(coordinate_type).min)
     else:
-        EMPTY_BOUND_LOW = np.inf
-        EMPTY_BOUND_HIGH = -np.inf
+        empty_bound_low = np.inf
+        empty_bound_high = -np.inf
 
     kd_tree_with_labeled_points_spec = [
         # --- Tree Storage (Array of Structures approach) ---
@@ -205,37 +205,43 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
             '''Initialize the data structure allowing for at most max_size number of points
             and labels bounded by max_label_size. Dimension is set upfront.'''
 
-            self.capacity = max_size
-            self.num_active = 0
-            self.next_free_idx = 0
-            self.root = -1
-            self.dim = dimension_count
-            self.max_label_size = max_label_size
-            self.atol = DEFAULT_ABSOLUTE_TOLERANCE
+            self.capacity: int = max_size
+            self.num_active: int = 0
+            self.next_free_idx: int = 0
+            self.root: Integer = -1
+            self.dim: int = dimension_count
+            self.max_label_size: int = max_label_size
+            self.atol: float = DEFAULT_ABSOLUTE_TOLERANCE
 
-            self._max_query_depth = max_size
+            self._max_query_depth: int = max_size
 
             # Initialize Tree Arrays
-            self.points = np.zeros((max_size, dimension_count), dtype=coordinate_type)
-            self.tree_bounds = np.zeros((max_size, dimension_count, 2), dtype=coordinate_type)
+            self.points: Matrix[StandardFloat | StandardInt] = np.zeros(
+                (max_size, dimension_count), dtype=coordinate_type
+            )
+            self.tree_bounds: Array3D[StandardFloat | StandardInt] = np.zeros(
+                (max_size, dimension_count, 2), dtype=coordinate_type
+            )
 
-            self.tree_labels = np.zeros(max_size, dtype=label_type)
+            self.tree_labels: Vector[StandardInt] = np.zeros(max_size, dtype=label_type)
 
             # Combined tree data: [left, right, axis, valid]
-            self.tree_data = np.zeros((max_size, 4), dtype=count_type)
+            self.tree_data: Matrix[StandardInt] = np.zeros((max_size, 4), dtype=count_type)
             self.tree_data[:, IDX_LEFT] = -1
             self.tree_data[:, IDX_RIGHT] = -1
-            self.tree_parents = np.full(max_size if maintain_tight_bounds else 0, -1, dtype=count_type)
+            self.tree_parents: Vector[StandardInt] = np.full(
+                max_size if maintain_tight_bounds else 0, -1, dtype=count_type
+            )
 
             # Initialize Direct Array Map
-            self.label_to_index_map = np.full(max_label_size, -1, dtype=count_type)
+            self.label_to_index_map: Vector[StandardInt] = np.full(max_label_size, -1, dtype=count_type)
 
             # Pre-allocated stack for nearest neighbor queries
-            self._query_stack = np.empty(self._max_query_depth, dtype=count_type)
+            self._query_stack: Vector[StandardInt] = np.empty(self._max_query_depth, dtype=count_type)
 
             # Pre-allocate buffers for _rebuild
-            self.indices_buffer = np.zeros(max_size, dtype=count_type)
-            self.workspace_buffer = np.zeros(max_size, dtype=coordinate_type)
+            self.indices_buffer: Vector[StandardInt] = np.zeros(max_size, dtype=count_type)
+            self.workspace_buffer: Vector[StandardFloat | StandardInt] = np.zeros(max_size, dtype=coordinate_type)
 
         def set_absolute_tolerance(self, atol: float):
             # Legacy support
@@ -318,8 +324,8 @@ def get_kd_tree_with_labeled_points_aabb_pruning_jitclass(
                 changed = False
                 for d in range(self.dim):
                     # Empty subtrees have inverted bounds on every axis.
-                    low = EMPTY_BOUND_LOW
-                    high = EMPTY_BOUND_HIGH
+                    low = empty_bound_low
+                    high = empty_bound_high
                     if at2(self.tree_data, idx, IDX_VALID) == 1:
                         low = at2(self.points, idx, d)
                         high = low

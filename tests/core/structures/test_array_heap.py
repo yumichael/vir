@@ -6,14 +6,15 @@ PYTEST_DONT_REWRITE
 # pytest's assertion rewriter mangles `assert` statements in ways numba's
 # nopython mode can't compile. The PYTEST_DONT_REWRITE directive above keeps
 # this module's source intact so the njit closures below compile cleanly.
+from collections.abc import MutableSequence
 from functools import cache
+from typing import TYPE_CHECKING, cast
 
 import numba as nb
 import numpy as np
 import pytest
-from numba.typed import List
 
-from vir.core.base.jit import from_dtype
+from vir.core.base.jit import from_dtype, typed_list
 from vir.core.base.numeric_types import at1
 from vir.core.structures.priority_queue import (
     get_array_heap_1d_items_jitclass_indirect as get_array_heap_1d_items_jitclass,
@@ -70,7 +71,11 @@ def create_heap_tests(data_type: type[np.int64] | type[np.float64]):
         Returns True if all checks pass, otherwise False.
         """
         ds = HeapClass(n_ops + 10, 1)  # positional args
-        oracle = List.empty_list(list_dtype)
+        if TYPE_CHECKING:
+            # The Numba element type is fixed by this factory's data_type.
+            oracle = cast(MutableSequence[np.int64 | np.float64], typed_list.empty_list(list_dtype))
+        else:
+            oracle = typed_list.empty_list(list_dtype)
 
         for _ in range(n_ops):
             op = np.random.randint(0, 3)
@@ -79,15 +84,15 @@ def create_heap_tests(data_type: type[np.int64] | type[np.float64]):
                 if ds.size < ds.capacity:
                     val = make_item()
                     ds.heappush(val)
-                    # Insert val[0] in ascending order in oracle
+                    # Insert at1(val, 0) in ascending order in oracle
                     inserted = False
                     for i in range(len(oracle)):
-                        if oracle[i] > val[0]:
-                            oracle.insert(i, val[0])
+                        if oracle[i] > at1(val, 0):
+                            oracle.insert(i, at1(val, 0))
                             inserted = True
                             break
                     if not inserted:
-                        oracle.append(val[0])
+                        oracle.append(at1(val, 0))
 
             elif op == 1:
                 # heappop
@@ -97,7 +102,7 @@ def create_heap_tests(data_type: type[np.int64] | type[np.float64]):
                         return False
                     ref = oracle[0]
                     del oracle[0]
-                    if got[0] != ref:
+                    if at1(got, 0) != ref:
                         return False
 
             else:
@@ -106,7 +111,7 @@ def create_heap_tests(data_type: type[np.int64] | type[np.float64]):
                     got = ds.heappeek()
                     if len(oracle) == 0:
                         return False
-                    if got[0] != oracle[0]:
+                    if at1(got, 0) != oracle[0]:
                         return False
 
         # Final length check
@@ -156,7 +161,7 @@ DATA_TYPES = [
 
 
 @pytest.mark.parametrize('data_type', DATA_TYPES)
-def test_correctness(data_type):
+def test_correctness(data_type: type[np.int64] | type[np.float64]):
     correctness, _ = create_heap_tests(data_type)
     np.random.seed(42)
     assert correctness(500)
@@ -164,7 +169,7 @@ def test_correctness(data_type):
 
 @pytest.mark.large
 @pytest.mark.parametrize('data_type', DATA_TYPES)
-def test_correctness_large(data_type):
+def test_correctness_large(data_type: type[np.int64] | type[np.float64]):
     correctness, _ = create_heap_tests(data_type)
     np.random.seed(42)
     assert correctness(100_000)
@@ -172,10 +177,10 @@ def test_correctness_large(data_type):
 
 @pytest.mark.large
 @pytest.mark.parametrize('data_type', DATA_TYPES)
-def run_benchmark(data_type):  # Not really a test
+def run_benchmark(data_type: type[np.int64] | type[np.float64]):  # Not really a test
     _, benchmark = create_heap_tests(data_type)
     np.random.seed(42)
-    benchmark(1_000_000)
+    _ = benchmark(1_000_000)
 
 
 # ---------------------------------------------------------------------

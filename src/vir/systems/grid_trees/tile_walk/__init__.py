@@ -1,1 +1,2 @@
-from vir.systems.grid_trees.tile_walk.tile_walk import generate_spiral_coordinates, make_mosaic_walk
+from vir.systems.grid_trees.tile_walk.tile_walk import generate_spiral_coordinates as generate_spiral_coordinates
+from vir.systems.grid_trees.tile_walk.tile_walk import make_mosaic_walk as make_mosaic_walk

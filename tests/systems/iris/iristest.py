@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 import numpy as np
 
@@ -21,7 +21,12 @@ from vir.systems.iris import (
     parse_float_vector_entry,
     parse_tagged_array,
 )
-from vir.systems.iris.compilation import PermuterCompilationResult
+from vir.systems.iris.arrays import CountArray
+from vir.systems.iris.compilation import (
+    GeneratorCompilationResult,
+    PermuterCompilationResult,
+    TransformerCompilationResult,
+)
 
 _SETTING_NAMES = frozenset(
     (
@@ -156,7 +161,7 @@ def _blocks(text: str) -> list[list[_Line]]:
     if current:
         blocks.append(current)
 
-    meaningful = []
+    meaningful: list[list[_Line]] = []
     for block in blocks:
         stripped = [_Line(_strip_comment(line.text), line.number) for line in block]
         stripped = [line for line in stripped if line.text]
@@ -229,7 +234,7 @@ def _parse_preamble(lines: list[_Line], path: Path) -> Preamble:
     if environment not in _ENVIRONMENT_NAMES:
         raise IrisTestSyntaxError(
             f"{path}:{directives['environment'].number}: unsupported environment {environment!r}; "
-            f"expected one of {', '.join(sorted(_ENVIRONMENT_NAMES))}"
+            + f"expected one of {', '.join(sorted(_ENVIRONMENT_NAMES))}"
         )
     if "settings" not in directives:
         return Preamble(environment, SettingsClause())
@@ -367,7 +372,7 @@ def _parse_vector_array(
         if tagged.environment != environment:
             raise IrisTestSyntaxError(
                 f"{path}:{line.number}: tagged-array environment {tagged.environment!r} does not match "
-                f"fixture environment {environment!r}"
+                + f"fixture environment {environment!r}"
             )
     space_name = tagged.vector_space
     coord_system = tagged.coord_system
@@ -380,7 +385,7 @@ def _parse_vector_array(
     if coord_system != expected_coord_system:
         raise IrisTestSyntaxError(
             f"{path}:{line.number}: vector space {space_name!r} requires base coord system "
-            f"{expected_coord_system!r}, got {coord_system!r}"
+            + f"{expected_coord_system!r}, got {coord_system!r}"
         )
     entries = tagged.entries
     parsed_entries: list[list[float]] = []
@@ -434,7 +439,9 @@ def _parse_expected_result(
 ) -> ExpectedResult:
     error_match = _ERROR_RE.fullmatch(line.text)
     if error_match is not None:
-        return ExpectedError(error_match.group(1), error_match.group(2))
+        stage = error_match.group(1)
+        assert stage in ("compile", "runtime")
+        return ExpectedError(stage, error_match.group(2))
     if line.text.startswith(("compile_error:", "runtime_error:")):
         raise IrisTestSyntaxError(
             f"{path}:{line.number}: an error result requires exactly one uppercase diagnostic code"
@@ -608,23 +615,31 @@ def run_iristest_case(case: IrisTestCase) -> None:
         codes = sorted(item.code for item in case.expected if isinstance(item, ExpectedError) and item.code is not None)
         raise AssertionError(f"expected one of compile error codes {codes}")
 
+    actual: StructuredVectorArray | None = None
+    permutation: tuple[CountArray, Division] | None = None
     call = case.call_dict
     try:
         if case.kind is CompileKind.GENERATOR:
-            actual = result.generate_structured(call["length"], rng_key=call["rng_key"])
+            actual = cast(GeneratorCompilationResult, result).generate_structured(
+                call["length"], rng_key=call["rng_key"]
+            )
         elif case.kind is CompileKind.TRANSFORMER:
             assert case.input_array is not None
-            actual = result.apply_structured(case.input_array, rng_key=call["rng_key"])
+            actual = cast(TransformerCompilationResult, result).apply_structured(
+                case.input_array, rng_key=call["rng_key"]
+            )
         else:
             assert case.input_array is not None
             assert isinstance(result, PermuterCompilationResult)
-            indices, division = result.get_permutation_structured(case.input_array, rng_key=call["rng_key"])
+            permutation = result.get_permutation_structured(case.input_array, rng_key=call["rng_key"])
     except Exception as error:
         if _accept_expected_error(error, "runtime", case.expected):
             return
         raise
 
     if case.kind is CompileKind.PERMUTER:
-        _assert_permutation_matches(indices, division, case.expected)
+        assert permutation is not None
+        _assert_permutation_matches(*permutation, case.expected)
     else:
+        assert actual is not None
         _assert_vector_matches(actual, case.expected, case.environment)

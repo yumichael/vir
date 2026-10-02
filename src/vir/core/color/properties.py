@@ -1,20 +1,22 @@
 from enum import Enum
-from typing import Any
+from typing import override
 
 import numpy as np
 from numba import njit
-from numpy.typing import NDArray
 
+from vir.core.base.meta import validate_instance
+from vir.core.base.numeric_types import Array, Matrix, StandardFloat, Vector, at2
 from vir.core.color.arrays import ColorArray
 from vir.core.color.conversions import convert_colors
 from vir.core.color.representations import ColorRepresentation, ColorVectorSpace
 
-type ColorPropertyValues = NDArray[np.floating[Any]]
+type ColorPropertyValues = Array[StandardFloat]
 
 
 class ColorProperty(Enum):
     SRGB_CHROMA = "srgb_chroma"
 
+    @override
     def __str__(self) -> str:
         return str(self.value)
 
@@ -33,9 +35,9 @@ _PROPERTY_DEFINITIONS = {
 
 
 @njit
-def _get_srgb_chroma(rgb, output):
+def _get_srgb_chroma(rgb: Matrix[StandardFloat], output: Vector[StandardFloat]) -> None:
     for i in range(len(rgb)):
-        r, g, b = rgb[i]
+        r, g, b = at2(rgb, i, 0), at2(rgb, i, 1), at2(rgb, i, 2)
         if np.isnan(r) or np.isnan(g) or np.isnan(b):
             output[i] = np.nan
             continue
@@ -46,10 +48,8 @@ def _get_srgb_chroma(rgb, output):
 
 
 def get_color_property(colors: ColorArray, color_property: ColorProperty) -> ColorPropertyValues:
-    if not isinstance(colors, ColorArray):
-        raise TypeError("colors must be a ColorArray")
-    if not isinstance(color_property, ColorProperty):
-        raise TypeError("color_property must be a ColorProperty")
+    validate_instance(colors, ColorArray, "colors must be a ColorArray")
+    validate_instance(color_property, ColorProperty, "color_property must be a ColorProperty")
 
     canonical_colors = colors
     if colors.representation is not color_property.canonical_representation:
@@ -60,9 +60,6 @@ def get_color_property(colors: ColorArray, color_property: ColorProperty) -> Col
     )
     output = np.empty(colors.color_count, dtype=colors.dtype)
 
-    if color_property is ColorProperty.SRGB_CHROMA:
-        _get_srgb_chroma(values, output)
-    else:  # pragma: no cover - every enum member must be dispatched above
-        raise AssertionError(f"unhandled color property: {color_property}")
+    _get_srgb_chroma(values, output)
 
     return output.reshape(colors.color_shape)

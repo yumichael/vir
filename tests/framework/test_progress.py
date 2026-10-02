@@ -10,7 +10,7 @@ def test_progress_reporter_reports_aligned_start_done_and_timings():
     wall_times = [datetime(2026, 9, 6, 23, 59, 59) + timedelta(seconds=i) for i in range(4)]
     wall_clock_values = iter(wall_times)
     timestamps = [value.astimezone().isoformat(timespec='seconds') for value in wall_times]
-    output = []
+    output: list[str] = []
     progress = ProgressReporter(
         'example',
         output=output.append,
@@ -36,7 +36,7 @@ def test_progress_reporter_reports_failed_phase_and_reraises():
     clock_values = iter([10.0, 11.0, 12.0])
     wall_time = datetime(2026, 9, 6, 12, 34, 56)
     timestamp = wall_time.astimezone().isoformat(timespec='seconds')
-    output = []
+    output: list[str] = []
     progress = ProgressReporter(
         'example', output=output.append, clock=lambda: next(clock_values), wall_clock=lambda: wall_time
     )
@@ -55,7 +55,7 @@ def test_progress_reporter_accepts_custom_column_widths():
     clock_values = iter([10.0, 11.0])
     wall_time = datetime(2026, 9, 6, 12, 34, 56)
     timestamp = wall_time.astimezone().isoformat(timespec='seconds')
-    output = []
+    output: list[str] = []
     progress = ProgressReporter(
         'example',
         output=output.append,
@@ -68,7 +68,7 @@ def test_progress_reporter_accepts_custom_column_widths():
         total_width=0,
     )
 
-    progress.finish()
+    _ = progress.finish()
 
     assert output == [
         f'[example] time={timestamp} phase=- event=start elapsed_s=- total_s=0.000',
@@ -78,4 +78,4 @@ def test_progress_reporter_accepts_custom_column_widths():
 
 def test_progress_reporter_rejects_invalid_column_widths():
     with pytest.raises(AssertionError, match='column widths must be nonnegative integers'):
-        ProgressReporter('example', phase_width=-1)
+        _ = ProgressReporter('example', phase_width=-1)

@@ -4,8 +4,9 @@ import numpy as np
 import pytest
 
 import vir.core.color.conversions as conversion_module
+from tests.typing_support import runtime_checked
 from vir.core.base import ufuncs as uf
-from vir.core.base.numeric_types import StandardFloatType
+from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType, at2
 from vir.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
 
 _DIRECT_CONVERSION_EDGES = (
@@ -61,7 +62,9 @@ def test_convert_colors_is_out_of_place_for_same_representation_and_noncontiguou
         ),
     ],
 )
-def test_srgb_to_cylindrical_representations_uses_turns_and_nan_achromatic_hue(representation, expected):
+def test_srgb_to_cylindrical_representations_uses_turns_and_nan_achromatic_hue(
+    representation: ColorRepresentation, expected: list[list[float]]
+):
     values = np.array(
         [
             [1.0, 0.0, 0.0],
@@ -82,8 +85,16 @@ def test_srgb_to_cylindrical_representations_uses_turns_and_nan_achromatic_hue(r
 def test_srgb_cylindrical_conversions_match_python_standard_library():
     rgb = np.random.default_rng(2357).random((64, 3))
     colors = ColorArray(rgb, ColorRepresentation.SRGB)
-    expected_hsv = np.array([colorsys.rgb_to_hsv(*color) for color in rgb])
-    hls = [colorsys.rgb_to_hls(*color) for color in rgb]
+    expected_hsv = np.array(
+        [
+            colorsys.rgb_to_hsv(float(at2(rgb, i, 0)), float(at2(rgb, i, 1)), float(at2(rgb, i, 2)))
+            for i in range(len(rgb))
+        ]
+    )
+    hls = [
+        colorsys.rgb_to_hls(float(at2(rgb, i, 0)), float(at2(rgb, i, 1)), float(at2(rgb, i, 2)))
+        for i in range(len(rgb))
+    ]
     expected_hsl = np.array([[hue, saturation, lightness] for hue, lightness, saturation in hls])
 
     for representation, expected in (
@@ -98,7 +109,7 @@ def test_srgb_cylindrical_conversions_match_python_standard_library():
 
 
 @pytest.mark.parametrize("representation", [ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB_HSL])
-def test_achromatic_cylindrical_inverse_does_not_read_nan_hue(representation):
+def test_achromatic_cylindrical_inverse_does_not_read_nan_hue(representation: ColorRepresentation):
     cylindrical = ColorArray(
         np.array([[np.nan, 0.0, 0.25], [np.inf, 0.0, 0.75]], dtype=np.float64),
         representation,
@@ -110,7 +121,7 @@ def test_achromatic_cylindrical_inverse_does_not_read_nan_hue(representation):
 
 
 @pytest.mark.parametrize("representation", [ColorRepresentation.SRGB_HSV, ColorRepresentation.SRGB_HSL])
-def test_cylindrical_inverse_wraps_finite_hue_and_rejects_nonfinite_active_hue(representation):
+def test_cylindrical_inverse_wraps_finite_hue_and_rejects_nonfinite_active_hue(representation: ColorRepresentation):
     cylindrical = ColorArray(
         np.array(
             [
@@ -128,8 +139,8 @@ def test_cylindrical_inverse_wraps_finite_hue_and_rejects_nonfinite_active_hue(r
 
     converted = convert_colors(cylindrical, ColorRepresentation.SRGB)
 
-    np.testing.assert_allclose(converted.values[0], converted.values[1], rtol=1e-15, atol=1e-15)
-    np.testing.assert_allclose(converted.values[2], converted.values[3], rtol=1e-15, atol=1e-15)
+    np.testing.assert_allclose(converted.values[0, :], converted.values[1, :], rtol=1e-15, atol=1e-15)
+    np.testing.assert_allclose(converted.values[2, :], converted.values[3, :], rtol=1e-15, atol=1e-15)
     assert np.all(np.isnan(converted.values[4:]))
 
 
@@ -176,8 +187,8 @@ def test_srgb_cmy_conversion_complements_each_channel_and_is_its_own_inverse():
     np.testing.assert_allclose(restored.values, 1.0 - subtractive.values, rtol=0, atol=0)
     # One kernel pair serves both directions because the complement is an involution.
     assert (
-        conversion_module._DIRECT_CONVERSIONS[ColorRepresentation.SRGB, ColorRepresentation.SRGB_CMY]
-        is conversion_module._DIRECT_CONVERSIONS[ColorRepresentation.SRGB_CMY, ColorRepresentation.SRGB]
+        conversion_module._DIRECT_CONVERSIONS[ColorRepresentation.SRGB, ColorRepresentation.SRGB_CMY]  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
+        is conversion_module._DIRECT_CONVERSIONS[ColorRepresentation.SRGB_CMY, ColorRepresentation.SRGB]  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     )
 
 
@@ -228,10 +239,10 @@ def test_oklab_to_oklch_uses_turns_and_zero_chroma_bypass():
     restored = convert_colors(lch, ColorRepresentation.OKLAB)
 
     expected_hue = uf.arctan2(0.4, 0.3) / (2.0 * np.pi)
-    np.testing.assert_allclose(lch.values[0], np.array([0.7, 0.5, expected_hue]), rtol=1e-15, atol=1e-15)
+    np.testing.assert_allclose(lch.values[0, :], np.array([0.7, 0.5, expected_hue]), rtol=1e-15, atol=1e-15)
     assert lch.values[1, 0] == 0.2
     assert lch.values[1, 1] == 0.0
-    assert np.isnan(lch.values[1, 2])
+    assert np.isnan(at2(lch.values.reshape(-1, 3), 1, 2))
     np.testing.assert_allclose(restored.values, lab.values, rtol=1e-15, atol=1e-15)
 
 
@@ -265,43 +276,43 @@ def test_convert_colors_accepts_empty_arrays_and_requires_typed_inputs():
     assert converted.values.shape == (2, 0, 3)
     assert converted.representation is ColorRepresentation.OKLCH
     with pytest.raises(TypeError, match="ColorArray"):
-        convert_colors(empty.values, ColorRepresentation.SRGB)
+        _ = runtime_checked(convert_colors)(empty.values, ColorRepresentation.SRGB)
     with pytest.raises(TypeError, match="ColorRepresentation"):
-        convert_colors(empty, "oklab")
+        _ = runtime_checked(convert_colors)(empty, "oklab")
     with pytest.raises(TypeError, match="ColorConversionSettings"):
-        convert_colors(empty, ColorRepresentation.SRGB, settings="parallel")
+        _ = runtime_checked(convert_colors)(empty, ColorRepresentation.SRGB, settings="parallel")
 
 
-def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_threshold(monkeypatch):
+def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_threshold(monkeypatch: pytest.MonkeyPatch):
     edge = (ColorRepresentation.SRGB, ColorRepresentation.SRGB_HSV)
-    selected = []
+    selected: list[str] = []
 
-    def serial(values, output):
+    def serial(values: Matrix[StandardFloat], output: Matrix[StandardFloat]):
         selected.append("serial")
         output[:] = values
 
-    def parallel(values, output):
+    def parallel(values: Matrix[StandardFloat], output: Matrix[StandardFloat]):
         selected.append("parallel")
         output[:] = values
 
     monkeypatch.setitem(
-        conversion_module._DIRECT_CONVERSIONS,
+        conversion_module._DIRECT_CONVERSIONS,  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
         edge,
-        conversion_module._ConversionKernels(serial=serial, parallel=parallel),
+        conversion_module._ConversionKernels(serial=serial, parallel=parallel),  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     )
     colors = ColorArray(np.zeros((3, 3), dtype=np.float64), ColorRepresentation.SRGB)
 
-    convert_colors(
+    _ = convert_colors(
         colors,
         ColorRepresentation.SRGB_HSV,
         settings=ColorConversionSettings(parallel_min_color_count=None),
     )
-    convert_colors(
+    _ = convert_colors(
         colors,
         ColorRepresentation.SRGB_HSV,
         settings=ColorConversionSettings(parallel_min_color_count=4),
     )
-    convert_colors(
+    _ = convert_colors(
         colors,
         ColorRepresentation.SRGB_HSV,
         settings=ColorConversionSettings(parallel_min_color_count=3),
@@ -311,7 +322,7 @@ def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_thr
         "get_color_conversion_settings",
         lambda: ColorConversionSettings(parallel_min_color_count=1),
     )
-    convert_colors(colors, ColorRepresentation.SRGB_HSV)
+    _ = convert_colors(colors, ColorRepresentation.SRGB_HSV)
 
     assert selected == ["serial", "serial", "parallel", "parallel"]
 

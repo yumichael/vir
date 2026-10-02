@@ -4,6 +4,7 @@ from numba import njit, prange
 from vir.core.base.math import prod_njit
 from vir.core.base.misc import set_seed
 from vir.core.base.numeric_types import Array, Matrix, StandardInt, StandardIntType, Vector
+from vir.core.structures.grid.grid import GridState
 
 
 @njit(parallel=True)
@@ -27,7 +28,9 @@ def set_walk[T: np.generic](array: Array[T], walk: Vector[StandardInt]):
 
 
 @njit(parallel=True)
-def copy_colors_using_walk(colors_walk: Array[np.generic], canvas_shape: tuple[int, int], walk: Vector[StandardInt]):
+def copy_colors_using_walk[T: np.generic](
+    colors_walk: Array[T], canvas_shape: tuple[int, int], walk: Vector[StandardInt]
+):
     m, n = canvas_shape
     p = m * n
     assert len(colors_walk) == p
@@ -89,7 +92,7 @@ def make_grayscale_using_walk(canvas_shape: tuple[int, int], walk: Vector[Standa
     return output
 
 
-def generate_grayscale_from_cycle_walk(seed, canvas_shape: tuple[int, int], walk: Vector[StandardInt]):
+def generate_grayscale_from_cycle_walk(seed: int, canvas_shape: tuple[int, int], walk: Vector[StandardInt]):
     set_seed(seed)
     shift = np.random.randint(len(walk))
     grayscale_walk = np.roll(walk, shift=shift, axis=0)
@@ -99,5 +102,5 @@ def generate_grayscale_from_cycle_walk(seed, canvas_shape: tuple[int, int], walk
 
 
 @njit
-def flatten_indices(indices, grid, dtype: StandardIntType) -> Vector[StandardInt]:
+def flatten_indices(indices: Matrix[StandardInt], grid: GridState, dtype: StandardIntType) -> Vector[StandardInt]:
     return np.asarray([grid.flatten_index(index) for index in indices], dtype=dtype)

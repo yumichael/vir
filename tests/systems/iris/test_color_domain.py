@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from tests.typing_support import runtime_checked
 from vir.core.color import ColorArray, ColorProperty, ColorRepresentation, convert_colors
 from vir.systems.iris import ColorDomain, ColorVectorSpace, DigitsDomain, VectorArray
 
@@ -30,7 +31,11 @@ from vir.systems.iris import ColorDomain, ColorVectorSpace, DigitsDomain, Vector
         ),
     ],
 )
-def test_color_domain_exposes_ordered_coordinate_bindings(vector_space, coordinate_systems, base_representation):
+def test_color_domain_exposes_ordered_coordinate_bindings(
+    vector_space: ColorVectorSpace,
+    coordinate_systems: tuple[str, str, str, str] | tuple[str] | tuple[str, str],
+    base_representation: ColorRepresentation,
+):
     assert ColorDomain.coordinate_system_names(vector_space) == coordinate_systems
     assert ColorDomain.base_coordinate_system_name(vector_space) == coordinate_systems[0]
     assert ColorDomain.representation(vector_space, coordinate_systems[0]) is base_representation
@@ -62,7 +67,7 @@ def test_color_domain_binds_iris_specific_htl_and_derived_chroma_names():
     ],
 )
 def test_color_array_to_vector_array_maps_every_representation_to_iris_base_coordinates(
-    representation, vector_space, base_representation
+    representation: ColorRepresentation, vector_space: ColorVectorSpace, base_representation: ColorRepresentation
 ):
     srgb = ColorArray(
         np.array([[0.1, 0.3, 0.8], [0.9, 0.2, 0.4]], dtype=np.float32),
@@ -85,7 +90,7 @@ def test_color_array_to_vector_array_maps_every_representation_to_iris_base_coor
 
 
 @pytest.mark.parametrize("target_vector_space", list(ColorVectorSpace))
-def test_color_domain_converts_vector_arrays_between_base_vector_spaces(target_vector_space):
+def test_color_domain_converts_vector_arrays_between_base_vector_spaces(target_vector_space: ColorVectorSpace):
     values = np.array([[0.1, 0.3, 0.8], [0.9, 0.2, 0.4]], dtype=np.float64)
     vectors = VectorArray(values, ColorVectorSpace.SRGB)
 
@@ -167,7 +172,9 @@ def test_cmy_coord_system_is_the_complement_of_rgb_in_both_encoded_spaces():
         (".n", (0.5, 0.5, 0.5)),
     ],
 )
-def test_color_domain_scope_supplies_the_srgb_cube_corners_and_its_center(name, srgb_coordinates):
+def test_color_domain_scope_supplies_the_srgb_cube_corners_and_its_center(
+    name: str, srgb_coordinates: tuple[float, float, float]
+):
     assert name in ColorDomain.helper_value_names()
 
     definition = ColorDomain.helper_value(name)
@@ -191,9 +198,9 @@ def test_color_domain_scope_names_are_dot_prefixed_and_unknown_names_are_rejecte
     assert all(name.startswith(".") and len(name) == 2 for name in names)
     assert ColorDomain.helper_value_vectors(".n", dtype=np.float32).values.dtype == np.float32
     with pytest.raises(ValueError, match="unknown Iris Color-domain helper value"):
-        ColorDomain.helper_value("r")
+        _ = ColorDomain.helper_value("r")
     with pytest.raises(TypeError, match="name must be a string"):
-        ColorDomain.helper_value(None)
+        _ = runtime_checked(ColorDomain.helper_value)(None)
 
 
 def test_color_domain_boundary_rejects_ambiguous_shapes_domains_and_names():
@@ -202,18 +209,18 @@ def test_color_domain_boundary_rejects_ambiguous_shapes_domains_and_names():
     float16_vectors = VectorArray(np.zeros((2, 3), dtype=np.float16), ColorVectorSpace.SRGB)
 
     with pytest.raises(TypeError, match="ColorArray"):
-        ColorDomain.to_vector_array(image.values)
+        _ = runtime_checked(ColorDomain.to_vector_array)(image.values)
     with pytest.raises(ValueError, match="entry_count"):
-        ColorDomain.to_vector_array(image)
+        _ = ColorDomain.to_vector_array(image)
     with pytest.raises(TypeError, match="VectorArray"):
-        ColorDomain.to_color_array(image)
+        _ = runtime_checked(ColorDomain.to_color_array)(image)
     with pytest.raises(ValueError, match="Color-domain"):
-        ColorDomain.to_color_array(digits)
+        _ = ColorDomain.to_color_array(digits)
     with pytest.raises(TypeError, match="float32 or float64"):
-        ColorDomain.to_color_array(float16_vectors)
+        _ = ColorDomain.to_color_array(float16_vectors)
     with pytest.raises(TypeError, match="Color-domain vector space"):
-        ColorDomain.coordinate_system_names(DigitsDomain.VectorSpace.TEN)
+        _ = runtime_checked(ColorDomain.coordinate_system_names)(DigitsDomain.VectorSpace.TEN)
     with pytest.raises(ValueError, match="unknown coordinate system"):
-        ColorDomain.representation(ColorVectorSpace.SRGB, "hsl")
+        _ = ColorDomain.representation(ColorVectorSpace.SRGB, "hsl")
     with pytest.raises(ValueError, match="unknown derived coordinate"):
-        ColorDomain.derived_property(ColorVectorSpace.OKLAB, "c")
+        _ = ColorDomain.derived_property(ColorVectorSpace.OKLAB, "c")

@@ -1,9 +1,11 @@
 from functools import cache
+from typing import override
 
 import numba as nb
 import numpy as np
 
 from vir.core.base.jit import jitclass
+from vir.core.base.numeric_types import Integer, Vector, at1
 
 
 @cache
@@ -16,24 +18,24 @@ def get_disjoint_set_union_special_jitclass():
 
     @jitclass(spec)
     class DisjointSetUnionSpecial:
-        def __init__(self, n):
-            self.n = n
-            self.parent = np.empty(n, dtype=np.int64)
+        def __init__(self, n: int) -> None:
+            self.n: int = n
+            self.parent: Vector[np.int64] = np.empty(n, dtype=np.int64)
             for i in range(n):
                 self.parent[i] = i  # Each element starts as its own parent.
-            self.component_count = n
+            self.component_count: int = n
 
-        def find(self, x):
+        def find(self, x: Integer) -> Integer:
             """
             Find the representative (root) of the set containing 'x'
             using path halving for path compression.
             """
             while self.parent[x] != x:
                 self.parent[x] = self.parent[self.parent[x]]
-                x = self.parent[x]
+                x = at1(self.parent, x)
             return x
 
-        def union_by_first(self, x, y):
+        def union_by_first(self, x: Integer, y: Integer) -> bool:
             """
             Merge the sets containing 'x' and 'y'.
             Returns True if a merge happened, or False if already in the same set.
@@ -47,19 +49,20 @@ def get_disjoint_set_union_special_jitclass():
             self.component_count -= 1
             return True
 
-        def connected(self, x, y):
+        def connected(self, x: Integer, y: Integer):
             """
             Return True if 'x' and 'y' are in the same set.
             """
             return self.find(x) == self.find(y)
 
-        def __str__(self):
+        @override
+        def __str__(self) -> str:
             """
             Return a string representation of the DSU's parent arrays.
             """
             s_parent = '['
             for i in range(self.n):
-                s_parent += str(self.parent[i])
+                s_parent += str(at1(self.parent, i))
                 if i < self.n - 1:
                     s_parent += ', '
             s_parent += ']'

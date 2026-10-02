@@ -37,7 +37,7 @@ def test_notebook_parameters_convert_to_canonical_values_and_preferred_aliases()
 
 def test_required_aliases_and_defaults_are_passed_to_the_decorated_function():
     @rainbow_smoke_specs
-    def function(parameters, /, **canonical):
+    def function(parameters: dict[str, object], /, **canonical: object):
         return parameters, canonical
 
     original, canonical = function(x=0, z=(2, 4), a=0, q=0)
@@ -97,7 +97,9 @@ def test_required_aliases_and_defaults_are_passed_to_the_decorated_function():
         ),
     ],
 )
-def test_rainbow_smoke_aliases_and_pass_through_values(parameters, canonical, aliased):
+def test_rainbow_smoke_aliases_and_pass_through_values(
+    parameters: dict[str, object], canonical: dict[str, object], aliased: dict[str, object]
+):
     assert rainbow_smoke_specs.convert_to_canonical(**parameters) == canonical
     assert rainbow_smoke_specs.convert_to_alias(**parameters) == aliased
 
@@ -107,7 +109,9 @@ def test_rainbow_smoke_aliases_and_pass_through_values(parameters, canonical, al
     ('value', 'canonical', 'aliased'),
     [(1, 1.0, 1), (2.0, 2.0, 2), (8, 8.0, 8), (1.5, 1.5, 1.5), (9, 9, 9), (np.inf, np.inf, np.inf)],
 )
-def test_distance_metrics_prefer_explicit_numeric_aliases_over_the_allow_predicate(name, value, canonical, aliased):
+def test_distance_metrics_prefer_explicit_numeric_aliases_over_the_allow_predicate(
+    name: str, value: object, canonical: dict[str, object], aliased: dict[str, object]
+):
     canonical_name = rainbow_smoke_specs.get_canonical_name(name)
     result = rainbow_smoke_specs.convert_to_canonical(**{name: value})[canonical_name]
     alias_result = rainbow_smoke_specs.convert_to_alias(**{name: value})[name]
@@ -120,7 +124,7 @@ def test_distance_metrics_prefer_explicit_numeric_aliases_over_the_allow_predica
 
 @pytest.mark.parametrize('name', ['fcp', 'cj'])
 @pytest.mark.parametrize('value', [0, 0.0])
-def test_float_parameters_accept_the_explicit_integer_zero_alias(name, value):
+def test_float_parameters_accept_the_explicit_integer_zero_alias(name: str, value: int | float):
     canonical_name = rainbow_smoke_specs.get_canonical_name(name)
     canonical = rainbow_smoke_specs.convert_to_canonical(**{name: value})[canonical_name]
     aliased = rainbow_smoke_specs.convert_to_alias(**{name: value})[name]
@@ -157,13 +161,13 @@ def test_float_parameters_accept_the_explicit_integer_zero_alias(name, value):
     ],
 )
 @pytest.mark.parametrize('method', ['convert_to_canonical', 'convert_to_alias'])
-def test_invalid_rainbow_smoke_parameters_are_rejected(method, parameters):
+def test_invalid_rainbow_smoke_parameters_are_rejected(method: str, parameters: dict[str, object]):
     with pytest.raises(AssertionError, match='Given value not one of the allowed ones'):
         getattr(rainbow_smoke_specs, method)(**parameters)
 
 
 @pytest.mark.parametrize('algorithm', [0, 1, 2])
-def test_each_algorithm_accepts_defaults_for_omitted_options(algorithm):
+def test_each_algorithm_accepts_defaults_for_omitted_options(algorithm: int):
     values = rainbow_smoke_specs.resolve(x=0, z=(2, 4), a=algorithm, q=0)
 
     assert values['frontier_choice_power'] == np.inf
@@ -184,7 +188,7 @@ def test_each_algorithm_accepts_defaults_for_omitted_options(algorithm):
     ],
 )
 def test_explicit_algorithm_options_are_only_allowed_for_the_matching_algorithm(
-    algorithm, allowed_algorithm, name, value
+    algorithm: int, allowed_algorithm: int, name: str, value: object
 ):
     parameters = dict(x=0, z=(2, 4), a=algorithm, q=0) | {name: value}
     canonical_name = rainbow_smoke_specs.get_canonical_name(name)
@@ -194,7 +198,7 @@ def test_explicit_algorithm_options_are_only_allowed_for_the_matching_algorithm(
         assert result[canonical_name] == rainbow_smoke_specs.get_canonical_value(canonical_name, value)
     else:
         with pytest.raises(ValueError, match=f"'{canonical_name}' may only be supplied for algorithm"):
-            rainbow_smoke_specs.resolve(**parameters)
+            _ = rainbow_smoke_specs.resolve(**parameters)
 
 
 class _VersionSpecs(Protocol):

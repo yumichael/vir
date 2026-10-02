@@ -17,7 +17,7 @@ import numpy as np
 
 from vir.core.base.numeric_types import Array, Floating, Integer, StandardFloat, StandardInt
 
-__all__ = ['arctan2', 'cos', 'exp', 'floor', 'log', 'log1p', 'rint', 'sign', 'sin', 'sqrt']
+__all__ = ['arctan2', 'cbrt', 'cos', 'exp', 'floor', 'hypot', 'log', 'log1p', 'rint', 'sign', 'sin', 'sqrt']
 
 # float16 is also the result of passing a Python bool to floating unary ufuncs.
 type _Float = np.float16 | StandardFloat
@@ -140,6 +140,8 @@ class _FloatBinary(Protocol):
 # NumPy's broad array overloads do not express these shape/dtype relationships.
 # Erase that signature to object before asserting the tested protocol; both casts
 # return the original ufunc, so Numba sees the same object as a direct NumPy call.
+cbrt = cast(_FloatUnary, cast(object, np.cbrt))
+hypot = cast(_FloatBinary, np.hypot)
 sqrt = cast(_FloatUnary, cast(object, np.sqrt))
 rint = cast(_FloatUnary, cast(object, np.rint))
 log = cast(_FloatUnary, cast(object, np.log))

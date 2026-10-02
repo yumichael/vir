@@ -15,6 +15,8 @@ from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType
 
 
 def test_aliases_retain_numpy_objects() -> None:
+    assert uf.cbrt is np.cbrt
+    assert uf.hypot is np.hypot
     assert uf.sqrt is np.sqrt
     assert uf.rint is np.rint
     assert uf.floor is np.floor
@@ -32,7 +34,7 @@ def test_aliases_retain_numpy_objects() -> None:
 def test_unary_precision_and_rank(dtype: type[np.float16] | StandardFloatType, shape: tuple[int, ...]) -> None:
     scalar = dtype(0.25)
     values = np.full(shape, scalar, dtype=dtype)
-    for operation in (uf.sqrt, uf.rint, uf.floor, uf.sign, uf.log, uf.log1p, uf.exp, uf.sin, uf.cos):
+    for operation in (uf.cbrt, uf.sqrt, uf.rint, uf.floor, uf.sign, uf.log, uf.log1p, uf.exp, uf.sin, uf.cos):
         scalar_result = operation(scalar)
         assert type(scalar_result) is dtype
         result = operation(values)
@@ -47,7 +49,7 @@ def test_unary_precision_and_rank(dtype: type[np.float16] | StandardFloatType, s
 
 
 def test_python_scalar_promotion() -> None:
-    for operation in (uf.sqrt, uf.rint, uf.log, uf.log1p, uf.exp, uf.sin, uf.cos):
+    for operation in (uf.cbrt, uf.sqrt, uf.rint, uf.log, uf.log1p, uf.exp, uf.sin, uf.cos):
         assert type(operation(True)) is np.float16
         assert type(operation(1)) is np.float64
         assert type(operation(0.25)) is np.float64
@@ -81,6 +83,9 @@ def test_integer_array_preservation() -> None:
 
 
 def test_binary_promotion() -> None:
+    assert type(uf.hypot(np.float32(1), np.float32(2))) is np.float32
+    assert type(uf.hypot(np.float32(1), np.float64(2))) is np.float64
+    assert type(uf.hypot(True, False)) is np.float16
     assert type(uf.arctan2(np.float32(1), np.float32(2))) is np.float32
     assert type(uf.arctan2(np.float64(1), np.float64(2))) is np.float64
     assert type(uf.arctan2(np.float32(1), np.float64(2))) is np.float64
@@ -158,7 +163,7 @@ def test_static_contracts(tmp_path: Path) -> None:
         '    unknown: Array[np.float32],',
         ') -> None:',
     ]
-    for name in ('sqrt', 'rint', 'floor', 'sign', 'log', 'log1p', 'exp', 'sin', 'cos'):
+    for name in ('cbrt', 'sqrt', 'rint', 'floor', 'sign', 'log', 'log1p', 'exp', 'sin', 'cos'):
         cases = (
             ('f16', 'np.float16'),
             ('f32', 'np.float32'),

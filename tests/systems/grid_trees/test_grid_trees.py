@@ -34,8 +34,10 @@ def test_tree_maker():
         **test_params,
     )
 
+    assert 'search_corner_image' in test and 'cycle_grayscale_image' in test and 'cycle_moore_image' in test
     assert test['search_grayscale_image'] is not None
     assert test['search_corner_image'] is not None
     assert test['cycle_grayscale_image'] is not None
     assert test['cycle_moore_image'] is not None
+    assert isinstance(test['cycle_test_image'], np.ndarray)
     assert test['cycle_test_image'].shape == (size * 2, size * 2, 3)

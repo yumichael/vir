@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, cast, override
 
 import numpy as np
 from numpy.typing import DTypeLike
 
+from vir.core.base.meta import validate_instance
 from vir.core.color import (
     ColorArray,
     ColorProperty,
@@ -15,29 +16,25 @@ from vir.core.color import (
     convert_colors,
     get_color_property,
 )
+from vir.core.color.arrays import ColorValues
 
 if TYPE_CHECKING:
     from vir.systems.iris.arrays import VectorArray
 
 
-@runtime_checkable
-class VectorSpaceTag(Protocol):
-    @property
-    def source_name(self) -> str: ...
-
-    @property
-    def dimension_count(self) -> int: ...
+from vir.systems.iris.contracts import VectorSpaceTag as VectorSpaceTag
 
 
 class _ThreeDimensionalVectorSpace(Enum):
     @property
     def source_name(self) -> str:
-        return str(self.value)
+        return cast(str, self.value)
 
     @property
     def dimension_count(self) -> int:
         return 3
 
+    @override
     def __str__(self) -> str:
         return self.source_name
 
@@ -136,7 +133,7 @@ def _build_color_representation_bindings() -> dict[ColorRepresentation, tuple[Co
         bindings[representation] = (vector_space, coordinate_system)
     for vector_space, binding in _COLOR_VECTOR_SPACE_BINDINGS.items():
         for coordinate_system, representation in binding.coordinate_systems:
-            bindings.setdefault(representation, (vector_space, coordinate_system))
+            _ = bindings.setdefault(representation, (vector_space, coordinate_system))
     return bindings
 
 
@@ -152,7 +149,7 @@ class DigitsVectorSpace(_ThreeDimensionalVectorSpace):
 
 
 class ColorDomain:
-    VectorSpace = ColorVectorSpace
+    VectorSpace: type[ColorVectorSpace] = ColorVectorSpace
 
     @staticmethod
     def coordinate_system_names(vector_space: ColorVectorSpace) -> tuple[str, ...]:
@@ -166,8 +163,7 @@ class ColorDomain:
     @staticmethod
     def representation(vector_space: ColorVectorSpace, coordinate_system: str) -> ColorRepresentation:
         binding = _get_color_vector_space_binding(vector_space)
-        if not isinstance(coordinate_system, str):
-            raise TypeError("coordinate_system must be a string")
+        validate_instance(coordinate_system, str, "coordinate_system must be a string")
         for name, representation in binding.coordinate_systems:
             if name == coordinate_system:
                 return representation
@@ -176,8 +172,7 @@ class ColorDomain:
     @staticmethod
     def derived_property(vector_space: ColorVectorSpace, coordinate: str) -> ColorProperty:
         binding = _get_color_vector_space_binding(vector_space)
-        if not isinstance(coordinate, str):
-            raise TypeError("coordinate must be a string")
+        validate_instance(coordinate, str, "coordinate must be a string")
         for name, color_property in binding.derived_coordinates:
             if name == coordinate:
                 return color_property
@@ -189,8 +184,7 @@ class ColorDomain:
 
     @staticmethod
     def helper_value(name: str) -> ColorHelperValue:
-        if not isinstance(name, str):
-            raise TypeError("name must be a string")
+        validate_instance(name, str, "name must be a string")
         try:
             return _COLOR_HELPER_VALUES[name]
         except KeyError:
@@ -207,14 +201,13 @@ class ColorDomain:
         colors = ColorArray(np.array([definition.coordinates], dtype=dtype), representation)
         if representation is not base_representation:
             colors = convert_colors(colors, base_representation)
-        return VectorArray(colors.values, definition.vector_space)
+        return VectorArray(colors.values.reshape(-1, 3), definition.vector_space)
 
     @staticmethod
     def to_vector_array(colors: ColorArray) -> VectorArray:
         from vir.systems.iris.arrays import VectorArray
 
-        if not isinstance(colors, ColorArray):
-            raise TypeError("colors must be a ColorArray")
+        validate_instance(colors, ColorArray, "colors must be a ColorArray")
         if colors.values.ndim != 2:
             raise ValueError("colors must have shape (entry_count, 3) at the Iris boundary")
 
@@ -223,18 +216,18 @@ class ColorDomain:
         base_colors = (
             colors if colors.representation is base_representation else convert_colors(colors, base_representation)
         )
-        return VectorArray(base_colors.values, vector_space)
+        return VectorArray(base_colors.values.reshape(-1, 3), vector_space)
 
     @staticmethod
     def to_color_array(vectors: VectorArray) -> ColorArray:
         from vir.systems.iris.arrays import VectorArray
 
-        if not isinstance(vectors, VectorArray):
-            raise TypeError("vectors must be a VectorArray")
+        validate_instance(vectors, VectorArray, "vectors must be a VectorArray")
         if not isinstance(vectors.vector_space, ColorVectorSpace):
             raise ValueError("vectors must use an Iris Color-domain vector space")
         representation = _COLOR_VECTOR_SPACE_BINDINGS[vectors.vector_space].base_coordinate_system[1]
-        return ColorArray(vectors.values, representation)
+        # ColorArray validates the narrower float32/float64 dtype at this boundary.
+        return ColorArray(cast(ColorValues, vectors.values), representation)
 
     @staticmethod
     def convert_vector_array(vectors: VectorArray, vector_space: ColorVectorSpace) -> VectorArray:
@@ -242,27 +235,29 @@ class ColorDomain:
 
         target_representation = _get_color_vector_space_binding(vector_space).base_coordinate_system[1]
         source_colors = ColorDomain.to_color_array(vectors)
+        assert isinstance(vectors.vector_space, ColorVectorSpace)
         converted = convert_colors(source_colors, target_representation)
-        return VectorArray(converted.values, vector_space)
+        return VectorArray(converted.values.reshape(-1, 3), vector_space)
 
     @staticmethod
     def to_color_representation(vectors: VectorArray, coordinate_system: str) -> ColorArray:
         source_colors = ColorDomain.to_color_array(vectors)
+        assert isinstance(vectors.vector_space, ColorVectorSpace)
         target_representation = ColorDomain.representation(vectors.vector_space, coordinate_system)
         return convert_colors(source_colors, target_representation)
 
     @staticmethod
     def get_derived_coordinate(vectors: VectorArray, coordinate: str) -> ColorPropertyValues:
         source_colors = ColorDomain.to_color_array(vectors)
+        assert isinstance(vectors.vector_space, ColorVectorSpace)
         color_property = ColorDomain.derived_property(vectors.vector_space, coordinate)
         return get_color_property(source_colors, color_property)
 
 
 class DigitsDomain:
-    VectorSpace = DigitsVectorSpace
+    VectorSpace: type[DigitsVectorSpace] = DigitsVectorSpace
 
 
 def _get_color_vector_space_binding(vector_space: ColorVectorSpace) -> _ColorVectorSpaceBinding:
-    if not isinstance(vector_space, ColorVectorSpace):
-        raise TypeError("vector_space must be an Iris Color-domain vector space")
+    validate_instance(vector_space, ColorVectorSpace, "vector_space must be an Iris Color-domain vector space")
     return _COLOR_VECTOR_SPACE_BINDINGS[vector_space]

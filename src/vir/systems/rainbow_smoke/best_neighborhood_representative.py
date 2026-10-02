@@ -25,48 +25,72 @@ from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
 
 
 @cache
-def get_neighborhood_representative_algorithm(algorithm_name):
+def get_neighborhood_representative_algorithm(algorithm_name: str):
     match algorithm_name:
         case 'arithmetic_mean':
 
             @njit(inline='always')
-            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+            def compute_representative_color(
+                _rng: np.random.Generator,
+                boundary_colors: Matrix[StandardFloat],
+                representative_color_buffer: Vector[StandardFloat],
+            ) -> None:
                 for i in range(boundary_colors.shape[1]):
                     representative_color_buffer[i] = boundary_colors[:, i].mean()
 
         case 'coordinate_median':
 
             @njit(inline='always')
-            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+            def compute_representative_color(
+                _rng: np.random.Generator,
+                boundary_colors: Matrix[StandardFloat],
+                representative_color_buffer: Vector[StandardFloat],
+            ) -> None:
                 for i in range(boundary_colors.shape[1]):
                     representative_color_buffer[i] = np.median(boundary_colors[:, i])
 
         case 'coordinate_minimum':
 
             @njit(inline='always')
-            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+            def compute_representative_color(
+                _rng: np.random.Generator,
+                boundary_colors: Matrix[StandardFloat],
+                representative_color_buffer: Vector[StandardFloat],
+            ) -> None:
                 for i in range(boundary_colors.shape[1]):
                     representative_color_buffer[i] = boundary_colors[:, i].min()
 
         case 'coordinate_maximum':
 
             @njit(inline='always')
-            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+            def compute_representative_color(
+                _rng: np.random.Generator,
+                boundary_colors: Matrix[StandardFloat],
+                representative_color_buffer: Vector[StandardFloat],
+            ) -> None:
                 for i in range(boundary_colors.shape[1]):
                     representative_color_buffer[i] = boundary_colors[:, i].max()
 
         case 'midrange':
 
             @njit(inline='always')
-            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
+            def compute_representative_color(
+                _rng: np.random.Generator,
+                boundary_colors: Matrix[StandardFloat],
+                representative_color_buffer: Vector[StandardFloat],
+            ) -> None:
                 for i in range(boundary_colors.shape[1]):
                     representative_color_buffer[i] = (boundary_colors[:, i].min() + boundary_colors[:, i].max()) / 2
 
         case 'random_member':
 
             @njit(inline='always')
-            def compute_representative_color(rng, boundary_colors, representative_color_buffer):
-                representative_color_buffer[:] = boundary_colors[rng.integers(0, boundary_colors.shape[0])]
+            def compute_representative_color(
+                _rng: np.random.Generator,
+                boundary_colors: Matrix[StandardFloat],
+                representative_color_buffer: Vector[StandardFloat],
+            ) -> None:
+                representative_color_buffer[:] = boundary_colors[_rng.integers(0, boundary_colors.shape[0]), :]
 
         case _:
             assert False, f'Unknown neighborhood representative algorithm: {algorithm_name}'

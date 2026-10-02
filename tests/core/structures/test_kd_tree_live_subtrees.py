@@ -1,22 +1,26 @@
 """Compact live-subtree tracking without changing hyperplane query results."""
 
+from collections.abc import Callable
+from typing import cast
+
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import StandardFloatType, StandardIntType, at1
+from tests.core.structures.index_contracts import ExpectedPoints, HyperplaneIndex, Point
+from vir.core.base.numeric_types import Integer, StandardFloatType, StandardIntType, at1, at2
 from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_hyperplane import (
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
 )
 
 
 @pytest.fixture(params=[np.int32, np.int64])
-def int_type(request):
-    return request.param
+def int_type(request: pytest.FixtureRequest):
+    return cast(StandardIntType, request.param)
 
 
 @pytest.fixture(params=[np.float32, np.float64])
-def float_type(request):
-    return request.param
+def float_type(request: pytest.FixtureRequest):
+    return cast(StandardFloatType, request.param)
 
 
 def _make_index(
@@ -33,36 +37,36 @@ def _make_index(
     return tree(capacity, dim, 1024)
 
 
-def _assert_live_subtrees(index, expected):
-    seen = set()
+def _assert_live_subtrees(index: HyperplaneIndex, expected: ExpectedPoints):
+    seen: set[Integer] = set()
 
-    def visit(node, parent):
+    def visit(node: Integer, parent: Integer) -> set[int]:
         assert node not in seen
         seen.add(node)
-        assert index.tree_parents[node] == parent
-        left, right, _, valid = index.tree_data[node]
-        labels = set()
+        assert at1(index.tree_parents, node) == parent
+        left, right, valid = at2(index.tree_data, node, 0), at2(index.tree_data, node, 1), at2(index.tree_data, node, 3)
+        labels: set[int] = set()
         if valid:
-            label = int(index.tree_labels[node])
-            assert index.label_to_index_map[label] == node
-            np.testing.assert_array_equal(index.points[node], expected[label])
+            label = int(at1(index.tree_labels, node))
+            assert at1(index.label_to_index_map, label) == node
+            np.testing.assert_array_equal(index.points[node, :], expected[label])
             labels.add(label)
         for child in (left, right):
             if child != -1:
                 child_labels = visit(child, node)
                 assert labels.isdisjoint(child_labels)
                 labels.update(child_labels)
-        assert index.subtree_has_live_points[node] == bool(labels)
+        assert at1(index.subtree_has_live_points, node) == bool(labels)
         return labels
 
-    live_labels = set() if index.root == -1 else visit(index.root, -1)
+    live_labels: set[int] = set() if index.root == -1 else visit(index.root, -1)
     assert live_labels == expected.keys()
     assert len(live_labels) == len(index)
     assert len(seen) == index.next_free_idx
     np.testing.assert_array_equal(np.flatnonzero(index.label_to_index_map >= 0), sorted(expected))
 
 
-def _assert_same_queries(index, original, reference):
+def _assert_same_queries(index: HyperplaneIndex, original: HyperplaneIndex, reference: Point):
     for method, args in (
         ('nearest', ()),
         ('nearest_l1', ()),
@@ -72,10 +76,12 @@ def _assert_same_queries(index, original, reference):
     ):
         if len(original) == 0:
             with pytest.raises(ValueError, match='empty'):
-                getattr(index, method)(reference, *args)
+                _ = cast(Callable[..., tuple[Integer, Point]], getattr(index, method))(reference, *args)
         else:
-            expected_label, expected_point = getattr(original, method)(reference, *args)
-            label, point = getattr(index, method)(reference, *args)
+            expected_label, expected_point = cast(Callable[..., tuple[Integer, Point]], getattr(original, method))(
+                reference, *args
+            )
+            label, point = cast(Callable[..., tuple[Integer, Point]], getattr(index, method))(reference, *args)
             assert label == expected_label, (method, args, reference)
             np.testing.assert_array_equal(point, expected_point)
 
@@ -107,19 +113,19 @@ def test_deletion_and_reinsertion_revive_empty_ancestors(int_type: StandardIntTy
 
     index.remove(20)
     del expected[20]
-    assert index.subtree_has_live_points[left]
+    assert at1(index.subtree_has_live_points, left)
     _assert_live_subtrees(index, expected)
 
     index.remove(3)
     del expected[3]
-    assert not index.subtree_has_live_points[left]
+    assert not at1(index.subtree_has_live_points, left)
     _assert_live_subtrees(index, expected)
 
     expected[7] = np.array([-2.0, 2.0], dtype=float_type)
     index[7] = expected[7]
     assert index.root == root
     assert index.next_free_idx == 5  # Insertion revives the existing branch without rebuilding.
-    assert index.subtree_has_live_points[left]
+    assert at1(index.subtree_has_live_points, left)
     _assert_live_subtrees(index, expected)
     assert index.nearest(expected[7])[0] == 7
 
@@ -130,19 +136,19 @@ def test_deletion_and_reinsertion_revive_empty_ancestors(int_type: StandardIntTy
     index[7] = expected[7]
     assert index.root == root
     assert index.next_free_idx == 7
-    assert not index.subtree_has_live_points[left]
+    assert not at1(index.subtree_has_live_points, left)
     _assert_live_subtrees(index, expected)
     assert index.nearest(expected[7])[0] == 7
 
-    index._rebuild()
+    index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     assert index.next_free_idx == len(expected)
     _assert_live_subtrees(index, expected)
     for label in list(expected):
         index.remove(label)
         del expected[label]
         _assert_live_subtrees(index, expected)
-    assert not index.subtree_has_live_points[index.root]
-    index._rebuild()
+    assert not at1(index.subtree_has_live_points, index.root)
+    index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     _assert_live_subtrees(index, expected)
     expected[997] = np.ones(2, dtype=float_type)
     index[997] = expected[997]
@@ -158,12 +164,12 @@ def test_tolerance_and_tie_queries_with_empty_branches(int_type: StandardIntType
         index.remove(label)
     reference = np.zeros(2, dtype=float_type)
     buffer = np.empty(16, dtype=int_type)
-    for expected in ({7, 20}, {20}, set()):
+    for expected in ({7, 20}, {20}, set[int]()):
         if expected:
             assert index.nearest_with_tolerance(reference)[0] == min(expected)
         else:
             with pytest.raises(ValueError, match='empty'):
-                index.nearest_with_tolerance(reference)
+                _ = index.nearest_with_tolerance(reference)
         for query in (index.nearest_ties_labels_assign, index.nearest_ties_labels_assign_two_pass):
             count = query(reference, buffer)
             assert count == len(expected)
@@ -179,7 +185,7 @@ def test_random_mutations_preserve_live_subtrees_and_query_results(
     rng = np.random.default_rng(27)
     index = _make_index(int_type, float_type, dim=dim)
     original = _make_index(int_type, float_type, dim=dim, prune_empty_subtrees=False)
-    expected = {}
+    expected: dict[int, Point] = {}
     for step in range(300):
         if expected and rng.random() < 0.3:
             label = int(rng.choice(list(expected)))
@@ -193,8 +199,8 @@ def test_random_mutations_preserve_live_subtrees_and_query_results(
             original[label] = point
             expected[label] = point
         if step % 43 == 0:
-            index._rebuild()
-            original._rebuild()
+            index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
+            original._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
         _assert_live_subtrees(index, expected)
         reference = rng.integers(-20, 21, size=dim).astype(float_type) / 4
         _assert_same_queries(index, original, reference)

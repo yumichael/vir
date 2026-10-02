@@ -1,5 +1,6 @@
 """Fixed balanced geometry, changing membership, and exact queries over active points."""
 
+from collections.abc import Callable
 from typing import cast
 
 import numpy as np
@@ -9,6 +10,8 @@ from numpy.typing import NDArray
 
 from vir.core.base.misc import set_seed
 from vir.core.base.numeric_types import (
+    Floating,
+    Integer,
     Matrix,
     StandardFloat,
     StandardFloatType,
@@ -23,25 +26,32 @@ from vir.core.structures.nearest_neighbor.color_index import FixedTreeState
 
 
 @pytest.fixture(params=[np.int32, np.int64])
-def int_type(request):
-    return request.param
+def int_type(request: pytest.FixtureRequest):
+    return cast(StandardIntType, request.param)
 
 
 @pytest.fixture(params=[np.float32, np.float64])
-def float_type(request):
-    return request.param
+def float_type(request: pytest.FixtureRequest):
+    return cast(StandardFloatType, request.param)
 
 
 @njit
-def _brute_force(points, active, labels, reference, metric: float, p: float):
+def _brute_force(
+    points: Matrix[StandardFloat],
+    active: Vector[np.bool_],
+    labels: Vector[StandardInt],
+    reference: Vector[StandardFloat],
+    metric: float,
+    p: float,
+):
     best = -1
     best_measure = np.inf
     for row in range(len(points)):
-        if not active[row]:
+        if not at1(active, row):
             continue
         measure = 0.0
         for d in range(points.shape[1]):
-            gap = abs(points[row, d] - reference[d])
+            gap = abs(at2(points, row, d) - at1(reference, d))
             if metric == 0:
                 measure = max(measure, gap)
             elif metric == 1:
@@ -54,7 +64,8 @@ def _brute_force(points, active, labels, reference, metric: float, p: float):
             best == -1
             or measure < best_measure
             or (
-                measure == best_measure and (labels[row] < labels[best] or (labels[row] == labels[best] and row < best))
+                measure == best_measure
+                and (at1(labels, row) < at1(labels, best) or (at1(labels, row) == at1(labels, best) and row < best))
             )
         ):
             best = row
@@ -74,16 +85,16 @@ def _assert_queries(
         ('nearest_lp', 3, 2.0),
         ('nearest_lp', 3, 3.0),
     ):
-        query = getattr(index, method)
+        query = cast(Callable[..., tuple[Integer, Vector[StandardFloat]]], getattr(index, method))
         args = (reference, p) if metric == 3 else (reference,)
         if not active.any():
             with pytest.raises(ValueError, match='empty'):
-                query(*args)
+                _ = query(*args)
         else:
             points: Matrix[StandardFloat] = index.points
             row = _brute_force(points, active, labels, reference, metric, p)
             label, point = query(*args)
-            assert label == labels[row], (method, p, reference)
+            assert label == at1(labels, row), (method, p, reference)
             np.testing.assert_array_equal(point, points[row, :])
 
 
@@ -154,7 +165,7 @@ def test_build_balances_ordered_and_repeated_points(
     np.testing.assert_array_equal(index.points, points)
     _assert_tree(index, np.zeros(len(points), dtype=np.bool_), np.zeros(len(points), dtype=int_type))
     points[:] = 123
-    assert not np.any(index.points == 123)  # Caller mutations must not change the stored geometry.
+    assert not np.any(np.equal(index.points, 123))  # Caller mutations must not change the stored geometry.
 
 
 def test_build_topology_is_independent_of_random_seed(int_type: StandardIntType, float_type: StandardFloatType):
@@ -217,15 +228,15 @@ def test_ties_use_active_labels_and_then_input_rows(int_type: StandardIntType, f
     _assert_queries(index, active, labels, reference)
     assert index.nearest(reference)[0] == 7
     labels[3] = 7
-    index.activate(3, labels[3])
+    index.activate(3, at1(labels, 3))
     active[3] = True
     _assert_queries(index, active, labels, reference)
-    np.testing.assert_array_equal(index.nearest(reference)[1], points[2])
+    np.testing.assert_array_equal(index.nearest(reference)[1], points[2, :])
     _assert_tree(index, active, labels)
 
 
 @pytest.mark.parametrize('p', [1, 2, 3, np.float32(1.5), np.float32(2.0)])
-def test_float32_lp_bounds_preserve_ties_for_integer_and_float32_exponents(p):
+def test_float32_lp_bounds_preserve_ties_for_integer_and_float32_exponents(p: Floating):
     points = np.tile(np.array([0.1, 0.2, 0.3], dtype=np.float32), (3, 1))
     index = get_kd_tree_with_active_points_jitclass(np.int32, np.float32, np.int32)(points)
     labels = np.array([3, 20, 7], dtype=np.int32)
@@ -233,7 +244,7 @@ def test_float32_lp_bounds_preserve_ties_for_integer_and_float32_exponents(p):
         index.activate(row, at1(labels, row))
     label, point = index.nearest_lp(np.zeros(3, dtype=np.float32), p)
     assert label == 3
-    np.testing.assert_array_equal(point, points[0])
+    np.testing.assert_array_equal(point, points[0, :])
 
 
 @pytest.mark.parametrize('dim', [1, 3, 5])
@@ -248,7 +259,7 @@ def test_random_membership_changes_match_exhaustive_search(
     labels = np.zeros(len(points), dtype=int_type)
     for step in range(200):
         row = int(rng.integers(len(points)))
-        if active[row]:
+        if at1(active, row):
             index.deactivate(row)
             active[row] = False
         else:
@@ -280,7 +291,7 @@ def test_invalid_membership_operations_preserve_state(int_type: StandardIntType,
 
 
 @pytest.mark.parametrize('label_type', [np.int32, np.int64])
-def test_label_dtype_is_independent_of_point_index_dtype(label_type):
+def test_label_dtype_is_independent_of_point_index_dtype(label_type: StandardIntType):
     int_type = np.int64 if label_type == np.int32 else np.int32
     index = get_kd_tree_with_active_points_jitclass(int_type, np.float32, label_type)(np.ones((2, 1), dtype=np.float64))
     low, high = np.iinfo(label_type).min, np.iinfo(label_type).max
@@ -303,10 +314,10 @@ def test_out_of_range_labels_do_not_activate_points():
 
 
 @pytest.mark.parametrize('points', [np.empty((0, 0)), np.zeros(3), np.array([[np.nan]]), np.array([[np.inf]])])
-def test_invalid_point_arrays_are_rejected(points):
+def test_invalid_point_arrays_are_rejected(points: Matrix[StandardFloat]):
     tree = get_kd_tree_with_active_points_jitclass(np.int64, np.float64, np.int64)
     with pytest.raises(ValueError):
-        tree(points)
+        _ = tree(points)
 
 
 def test_invalid_queries_are_rejected():
@@ -315,14 +326,14 @@ def test_invalid_queries_are_rejected():
     for query in (index.nearest, index.nearest_l1, index.nearest_linf):
         for point in (np.zeros(2), np.array([np.nan]), np.array([np.inf])):
             with pytest.raises(ValueError):
-                query(point)
+                _ = query(point)
     for p in (0.5, np.nan, np.inf):
         with pytest.raises(ValueError, match='finite p'):
-            index.nearest_lp(np.zeros(1), p)
+            _ = index.nearest_lp(np.zeros(1), p)
 
 
 @njit
-def _activate_large_subset(index):
+def _activate_large_subset(index: FixedTreeState):
     for row in range(0, len(index.points), 2):
         index.activate(row, len(index.points) - row)
     for row in range(0, len(index.points), 4):
@@ -336,7 +347,7 @@ def test_large_ordered_palette():
     index = get_kd_tree_with_active_points_jitclass(np.int32, np.float64, np.int32)(points)
     _activate_large_subset(index)
     assert len(index) == size // 4
-    assert len(index._query_stack) == size.bit_length()
+    assert len(index.query_stack) == size.bit_length()
     for row in range(2, size, 4096):
         for query in (index.nearest, index.nearest_l1, index.nearest_linf):
             label, point = query(points[row, :])

@@ -1,13 +1,13 @@
 from dataclasses import dataclass
 from math import prod
-from typing import Any
 
 import numpy as np
-from numpy.typing import NDArray
 
+from vir.core.base.meta import validate_instance
+from vir.core.base.numeric_types import Array, StandardFloat
 from vir.core.color.representations import ColorCoordinateSystem, ColorRepresentation, ColorVectorSpace
 
-type ColorValues = NDArray[np.floating[Any]]
+type ColorValues = Array[StandardFloat]
 
 _COLOR_DTYPES = frozenset((np.dtype(np.float32), np.dtype(np.float64)))
 
@@ -18,14 +18,12 @@ class ColorArray:
     representation: ColorRepresentation
 
     def __post_init__(self) -> None:
-        if not isinstance(self.values, np.ndarray):
-            raise TypeError("values must be a NumPy array")
+        validate_instance(self.values, np.ndarray, "values must be a NumPy array")
         if self.values.ndim == 0 or self.values.shape[-1] != 3:
             raise ValueError("values must have shape (..., 3)")
         if self.values.dtype not in _COLOR_DTYPES:
             raise TypeError(f"values must have dtype float32 or float64, got {self.values.dtype}")
-        if not isinstance(self.representation, ColorRepresentation):
-            raise TypeError("representation must be a ColorRepresentation")
+        validate_instance(self.representation, ColorRepresentation, "representation must be a ColorRepresentation")
 
     @property
     def color_shape(self) -> tuple[int, ...]:
@@ -36,7 +34,7 @@ class ColorArray:
         return prod(self.color_shape)
 
     @property
-    def dtype(self) -> np.dtype[Any]:
+    def dtype(self) -> np.dtype[StandardFloat]:
         return self.values.dtype
 
     @property

@@ -11,19 +11,19 @@ _ELAPSED_WIDTH = 9
 _TOTAL_WIDTH = 9
 
 
-def _print_progress(message):
+def _print_progress(message: str) -> None:
     stream = sys.stderr
     print(message, file=stream, flush=True)
     # ipykernel can queue the actual send behind the first flush's completion event.
     # A second flush waits behind that send before returning to the caller.
-    stream.flush()
+    _ = stream.flush()
 
 
-def _is_snake_case_identifier(value):
+def _is_snake_case_identifier(value: object) -> bool:
     return isinstance(value, str) and value.isidentifier() and value == value.lower()
 
 
-def _format_seconds(value, width):
+def _format_seconds(value: float | None, width: int) -> str:
     text = '-' if value is None else f'{value:.3f}'
     return f'{text:>{width}}'
 
@@ -41,16 +41,16 @@ class ProgressReporter:
 
     def __init__(
         self,
-        name,
+        name: str,
         *,
         output: Callable[[str], None] = _print_progress,
-        clock=perf_counter,
-        wall_clock=datetime.now,
-        reporter_width=_REPORTER_WIDTH,
-        phase_width=_PHASE_WIDTH,
-        event_width=_EVENT_WIDTH,
-        elapsed_width=_ELAPSED_WIDTH,
-        total_width=_TOTAL_WIDTH,
+        clock: Callable[[], float] = perf_counter,
+        wall_clock: Callable[[], datetime] = datetime.now,
+        reporter_width: int = _REPORTER_WIDTH,
+        phase_width: int = _PHASE_WIDTH,
+        event_width: int = _EVENT_WIDTH,
+        elapsed_width: int = _ELAPSED_WIDTH,
+        total_width: int = _TOTAL_WIDTH,
     ):
         assert _is_snake_case_identifier(name), f'Progress reporter names must be snake case: {name!r}'
         widths = {
@@ -63,18 +63,18 @@ class ProgressReporter:
         assert all(type(width) is int and width >= 0 for width in widths.values()), (
             f'Progress reporter column widths must be nonnegative integers: {widths!r}'
         )
-        self.name = name
-        self.output = output
-        self.clock = clock
-        self.wall_clock = wall_clock
-        self.reporter_width = reporter_width
-        self.phase_width = phase_width
-        self.event_width = event_width
-        self.elapsed_width = elapsed_width
-        self.total_width = total_width
-        self.timings = {}
-        self._started_at = self.clock()
-        self._finished = False
+        self.name: str = name
+        self.output: Callable[[str], None] = output
+        self.clock: Callable[[], float] = clock
+        self.wall_clock: Callable[[], datetime] = wall_clock
+        self.reporter_width: int = reporter_width
+        self.phase_width: int = phase_width
+        self.event_width: int = event_width
+        self.elapsed_width: int = elapsed_width
+        self.total_width: int = total_width
+        self.timings: dict[str, float] = {}
+        self._started_at: float = self.clock()
+        self._finished: bool = False
         self._report(event='start', total=0.0)
 
     @contextmanager
@@ -110,14 +110,22 @@ class ProgressReporter:
                 total=finished_at - self._started_at,
             )
 
-    def finish(self):
+    def finish(self) -> float:
         assert not self._finished, 'Progress reporter has already finished'
         self._finished = True
         total = self.clock() - self._started_at
         self._report(event='done', total=total)
         return total
 
-    def _report(self, *, event, total, phase=None, elapsed=None, error=None):
+    def _report(
+        self,
+        *,
+        event: str,
+        total: float,
+        phase: str | None = None,
+        elapsed: float | None = None,
+        error: BaseException | None = None,
+    ) -> None:
         fields = [
             f'[{self.name}]'.ljust(self.reporter_width),
             f'time={self.wall_clock().astimezone().isoformat(timespec="seconds")}',

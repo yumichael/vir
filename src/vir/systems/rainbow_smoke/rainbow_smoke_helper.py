@@ -6,6 +6,7 @@ from numba import njit
 from vir.core.algorithms.array import flatten_indices
 from vir.core.algorithms.spacefill import get_hilbert_walk, transform_hilbert_curve
 from vir.core.base.math import invert_permutation
+from vir.core.base.numeric_types import StandardInt, Vector, at1
 from vir.core.color import (
     ColorProperty,
     ColorRepresentation,
@@ -13,6 +14,7 @@ from vir.core.color import (
     get_color_property,
 )
 from vir.core.color.color_utilities import flatten_rgb
+from vir.core.structures.grid.grid import GridState
 
 LEGACY_COLOR_ORDER_PREFIXES = ('sf_', 'sf~_', 'ok_', '_')
 
@@ -30,7 +32,12 @@ def _get_legacy_ctl(color_translations: ColorTranslations):
 
 
 def get_color_reorder(
-    color_order, *, color_translations: ColorTranslations, rng_color_shuffle, rng_gray_hues, hue_offset
+    color_order: str,
+    *,
+    color_translations: ColorTranslations,
+    rng_color_shuffle: np.random.Generator,
+    rng_gray_hues: np.random.Generator,
+    hue_offset: float,
 ):
     rgb = color_translations.get(ColorRepresentation.SRGB)
     if color_order == '~':
@@ -40,7 +47,7 @@ def get_color_reorder(
         color_order = color_order[color_order.index('_') + 1 :]
         assert len(color_order) == 4 and color_order[2] == ';'
         start_color, end_color, _, orientation_str = color_order
-        start_end = []
+        start_end: list[tuple[int, int, int]] = []
         max_coordinate = 255
         for corner_color in start_color, end_color:
             match corner_color:
@@ -60,13 +67,16 @@ def get_color_reorder(
                     corner = (0, 0, 0)
                 case 'w':
                     corner = (max_coordinate, max_coordinate, max_coordinate)
+                case _:
+                    raise ValueError(f'Unknown corner color: {corner_color}')
             start_end.append(corner)
         assert orientation_str in ('0', '1')
         canonical_hilbert_walk = get_hilbert_walk(bits=8, dims=3)
         space_filling_walk = transform_hilbert_curve(
-            canonical_hilbert_walk, *start_end, orientation_bit=int(orientation_str)
+            canonical_hilbert_walk, start_end[0], start_end[1], orientation_bit=int(orientation_str)
         )
-        original_colors_flattened = flatten_rgb(color_translations.rgb_uint8)
+        assert color_translations.rgb_uint8 is not None
+        original_colors_flattened = flatten_rgb(color_translations.rgb_uint8.reshape(-1, 3))
         space_filling_walk_flattened = flatten_rgb(space_filling_walk)
         space_filling_walk_indices = invert_permutation(space_filling_walk_flattened)
         space_filling_key = space_filling_walk_indices[original_colors_flattened]
@@ -79,18 +89,20 @@ def get_color_reorder(
         assert Counter(color_order) <= Counter('labLABlchLCH~')
         assert color_order not in ['h', 'H']
         oklab = color_translations.get(ColorRepresentation.OKLAB)
+        oklch = None
         if any(ss in 'chCH' for ss in color_order):
             oklch = color_translations.get(ColorRepresentation.OKLCH)
-            gray_flags = get_color_property(rgb, ColorProperty.SRGB_CHROMA) == 0.0
-            oklch.values[..., 2][gray_flags] = rng_gray_hues.random(sum(gray_flags))
+            gray_flags = np.equal(get_color_property(rgb, ColorProperty.SRGB_CHROMA), 0.0)
+            oklch.values[..., 2][gray_flags] = rng_gray_hues.random(np.count_nonzero(gray_flags))
             oklch.values[..., 2] -= hue_offset
             oklch.values[..., 2] %= 1.0
         shuffled_order = rng_color_shuffle.permutation(np.arange(len(rgb.values)))
 
-        def get_sort_key(ss):
+        def get_sort_key(ss: str):
             if ss in 'labLAB':
                 k = oklab.values[..., 'lab'.index(ss.lower())]
             elif ss in 'lchLCH':
+                assert oklch is not None
                 k = oklch.values[..., 'lch'.index(ss.lower())]
             elif ss == '~':
                 return shuffled_order
@@ -104,21 +116,24 @@ def get_color_reorder(
         assert Counter(color_order) <= Counter('rgbRGBhsvHSVctlCTL~')
         if len(color_order) < 3:
             assert color_order[-1] == '~'
+        hsv = None
         if any(ss in 'hsvHSV' for ss in color_order):
             hsv = color_translations.get(ColorRepresentation.SRGB_HSV)
-            gray_flags = get_color_property(rgb, ColorProperty.SRGB_CHROMA) == 0.0
-            hsv.values[..., 0][gray_flags] = rng_gray_hues.random(sum(gray_flags))
+            gray_flags = np.equal(get_color_property(rgb, ColorProperty.SRGB_CHROMA), 0.0)
+            hsv.values[..., 0][gray_flags] = rng_gray_hues.random(np.count_nonzero(gray_flags))
             hsv.values[..., 0] -= hue_offset
             hsv.values[..., 0] %= 1.0
         ctl = _get_legacy_ctl(color_translations) if any(ss in 'ctlCTL' for ss in color_order) else None
         shuffled_order = rng_color_shuffle.permutation(np.arange(len(rgb.values)))
 
-        def get_sort_key(ss):
+        def get_sort_key(ss: str):
             if ss in 'rgbRGB':
                 k = rgb.values[..., 'rgb'.index(ss.lower())]
             elif ss in 'hsvHSV':
+                assert hsv is not None
                 k = hsv.values[..., 'hsv'.index(ss.lower())]
             elif ss in 'ctlCTL':
+                assert ctl is not None
                 k = ctl[..., 'ctl'.index(ss.lower())]
             elif ss == '~':
                 return shuffled_order
@@ -133,12 +148,12 @@ def get_color_reorder(
 
 
 @njit
-def remove_duplicates(array):
-    seen = set()
+def remove_duplicates[T: StandardInt](array: Vector[T]) -> Vector[T]:
+    seen: set[T] = set()
     output = np.empty_like(array)
     write = 0
     for read in range(len(array)):
-        value = array[read]
+        value = at1(array, read)
         if value not in seen:
             seen.add(value)
             output[write] = value
@@ -146,7 +161,7 @@ def remove_duplicates(array):
     return output[:write]
 
 
-def get_canvas_placements(start, *, canvas, rng):
+def get_canvas_placements(start: str, *, canvas: GridState, rng: np.random.Generator):
     border_prefixes = ('b_',)
     if any(start.startswith(p) for p in border_prefixes):
         start = start[start.index('_') + 1 :]
@@ -155,12 +170,12 @@ def get_canvas_placements(start, *, canvas, rng):
             assert start.rindex('~') == 0
             shuffle_flag = True
             start = start[1:]
-        segments = []
+        segments: list[Vector[StandardInt]] = []
         for segment_str in start:
-            s_t = canvas.shape[1] if segment_str in 'tT' else None
-            s_r = canvas.shape[0] if segment_str in 'rR' else None
-            s_b = canvas.shape[1] if segment_str in 'bB' else None
-            s_l = canvas.shape[0] if segment_str in 'lL' else None
+            s_t = canvas.shape[1]
+            s_r = canvas.shape[0]
+            s_b = canvas.shape[1]
+            s_l = canvas.shape[0]
             if segment_str in 'tT':
                 zipped_indices = np.column_stack((np.full(s_t, 0), np.arange(s_t)))
             elif segment_str in 'rR':
@@ -169,6 +184,8 @@ def get_canvas_placements(start, *, canvas, rng):
                 zipped_indices = np.column_stack((np.full(s_b, canvas.shape[0] - 1), np.arange(s_b - 1, -1, -1)))
             elif segment_str in 'lL':
                 zipped_indices = np.column_stack((np.arange(s_l - 1, -1, -1), np.full(s_l, 0)))
+            else:
+                raise ValueError(f'Unknown border segment: {segment_str}')
             if segment_str.isupper():
                 zipped_indices = zipped_indices[::-1]
             segments.append(flatten_indices(zipped_indices, canvas, np.int64))

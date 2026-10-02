@@ -2,8 +2,10 @@
 
 from functools import lru_cache
 
+import vir.systems.rainbow_smoke.best_neighbor as best_neighbor
+import vir.systems.rainbow_smoke.best_neighborhood_representative as best_neighborhood_representative
+import vir.systems.rainbow_smoke.closest_pixel_to_best as closest_pixel_to_best
 from vir.core.base.numeric_types import StandardFloatType, StandardIntType
-from vir.systems.rainbow_smoke import best_neighbor, best_neighborhood_representative, closest_pixel_to_best
 from vir.systems.rainbow_smoke.best_neighbor import (
     choose_frontier_node,
     custom_weighted_random_index,

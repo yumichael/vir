@@ -26,7 +26,7 @@ def diamond_transform[T: np.number](img: Array[T]):
     return canvas
 
 
-def get_rectangle_perimeter_coordinates(m, n):
+def get_rectangle_perimeter_coordinates(m: int, n: int):
     top = np.stack([np.zeros(n, dtype=int), np.arange(n)], axis=1)
     right = np.stack([np.arange(1, m), np.full(m - 1, n - 1, dtype=int)], axis=1)
     bottom = (

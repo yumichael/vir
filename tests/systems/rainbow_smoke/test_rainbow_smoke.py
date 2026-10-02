@@ -3,12 +3,14 @@ from datetime import datetime
 import numpy as np
 import pytest
 
+from vir.core.base.numeric_types import Matrix, StandardFloat
 from vir.core.color import translations as color_translations_module
 from vir.core.color.color_utilities import format_image_255, get_all_rgb_colors
 from vir.core.structures.nearest_neighbor import get_nearest_neighbor_index_jitclass
 from vir.systems.iris import ColorVectorSpace, Policy, VectorArray
 from vir.systems.rainbow_smoke import rainbow_smoke, rainbow_smoke_play
 from vir.systems.rainbow_smoke.rainbow_smoke import get_nearest_query
+from vir.systems.rainbow_smoke.rainbow_smoke_play import RainbowSmokeResult
 
 
 def _rainbow_smoke_kwargs():
@@ -23,12 +25,12 @@ def _rainbow_smoke_kwargs():
     )
 
 
-def _colors_in_paint_order(result):
+def _colors_in_paint_order(result: RainbowSmokeResult):
     return result["image"].reshape((-1, 3))[np.argsort(result["paint"])]
 
 
 @pytest.mark.parametrize("colorspace", ["rgb", "oklab"])
-def test_rainbow_smoke_uses_tagged_colors_until_njit_algorithm_boundary(colorspace):
+def test_rainbow_smoke_uses_tagged_colors_until_njit_algorithm_boundary(colorspace: str):
     result = rainbow_smoke(
         **_rainbow_smoke_kwargs()
         | dict(
@@ -90,7 +92,7 @@ def test_rainbow_smoke_reports_aligned_progress_and_structured_timings(capsys: p
     assert result['time'] >= sum(result['timings'].values())
 
 
-def test_iris_generator_uses_requested_settings_and_preserves_generated_order(monkeypatch):
+def test_iris_generator_uses_requested_settings_and_preserves_generated_order(monkeypatch: pytest.MonkeyPatch):
     values = np.array(
         [
             [0.0, 0.0, 0.0],
@@ -104,15 +106,15 @@ def test_iris_generator_uses_requested_settings_and_preserves_generated_order(mo
         ],
         dtype=np.float32,
     )
-    compile_call = {}
-    generate_call = {}
+    compile_call: dict[str, object] = {}
+    generate_call: dict[str, object] = {}
 
     class Generator:
-        def generate(self, length, *, rng_key):
+        def generate(self, length: int, *, rng_key: int):
             generate_call.update(length=length, rng_key=rng_key)
             return VectorArray(values, ColorVectorSpace.SRGB)
 
-    def compile_generator(source, **kwargs):
+    def compile_generator(source: str, **kwargs: object):
         compile_call.update(source=source, **kwargs)
         return Generator()
 
@@ -146,7 +148,7 @@ def test_iris_generator_uses_requested_settings_and_preserves_generated_order(mo
 #   L1:   red 3.0    green 4.0    blue 3.6      -> red
 #   L2^2: red 9.0    green 8.0    blue 7.2      -> blue
 #   Linf: red 3.0    green 2.0    blue 2.4      -> green
-METRIC_PROBE_COLORS = np.array([[3.0, 0.0, 0.0], [2.0, 2.0, 0.0], [2.4, 1.2, 0.0]])
+METRIC_PROBE_COLORS: Matrix[StandardFloat] = np.array([[3.0, 0.0, 0.0], [2.0, 2.0, 0.0], [2.4, 1.2, 0.0]])
 RED, GREEN, BLUE = 0, 1, 2
 
 
@@ -154,23 +156,23 @@ RED, GREEN, BLUE = 0, 1, 2
     ("color_distance_metric", "expected_label"),
     [(1.0, RED), (1.5, BLUE), (2.0, BLUE), (3.0, BLUE), (np.inf, GREEN)],
 )
-def test_color_distance_metric_selects_matching_index_query(color_distance_metric, expected_label):
+def test_color_distance_metric_selects_matching_index_query(color_distance_metric: float, expected_label: int):
     nearest_color = get_nearest_query(color_distance_metric)
     index = get_nearest_neighbor_index_jitclass(np.int64, np.float64, np.int64)(8, 3, 8)
-    for label, color in enumerate(METRIC_PROBE_COLORS):
-        index[label] = color
+    for label in range(len(METRIC_PROBE_COLORS)):
+        index[label] = METRIC_PROBE_COLORS[label, :]
 
     label, point = nearest_color(index, np.zeros(3))
 
     assert label == expected_label
-    np.testing.assert_array_equal(point, METRIC_PROBE_COLORS[expected_label])
+    np.testing.assert_array_equal(point, METRIC_PROBE_COLORS[expected_label, :])
 
 
 def test_color_distance_metric_rejects_unsupported_specifications():
     # Exponents below 1 are not metrics, and no non-Lp metric is named yet.
     for color_distance_metric in (0.5, 0, -1, 'ciede2000'):
         with pytest.raises(AssertionError):
-            rainbow_smoke(**_rainbow_smoke_kwargs() | dict(color_distance_metric=color_distance_metric))
+            _ = rainbow_smoke(**_rainbow_smoke_kwargs() | dict(color_distance_metric=color_distance_metric))
 
 
 def test_color_distance_metric_defaults_to_euclidean():
@@ -184,7 +186,7 @@ def test_color_distance_metric_defaults_to_euclidean():
 
 
 @pytest.mark.parametrize("color_distance_metric", [1, 1.5, 2, 3, np.inf])
-def test_color_distance_metric_still_paints_every_pixel(color_distance_metric):
+def test_color_distance_metric_still_paints_every_pixel(color_distance_metric: float):
     result = rainbow_smoke(
         **_rainbow_smoke_kwargs() | dict(canvas_shape=(8, 8), color_distance_metric=color_distance_metric)
     )
@@ -204,20 +206,20 @@ def test_color_distance_metric_reaches_the_growth_loop():
         assert not np.array_equal(result["paint"], euclidean["paint"]), color_distance_metric
 
 
-def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypatch):
-    compile_call = {}
-    permutation_call = {}
+def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypatch: pytest.MonkeyPatch):
+    compile_call: dict[str, object] = {}
+    permutation_call: dict[str, object] = {}
 
     class Permuter:
-        def get_permutation(self, input_array, *, rng_key):
+        def get_permutation(self, input_array: VectorArray, *, rng_key: int):
             permutation_call.update(input_array=input_array, rng_key=rng_key)
             return np.arange(len(input_array) - 1, -1, -1, dtype=np.int32)
 
-    def compile_permuter(source, **kwargs):
+    def compile_permuter(source: str, **kwargs: object):
         compile_call.update(source=source, **kwargs)
         return Permuter()
 
-    def reject_repacking(_values):
+    def reject_repacking(_values: object):
         raise AssertionError("allrgb must retain its original packed RGB array")
 
     monkeypatch.setattr(rainbow_smoke_play, "compile_permuter", compile_permuter)
@@ -242,6 +244,7 @@ def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypa
         "representative_read_policy": Policy.ALLOW,
     }
     assert permutation_call["rng_key"] == 0
+    assert isinstance(permutation_call["input_array"], VectorArray)
     assert permutation_call["input_array"].vector_space is ColorVectorSpace.SRGB
     expected = (get_all_rgb_colors(1) * 128).astype(np.uint8)[::-1]
     np.testing.assert_array_equal(_colors_in_paint_order(result), expected)
@@ -259,14 +262,16 @@ def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypa
         (dict(a=2, nra='a'), 'neighborhood_representative_algorithm'),
     ],
 )
-def test_incompatible_algorithm_options_fail_before_rainbow_smoke_starts(monkeypatch, parameters, invalid_parameter):
-    def reject_start(*args, **kwargs):
+def test_incompatible_algorithm_options_fail_before_rainbow_smoke_starts(
+    monkeypatch: pytest.MonkeyPatch, parameters: dict[str, object], invalid_parameter: str
+):
+    def reject_start(*_args: object, **_kwargs: object):
         pytest.fail('Parameter validation must finish before rainbow_smoke starts')
 
     monkeypatch.setattr(rainbow_smoke_play, 'ProgressReporter', reject_start)
 
     with pytest.raises(ValueError, match=f"'{invalid_parameter}' may only be supplied for algorithm"):
-        rainbow_smoke(x=0, z=(2, 4), q=0, s='b_t', **parameters)
+        _ = rainbow_smoke(x=0, z=(2, 4), q=0, s='b_t', **parameters)
 
 
 @pytest.mark.parametrize(
@@ -280,7 +285,7 @@ def test_incompatible_algorithm_options_fail_before_rainbow_smoke_starts(monkeyp
         dict(algorithm='grow_by_closest_pixel_to_best_from_ordered_colors', pd=1),
     ],
 )
-def test_each_algorithm_paints_with_default_or_matching_explicit_options(parameters):
+def test_each_algorithm_paints_with_default_or_matching_explicit_options(parameters: dict[str, object]):
     arguments = dict(x=0, z=(2, 4), q=0, s='b_t') | parameters
 
     result = rainbow_smoke(**arguments)

@@ -23,29 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
       - run: uv sync --locked
-      - name: Check types and reject baseline additions
-        env:
-          BASELINE_EVENT: ${{ github.event_name }}
-          BASELINE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          BASELINE_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          if [ "$BASELINE_EVENT" = pull_request ]; then
-            reference=$(git merge-base "$BASELINE_BASE" "$BASELINE_HEAD")
-          else
-            reference="$BASELINE_BASE"
-            if [ -z "$reference" ] || [[ "$reference" =~ ^0+$ ]]; then
-              echo "Cannot enforce the baseline without a previous push revision." >&2
-              exit 1
-            fi
-          fi
-          uv run --no-sync python scripts/typecheck.py --base-ref "$reference"
+      - run: uv run poe typecheck
 
   prettier:
     runs-on: ubuntu-latest

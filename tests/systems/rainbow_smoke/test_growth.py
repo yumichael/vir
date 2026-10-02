@@ -6,6 +6,7 @@ They matched with JIT enabled and disabled in 32-bit and 64-bit runs.
 
 import hashlib
 import json
+from typing import cast
 
 import numpy as np
 import pytest
@@ -14,6 +15,7 @@ from vir.core.base.misc import set_seed
 from vir.core.base.numeric_types import StandardFloatType, StandardIntType
 from vir.core.structures.grid import create_connected_2d_grid
 from vir.systems.rainbow_smoke import best_neighbor, best_neighborhood_representative, closest_pixel_to_best
+from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
 
 GROWTH_FACTORIES = (
     best_neighbor.make_grow,
@@ -213,7 +215,12 @@ GROWTH_FACTORIES = (
     ],
 )
 def test_dynamic_tree_growth_preserves_paint_and_rng(
-    algorithm, options, expected_paint, expected_rng_digest, int_type: StandardIntType, float_type: StandardFloatType
+    algorithm: int,
+    options: dict[str, float | str],
+    expected_paint: list[list[int]],
+    expected_rng_digest: str,
+    int_type: StandardIntType,
+    float_type: StandardFloatType,
 ):
     set_seed(31415)
     canvas = create_connected_2d_grid((4, 8), 'eight')
@@ -223,7 +230,7 @@ def test_dynamic_tree_growth_preserves_paint_and_rng(
     rng = np.random.default_rng(1963)
     grow = GROWTH_FACTORIES[algorithm](int_type=int_type, float_type=float_type, **options)
 
-    result = grow(rng=rng, canvas=canvas, paint=paint, starts=starts, colors=colors)
+    result = grow(rng=rng, canvas=cast(GrowthCanvas, cast(object, canvas)), paint=paint, starts=starts, colors=colors)
 
     assert result is paint
     np.testing.assert_array_equal(paint.reshape(4, 8), expected_paint)

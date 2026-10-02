@@ -7,21 +7,35 @@ import shlex
 import shutil
 import subprocess
 from pathlib import Path
+from types import ModuleType
+from typing import Protocol, cast
 
 import pytest
 
+
+class _MarkdownGate(Protocol):
+    MARKDOWN_SUFFIXES: tuple[str, ...]
+    subprocess: ModuleType
+
+    def lint_staged(self, root: Path, paths: list[str]) -> int: ...
+
+
+type IndexedRepo = tuple[Path, dict[str, bytes]]
+
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('lint_staged_markdown', ROOT / 'scripts/lint_staged_markdown.py')
-gate = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(gate)
+assert SPEC is not None and SPEC.loader is not None
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+gate = cast(_MarkdownGate, cast(object, MODULE))
 
 
 @pytest.fixture
-def indexed_repo(tmp_path, monkeypatch):
-    shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
-    documents = {}
+def indexed_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    _ = shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
+    documents: dict[str, bytes] = {}
 
-    def read_git(args, *, cwd):
+    def read_git(args: list[str], *, cwd: Path) -> bytes:
         assert cwd == tmp_path
         if args == ['git', 'ls-files', '--cached', '-z']:
             return b''.join(path.encode() + b'\0' for path in documents)
@@ -44,21 +58,25 @@ def indexed_repo(tmp_path, monkeypatch):
         ('# Title\n\n<!-- Unclosed comment\n', 'MD086'),
     ],
 )
-def test_rejects_indexed_errors_even_when_worktree_is_clean(indexed_repo, capsys, content, rule):
+def test_rejects_indexed_errors_even_when_worktree_is_clean(
+    indexed_repo: IndexedRepo, capsys: pytest.CaptureFixture[str], content: str, rule: str
+):
     root, documents = indexed_repo
     documents['README.md'] = content.encode()
-    (root / 'README.md').write_text('# Clean worktree\n')
+    _ = (root / 'README.md').write_text('# Clean worktree\n')
 
     assert gate.lint_staged(root, ['README.md']) == 1
     assert f'[{rule}]' in capsys.readouterr().out
     assert (root / 'README.md').read_text() == '# Clean worktree\n'
 
 
-def test_ignores_unstaged_edits_and_unchanged_diagnostics(indexed_repo, capsys):
+def test_ignores_unstaged_edits_and_unchanged_diagnostics(
+    indexed_repo: IndexedRepo, capsys: pytest.CaptureFixture[str]
+):
     root, documents = indexed_repo
     documents.update({'README.md': b'# Title\n', 'unchanged.md': b'## Missing title\n'})
     unstaged = '# Title\n\n[Broken](missing.md)\n'
-    (root / 'README.md').write_text(unstaged)
+    _ = (root / 'README.md').write_text(unstaged)
 
     assert gate.lint_staged(root, ['README.md']) == 0
     assert capsys.readouterr().out.splitlines() == [
@@ -81,7 +99,12 @@ def test_ignores_unstaged_edits_and_unchanged_diagnostics(indexed_repo, capsys):
     ],
 )
 def test_unchanged_markdown_rejects_changed_or_deleted_targets(
-    indexed_repo, capsys, source, target, indexed_content, rule
+    indexed_repo: IndexedRepo,
+    capsys: pytest.CaptureFixture[str],
+    source: str,
+    target: str,
+    indexed_content: bytes | None,
+    rule: str,
 ):
     root, documents = indexed_repo
     link = target if source == 'README.md' else f'../{target}'
@@ -94,7 +117,7 @@ def test_unchanged_markdown_rejects_changed_or_deleted_targets(
     if target.endswith('/'):
         worktree_target.mkdir()
     else:
-        worktree_target.write_text('# Original\n')
+        _ = worktree_target.write_text('# Original\n')
 
     assert gate.lint_staged(root, [target] if indexed_content is not None else []) == 1
     output = capsys.readouterr().out
@@ -105,7 +128,9 @@ def test_unchanged_markdown_rejects_changed_or_deleted_targets(
 
 
 @pytest.mark.parametrize('source', ['archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md'])
-def test_inactive_markdown_only_supplies_link_targets(indexed_repo, capsys, source):
+def test_inactive_markdown_only_supplies_link_targets(
+    indexed_repo: IndexedRepo, capsys: pytest.CaptureFixture[str], source: str
+):
     root, documents = indexed_repo
     documents.update(
         {
@@ -121,7 +146,7 @@ def test_inactive_markdown_only_supplies_link_targets(indexed_repo, capsys, sour
 
 
 @pytest.mark.parametrize('worktree_target', [None, '# Unstaged heading\n'])
-def test_link_anchors_use_indexed_targets(indexed_repo, worktree_target):
+def test_link_anchors_use_indexed_targets(indexed_repo: IndexedRepo, worktree_target: str | None):
     root, documents = indexed_repo
     targets = [f'docs/target{suffix}' for suffix in gate.MARKDOWN_SUFFIXES]
     documents['README.md'] = (
@@ -132,13 +157,15 @@ def test_link_anchors_use_indexed_targets(indexed_repo, worktree_target):
     if worktree_target is not None:
         (root / 'docs').mkdir()
         for target in targets:
-            (root / target).write_text(worktree_target)
+            _ = (root / target).write_text(worktree_target)
 
     assert gate.lint_staged(root, list(documents)) == 0
 
 
 @pytest.mark.parametrize('indexed_target', [None, b'# Different heading\n'])
-def test_worktree_target_cannot_hide_a_broken_indexed_link(indexed_repo, capsys, indexed_target):
+def test_worktree_target_cannot_hide_a_broken_indexed_link(
+    indexed_repo: IndexedRepo, capsys: pytest.CaptureFixture[str], indexed_target: bytes | None
+):
     root, documents = indexed_repo
     targets = [f'target{suffix}' for suffix in gate.MARKDOWN_SUFFIXES]
     documents['README.md'] = (
@@ -147,7 +174,7 @@ def test_worktree_target_cannot_hide_a_broken_indexed_link(indexed_repo, capsys,
     if indexed_target is not None:
         documents.update(dict.fromkeys(targets, indexed_target))
     for target in targets:
-        (root / target).write_text('# Expected heading\n')
+        _ = (root / target).write_text('# Expected heading\n')
 
     assert gate.lint_staged(root, ['README.md']) == 1
     expected_rule = 'MD057' if indexed_target is None else 'MD051'
@@ -157,13 +184,13 @@ def test_worktree_target_cannot_hide_a_broken_indexed_link(indexed_repo, capsys,
         assert target in output
 
 
-def test_link_targets_include_binary_files_directories_and_excluded_markdown(indexed_repo):
+def test_link_targets_include_binary_files_directories_and_excluded_markdown(indexed_repo: IndexedRepo):
     root, documents = indexed_repo
     documents.update(
         {
             'README.md': (
                 b'# Title\n\n![Example image](assets/image.png)\n\n'
-                b'[Assets](assets/)\n\n[Root](./)\n\n[Legacy](archives/old.md#legacy)\n'
+                + b'[Assets](assets/)\n\n[Root](./)\n\n[Legacy](archives/old.md#legacy)\n'
             ),
             'assets/image.png': b'\x89PNG\0\xff',
             'archives/old.md': b'## Legacy\n',
@@ -173,7 +200,7 @@ def test_link_targets_include_binary_files_directories_and_excluded_markdown(ind
     assert gate.lint_staged(root, ['README.md']) == 0
 
 
-def test_preserves_unusual_filenames(indexed_repo, capsys):
+def test_preserves_unusual_filenames(indexed_repo: IndexedRepo, capsys: pytest.CaptureFixture[str]):
     root, documents = indexed_repo
     path = 'docs/spaces and 雨\nnewline.md'
     documents[path] = b'# Title\n\n[Broken](missing.md)\n'
@@ -182,15 +209,15 @@ def test_preserves_unusual_filenames(indexed_repo, capsys):
     assert path in capsys.readouterr().out
 
 
-def test_config_errors_fail_even_without_staged_diagnostics(indexed_repo):
+def test_config_errors_fail_even_without_staged_diagnostics(indexed_repo: IndexedRepo):
     root, documents = indexed_repo
     documents['README.md'] = b'# Title\n'
-    (root / '.rumdl.toml').write_text('[global]\nenable = ["MD999"]\n')
+    _ = (root / '.rumdl.toml').write_text('[global]\nenable = ["MD999"]\n')
 
     assert gate.lint_staged(root, ['README.md']) == 1
 
 
-def test_markdown_gate_checks_formatting(indexed_repo, capsys):
+def test_markdown_gate_checks_formatting(indexed_repo: IndexedRepo, capsys: pytest.CaptureFixture[str]):
     root, documents = indexed_repo
     for suffix in gate.MARKDOWN_SUFFIXES:
         documents[f'README{suffix}'] = b'# Title\n\n* First item  \n* Second item\n\n~~~\nExample\n~~~\n'
@@ -201,9 +228,9 @@ def test_markdown_gate_checks_formatting(indexed_repo, capsys):
         assert f'{path}:3:1: [MD004]' in output
 
 
-def test_directory_scan_matches_the_active_file_boundary(tmp_path):
-    shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
-    (tmp_path / '.gitignore').write_text('scratch/\n')
+def test_directory_scan_matches_the_active_file_boundary(tmp_path: Path):
+    _ = shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
+    _ = (tmp_path / '.gitignore').write_text('scratch/\n')
     active = {'README.md', '.guides/active.md', 'nested/active.md'}
     active.update(f'{prefix}active{suffix}' for prefix in ('', 'nested/') for suffix in gate.MARKDOWN_SUFFIXES)
     inactive = {'archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md'}
@@ -215,7 +242,7 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path):
     for path in active | inactive:
         file = tmp_path / path
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text('# Title\n\n[Broken](missing.md)\n')
+        _ = file.write_text('# Title\n\n[Broken](missing.md)\n')
 
     result = subprocess.run(
         ['rumdl', 'check', '--no-cache', '--deny-config-warnings', '--output-format', 'json', '.'],
@@ -225,7 +252,7 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path):
     )
 
     assert result.returncode == 1, result.stderr
-    assert {diagnostic['file'] for diagnostic in json.loads(result.stdout)} == active
+    assert {diagnostic['file'] for diagnostic in cast(list[dict[str, object]], json.loads(result.stdout))} == active
 
 
 @pytest.mark.parametrize(
@@ -242,7 +269,7 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path):
         ('typecheck', True),
     ],
 )
-def test_hook_routes_indexed_content_and_propagates_failures(tmp_path, failure, markdown_staged):
+def test_hook_routes_indexed_content_and_propagates_failures(tmp_path: Path, failure: str, markdown_staged: bool):
     # The hook's contract is dispatch, stdin forwarding, and failure propagation.
     # Test those with shell functions; the helper and formatter get real-tool
     # checks separately, without an interpreter launch for every fake Git call.
@@ -261,7 +288,7 @@ def test_hook_routes_indexed_content_and_propagates_failures(tmp_path, failure, 
     for name in documents:
         file = tmp_path / name
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text('Unstaged edits must remain untouched.\n')
+        _ = file.write_text('Unstaged edits must remain untouched.\n')
     trace = tmp_path / 'trace'
     trace.mkdir()
     show_cases = '\n'.join(
@@ -382,7 +409,7 @@ def test_prettier_file_selection():
             'bash',
             '-c',
             'for path; do if (source "$VIR_TEST_RUNNER" --supports-path "$path"); '
-            'then printf "%s\\0" "$path"; fi; done',
+            + 'then printf "%s\\0" "$path"; fi; done',
             'file-selection',
             *supported,
             *unsupported,
@@ -415,7 +442,7 @@ def prettier_env():
         ('.vscode/settings.json', '// Keep this comment.\n{"value":1,}\n', 1),
     ],
 )
-def test_prettier_stdin_contract(prettier_env, path, content, expected):
+def test_prettier_stdin_contract(prettier_env: dict[str, str], path: str, content: str, expected: int):
     # Cover our JSONC override and the CLI parse-error exit-code regression;
     # formatting every language is Prettier's responsibility.
     result = subprocess.run(
@@ -434,7 +461,7 @@ def test_prettier_stdin_contract(prettier_env, path, content, expected):
 
 @pytest.mark.skipif(os.name != 'posix', reason='Nonblocking pipes require POSIX')
 @pytest.mark.parametrize('invalid_suffix', ['', '\n{'])
-def test_prettier_reads_large_nonblocking_stdin(prettier_env, invalid_suffix):
+def test_prettier_reads_large_nonblocking_stdin(prettier_env: dict[str, str], invalid_suffix: str):
     content = json.dumps({'value': '雨' * 100_000}, ensure_ascii=False, indent=2) + '\n' + invalid_suffix
     result = subprocess.run(
         [str(ROOT / 'scripts/run-prettier'), '--check-stdin', 'config.json'],
@@ -453,8 +480,8 @@ def test_prettier_reads_large_nonblocking_stdin(prettier_env, invalid_suffix):
         assert 'SyntaxError' in result.stderr
 
 
-def test_prettier_bulk_check_excludes_markdown_and_inactive_files(tmp_path, prettier_env):
-    shutil.copyfile(ROOT / '.prettierignore', tmp_path / '.prettierignore')
+def test_prettier_bulk_check_excludes_markdown_and_inactive_files(tmp_path: Path, prettier_env: dict[str, str]):
+    _ = shutil.copyfile(ROOT / '.prettierignore', tmp_path / '.prettierignore')
     files = {
         'config.json': '{}\n',
         'README.md': 'This would fail Markdown formatting.\n',
@@ -465,7 +492,7 @@ def test_prettier_bulk_check_excludes_markdown_and_inactive_files(tmp_path, pret
     for path, content in files.items():
         file = tmp_path / path
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(content)
+        _ = file.write_text(content)
     shell = r"""
 git() {
   case "$*" in
@@ -490,7 +517,7 @@ source "$VIR_TEST_RUNNER" --check-repo
     assert 'Unexpected Git operation' not in result.stderr
 
 
-def test_rumdl_normalizes_paragraphs_and_preserves_dot_numbered_lists(tmp_path):
+def test_rumdl_normalizes_paragraphs_and_preserves_dot_numbered_lists(tmp_path: Path):
     sample = '# Title\n\nOne ordinary\nparagraph here.\n\nAnother\nparagraph here.\n\n1. First\n2. Second\n'
     result = subprocess.run(
         ['rumdl', 'fmt', '--silent', '--no-cache', '--config', str(ROOT / '.rumdl.toml'), '-'],
@@ -506,7 +533,7 @@ def test_rumdl_normalizes_paragraphs_and_preserves_dot_numbered_lists(tmp_path):
     )
 
 
-def test_paragraph_normalization_is_lint_checked(indexed_repo, capsys):
+def test_paragraph_normalization_is_lint_checked(indexed_repo: IndexedRepo, capsys: pytest.CaptureFixture[str]):
     root, documents = indexed_repo
     documents['README.md'] = b'# Title\n\nOne ordinary\nparagraph here.\n'
 

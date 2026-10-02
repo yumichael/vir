@@ -15,8 +15,8 @@ def test_3d_moore_walk_correctness(bits: int = 2):
     n = len(moore_walk)
     assert len({tuple(item) for item in moore_walk}) == n
     for i in range(len(moore_walk)):
-        a = moore_walk[i]
-        b = moore_walk[(i + 1) % n]
+        a = moore_walk[i, :]
+        b = moore_walk[(i + 1) % n, :]
         assert np.abs(a - b).sum() == 1
 
 
@@ -29,8 +29,8 @@ def test_3d_moore_walk_free_correctness(bits: int = 2):
         n = len(moore_walk)
         assert len({tuple(item) for item in moore_walk}) == n
         for i in range(len(moore_walk)):
-            a = moore_walk[i]
-            b = moore_walk[(i + 1) % n]
+            a = moore_walk[i, :]
+            b = moore_walk[(i + 1) % n, :]
             assert np.abs(a - b).sum() == 1, f"Failed for flips {flips.astype(np.int64)} at index {i}: {a}, {b}"
 
 
@@ -47,6 +47,6 @@ def test_3d_corner_walk_free_correctness(bits: int = 2):
             f"Failed for flips {flips.astype(np.int64)}"
         )
         for i in range(len(corner_walk) - 1):
-            a = corner_walk[i]
-            b = corner_walk[i + 1]
+            a = corner_walk[i, :]
+            b = corner_walk[i + 1, :]
             assert np.abs(a - b).sum() == 1, f"Failed for flips {flips.astype(np.int64)} at index {i}: {a}, {b}"

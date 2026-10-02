@@ -1,11 +1,24 @@
 """Deletion-aware AABB maintenance and exact nearest-neighbor queries."""
 
+from collections.abc import Callable
+from typing import cast
+
 import numpy as np
 import pytest
 from numba import njit
 
+from tests.core.structures.index_contracts import AabbIndex, Coordinate, ExpectedPoints, Point
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import StandardFloatType, StandardIntType
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+    at2,
+)
 from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_aabb import (
     IDX_LEFT,
     IDX_RIGHT,
@@ -15,13 +28,13 @@ from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_aabb impor
 
 
 @pytest.fixture(params=[np.int32, np.int64])
-def int_type(request):
-    return request.param
+def int_type(request: pytest.FixtureRequest):
+    return cast(StandardIntType, request.param)
 
 
 @pytest.fixture(params=[np.float32, np.float64])
-def float_type(request):
-    return request.param
+def float_type(request: pytest.FixtureRequest):
+    return cast(StandardFloatType, request.param)
 
 
 def _make_index(
@@ -38,29 +51,29 @@ def _make_index(
     return tree(capacity, dim, 1024)
 
 
-def _assert_tight_bounds(index, expected):
-    seen = set()
+def _assert_tight_bounds(index: AabbIndex, expected: ExpectedPoints):
+    seen: set[Integer] = set()
 
-    def visit(node, parent):
+    def visit(node: Integer, parent: Integer) -> list[Point]:
         assert node not in seen
         seen.add(node)
-        assert index.tree_parents[node] == parent
-        points = []
-        if index.tree_data[node, IDX_VALID]:
-            label = int(index.tree_labels[node])
-            assert index.label_to_index_map[label] == node
-            np.testing.assert_array_equal(index.points[node], expected[label])
-            points.append(index.points[node].copy())
+        assert at1(index.tree_parents, node) == parent
+        points: list[Point] = []
+        if at2(index.tree_data, node, IDX_VALID):
+            label = int(at1(index.tree_labels, node))
+            assert at1(index.label_to_index_map, label) == node
+            np.testing.assert_array_equal(index.points[node, :], expected[int(label)])
+            points.append(index.points[node, :].copy())
         for side in (IDX_LEFT, IDX_RIGHT):
-            child = index.tree_data[node, side]
+            child = at2(index.tree_data, node, side)
             if child != -1:
                 points.extend(visit(child, node))
         if points:
             np.testing.assert_array_equal(index.tree_bounds[node, :, 0], np.min(points, axis=0))
             np.testing.assert_array_equal(index.tree_bounds[node, :, 1], np.max(points, axis=0))
         else:
-            assert np.all(index.tree_bounds[node, :, 0] == np.inf)
-            assert np.all(index.tree_bounds[node, :, 1] == -np.inf)
+            assert np.all(np.equal(index.tree_bounds[node, :, 0], np.inf))
+            assert np.all(np.equal(index.tree_bounds[node, :, 1], -np.inf))
         return points
 
     live_points = [] if index.root == -1 else visit(index.root, -1)
@@ -70,14 +83,14 @@ def _assert_tight_bounds(index, expected):
 
 
 @njit
-def _nearest_label(points, labels, reference, p):
+def _nearest_label(points: Matrix[Coordinate], labels: Vector[StandardInt], reference: Point, p: float):
     """Exhaustive search using the same measure and accumulation order as the tree."""
-    best_label = labels[0]
+    best_label = at1(labels, 0)
     best_measure = np.inf
     for i in range(len(labels)):
         measure = 0.0
         for d in range(points.shape[1]):
-            gap = abs(points[i, d] - reference[d])
+            gap = abs(at2(points, i, d) - at1(reference, d))
             if p == np.inf:
                 measure = max(measure, gap)
             elif p == 1.0:
@@ -86,15 +99,16 @@ def _nearest_label(points, labels, reference, p):
                 measure += gap * gap
             else:
                 measure += gap**p
-        if measure < best_measure or (measure == best_measure and labels[i] < best_label):
+        if measure < best_measure or (measure == best_measure and at1(labels, i) < best_label):
             best_measure = measure
-            best_label = labels[i]
+            best_label = at1(labels, i)
     return best_label
 
 
-def _assert_queries(index, expected, reference):
+def _assert_queries(index: AabbIndex, expected: ExpectedPoints, reference: Point):
     labels = np.array(sorted(expected), dtype=index.tree_labels.dtype)
-    points = np.array([expected[label] for label in labels], dtype=index.points.dtype)
+    points = np.array([expected[label] for label in sorted(expected)], dtype=index.points.dtype)
+    query: Callable[[Point], tuple[Integer, Point]]
     for p in (1.0, 1.5, 2.0, 3.0, np.inf):
         if p == 1.0:
             query = index.nearest_l1
@@ -104,17 +118,19 @@ def _assert_queries(index, expected, reference):
             query = index.nearest_linf
         else:
 
-            def query(point, p=p):
+            def query_lp(point: Point, p: float = p):
                 return index.nearest_lp(point, p)
+
+            query = query_lp
 
         if not expected:
             with pytest.raises(ValueError, match='empty'):
-                query(reference)
+                _ = query(reference)
         else:
             expected_label = _nearest_label(points, labels, reference, p)
             label, point = query(reference)
             assert label == expected_label, (p, reference)
-            np.testing.assert_array_equal(point, expected[label])
+            np.testing.assert_array_equal(point, expected[int(label)])
 
 
 def test_bound_maintenance_is_optional(int_type: StandardIntType, float_type: StandardFloatType):
@@ -174,7 +190,7 @@ def test_deletion_replacement_and_rebuild_refit_every_subtree(int_type: Standard
     _assert_tight_bounds(index, expected)
     _assert_queries(index, expected, np.zeros(2, dtype=float_type))
 
-    index._rebuild()
+    index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     assert index.next_free_idx == len(expected)
     _assert_tight_bounds(index, expected)
     for label in list(expected):
@@ -183,7 +199,7 @@ def test_deletion_replacement_and_rebuild_refit_every_subtree(int_type: Standard
         _assert_tight_bounds(index, expected)
     _assert_queries(index, expected, np.zeros(2, dtype=float_type))
 
-    index._rebuild()
+    index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     _assert_tight_bounds(index, expected)
     expected[997] = np.array([1.0, 1.0], dtype=float_type)
     index[997] = expected[997]
@@ -223,7 +239,7 @@ def test_mutations_keep_bounds_tight_and_queries_exact(
     set_seed(27)
     rng = np.random.default_rng(27)
     index = _make_index(int_type, float_type, dim=dim)
-    expected = {}
+    expected: dict[int, Point] = {}
     for step in range(300):
         if expected and rng.random() < 0.3:
             label = int(rng.choice(list(expected)))
@@ -235,7 +251,7 @@ def test_mutations_keep_bounds_tight_and_queries_exact(
             index[label] = point
             expected[label] = point
         if step % 43 == 0:
-            index._rebuild()
+            index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
         _assert_tight_bounds(index, expected)
         reference = rng.integers(-20, 21, size=dim).astype(float_type) / 4
         _assert_queries(index, expected, reference)

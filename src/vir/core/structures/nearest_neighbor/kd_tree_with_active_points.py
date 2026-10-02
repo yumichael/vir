@@ -38,7 +38,7 @@ from vir.core.structures.nearest_neighbor.quickselect import quickselect_indices
 
 # Existing shared Numba kernels have dynamically inferred signatures.
 _point_measure = cast(
-    Callable[[Matrix[StandardFloat], Integer, Vector[StandardFloat], Integer, int, float], Floating],
+    Callable[[Matrix[StandardFloat], Integer, Vector[StandardFloat], Integer, int, Floating], Floating],
     cast(object, point_distance_measure),
 )
 _partition = cast(
@@ -51,7 +51,7 @@ _METRIC_L2 = 3
 
 @njit(inline='always')
 def _box_distance_measure(
-    reference: Vector[StandardFloat], bounds: Matrix[StandardFloat], dim: Integer, metric_code: int, p: float
+    reference: Vector[StandardFloat], bounds: Matrix[StandardFloat], dim: Integer, metric_code: int, p: Floating
 ):
     measure = 0.0
     for d in range(dim):
@@ -117,7 +117,7 @@ def _make_nearest_query(metric_code: int):
     """Specialize the traversal by metric so Euclidean queries do not dispatch per coordinate."""
 
     @njit
-    def query(tree: FixedTreeState, reference_point: Vector[StandardFloat], p: float):
+    def query(tree: FixedTreeState, reference_point: Vector[StandardFloat], p: Floating):
         if tree.num_active == 0:
             raise ValueError('Tree is empty.')
         if len(reference_point) != tree.dim:
@@ -400,7 +400,7 @@ def get_kd_tree_with_active_points_jitclass(
             """Return the nearest active label and point under Chebyshev distance."""
             return query_linf(self, reference_point, 0.0)
 
-        def nearest_lp(self, reference_point: Vector[StandardFloat], p: float):
+        def nearest_lp(self, reference_point: Vector[StandardFloat], p: Floating):
             """Return the nearest active label and point under Lp for finite p >= 1.
 
             Large powers can overflow; use nearest_linf for the limiting metric.

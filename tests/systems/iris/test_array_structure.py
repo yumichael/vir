@@ -74,6 +74,7 @@ def test_recursive_array_text_round_trips_ragged_latent_atomization():
 
     assert parsed.entries == ("123", "456", "789")
     assert parsed.division.atom_count == 1
+    assert parsed.division.atom_shapes is not None
     assert parsed.division.atom_shapes[0].latent_atoms == (
         AtomShape(2, (AtomShape(2),)),
         AtomShape(1),
@@ -137,7 +138,7 @@ def test_array_text_normalizes_redundant_singleton_children():
 
 def test_array_text_rejects_mixed_entries_and_latent_atoms():
     with pytest.raises(ArrayTextSyntaxError, match="cannot be mixed"):
-        parse_array_structure("[({{123} 456})]")
+        _ = parse_array_structure("[({{123} 456})]")
 
 
 def test_array_text_preserves_distinct_empty_latent_atoms():
@@ -172,7 +173,7 @@ def test_empty_atom_and_explicit_empty_latent_depths_are_distinct():
         (".5'", -0.5),
     ],
 )
-def test_array_text_parses_iris_float_notation(text, expected):
+def test_array_text_parses_iris_float_notation(text: str, expected: float):
     assert parse_iris_float(text) == expected
 
 
@@ -221,7 +222,7 @@ def test_grouping_exit_preserves_each_promoted_units_entry_count():
     body_with_shifted_partition_lengths = Division.from_counts([1, 1], [1, 1], [2, 1])
 
     with pytest.raises(ValueError, match="promoted unit 0 contain 2 entries; expected 1"):
-        frame.exit(body_with_shifted_partition_lengths)
+        _ = frame.exit(body_with_shifted_partition_lengths)
 
 
 def test_depth_two_parenthesis_reencapsulates_reordered_latent_atoms():
@@ -296,7 +297,7 @@ def test_deeper_parenthesis_skips_empty_implicit_tail_branches():
 
 
 @pytest.mark.parametrize("source", ["[((E))]", "[(((E)))]", "[((((E))))]"])
-def test_exact_square_parenthesis_dual_parse_is_rejected(source):
+def test_exact_square_parenthesis_dual_parse_is_rejected(source: str):
     with pytest.raises(AmbiguousGroupingError, match="ambiguous"):
         validate_grouping_ambiguity(source)
 
@@ -305,7 +306,7 @@ def test_exact_square_parenthesis_dual_parse_is_rejected(source):
     "source",
     ["[((E))F]", "[((E))+F]", "[((A))+((B))]", "[((E)F)]", "[{((E))}]", "[({(E)})]"],
 )
-def test_nonambiguous_square_parenthesis_combinations_are_allowed(source):
+def test_nonambiguous_square_parenthesis_combinations_are_allowed(source: str):
     validate_grouping_ambiguity(source)
 
 

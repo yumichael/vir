@@ -6,6 +6,7 @@ import numpy as np
 from numba import njit, prange
 
 from vir.core.base import ufuncs as uf
+from vir.core.base.meta import validate_instance
 from vir.core.base.numeric_types import Floating, Matrix, StandardFloat, Vector, at2
 from vir.core.color.arrays import ColorArray
 from vir.core.color.representations import ColorRepresentation
@@ -16,8 +17,8 @@ _TAU = 2.0 * np.pi
 
 @dataclass(frozen=True, slots=True)
 class _ConversionKernels:
-    serial: Callable
-    parallel: Callable
+    serial: Callable[[Matrix[StandardFloat], Matrix[StandardFloat]], None]
+    parallel: Callable[[Matrix[StandardFloat], Matrix[StandardFloat]], None]
 
 
 def _compile_conversion_kernels(
@@ -30,7 +31,7 @@ def _compile_conversion_kernels(
 
 
 @njit(inline="always", error_model="numpy")
-def _srgb_hue(r, g, b, maximum, chroma):
+def _srgb_hue(r: Floating, g: Floating, b: Floating, maximum: Floating, chroma: Floating):
     if maximum == r:
         return (((g - b) / chroma) % 6.0) / 6.0
     if maximum == g:
@@ -192,9 +193,9 @@ def _linear_srgb_to_oklab_impl(rgb: Matrix[StandardFloat], lab: Matrix[StandardF
         v = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
         w = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b
 
-        u_ = np.cbrt(u)
-        v_ = np.cbrt(v)
-        w_ = np.cbrt(w)
+        u_ = uf.cbrt(u)
+        v_ = uf.cbrt(v)
+        w_ = uf.cbrt(w)
 
         lab[i, 0] = 0.2104542553 * u_ + 0.7936177850 * v_ - 0.0040720468 * w_
         lab[i, 1] = 1.9779984951 * u_ - 2.4285922050 * v_ + 0.4505937099 * w_
@@ -228,7 +229,7 @@ def _oklab_to_oklch_impl(lab: Matrix[StandardFloat], lch: Matrix[StandardFloat])
     for i in prange(len(lab)):
         row: Vector[StandardFloat] = lab[i, :]
         lightness, a, b = row
-        chroma = np.hypot(a, b)
+        chroma = uf.hypot(a, b)
         hue = np.nan if chroma == 0.0 else (uf.arctan2(b, a) / _TAU) % 1.0
         lch[i, 0] = lightness
         lch[i, 1] = chroma
@@ -271,7 +272,9 @@ _DIRECT_CONVERSIONS = {
 
 
 def _build_conversion_routes():
-    routes = {}
+    routes: dict[
+        tuple[ColorRepresentation, ColorRepresentation], tuple[tuple[ColorRepresentation, ColorRepresentation], ...]
+    ] = {}
     for source in ColorRepresentation:
         routes[source, source] = ()
         queue = deque((source,))
@@ -300,14 +303,11 @@ def convert_colors(
     *,
     settings: ColorConversionSettings | None = None,
 ) -> ColorArray:
-    if not isinstance(colors, ColorArray):
-        raise TypeError("colors must be a ColorArray")
-    if not isinstance(representation, ColorRepresentation):
-        raise TypeError("representation must be a ColorRepresentation")
+    validate_instance(colors, ColorArray, "colors must be a ColorArray")
+    validate_instance(representation, ColorRepresentation, "representation must be a ColorRepresentation")
     if settings is None:
         settings = get_color_conversion_settings()
-    elif not isinstance(settings, ColorConversionSettings):
-        raise TypeError("settings must be a ColorConversionSettings or None")
+    validate_instance(settings, ColorConversionSettings, "settings must be a ColorConversionSettings or None")
 
     if colors.representation is representation:
         return ColorArray(colors.values.copy(), representation)

@@ -1,25 +1,27 @@
 from collections.abc import Collection
+from math import isqrt
+from typing import cast
 
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import ArithmeticT
+from vir.core.base.numeric_types import ArithmeticT, Array, Integer, StandardFloat, StandardInt, Vector, at1
 
 tau = np.pi * 2
 
 
 @njit(inline='always')
-def is_power_of_two(n):
+def is_power_of_two(n: Integer) -> bool | np.bool_:
     return (n & (n - 1)) == 0 and n > 0
 
 
 @njit(inline='always')
-def highest_power_of_2_dividing(n):
+def highest_power_of_2_dividing[T: (int, np.int32, np.int64)](n: T) -> T:
     return n & (~(n - 1))
 
 
 @njit(inline='always')
-def identity(x):
+def identity[T](x: T) -> T:
     return x
 
 
@@ -34,20 +36,22 @@ def prod_njit(a: Collection[ArithmeticT]) -> ArithmeticT:
 
 
 @njit
-def invert_permutation(permutation):
+def invert_permutation[T: StandardInt](permutation: Vector[T]) -> Vector[T]:
     inverse = np.empty_like(permutation)
     for i in range(len(permutation)):
-        inverse[permutation[i]] = i
+        inverse[at1(permutation, i)] = i
     return inverse
 
 
-def get_primes_up_to(prime_at_most):
+def get_primes_up_to(prime_at_most: int) -> list[int]:
     prime_flags = [True] * (prime_at_most + 1)
     prime_flags[0] = prime_flags[1] = False
-    for i in range(2, int(prime_at_most**0.5) + 1):
+    for i in range(2, isqrt(prime_at_most) + 1):
         prime_flags[i * i : prime_at_most + 1 : i] = [False] * len(prime_flags[i * i : prime_at_most + 1 : i])
     return [i for i in range(prime_at_most + 1) if prime_flags[i]]
 
 
-def sawtooth(array):
-    return 1.0 - np.abs(1.0 - 2.0 * array)
+def sawtooth[T: StandardFloat](array: Array[T]) -> Array[T] | T:
+    # NumPy preserves floating storage with weak Python scalar operands; a 0-D
+    # input produces a scalar. Its arithmetic stubs erase this relationship.
+    return cast(Array[T] | T, 1.0 - np.abs(1.0 - 2.0 * array))

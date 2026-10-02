@@ -1,25 +1,29 @@
 from collections.abc import Sequence
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 from numba import njit
-from numba.typed import List
 
+from vir.core.base.jit import typed_list
 from vir.core.base.math import prod_njit
 from vir.core.base.meta import null_njit
+from vir.core.base.numeric_types import Array3D, Integer, Matrix, StandardInt, at1
 from vir.core.structures.queue import get_array_queue_with_min_0d_items_jitclass
 
 QueueWithMin0 = get_array_queue_with_min_0d_items_jitclass(np.int64)
 
 
-def njitify_list(a):
+def njitify_list(a: object) -> object:
     if isinstance(a, list):
-        return List(njitify_list(b) for b in a)
+        return typed_list(njitify_list(b) for b in cast(list[object], a))
     else:
         return a
 
 
 @njit
-def make_mosaic_walk_helper(grid_walk, tile_shapes: Sequence[Sequence[tuple[int, int]]], is_circular: bool):
+def make_mosaic_walk_helper(
+    grid_walk: Matrix[StandardInt], tile_shapes: Sequence[Sequence[tuple[int, int]]], is_circular: bool
+):
     assert list(tile_shapes[-1]) == [(1, 1)]
     grid_size = len(grid_walk)
     tile_map = np.zeros((grid_size, 2, 2), dtype=np.int64)
@@ -42,16 +46,16 @@ def make_mosaic_walk_helper(grid_walk, tile_shapes: Sequence[Sequence[tuple[int,
             window_1_min.clear()  # noqa: B023
             window_1_max.clear()  # noqa: B023
 
-        def enqueue(i):
-            debug('enqueue', i, tile_check[i])
+        def enqueue(i: int) -> None:
+            debug('enqueue', i, at1(tile_check, i))
             if tile_check[i]:
                 clear()
                 return
-            cell = grid_walk[i]
-            window_0_min.enqueue(cell[0])  # noqa: B023
-            window_0_max.enqueue(-cell[0])  # noqa: B023
-            window_1_min.enqueue(cell[1])  # noqa: B023
-            window_1_max.enqueue(-cell[1])  # noqa: B023
+            cell = grid_walk[i, :]
+            window_0_min.enqueue(at1(cell, 0))  # noqa: B023
+            window_0_max.enqueue(-at1(cell, 0))  # noqa: B023
+            window_1_min.enqueue(at1(cell, 1))  # noqa: B023
+            window_1_max.enqueue(-at1(cell, 1))  # noqa: B023
 
         def dequeue():
             _ = window_0_min.dequeue()  # noqa: B023
@@ -98,12 +102,14 @@ def make_mosaic_walk_helper(grid_walk, tile_shapes: Sequence[Sequence[tuple[int,
     return tile_map
 
 
-def make_mosaic_walk(grid_walk, tile_shapes, is_circular):
-    return make_mosaic_walk_helper(grid_walk, njitify_list(tile_shapes), is_circular)
+def make_mosaic_walk(grid_walk: Matrix[StandardInt], tile_shapes: list[list[tuple[int, int]]], is_circular: bool):
+    return make_mosaic_walk_helper(
+        grid_walk, cast(Sequence[Sequence[tuple[int, int]]], njitify_list(tile_shapes)), is_circular
+    )
 
 
 @njit
-def remove_consecutive_duplicates(arr):
+def remove_consecutive_duplicates(arr: Array3D[StandardInt]):
     """
     Removes consecutive duplicate (2, 2) sub-arrays from a (n, 2, 2) array,
     performing the filtering operation in-place (destructive) on the input array.
@@ -133,7 +139,7 @@ def remove_consecutive_duplicates(arr):
     for read_idx in range(1, n):
         # Compare arr[read_idx] (current element to check) with arr[write_idx - 1]
         # (the last confirmed unique element stored in the front of the array).
-        is_equal = np.all(arr[read_idx] == arr[write_idx - 1])
+        is_equal = np.array_equal(arr[read_idx, :], arr[write_idx - 1, :])
 
         if not is_equal:
             # Found a new unique consecutive element. Copy it forward.
@@ -148,7 +154,7 @@ def remove_consecutive_duplicates(arr):
     if m > 1:
         # Check if the first stored element (arr[0]) and the last stored element
         # (arr[m - 1]) are the same.
-        is_cyclic_duplicate = np.all(arr[0] == arr[m - 1])
+        is_cyclic_duplicate = np.array_equal(arr[0, :], arr[m - 1, :])
 
         if is_cyclic_duplicate:
             # If true, the last stored element is a redundant duplicate in the cycle.
@@ -163,28 +169,38 @@ def remove_consecutive_duplicates(arr):
     return arr[:final_size]
 
 
-def make_all_rectangles(max_side_length):
-    rectangles = {}
+def make_all_rectangles(max_side_length: int):
+    rectangles: dict[int, list[tuple[int, int]]] = {}
     for height in range(1, max_side_length + 1):
         for width in range(1, max_side_length + 1):
             rectangles.setdefault(height * width, []).append((height, width))
-    return [rectangles for size, rectangles in sorted(rectangles.items(), reverse=True)]
+    return [rectangles for _size, rectangles in sorted(rectangles.items(), reverse=True)]
 
 
-def make_all_squares_then_rectangles(max_side_length):
-    rectangles = {}
+def make_all_squares_then_rectangles(max_side_length: int):
+    rectangles: dict[tuple[bool, int], list[tuple[int, int]]] = {}
     for height in range(1, max_side_length + 1):
         for width in range(1, max_side_length + 1):
             if height == 1 == width:
                 continue
             is_square = height == width
             rectangles.setdefault((is_square, height * width), []).append((height, width))
-    return [rectangles for key, rectangles in sorted(rectangles.items(), reverse=True)] + [[(1, 1)]]
+    return [rectangles for _key, rectangles in sorted(rectangles.items(), reverse=True)] + [[(1, 1)]]
 
 
 @njit
-def generate_spiral_coordinates(rect_bounds, start_corner, clockwise, out):
-    ((r0, c0), (rb, cb)) = rect_bounds
+def generate_spiral_coordinates(
+    rect_bounds: tuple[tuple[int, int], tuple[int, int]] | Matrix[StandardInt],
+    start_corner: int,
+    clockwise: bool,
+    out: Matrix[StandardInt],
+):
+    if TYPE_CHECKING:
+        r0, c0 = cast(tuple[Integer, Integer], tuple(rect_bounds[0]))
+        rb, cb = cast(tuple[Integer, Integer], tuple(rect_bounds[1]))
+    else:
+        r0, c0 = rect_bounds[0]
+        rb, cb = rect_bounds[1]
     min_r, max_r, min_c, max_c = r0, rb - 1, c0, cb - 1
     rows, cols = rb - r0, cb - c0
     total_points = rows * cols

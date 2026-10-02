@@ -1,9 +1,11 @@
 from enum import Enum
+from typing import cast, override
 
 
 class _StringEnum(Enum):
+    @override
     def __str__(self) -> str:
-        return str(self.value)
+        return cast(str, self.value)
 
 
 class ColorCoordinateSystem(_StringEnum):
@@ -16,7 +18,8 @@ class ColorCoordinateSystem(_StringEnum):
 
     @property
     def channel_names(self) -> tuple[str, str, str]:
-        return tuple(self.value)
+        first, second, third = self.value
+        return first, second, third
 
     @property
     def dimension_count(self) -> int:

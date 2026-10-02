@@ -149,33 +149,35 @@ def get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass(
         def __init__(self, max_size: int, dimension_count: int, max_label_size: int):
             '''Initialize the data structure allowing for at most max_size number of points
             and labels bounded by max_label_size. Dimension is set upfront.'''
-            self.capacity = max_size
-            self.num_active = 0
-            self.next_free_idx = 0
-            self.root = -1
-            self.dim = dimension_count
-            self.max_label_size = max_label_size
-            self.atol = DEFAULT_ABSOLUTE_TOLERANCE
+            self.capacity: int = max_size
+            self.num_active: int = 0
+            self.next_free_idx: int = 0
+            self.root: Integer = -1
+            self.dim: int = dimension_count
+            self.max_label_size: int = max_label_size
+            self.atol: float = DEFAULT_ABSOLUTE_TOLERANCE
 
-            self._max_query_depth = max_size
+            self._max_query_depth: int = max_size
 
             # Initialize Tree Arrays
-            self.points = np.zeros((max_size, dimension_count), dtype=coordinate_type)
-            self.tree_labels = np.zeros(max_size, dtype=label_type)
+            self.points: Matrix[StandardFloat | StandardInt] = np.zeros(
+                (max_size, dimension_count), dtype=coordinate_type
+            )
+            self.tree_labels: Vector[StandardInt] = np.zeros(max_size, dtype=label_type)
 
             # Combined tree data: [left, right, axis, valid]
-            self.tree_data = np.zeros((max_size, 4), dtype=count_type)
+            self.tree_data: Matrix[StandardInt] = np.zeros((max_size, 4), dtype=count_type)
             self.tree_data[:, IDX_LEFT] = -1
             self.tree_data[:, IDX_RIGHT] = -1
             tracking_capacity = max_size if prune_empty_subtrees else 0
-            self.tree_parents = np.full(tracking_capacity, -1, dtype=count_type)
-            self.subtree_has_live_points = np.zeros(tracking_capacity, dtype=np.bool_)
+            self.tree_parents: Vector[StandardInt] = np.full(tracking_capacity, -1, dtype=count_type)
+            self.subtree_has_live_points: Vector[np.bool_] = np.zeros(tracking_capacity, dtype=np.bool_)
 
             # Initialize Direct Array Map
-            self.label_to_index_map = np.full(max_label_size, -1, dtype=count_type)
+            self.label_to_index_map: Vector[StandardInt] = np.full(max_label_size, -1, dtype=count_type)
 
             # Pre-allocated stack for nearest neighbor queries
-            self._query_stack = np.empty(self._max_query_depth, dtype=count_type)
+            self._query_stack: Vector[StandardInt] = np.empty(self._max_query_depth, dtype=count_type)
 
         def set_absolute_tolerance(self, atol: float):
             assert atol == 0.0, 'Only 0.0 tolerance supported right now.'

@@ -1,1 +1,2 @@
-from vir.systems.rainbow_smoke.rainbow_smoke_play import rainbow_smoke, rainbow_smoke_specs
+from vir.systems.rainbow_smoke.rainbow_smoke_play import rainbow_smoke as rainbow_smoke
+from vir.systems.rainbow_smoke.rainbow_smoke_play import rainbow_smoke_specs as rainbow_smoke_specs

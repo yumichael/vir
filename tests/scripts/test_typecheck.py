@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import importlib.metadata
 import importlib.util
 import json
@@ -17,15 +16,12 @@ import pytest
 
 
 class Gate(Protocol):
-    BOOTSTRAP_PARENT: str
-
     def main(self) -> int: ...
     def dependency_state(self) -> str: ...
     def staged_cache_key(self, root: Path, files: dict[str, bytes], dependencies: str) -> str: ...
     def run_staged(self, root: Path, files: dict[str, bytes], *, local_paths: set[str], use_cache: bool) -> int: ...
 
-    def require_baseline_subset(self, old: bytes | None, new: bytes | None, reference: str) -> None: ...
-    def baseline_at_ref(self, root: Path, reference: str) -> tuple[str, bytes | None]: ...
+    def check_no_baseline(self, files: dict[str, bytes]) -> None: ...
     def indexed_files(self, root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]: ...
     def working_files(self, root: Path) -> dict[str, bytes]: ...
     def check_import_boundaries(self, files: dict[str, bytes], local_paths: set[str]) -> None: ...
@@ -187,9 +183,6 @@ def test_boundary_blocks_before_checker_or_cached_success(
         assert root == tmp_path and staged == expected_staged
         return set(files) | {'research/experiment.py'}
 
-    def baseline_guard(_root: Path, _content: bytes | None, _reference: str) -> None:
-        pass
-
     def must_not_run(*_args: object, **_kwargs: object) -> int:
         pytest.fail('Unvalidated boundary violations must fail before running basedpyright')
 
@@ -197,10 +190,9 @@ def test_boundary_blocks_before_checker_or_cached_success(
         return 'test-key'
 
     monkeypatch.setattr(MODULE, '__file__', str(tmp_path / 'scripts/typecheck.py'))
-    monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged'] if staged else ['typecheck', '--base-ref', 'ci-base'])
+    monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged'] if staged else ['typecheck'])
     monkeypatch.setattr(MODULE, 'indexed_files' if staged else 'working_files', selected)
     monkeypatch.setattr(MODULE, 'repository_paths', paths)
-    monkeypatch.setattr(MODULE, 'check_baseline', baseline_guard)
     monkeypatch.setattr(MODULE, 'dependency_state', lambda: 'stable')
     monkeypatch.setattr(MODULE, 'staged_cache_key', cache_key)
     monkeypatch.setattr(MODULE, 'run_checker', must_not_run)
@@ -321,7 +313,7 @@ typeCheckingMode = "all"
     assert not any(str(d['file']).endswith('numeric.py') for d in diagnostics)
 
 
-def test_staged_configuration_and_baseline_control_the_result(tmp_path: Path) -> None:
+def test_real_checker_rejects_baselines_and_checks_every_diagnostic(tmp_path: Path) -> None:
     files = {
         'pyproject.toml': b'[tool.basedpyright]\ninclude = ["src"]\ntypeCheckingMode = "all"\n',
         'uv.lock': (ROOT / 'uv.lock').read_bytes(),
@@ -333,16 +325,16 @@ def test_staged_configuration_and_baseline_control_the_result(tmp_path: Path) ->
     assert result.returncode == 1
     baseline = tmp_path / '.basedpyright/baseline.json'
     before = baseline.read_bytes()
-    assert gate.run_checker(tmp_path, staged=True) == 0
+    with pytest.raises(ValueError, match='baselines are forbidden'):
+        _ = gate.run_checker(tmp_path, staged=True)
     assert baseline.read_bytes() == before
-    # Lock mode fails on stale entries and never silently rewrites them.
+    baseline.unlink()
+    assert gate.run_checker(tmp_path, staged=True) == 1
     _ = (tmp_path / 'src/example.py').write_text('value: str = "fixed"\n')
-    assert gate.run_checker(tmp_path) != 0
-    assert baseline.read_bytes() == before
-    # A new diagnostic must fail rather than being silently added to the baseline.
+    assert gate.run_checker(tmp_path) == 0
     _ = (tmp_path / 'src/new.py').write_text('value: int = "wrong"\n')
     assert gate.run_checker(tmp_path) == 1
-    assert baseline.read_bytes() == before
+    assert not baseline.exists()
 
 
 def test_requires_locked_checker_version(tmp_path: Path) -> None:
@@ -351,159 +343,66 @@ def test_requires_locked_checker_version(tmp_path: Path) -> None:
         gate.check_version(tmp_path)
 
 
-def baseline_content(entries: list[dict[str, object]], path: str = './src/example.py') -> bytes:
-    return json.dumps({'files': {path: entries}}).encode()
+@pytest.mark.parametrize('baseline', [b'', b'not json', b'{"files": {}}'])
+def test_baselines_are_rejected_regardless_of_contents(baseline: bytes) -> None:
+    with pytest.raises(ValueError, match='baselines are forbidden'):
+        gate.check_no_baseline(boundary_files() | {'.basedpyright/baseline.json': baseline})
 
 
-def diagnostic(code: str = 'reportAny', **position: int) -> dict[str, object]:
-    return {'code': code, 'range': {'startColumn': 0, 'endColumn': 3, 'lineCount': 1, **position}}
-
-
-@pytest.mark.parametrize('case', ['unchanged', 'reorder', 'remove', 'delete', 'empty'])
-def test_baseline_permits_only_existing_occurrences(case: str) -> None:
-    first, second = diagnostic(), diagnostic('reportExplicitAny')
-    old = baseline_content([first, second, first])
-    changes = {
-        'unchanged': old,
-        'reorder': baseline_content([first, first, second]),
-        'remove': baseline_content([first]),
-        'delete': None,
-        'empty': baseline_content([]),
-    }
-    gate.require_baseline_subset(old, changes[case], 'ordinary-commit')
-
-
-@pytest.mark.parametrize('case', ['add', 'replace', 'duplicate', 'file', 'start', 'end', 'lines', 'legacy'])
-def test_baseline_rejects_growth_and_equal_count_replacements(case: str) -> None:
-    original = diagnostic()
-    changes = {
-        'add': baseline_content([original, diagnostic('reportExplicitAny')]),
-        'replace': baseline_content([diagnostic('reportExplicitAny')]),
-        'duplicate': baseline_content([original, original]),
-        'file': baseline_content([original], './src/different.py'),
-        'start': baseline_content([diagnostic(startColumn=1)]),
-        'end': baseline_content([diagnostic(endColumn=4)]),
-        'lines': baseline_content([diagnostic(lineCount=2)]),
-        'legacy': baseline_content([{'code': 'reportAny', 'range': {'startColumn': 0, 'endColumn': 3}}]),
-    }
-    with pytest.raises(ValueError, match='additions are forbidden'):
-        gate.require_baseline_subset(baseline_content([original]), changes[case], 'ordinary-commit')
-
-
-@pytest.mark.parametrize(
-    'content',
-    [
-        b'not json',
-        b'{}',
-        b'{"files": [], "extra": 1}',
-        b'{"files": {}, "files": {}}',
-        baseline_content([{'code': 1, 'range': {}}]),
-        baseline_content([{'code': 'x', 'range': {'startColumn': True, 'endColumn': 1}}]),
-    ],
-)
-def test_malformed_baseline_fails_closed(content: bytes) -> None:
-    with pytest.raises(ValueError):
-        gate.require_baseline_subset(content, content, 'ordinary-commit')
-
-
-def test_initial_baseline_exception_is_exact_and_cannot_reintroduce_debt(monkeypatch: pytest.MonkeyPatch) -> None:
-    approved = baseline_content([diagnostic()])
-    records = [(json.dumps(('./src/example.py', 'reportAny', 0, 3, 1)), 1)]
-    fingerprint = hashlib.sha256(json.dumps(records).encode()).hexdigest()
-    monkeypatch.setattr(MODULE, 'BOOTSTRAP_DIGEST', fingerprint)
-    gate.require_baseline_subset(None, approved, gate.BOOTSTRAP_PARENT)
-    with pytest.raises(ValueError, match='additions are forbidden'):
-        gate.require_baseline_subset(None, baseline_content([diagnostic('reportExplicitAny')]), gate.BOOTSTRAP_PARENT)
-    with pytest.raises(ValueError, match='additions are forbidden'):
-        gate.require_baseline_subset(None, approved, 'later-commit')
-    gate.require_baseline_subset(None, None, 'later-commit')
-
-
-def test_reference_errors_are_not_treated_as_missing_baselines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail(command: list[str], *, cwd: Path, text: bool = False) -> bytes:
-        assert cwd == tmp_path and text
-        raise subprocess.CalledProcessError(128, command)
-
-    monkeypatch.setattr(subprocess, 'check_output', fail)
-    with pytest.raises(subprocess.CalledProcessError):
-        _ = gate.baseline_at_ref(tmp_path, 'missing-ref')
-
-
-def test_historical_baseline_uses_resolved_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    commit = 'a' * 40
-    content = baseline_content([diagnostic()])
-
-    def read_git(command: list[str], *, cwd: Path, text: bool = False) -> str | bytes:
-        assert cwd == tmp_path
-        if command[1] == 'rev-parse':
-            assert text and command[-1] == 'HEAD^{commit}'
-            return commit + '\n'
-        if command[1] == 'ls-tree':
-            assert command[2] == commit
-            return b'100644 blob ' + b'b' * 40 + b'\t.basedpyright/baseline.json\n'
-        assert command == ['git', 'show', f'{commit}:.basedpyright/baseline.json']
-        return content
-
-    monkeypatch.setattr(subprocess, 'check_output', read_git)
-    assert gate.baseline_at_ref(tmp_path, 'HEAD') == (commit, content)
+@pytest.mark.parametrize('path', ['.basedpyright/baseline.json', 'other.json'])
+def test_baseline_configuration_is_rejected(path: str) -> None:
+    files = boundary_files()
+    files['pyproject.toml'] = files['pyproject.toml'].replace(
+        b'[tool.basedpyright]\n', f'[tool.basedpyright]\nbaselineFile = "{path}"\n'.encode()
+    )
+    with pytest.raises(ValueError, match='baselines are forbidden'):
+        gate.check_no_baseline(files)
 
 
 @pytest.mark.parametrize('staged', [True, False])
 @pytest.mark.parametrize('bad', [True, False])
-def test_guard_uses_index_or_checkout_and_expected_reference(
+def test_baseline_rejection_uses_index_or_checkout(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, staged: bool, bad: bool
 ) -> None:
-    old = baseline_content([diagnostic()])
-    expected_staged = staged
-    good = baseline_content([])
-    invalid = baseline_content([diagnostic('reportExplicitAny')])
-    selected = invalid if bad else good
-    live = (good if bad else invalid) if staged else selected
-    baseline = tmp_path / '.basedpyright/baseline.json'
-    baseline.parent.mkdir()
-    _ = baseline.write_bytes(live)
-    config_files = boundary_files()
-    for name, content in config_files.items():
-        _ = (tmp_path / name).write_bytes(content)
+    files = boundary_files()
+    if bad:
+        files['.basedpyright/baseline.json'] = b'{"files": {}}'
+    live_baseline = tmp_path / '.basedpyright/baseline.json'
+    live_baseline.parent.mkdir()
+    _ = live_baseline.write_bytes(b'working content must not affect the selected inputs')
     monkeypatch.setattr(MODULE, '__file__', str(tmp_path / 'scripts/typecheck.py'))
-    monkeypatch.setattr(
-        sys, 'argv', ['typecheck', '--staged', '--no-cache'] if staged else ['typecheck', '--base-ref', 'ci-base']
-    )
+    monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged', '--no-cache'] if staged else ['typecheck'])
 
-    def indexed(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
-        assert root == tmp_path
+    def selected(_root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
         if local_paths is not None:
-            local_paths.update(config_files)
-        return config_files | {'.basedpyright/baseline.json': selected}
-
-    def paths(root: Path, *, staged: bool) -> set[str]:
-        assert root == tmp_path and staged == expected_staged
-        return set(config_files) | {'.basedpyright/baseline.json'}
-
-    def historical(root: Path, reference: str) -> tuple[str, bytes]:
-        assert root == tmp_path and reference == ('HEAD' if staged else 'ci-base')
-        return 'ordinary-commit', old
+            local_paths.update(files)
+        return files
 
     calls: list[Path] = []
 
     def checker(root: Path, *, staged: bool = False) -> int:
-        assert (root / '.basedpyright/baseline.json').read_bytes() == selected
         assert (root != tmp_path) == staged
+        if staged:
+            assert not (root / '.basedpyright/baseline.json').exists()
         calls.append(root)
         return 0
 
-    monkeypatch.setattr(MODULE, 'indexed_files', indexed)
+    monkeypatch.setattr(MODULE, 'indexed_files' if staged else 'working_files', selected)
+
+    def paths(_root: Path, *, staged: bool) -> set[str]:
+        _ = staged
+        return set(files)
+
     monkeypatch.setattr(MODULE, 'repository_paths', paths)
-    monkeypatch.setattr(MODULE, 'baseline_at_ref', historical)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
     if bad:
-        with pytest.raises(ValueError, match='additions are forbidden'):
+        with pytest.raises(ValueError, match='baselines are forbidden'):
             _ = gate.main()
         assert not calls
     else:
         assert gate.main() == 0
         assert len(calls) == 1
-    assert baseline.read_bytes() == live
+    assert live_baseline.read_bytes() == b'working content must not affect the selected inputs'
 
 
 def test_staged_success_cache_invalidates_inputs_and_never_caches_failure(
@@ -704,10 +603,8 @@ def test_dependency_change_during_boundary_refresh_forces_fresh_types(
     assert cache.read_bytes() == saved
 
 
-def test_baseline_guard_still_runs_on_shared_cache_hit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    selected = baseline_content([diagnostic()])
-    historical = [selected]
-    files = boundary_files() | {'.basedpyright/baseline.json': selected}
+def test_baseline_rejection_still_runs_on_shared_cache_hit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    files = boundary_files()
     runner = tmp_path / 'scripts/typecheck.py'
     runner.parent.mkdir()
     _ = runner.write_text('test runner')
@@ -717,11 +614,6 @@ def test_baseline_guard_still_runs_on_shared_cache_hit(tmp_path: Path, monkeypat
         assert root == tmp_path and local_paths is not None
         local_paths.update(files)
         return files
-
-    def baseline_at_ref(root: Path, reference: str) -> tuple[str, bytes]:
-        assert root == tmp_path and reference == 'HEAD'
-        calls.append('baseline')
-        return 'commit', historical[0]
 
     def cache_path(_root: Path) -> Path:
         return tmp_path / 'success'
@@ -747,17 +639,16 @@ def test_baseline_guard_still_runs_on_shared_cache_hit(tmp_path: Path, monkeypat
     monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged'])
     monkeypatch.setattr(MODULE, 'indexed_files', indexed)
     monkeypatch.setattr(MODULE, 'repository_paths', redundant_listing)
-    monkeypatch.setattr(MODULE, 'baseline_at_ref', baseline_at_ref)
     monkeypatch.setattr(MODULE, 'staged_cache_path', cache_path)
     monkeypatch.setattr(MODULE, 'dependency_state', dependency_state)
     monkeypatch.setattr(MODULE, 'check_import_boundaries', boundary)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
     assert gate.main() == 0
     assert gate.main() == 0
-    historical[0] = baseline_content([])
-    with pytest.raises(ValueError, match='additions are forbidden'):
+    files['.basedpyright/baseline.json'] = b'{"files": {}}'
+    with pytest.raises(ValueError, match='baselines are forbidden'):
         _ = gate.main()
-    assert calls == ['baseline', 'boundary', 'types', 'baseline', 'baseline']
+    assert calls == ['boundary', 'types']
 
 
 def test_unavailable_cache_falls_back_to_checker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

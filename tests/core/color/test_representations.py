@@ -16,10 +16,10 @@ from vir.core.color import ColorCoordinateSystem, ColorRepresentation, ColorVect
     ],
 )
 def test_color_representation_identifies_complete_storage_format(
-    representation,
-    vector_space,
-    coordinate_system,
-    is_base,
+    representation: ColorRepresentation,
+    vector_space: ColorVectorSpace,
+    coordinate_system: ColorCoordinateSystem,
+    is_base: bool,
 ):
     assert representation.vector_space is vector_space
     assert representation.coordinate_system is coordinate_system

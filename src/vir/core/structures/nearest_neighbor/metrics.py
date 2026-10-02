@@ -19,7 +19,11 @@ point in the split coordinate alone.
 multiply. ``|x| ** p`` overflows for extreme exponents, so very large ``p`` should use ``METRIC_LINF`` instead.
 """
 
+from typing import TYPE_CHECKING, cast
+
 from numba import njit
+
+from vir.core.base.numeric_types import Integer, Matrix, Real, StandardFloat, StandardInt, Vector, at1, at2
 
 METRIC_L1 = 0
 METRIC_LINF = 1
@@ -27,7 +31,7 @@ METRIC_LP = 2
 
 
 @njit(inline='always')
-def axis_excess(value, low, high):
+def axis_excess(value: Real, low: Real, high: Real) -> Real:
     """How far ``value`` lies outside the interval ``[low, high]``; zero when inside it."""
     if value < low:
         return low - value
@@ -37,37 +41,47 @@ def axis_excess(value, low, high):
 
 
 @njit(inline='always')
-def point_distance_measure(points, node_idx, reference_point, dim, metric_code, p):
+def point_distance_measure(
+    points: Matrix[StandardFloat | StandardInt],
+    node_idx: Integer,
+    reference_point: Vector[StandardFloat | StandardInt],
+    dim: int,
+    metric_code: int,
+    p: float,
+) -> Real:
     """Distance from ``reference_point`` to ``points[node_idx]``, in the metric's measure space."""
+    total: Real = 0.0
     if metric_code == METRIC_L1:
-        total = 0.0
         for d in range(dim):
-            total += abs(points[node_idx, d] - reference_point[d])
+            total += abs(at2(points, node_idx, d) - at1(reference_point, d))
         return total
 
     if metric_code == METRIC_LINF:
-        largest = 0.0
+        largest: Real = 0.0
         for d in range(dim):
-            gap = abs(points[node_idx, d] - reference_point[d])
+            gap = abs(at2(points, node_idx, d) - at1(reference_point, d))
             if gap > largest:
                 largest = gap
         return largest
 
     total = 0.0
     for d in range(dim):
-        total += abs(points[node_idx, d] - reference_point[d]) ** p
+        total += abs(at2(points, node_idx, d) - at1(reference_point, d)) ** p
     return total
 
 
 @njit(inline='always')
-def axis_gap_measure(axis_diff, metric_code, p):
+def axis_gap_measure(axis_diff: Real, metric_code: int, p: float) -> Real:
     """Lower bound on the distance to anything across a splitting hyperplane, in the metric's measure space.
 
     ``axis_diff`` is the signed offset of the query point from the hyperplane along the split axis.
     """
     gap = abs(axis_diff)
     if metric_code == METRIC_LP:
-        return gap**p
+        if TYPE_CHECKING:
+            return cast(Real, gap**p)
+        else:
+            return gap**p
     return gap
 
 
@@ -79,26 +93,36 @@ def axis_gap_measure(axis_diff, metric_code, p):
 # improvement to the best distance rather than one per node. That radius must be rounded up: underestimating it would
 # prune a subtree that could hold a tied point with a smaller label, whereas overestimating it only costs extra visits.
 @njit(inline='always')
-def aabb_distance_measure(reference_point, bounds, dim, metric_code, p):
+def aabb_distance_measure(
+    reference_point: Vector[StandardFloat | StandardInt],
+    bounds: Matrix[StandardFloat | StandardInt],
+    dim: int,
+    metric_code: int,
+    p: float,
+) -> Real:
     """Distance from ``reference_point`` to an axis-aligned bounding box, in the metric's measure space.
 
     Bounds layout: ``(dim, 2)`` where ``[d, 0]`` is min and ``[d, 1]`` is max.
     """
+    total: Real = 0.0
     if metric_code == METRIC_L1:
-        total = 0.0
         for d in range(dim):
-            total += axis_excess(reference_point[d], bounds[d, 0], bounds[d, 1])
+            total += axis_excess(at1(reference_point, d), at2(bounds, d, 0), at2(bounds, d, 1))
         return total
 
     if metric_code == METRIC_LINF:
-        largest = 0.0
+        largest: Real = 0.0
         for d in range(dim):
-            gap = axis_excess(reference_point[d], bounds[d, 0], bounds[d, 1])
+            gap = axis_excess(at1(reference_point, d), at2(bounds, d, 0), at2(bounds, d, 1))
             if gap > largest:
                 largest = gap
         return largest
 
     total = 0.0
     for d in range(dim):
-        total += axis_excess(reference_point[d], bounds[d, 0], bounds[d, 1]) ** p
+        gap = axis_excess(at1(reference_point, d), at2(bounds, d, 0), at2(bounds, d, 1))
+        if TYPE_CHECKING:
+            total += cast(Real, gap**p)
+        else:
+            total += gap**p
     return total
