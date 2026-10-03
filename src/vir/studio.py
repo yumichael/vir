@@ -1,11 +1,11 @@
 import functools as functools
 import itertools as itertools
 import math as math
-from importlib import import_module as _import_module
 from itertools import product as product
 from math import prod as prod
 from pathlib import Path as Path
 
+import cmasher as cmasher  # pyright: ignore[reportMissingTypeStubs] -- CMasher 1.9.2 omits the py.typed marker.
 import imageio.v3 as _iio
 import matplotlib as _mpl
 import matplotlib.pyplot as _plt
@@ -103,9 +103,6 @@ from vir.systems.grid_trees import (
 )
 from vir.systems.rainbow_smoke import rainbow_smoke as rainbow_smoke
 from vir.systems.rainbow_smoke import rainbow_smoke_specs as rainbow_smoke_specs
-
-cmasher = _import_module("cmasher")
-
 
 # Conventional public aliases.
 iio = _iio
