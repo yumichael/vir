@@ -198,7 +198,7 @@ def test_explicit_algorithm_options_are_only_allowed_for_the_matching_algorithm(
         assert result[canonical_name] == rainbow_smoke_specs.get_canonical_value(canonical_name, value)
     else:
         with pytest.raises(ValueError, match=f"'{canonical_name}' may only be supplied for algorithm"):
-            _ = rainbow_smoke_specs.resolve(**parameters)
+            rainbow_smoke_specs.resolve(**parameters)
 
 
 class _VersionSpecs(Protocol):
@@ -221,4 +221,4 @@ def test_legacy_algorithm_alias_and_independent_version_resolution(algorithm: in
 @pytest.mark.parametrize('version', [-1, 2, True])
 def test_unavailable_algorithm_versions_fail_before_execution(version: int):
     with pytest.raises(ValueError, match='legacy_algorithm'):
-        _ = _version_specs.resolve(x=0, z=(2, 4), a=0, q=0, la=version)
+        _version_specs.resolve(x=0, z=(2, 4), a=0, q=0, la=version)

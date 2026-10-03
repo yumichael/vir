@@ -230,7 +230,13 @@ def test_dynamic_tree_growth_preserves_paint_and_rng(
     rng = np.random.default_rng(1963)
     grow = GROWTH_FACTORIES[algorithm](int_type=int_type, float_type=float_type, **options)
 
-    result = grow(rng=rng, canvas=cast(GrowthCanvas, cast(object, canvas)), paint=paint, starts=starts, colors=colors)
+    result = grow(
+        rng=rng,
+        canvas=cast(GrowthCanvas, canvas),  # pyright: ignore[reportInvalidCast] -- Grid2D inherits a variable-length shape annotation; its Numba specification fixes rank at two.
+        paint=paint,
+        starts=starts,
+        colors=colors,
+    )
 
     assert result is paint
     np.testing.assert_array_equal(paint.reshape(4, 8), expected_paint)

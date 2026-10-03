@@ -52,7 +52,7 @@ def _grow(
     )
     paint = np.full(len(colors), -1, np.int64)
     rng = np.random.default_rng(1963)
-    _ = grow(rng=rng, canvas=canvas, paint=paint, starts=np.array([9, 10, 31, 59], np.int64), colors=colors)
+    grow(rng=rng, canvas=canvas, paint=paint, starts=np.array([9, 10, 31, 59], np.int64), colors=colors)
     return paint, json.dumps(cast(dict[str, object], rng.bit_generator.state), sort_keys=True)
 
 

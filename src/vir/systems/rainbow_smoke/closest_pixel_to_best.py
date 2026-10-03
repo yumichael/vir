@@ -50,7 +50,6 @@ def make_grow(
         colors: Matrix[StandardFloat],
     ) -> Vector[StandardInt]:
         # This deterministic rule shares the growth RNG interface with the classic algorithms.
-        _ = rng
         graph = canvas.graph
         assert len(graph) == len(colors)
         has_been_marked_as_frontier = np.zeros(len(graph), dtype=np.bool_)

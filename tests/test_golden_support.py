@@ -32,9 +32,9 @@ def test_proposal_preserves_first_output_and_rejects_disagreement(tmp_path: Path
 
 def test_proposal_requires_new_external_directory(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
-        _ = GoldenStore(tmp_path)
+        GoldenStore(tmp_path)
     with pytest.raises(ValueError, match='outside the repository'):
-        _ = GoldenStore(ROOT / 'tests' / 'proposed_goldens')
+        GoldenStore(ROOT / 'tests' / 'proposed_goldens')
 
 
 @pytest.mark.parametrize('change', ['dtype', 'shape', 'value', 'name'])

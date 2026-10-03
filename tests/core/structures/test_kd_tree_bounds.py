@@ -125,7 +125,7 @@ def _assert_queries(index: AabbIndex, expected: ExpectedPoints, reference: Point
 
         if not expected:
             with pytest.raises(ValueError, match='empty'):
-                _ = query(reference)
+                query(reference)
         else:
             expected_label = _nearest_label(points, labels, reference, p)
             label, point = query(reference)

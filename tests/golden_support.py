@@ -155,4 +155,4 @@ class GoldenStore:
         )
         for system, cases in self.records.items():
             manifest = dict(format_version=1, environment=environment, cases=dict(sorted(cases.items())))
-            _ = (self.proposal / system / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+            (self.proposal / system / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')

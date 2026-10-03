@@ -91,7 +91,7 @@ def test_growth_matches_across_integer_storage(
             )
         paint = np.full(64, -1, count_type)
         rng = np.random.default_rng(591)
-        _ = grow(rng=rng, canvas=canvas, paint=paint, starts=np.array([9, 10, 31, 59], count_type), colors=colors)
+        grow(rng=rng, canvas=canvas, paint=paint, starts=np.array([9, 10, 31, 59], count_type), colors=colors)
         state = json.dumps(cast(dict[str, object], rng.bit_generator.state), sort_keys=True)
         np.testing.assert_array_equal(np.sort(paint), np.arange(64))
         results.append((paint, state))

@@ -197,7 +197,7 @@ def test_boundary_blocks_before_checker_or_cached_success(
     monkeypatch.setattr(MODULE, 'staged_cache_key', cache_key)
     monkeypatch.setattr(MODULE, 'run_checker', must_not_run)
     with pytest.raises(ValueError, match='import outside maintained scope'):
-        _ = gate.main()
+        gate.main()
 
 
 def test_working_boundary_reads_unstaged_and_new_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -209,7 +209,7 @@ def test_working_boundary_reads_unstaged_and_new_sources(tmp_path: Path, monkeyp
     for name, content in contents.items():
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        _ = path.write_bytes(content)
+        path.write_bytes(content)
 
     def read_git(command: list[str], *, cwd: Path) -> bytes:
         assert cwd == tmp_path
@@ -235,7 +235,7 @@ def test_rejects_symlinks_and_unmerged_inputs(tmp_path: Path, monkeypatch: pytes
 
     monkeypatch.setattr(subprocess, 'check_output', read_git)
     with pytest.raises(ValueError):
-        _ = gate.indexed_files(tmp_path)
+        gate.indexed_files(tmp_path)
 
 
 def test_dependency_view_excludes_editable_paths(tmp_path: Path) -> None:
@@ -257,7 +257,7 @@ def test_staged_check_detects_errors_and_isolates_local_imports(
     # deliberately injected live module may satisfy imports in the snapshot.
     live = tmp_path / 'live'
     live.mkdir()
-    _ = (live / 'only_unstaged.py').write_text('value: int = 1\n')
+    (live / 'only_unstaged.py').write_text('value: int = 1\n')
     monkeypatch.setenv('PYTHONPATH', str(live))
     config = '''[tool.basedpyright]
 include = ["src"]
@@ -326,19 +326,19 @@ def test_real_checker_rejects_baselines_and_checks_every_diagnostic(tmp_path: Pa
     baseline = tmp_path / '.basedpyright/baseline.json'
     before = baseline.read_bytes()
     with pytest.raises(ValueError, match='baselines are forbidden'):
-        _ = gate.run_checker(tmp_path, staged=True)
+        gate.run_checker(tmp_path, staged=True)
     assert baseline.read_bytes() == before
     baseline.unlink()
     assert gate.run_checker(tmp_path, staged=True) == 1
-    _ = (tmp_path / 'src/example.py').write_text('value: str = "fixed"\n')
+    (tmp_path / 'src/example.py').write_text('value: str = "fixed"\n')
     assert gate.run_checker(tmp_path) == 0
-    _ = (tmp_path / 'src/new.py').write_text('value: int = "wrong"\n')
+    (tmp_path / 'src/new.py').write_text('value: int = "wrong"\n')
     assert gate.run_checker(tmp_path) == 1
     assert not baseline.exists()
 
 
 def test_requires_locked_checker_version(tmp_path: Path) -> None:
-    _ = (tmp_path / 'uv.lock').write_text('[[package]]\nname = "basedpyright"\nversion = "0.0.0"\n')
+    (tmp_path / 'uv.lock').write_text('[[package]]\nname = "basedpyright"\nversion = "0.0.0"\n')
     with pytest.raises(ValueError, match='uv sync --locked'):
         gate.check_version(tmp_path)
 
@@ -369,11 +369,11 @@ def test_baseline_rejection_uses_index_or_checkout(
         files['.basedpyright/baseline.json'] = b'{"files": {}}'
     live_baseline = tmp_path / '.basedpyright/baseline.json'
     live_baseline.parent.mkdir()
-    _ = live_baseline.write_bytes(b'working content must not affect the selected inputs')
+    live_baseline.write_bytes(b'working content must not affect the selected inputs')
     monkeypatch.setattr(MODULE, '__file__', str(tmp_path / 'scripts/typecheck.py'))
     monkeypatch.setattr(sys, 'argv', ['typecheck', '--staged', '--no-cache'] if staged else ['typecheck'])
 
-    def selected(_root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
+    def selected(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
         if local_paths is not None:
             local_paths.update(files)
         return files
@@ -389,15 +389,14 @@ def test_baseline_rejection_uses_index_or_checkout(
 
     monkeypatch.setattr(MODULE, 'indexed_files' if staged else 'working_files', selected)
 
-    def paths(_root: Path, *, staged: bool) -> set[str]:
-        _ = staged
+    def paths(root: Path, *, staged: bool) -> set[str]:
         return set(files)
 
     monkeypatch.setattr(MODULE, 'repository_paths', paths)
     monkeypatch.setattr(MODULE, 'run_checker', checker)
     if bad:
         with pytest.raises(ValueError, match='baselines are forbidden'):
-            _ = gate.main()
+            gate.main()
         assert not calls
     else:
         assert gate.main() == 0
@@ -464,7 +463,7 @@ def test_dependency_fingerprint_tracks_changes_and_symlink_targets(
     external.mkdir()
     (packages / 'library').symlink_to(external, target_is_directory=True)
     source = external / 'api.pyi'
-    _ = source.write_text('value: int\n')
+    source.write_text('value: int\n')
 
     def get_path(_name: str) -> str:
         return str(packages)
@@ -472,11 +471,11 @@ def test_dependency_fingerprint_tracks_changes_and_symlink_targets(
     monkeypatch.setattr(sysconfig, 'get_path', get_path)
     initial = gate.dependency_state()
     assert gate.dependency_state() == initial
-    _ = source.write_text('value: str\n')
+    source.write_text('value: str\n')
     changed = gate.dependency_state()
     assert changed != initial
     added = external / 'new.pyi'
-    _ = added.write_text('value: int\n')
+    added.write_text('value: int\n')
     assert gate.dependency_state() != changed
     added.unlink()
     deleted = gate.dependency_state()
@@ -527,12 +526,12 @@ def test_shared_cache_rechecks_only_changed_boundary_and_never_saves_violations(
     saved = cache.read_bytes()
     for _ in range(2):
         with pytest.raises(ValueError, match='import outside maintained scope: numpy'):
-            _ = gate.run_staged(tmp_path, files, local_paths=paths | {'numpy.py'}, use_cache=True)
+            gate.run_staged(tmp_path, files, local_paths=paths | {'numpy.py'}, use_cache=True)
         assert cache.read_bytes() == saved
     assert calls['boundary'] == 6 and calls['types'] == 1
     files['src/vir/example.py'] = b'import research.new'
     with pytest.raises(ValueError, match='import outside maintained scope'):
-        _ = gate.run_staged(tmp_path, files, local_paths=paths, use_cache=True)
+        gate.run_staged(tmp_path, files, local_paths=paths, use_cache=True)
     assert calls['boundary'] == 7 and calls['types'] == 1
     assert cache.read_bytes() == saved
 
@@ -542,7 +541,7 @@ def test_old_or_invalid_cache_requires_both_checks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: str
 ) -> None:
     cache = tmp_path / 'success'
-    _ = cache.write_text(content)
+    cache.write_text(content)
     calls: list[str] = []
 
     def cache_path(_root: Path) -> Path:
@@ -607,7 +606,7 @@ def test_baseline_rejection_still_runs_on_shared_cache_hit(tmp_path: Path, monke
     files = boundary_files()
     runner = tmp_path / 'scripts/typecheck.py'
     runner.parent.mkdir()
-    _ = runner.write_text('test runner')
+    runner.write_text('test runner')
     calls: list[str] = []
 
     def indexed(root: Path, *, local_paths: set[str] | None = None) -> dict[str, bytes]:
@@ -647,7 +646,7 @@ def test_baseline_rejection_still_runs_on_shared_cache_hit(tmp_path: Path, monke
     assert gate.main() == 0
     files['.basedpyright/baseline.json'] = b'{"files": {}}'
     with pytest.raises(ValueError, match='baselines are forbidden'):
-        _ = gate.main()
+        gate.main()
     assert calls == ['boundary', 'types']
 
 
@@ -694,7 +693,7 @@ def test_staged_cache_key_tracks_runner_and_process_environment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     runner = tmp_path / 'typecheck.py'
-    _ = runner.write_text('original runner')
+    runner.write_text('original runner')
     monkeypatch.setattr(MODULE, '__file__', str(runner))
     files = {'example.py': b'value = 1'}
     initial = gate.staged_cache_key(tmp_path, files, 'dependencies')
@@ -702,7 +701,7 @@ def test_staged_cache_key_tracks_runner_and_process_environment(
     monkeypatch.setenv('VIR_CACHE_TEST', 'changed')
     changed = gate.staged_cache_key(tmp_path, files, 'dependencies')
     assert changed != initial
-    _ = runner.write_text('changed runner')
+    runner.write_text('changed runner')
     assert gate.staged_cache_key(tmp_path, files, 'dependencies') != changed
     assert gate.staged_cache_key(tmp_path, {}, 'dependencies') != changed
 

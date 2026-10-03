@@ -37,7 +37,7 @@ def packed_scan_class(metric: float, *, count_type: StandardIntType = np.int32):
     Coordinate and label storage follow count_type. Shifting by the label width preserves the exact tie rule in one int64 key.
     """
     assert metric in (1, 2, 3, np.inf)
-    _ = index_capacity(count_type)
+    index_capacity(count_type)
     count_numba = from_dtype(count_type)
 
     @final
@@ -131,7 +131,7 @@ def get_pixel_frontier_class(
 ):
     tile = 8
     assert metric in (1, 2, 3, np.inf)
-    _ = index_capacity(count_type)
+    index_capacity(count_type)
     count_numba = from_dtype(count_type)
     full_mask = np.uint64((1 << tile * tile) - 1)
     Scan = packed_scan_class(metric, count_type=count_type)

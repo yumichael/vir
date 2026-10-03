@@ -1,4 +1,5 @@
 import colorsys
+from typing import cast
 
 import numpy as np
 import pytest
@@ -6,7 +7,7 @@ import pytest
 import vir.core.color.conversions as conversion_module
 from tests.typing_support import runtime_checked
 from vir.core.base import ufuncs as uf
-from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType, at2
+from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType
 from vir.core.color import ColorArray, ColorConversionSettings, ColorRepresentation, convert_colors
 
 _DIRECT_CONVERSION_EDGES = (
@@ -85,16 +86,8 @@ def test_srgb_to_cylindrical_representations_uses_turns_and_nan_achromatic_hue(
 def test_srgb_cylindrical_conversions_match_python_standard_library():
     rgb = np.random.default_rng(2357).random((64, 3))
     colors = ColorArray(rgb, ColorRepresentation.SRGB)
-    expected_hsv = np.array(
-        [
-            colorsys.rgb_to_hsv(float(at2(rgb, i, 0)), float(at2(rgb, i, 1)), float(at2(rgb, i, 2)))
-            for i in range(len(rgb))
-        ]
-    )
-    hls = [
-        colorsys.rgb_to_hls(float(at2(rgb, i, 0)), float(at2(rgb, i, 1)), float(at2(rgb, i, 2)))
-        for i in range(len(rgb))
-    ]
+    expected_hsv = np.array([colorsys.rgb_to_hsv(*color) for color in rgb])  # pyright: ignore[reportAny] -- NumPy iteration loses the scalar type; retain NumPy scalars in the reference calculation.
+    hls = [colorsys.rgb_to_hls(*color) for color in rgb]  # pyright: ignore[reportAny] -- Same NumPy iteration boundary.
     expected_hsl = np.array([[hue, saturation, lightness] for hue, lightness, saturation in hls])
 
     for representation, expected in (
@@ -242,7 +235,7 @@ def test_oklab_to_oklch_uses_turns_and_zero_chroma_bypass():
     np.testing.assert_allclose(lch.values[0, :], np.array([0.7, 0.5, expected_hue]), rtol=1e-15, atol=1e-15)
     assert lch.values[1, 0] == 0.2
     assert lch.values[1, 1] == 0.0
-    assert np.isnan(at2(lch.values.reshape(-1, 3), 1, 2))
+    assert np.isnan(cast(np.float64, lch.values[1, 2]))
     np.testing.assert_allclose(restored.values, lab.values, rtol=1e-15, atol=1e-15)
 
 
@@ -276,11 +269,11 @@ def test_convert_colors_accepts_empty_arrays_and_requires_typed_inputs():
     assert converted.values.shape == (2, 0, 3)
     assert converted.representation is ColorRepresentation.OKLCH
     with pytest.raises(TypeError, match="ColorArray"):
-        _ = runtime_checked(convert_colors)(empty.values, ColorRepresentation.SRGB)
+        runtime_checked(convert_colors)(empty.values, ColorRepresentation.SRGB)
     with pytest.raises(TypeError, match="ColorRepresentation"):
-        _ = runtime_checked(convert_colors)(empty, "oklab")
+        runtime_checked(convert_colors)(empty, "oklab")
     with pytest.raises(TypeError, match="ColorConversionSettings"):
-        _ = runtime_checked(convert_colors)(empty, ColorRepresentation.SRGB, settings="parallel")
+        runtime_checked(convert_colors)(empty, ColorRepresentation.SRGB, settings="parallel")
 
 
 def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_threshold(monkeypatch: pytest.MonkeyPatch):
@@ -302,17 +295,17 @@ def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_thr
     )
     colors = ColorArray(np.zeros((3, 3), dtype=np.float64), ColorRepresentation.SRGB)
 
-    _ = convert_colors(
+    convert_colors(
         colors,
         ColorRepresentation.SRGB_HSV,
         settings=ColorConversionSettings(parallel_min_color_count=None),
     )
-    _ = convert_colors(
+    convert_colors(
         colors,
         ColorRepresentation.SRGB_HSV,
         settings=ColorConversionSettings(parallel_min_color_count=4),
     )
-    _ = convert_colors(
+    convert_colors(
         colors,
         ColorRepresentation.SRGB_HSV,
         settings=ColorConversionSettings(parallel_min_color_count=3),
@@ -322,7 +315,7 @@ def test_convert_colors_selects_serial_or_parallel_kernels_from_the_explicit_thr
         "get_color_conversion_settings",
         lambda: ColorConversionSettings(parallel_min_color_count=1),
     )
-    _ = convert_colors(colors, ColorRepresentation.SRGB_HSV)
+    convert_colors(colors, ColorRepresentation.SRGB_HSV)
 
     assert selected == ["serial", "serial", "parallel", "parallel"]
 

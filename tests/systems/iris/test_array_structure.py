@@ -138,7 +138,7 @@ def test_array_text_normalizes_redundant_singleton_children():
 
 def test_array_text_rejects_mixed_entries_and_latent_atoms():
     with pytest.raises(ArrayTextSyntaxError, match="cannot be mixed"):
-        _ = parse_array_structure("[({{123} 456})]")
+        parse_array_structure("[({{123} 456})]")
 
 
 def test_array_text_preserves_distinct_empty_latent_atoms():
@@ -222,7 +222,7 @@ def test_grouping_exit_preserves_each_promoted_units_entry_count():
     body_with_shifted_partition_lengths = Division.from_counts([1, 1], [1, 1], [2, 1])
 
     with pytest.raises(ValueError, match="promoted unit 0 contain 2 entries; expected 1"):
-        _ = frame.exit(body_with_shifted_partition_lengths)
+        frame.exit(body_with_shifted_partition_lengths)
 
 
 def test_depth_two_parenthesis_reencapsulates_reordered_latent_atoms():

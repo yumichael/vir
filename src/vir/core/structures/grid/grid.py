@@ -98,7 +98,7 @@ def get_grid_jitclass_internals(count_type: StandardIntType):
             nodes_str = ", ".join(
                 [
                     f"{stringify_1d_array(self.unflatten_index(node))}: "
-                    + f"[{', '.join([stringify_1d_array(neighbor) for neighbor in self.get_neighbors(self.unflatten_index(node))])}]"
+                    f"[{', '.join([stringify_1d_array(neighbor) for neighbor in self.get_neighbors(self.unflatten_index(node))])}]"
                     for node in range(self.graph.nodes_count)
                 ]
             )

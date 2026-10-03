@@ -30,7 +30,7 @@ def _as_count_array(value: CountArray, name: str) -> CountArray:
     array = np.asarray(value)
     if array.ndim != 1:
         raise ValueError(f"{name} must be one-dimensional")
-    _ = _normalize_count_dtype(array.dtype)
+    _normalize_count_dtype(array.dtype)
     return array
 
 
@@ -139,7 +139,7 @@ class VectorArray:
         if self.values.shape[1] != self.vector_space.dimension_count:
             raise ValueError(
                 f"values have dimension {self.values.shape[1]}, "
-                + f"but {self.vector_space.source_name} requires {self.vector_space.dimension_count}"
+                f"but {self.vector_space.source_name} requires {self.vector_space.dimension_count}"
             )
 
     def __len__(self) -> int:

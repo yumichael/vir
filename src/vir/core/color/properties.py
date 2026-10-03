@@ -60,6 +60,9 @@ def get_color_property(colors: ColorArray, color_property: ColorProperty) -> Col
     )
     output = np.empty(colors.color_count, dtype=colors.dtype)
 
-    _get_srgb_chroma(values, output)
+    if color_property is ColorProperty.SRGB_CHROMA:
+        _get_srgb_chroma(values, output)
+    else:  # pragma: no cover - every enum member must be dispatched above
+        raise AssertionError(f"unhandled color property: {color_property}")  # pyright: ignore[reportUnreachable] -- Keep the runtime dispatch guard.
 
     return output.reshape(colors.color_shape)

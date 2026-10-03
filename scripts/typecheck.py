@@ -195,7 +195,7 @@ def write_snapshot(destination: Path, files: dict[str, bytes]) -> None:
     for name, content in files.items():
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        _ = path.write_bytes(content)
+        path.write_bytes(content)
 
 
 def isolated_environment(destination: Path, site_packages: Path) -> None:
@@ -239,7 +239,7 @@ def run_checker(root: Path, *, staged: bool = False) -> int:
         isolated_environment(root, Path(sysconfig.get_path('purelib')))
         config = {**config, 'venvPath': str(root), 'venv': '.typecheck-env'}
         config_path = root / '.typecheck-config.json'
-        _ = config_path.write_text(json.dumps(config))
+        config_path.write_text(json.dumps(config))
     environment = {
         key: value
         for key, value in os.environ.items()
@@ -351,8 +351,8 @@ def run_staged(root: Path, files: dict[str, bytes], *, local_paths: set[str], us
             cache.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=cache.parent) as directory:
                 temporary = Path(directory) / 'success'
-                _ = temporary.write_text(json.dumps(record) + '\n')
-                _ = temporary.replace(cache)
+                temporary.write_text(json.dumps(record) + '\n')
+                temporary.replace(cache)
         except OSError:
             pass  # An unavailable cache must not prevent a full successful check.
     return result
@@ -360,8 +360,8 @@ def run_staged(root: Path, files: dict[str, bytes], *, local_paths: set[str], us
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    _ = parser.add_argument('--staged', action='store_true', help="check Git's complete indexed Python state")
-    _ = parser.add_argument('--no-cache', action='store_true', help='force a fresh staged check')
+    parser.add_argument('--staged', action='store_true', help="check Git's complete indexed Python state")
+    parser.add_argument('--no-cache', action='store_true', help='force a fresh staged check')
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     if cast(bool, arguments.staged):

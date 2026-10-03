@@ -31,7 +31,7 @@ def get_neighborhood_representative_algorithm(algorithm_name: str):
 
             @njit(inline='always')
             def compute_representative_color(
-                _rng: np.random.Generator,
+                rng: np.random.Generator,
                 boundary_colors: Matrix[StandardFloat],
                 representative_color_buffer: Vector[StandardFloat],
             ) -> None:
@@ -42,7 +42,7 @@ def get_neighborhood_representative_algorithm(algorithm_name: str):
 
             @njit(inline='always')
             def compute_representative_color(
-                _rng: np.random.Generator,
+                rng: np.random.Generator,
                 boundary_colors: Matrix[StandardFloat],
                 representative_color_buffer: Vector[StandardFloat],
             ) -> None:
@@ -53,7 +53,7 @@ def get_neighborhood_representative_algorithm(algorithm_name: str):
 
             @njit(inline='always')
             def compute_representative_color(
-                _rng: np.random.Generator,
+                rng: np.random.Generator,
                 boundary_colors: Matrix[StandardFloat],
                 representative_color_buffer: Vector[StandardFloat],
             ) -> None:
@@ -64,7 +64,7 @@ def get_neighborhood_representative_algorithm(algorithm_name: str):
 
             @njit(inline='always')
             def compute_representative_color(
-                _rng: np.random.Generator,
+                rng: np.random.Generator,
                 boundary_colors: Matrix[StandardFloat],
                 representative_color_buffer: Vector[StandardFloat],
             ) -> None:
@@ -75,7 +75,7 @@ def get_neighborhood_representative_algorithm(algorithm_name: str):
 
             @njit(inline='always')
             def compute_representative_color(
-                _rng: np.random.Generator,
+                rng: np.random.Generator,
                 boundary_colors: Matrix[StandardFloat],
                 representative_color_buffer: Vector[StandardFloat],
             ) -> None:
@@ -86,11 +86,11 @@ def get_neighborhood_representative_algorithm(algorithm_name: str):
 
             @njit(inline='always')
             def compute_representative_color(
-                _rng: np.random.Generator,
+                rng: np.random.Generator,
                 boundary_colors: Matrix[StandardFloat],
                 representative_color_buffer: Vector[StandardFloat],
             ) -> None:
-                representative_color_buffer[:] = boundary_colors[_rng.integers(0, boundary_colors.shape[0]), :]
+                representative_color_buffer[:] = boundary_colors[rng.integers(0, boundary_colors.shape[0]), :]
 
         case _:
             assert False, f'Unknown neighborhood representative algorithm: {algorithm_name}'

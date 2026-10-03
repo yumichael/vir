@@ -61,4 +61,4 @@ def test_public_artwork_golden(case: RainbowSmokeCase, monkeypatch: pytest.Monke
 
         monkeypatch.setattr(rainbow_smoke_play, 'compile_generator', compile_generator)
     name = ''.join(c if c.isalnum() or c in '_-' else '_' for c in case.name)
-    _ = assert_public_pair(monkeypatch, case.parameters, golden=golden, case='public_' + name)
+    assert_public_pair(monkeypatch, case.parameters, golden=golden, case='public_' + name)

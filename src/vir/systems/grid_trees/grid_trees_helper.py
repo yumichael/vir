@@ -102,15 +102,13 @@ def generate_tree_grid_artifacts(
 
     search_grayscale = np.empty(tree.shape[:2], dtype=np.int64)
     set_walk(search_grayscale, search)
-    search_grayscale_image = search_grayscale / (search_grayscale.max() + 1)
-    _ = search_grayscale_image
+    search_grayscale_image = search_grayscale / (search_grayscale.max() + 1)  # pyright: ignore[reportUnusedVariable] -- Included in the locals() result.
 
     if generate_corner:
         assert corner_bits is not None
         colors_corner_walk = generate_corner_colors_walk(seed, corner_bits)
         corner_skip_indexing = slice(None, None, corner_skip)
-        search_corner_image = copy_colors_using_walk(colors_corner_walk[corner_skip_indexing], tree_shape, search)
-        _ = search_corner_image
+        search_corner_image = copy_colors_using_walk(colors_corner_walk[corner_skip_indexing], tree_shape, search)  # pyright: ignore[reportUnusedVariable] -- Included in the locals() result.
 
     cs_cycle_walks_output: dict[str, Array[StandardFloat]] = {}
     if generate_cycle:
@@ -119,14 +117,12 @@ def generate_tree_grid_artifacts(
 
         cycle_shape = mulscalar_2d(tree_shape, 2)
         cycle_grayscale = generate_grayscale_from_cycle_walk(seed, cycle_shape, cycle_walk)
-        cycle_grayscale_image = cycle_grayscale / (cycle_grayscale.max() + 1)
-        _ = cycle_grayscale_image
+        cycle_grayscale_image = cycle_grayscale / (cycle_grayscale.max() + 1)  # pyright: ignore[reportUnusedVariable] -- Included in the locals() result.
         cycle_skip_indexing = slice(None, None, moore_skip)
         if generate_moore:
             assert moore_bits is not None
             colors_moore_walk = generate_moore_colors_walk(seed, moore_bits)
-            cycle_moore_image = copy_colors_using_walk(colors_moore_walk[cycle_skip_indexing], cycle_shape, cycle_walk)
-            _ = cycle_moore_image
+            cycle_moore_image = copy_colors_using_walk(colors_moore_walk[cycle_skip_indexing], cycle_shape, cycle_walk)  # pyright: ignore[reportUnusedVariable] -- Included in the locals() result.
 
         if colorspace_cycle_walks:
             assert cycle_walk is not None

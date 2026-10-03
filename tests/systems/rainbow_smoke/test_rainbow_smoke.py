@@ -172,7 +172,7 @@ def test_color_distance_metric_rejects_unsupported_specifications():
     # Exponents below 1 are not metrics, and no non-Lp metric is named yet.
     for color_distance_metric in (0.5, 0, -1, 'ciede2000'):
         with pytest.raises(AssertionError):
-            _ = rainbow_smoke(**_rainbow_smoke_kwargs() | dict(color_distance_metric=color_distance_metric))
+            rainbow_smoke(**_rainbow_smoke_kwargs() | dict(color_distance_metric=color_distance_metric))
 
 
 def test_color_distance_metric_defaults_to_euclidean():
@@ -265,13 +265,13 @@ def test_iris_permuter_reorders_original_allrgb_uint8_without_repacking(monkeypa
 def test_incompatible_algorithm_options_fail_before_rainbow_smoke_starts(
     monkeypatch: pytest.MonkeyPatch, parameters: dict[str, object], invalid_parameter: str
 ):
-    def reject_start(*_args: object, **_kwargs: object):
+    def reject_start(*args: object, **kwargs: object):
         pytest.fail('Parameter validation must finish before rainbow_smoke starts')
 
     monkeypatch.setattr(rainbow_smoke_play, 'ProgressReporter', reject_start)
 
     with pytest.raises(ValueError, match=f"'{invalid_parameter}' may only be supplied for algorithm"):
-        _ = rainbow_smoke(x=0, z=(2, 4), q=0, s='b_t', **parameters)
+        rainbow_smoke(x=0, z=(2, 4), q=0, s='b_t', **parameters)
 
 
 @pytest.mark.parametrize(

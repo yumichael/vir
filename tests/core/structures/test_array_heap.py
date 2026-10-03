@@ -180,7 +180,7 @@ def test_correctness_large(data_type: type[np.int64] | type[np.float64]):
 def run_benchmark(data_type: type[np.int64] | type[np.float64]):  # Not really a test
     _, benchmark = create_heap_tests(data_type)
     np.random.seed(42)
-    _ = benchmark(1_000_000)
+    benchmark(1_000_000)
 
 
 # ---------------------------------------------------------------------

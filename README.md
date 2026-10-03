@@ -65,7 +65,7 @@ CI runs the Ruff checks, `scripts/check-markdown`, and `scripts/run-prettier --c
 
 ## Python type checking
 
-basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/` using the strongest diagnostic preset, `typeCheckingMode = "all"`, in `pyproject.toml`. Vendored code is excluded; notebooks, research projects, and archives are outside the enforced scope. New modules in the maintained directories are included automatically. NumPy shape/value validation and Numba compilation tests remain necessary.
+basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/` using the strongest diagnostic preset, `typeCheckingMode = "all"`, in `pyproject.toml`, with unused call results, unused parameters, and implicit string concatenation diagnostics disabled. Vendored code is excluded; notebooks, research projects, and archives are outside the enforced scope. New modules in the maintained directories are included automatically. NumPy shape/value validation and Numba compilation tests remain necessary.
 
 An independent import-boundary check permits maintained Python to import other maintained modules, standard-library modules, and installed packages from the resolved dependencies in `uv.lock`. The repository-code exception is `_vendor/` directories anywhere under `src/`; their imports are checked against the same boundary. Static imports, including relative imports and imports in type stubs, cannot depend on other repository code. This check uses indexed content in the hook and working content locally and in CI. Runtime module loading must also respect this boundary; the static check does not resolve arbitrary runtime paths.
 

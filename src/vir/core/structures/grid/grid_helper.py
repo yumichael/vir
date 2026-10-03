@@ -126,7 +126,7 @@ def stringify_grid(grid: GridState, border_horizontal: str = '_', border_vertica
             else:
                 line.append('|')
         if border_vertical == ' ':
-            _ = line.pop()
+            line.pop()
             if i != m - 1 and not contains_passage(grid, (i, n - 1), (i + 1, n - 1)):
                 line.append('ˍ')
             else:

@@ -11,7 +11,7 @@ from vir.systems.iris import AtomShape
 
 def test_iristest_v1_parses_recursive_atoms_and_digits_nan(tmp_path: Path):
     fixture = tmp_path / "recursive.iristest"
-    _ = fixture.write_text(
+    fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -39,7 +39,7 @@ ten(abc): [({{{1?3 456}} {???}})]
 
 def test_iristest_v1_parses_iris_numbers_in_float_vectors(tmp_path: Path):
     fixture = tmp_path / "numbers.iristest"
-    _ = fixture.write_text(
+    fixture.write_text(
         """\
 iristest: 1
 environment: color
@@ -66,7 +66,7 @@ transformer
 
 def test_iristest_accepts_tagged_environment_and_general_float_entries_in_digits(tmp_path: Path):
     fixture = tmp_path / "tagged_environment.iristest"
-    _ = fixture.write_text(
+    fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -88,7 +88,7 @@ transformer
 
 def test_iristest_rejects_mismatched_tagged_environment(tmp_path: Path):
     fixture = tmp_path / "mismatched_environment.iristest"
-    _ = fixture.write_text(
+    fixture.write_text(
         """\
 iristest: 1
 environment: digits
@@ -102,12 +102,12 @@ transformer
     )
 
     with pytest.raises(IrisTestSyntaxError, match="does not match fixture environment"):
-        _ = load_iristest(fixture)
+        load_iristest(fixture)
 
 
 def test_iristest_rejects_unknown_version(tmp_path: Path):
     fixture = tmp_path / "unknown_version.iristest"
-    _ = fixture.write_text(
+    fixture.write_text(
         """\
 iristest: 2
 environment: digits
@@ -121,4 +121,4 @@ ten(abc): 123
     )
 
     with pytest.raises(IrisTestSyntaxError, match="unsupported iristest version '2'"):
-        _ = load_iristest(fixture)
+        load_iristest(fixture)

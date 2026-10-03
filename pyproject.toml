@@ -78,6 +78,7 @@ select = [
     "E",    # pycodestyle errors
     "W",    # pycodestyle warnings
     "F",    # pyflakes (undefined names, unused imports, etc.)
+    "ISC003", # Prefer implicit string concatenation.
     "I",    # isort (import order)
     "UP",   # pyupgrade (modernise syntax for py314)
     "B",    # flake8-bugbear (likely bugs / design issues)
@@ -137,6 +138,9 @@ extraPaths = ["src"]
 pythonVersion = "3.14"
 pythonPlatform = "All"
 typeCheckingMode = "all"
+reportUnusedCallResult = "none"
+reportUnusedParameter = "none"
+reportImplicitStringConcatenation = "none"
 
 [[tool.basedpyright.executionEnvironments]]
 root = "studio"

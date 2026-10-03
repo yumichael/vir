@@ -18,7 +18,7 @@ def _best_seconds_per_call(operation: Callable[[], object], calls_per_sample: in
     for _ in range(sample_count):
         start = perf_counter()
         for _ in range(calls_per_sample):
-            _ = operation()
+            operation()
         best = min(best, (perf_counter() - start) / calls_per_sample)
     return best
 
@@ -37,8 +37,8 @@ def test_warmed_native_conversion_meets_palette_and_image_performance_targets(re
         ColorRepresentation.SRGB,
     )
 
-    _ = convert_colors(palette, representation)
-    _ = convert_colors(image, representation)
+    convert_colors(palette, representation)
+    convert_colors(image, representation)
 
     palette_seconds = _best_seconds_per_call(
         lambda: convert_colors(palette, representation),

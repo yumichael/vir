@@ -256,7 +256,7 @@ def worker(case, bits, variant, repeats):
     def global_continuation():
         return np.random.random(4)
 
-    _ = global_continuation()
+    global_continuation()
     for repeat in range(repeats):
         paint = np.full(count, -1, integer)
         rng = np.random.default_rng(sequences[0])

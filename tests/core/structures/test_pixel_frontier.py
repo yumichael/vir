@@ -34,7 +34,7 @@ def test_pixel_frontier_matches_exhaustive_search(
         assert bool(index) == bool(live)
         if not live:
             with pytest.raises(ValueError, match='Empty'):
-                _ = index.nearest((0, 0))
+                index.nearest((0, 0))
             continue
         qy, qx = int(rng.integers(height)), int(rng.integers(width))
 

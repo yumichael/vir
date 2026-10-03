@@ -54,7 +54,7 @@ def test_constructor_rejects_excess_capacity_before_allocation(kind: str) -> Non
     else:
         Index = get_tree_color_index_class(fixed=kind == 'fixed')
     with pytest.raises(ValueError, match='capacity'):
-        _ = Index(np.zeros((1, 3)), limit + 1)
+        Index(np.zeros((1, 3)), limit + 1)
 
 
 @pytest.mark.parametrize('dtype', [np.int32, np.int64])

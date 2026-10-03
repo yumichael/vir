@@ -91,7 +91,7 @@ def test_mutations_match_exhaustive_search(
         index.remove(label)
     assert len(index) == 0
     with pytest.raises(ValueError, match=r'empty|Empty'):
-        _ = index.nearest(palette[0, :])
+        index.nearest(palette[0, :])
 
 
 @pytest.mark.parametrize('fallback', ['adaptive', 'hierarchy', 'tight', 'fixed'])

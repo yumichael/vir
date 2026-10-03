@@ -56,7 +56,7 @@ def _validate_promoted_unit_entry_counts(
         if actual_entries != expected_entries:
             raise ValueError(
                 f"body partitions for promoted unit {target_index} contain {actual_entries} entries; "
-                + f"expected {expected_entries}"
+                f"expected {expected_entries}"
             )
         body_partition += partition_count
 
@@ -227,7 +227,7 @@ class ParenthesisGroupingFrame:
             for rebuilt in _rebuild_below(atom, depth_below_current, replacement_iterator)
         )
         try:
-            _ = next(replacement_iterator)
+            next(replacement_iterator)
         except StopIteration:
             pass
         else:

@@ -68,7 +68,7 @@ def test_progress_reporter_accepts_custom_column_widths():
         total_width=0,
     )
 
-    _ = progress.finish()
+    progress.finish()
 
     assert output == [
         f'[example] time={timestamp} phase=- event=start elapsed_s=- total_s=0.000',
@@ -78,4 +78,4 @@ def test_progress_reporter_accepts_custom_column_widths():
 
 def test_progress_reporter_rejects_invalid_column_widths():
     with pytest.raises(AssertionError, match='column widths must be nonnegative integers'):
-        _ = ProgressReporter('example', phase_width=-1)
+        ProgressReporter('example', phase_width=-1)

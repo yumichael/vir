@@ -16,7 +16,7 @@ def _print_progress(message: str) -> None:
     print(message, file=stream, flush=True)
     # ipykernel can queue the actual send behind the first flush's completion event.
     # A second flush waits behind that send before returning to the caller.
-    _ = stream.flush()
+    stream.flush()
 
 
 def _is_snake_case_identifier(value: object) -> bool:

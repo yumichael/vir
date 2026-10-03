@@ -105,7 +105,7 @@ def test_node_capacity_error_without_large_allocation(algorithm: int, size: int)
         assert _select(algorithm, 'oklab', 2, colors).color.kind == 'grid'
     else:
         with pytest.raises(ValueError, match='int32 node capacity'):
-            _ = _select(algorithm, 'oklab', 2, colors)
+            _select(algorithm, 'oklab', 2, colors)
 
 
 def test_features_are_finite_for_constant_and_narrow_palettes() -> None:
@@ -134,7 +134,7 @@ def test_selection_does_not_consume_global_rng() -> None:
     np.random.seed(938)
     expected = np.random.random()
     np.random.seed(938)
-    _ = _select(2, 'rgb', 2, colors, allrgb=False)
+    _select(2, 'rgb', 2, colors, allrgb=False)
     assert np.random.random() == expected
 
 
@@ -145,4 +145,4 @@ def test_versions_are_integers_local_to_each_algorithm(algorithm: str) -> None:
     assert resolve_algorithm_version(algorithm, 1) == 1
     for invalid in (-1, 2, True):
         with pytest.raises(ValueError, match='legacy_algorithm'):
-            _ = resolve_algorithm_version(algorithm, invalid)
+            resolve_algorithm_version(algorithm, invalid)

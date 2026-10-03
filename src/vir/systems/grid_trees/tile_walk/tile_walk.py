@@ -58,10 +58,10 @@ def make_mosaic_walk_helper(
             window_1_max.enqueue(-at1(cell, 1))  # noqa: B023
 
         def dequeue():
-            _ = window_0_min.dequeue()  # noqa: B023
-            _ = window_0_max.dequeue()  # noqa: B023
-            _ = window_1_min.dequeue()  # noqa: B023
-            _ = window_1_max.dequeue()  # noqa: B023
+            window_0_min.dequeue()  # noqa: B023
+            window_0_max.dequeue()  # noqa: B023
+            window_1_min.dequeue()  # noqa: B023
+            window_1_max.dequeue()  # noqa: B023
 
         def get():
             return (

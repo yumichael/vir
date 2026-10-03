@@ -8,6 +8,7 @@ import numpy as np
 from numpy.typing import DTypeLike
 
 from vir.core.base.meta import validate_instance
+from vir.core.base.numeric_types import Matrix, StandardFloat
 from vir.core.color import (
     ColorArray,
     ColorProperty,
@@ -133,7 +134,7 @@ def _build_color_representation_bindings() -> dict[ColorRepresentation, tuple[Co
         bindings[representation] = (vector_space, coordinate_system)
     for vector_space, binding in _COLOR_VECTOR_SPACE_BINDINGS.items():
         for coordinate_system, representation in binding.coordinate_systems:
-            _ = bindings.setdefault(representation, (vector_space, coordinate_system))
+            bindings.setdefault(representation, (vector_space, coordinate_system))
     return bindings
 
 
@@ -201,7 +202,7 @@ class ColorDomain:
         colors = ColorArray(np.array([definition.coordinates], dtype=dtype), representation)
         if representation is not base_representation:
             colors = convert_colors(colors, base_representation)
-        return VectorArray(colors.values.reshape(-1, 3), definition.vector_space)
+        return VectorArray(cast(Matrix[StandardFloat], colors.values), definition.vector_space)
 
     @staticmethod
     def to_vector_array(colors: ColorArray) -> VectorArray:
@@ -216,7 +217,7 @@ class ColorDomain:
         base_colors = (
             colors if colors.representation is base_representation else convert_colors(colors, base_representation)
         )
-        return VectorArray(base_colors.values.reshape(-1, 3), vector_space)
+        return VectorArray(cast(Matrix[StandardFloat], base_colors.values), vector_space)
 
     @staticmethod
     def to_color_array(vectors: VectorArray) -> ColorArray:
@@ -237,7 +238,7 @@ class ColorDomain:
         source_colors = ColorDomain.to_color_array(vectors)
         assert isinstance(vectors.vector_space, ColorVectorSpace)
         converted = convert_colors(source_colors, target_representation)
-        return VectorArray(converted.values.reshape(-1, 3), vector_space)
+        return VectorArray(cast(Matrix[StandardFloat], converted.values), vector_space)
 
     @staticmethod
     def to_color_representation(vectors: VectorArray, coordinate_system: str) -> ColorArray:

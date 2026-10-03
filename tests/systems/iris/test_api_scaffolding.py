@@ -25,7 +25,7 @@ def test_vector_array_accepts_noncontiguous_input():
 
 def test_vector_array_rejects_wrong_vector_dimension():
     with pytest.raises(ValueError, match="requires 3"):
-        _ = VectorArray(np.empty((4, 2), dtype=np.float64), DigitsDomain.VectorSpace.TEN)
+        VectorArray(np.empty((4, 2), dtype=np.float64), DigitsDomain.VectorSpace.TEN)
 
 
 def test_division_from_counts_preserves_empty_and_multi_entry_atoms():
@@ -63,7 +63,7 @@ def test_structured_vector_array_requires_matching_entry_count():
     array = VectorArray(np.empty((2, 3), dtype=np.float64), DigitsDomain.VectorSpace.TEN)
 
     with pytest.raises(ValueError, match="division contains 3 entries"):
-        _ = StructuredVectorArray(array, Division.default(3))
+        StructuredVectorArray(array, Division.default(3))
 
 
 def test_compile_settings_use_mode_specific_defaults():
@@ -82,4 +82,4 @@ def test_compile_entry_points_accept_separate_environment_identifiers():
     assert result.accepted_input_vector_spaces == frozenset(DigitsDomain.VectorSpace)
 
     with pytest.raises(ValueError, match="without whitespace"):
-        _ = compile_transformer("<I", environment=" digits ")
+        compile_transformer("<I", environment=" digits ")

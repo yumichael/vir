@@ -21,26 +21,27 @@ def test_scalar_accessor_rank_contracts(tmp_path: Path) -> None:
         '    four_dims: np.ndarray[tuple[int, int, int, int], np.dtype[np.float64]],',
         '    unknown_rank: Array[np.float64],',
         ') -> None:',
-        '    _ = assert_type(at1(vector, 0), np.float32)',
-        '    _ = assert_type(at2(matrix, 0, 0), np.float64)',
-        '    _ = assert_type(at3(cube, 0, 0, 0), np.int64)',
+        '    assert_type(at1(vector, 0), np.float32)',
+        '    assert_type(at2(matrix, 0, 0), np.float64)',
+        '    assert_type(at3(cube, 0, 0, 0), np.int64)',
     ]
     rejected_lines: set[int] = set()
     for rank, valid in enumerate(('vector', 'matrix', 'cube'), 1):
         for argument in ('vector', 'matrix', 'cube', 'scalar', 'four_dims', 'unknown_rank'):
             if argument != valid:
                 rejected_lines.add(len(source))
-                source.append(f'    _ = at{rank}({argument}, {", ".join(["0"] * rank)})')
+                source.append(f'    at{rank}({argument}, {", ".join(["0"] * rank)})')
     source_path = tmp_path / 'rank_contracts.py'
-    _ = source_path.write_text('\n'.join(source) + '\n')
+    source_path.write_text('\n'.join(source) + '\n')
     configuration = {
         'include': [source_path.name],
         'extraPaths': [str(Path(__file__).resolve().parents[3] / 'src')],
         'typeCheckingMode': 'all',
+        'reportUnusedCallResult': 'none',
         'pythonVersion': '3.14',
         'pythonPlatform': 'All',
     }
-    _ = (tmp_path / 'pyrightconfig.json').write_text(json.dumps(configuration))
+    (tmp_path / 'pyrightconfig.json').write_text(json.dumps(configuration))
     result = subprocess.run(
         [sys.executable, '-m', 'basedpyright', '--project', str(tmp_path), '--outputjson'],
         cwd=tmp_path,

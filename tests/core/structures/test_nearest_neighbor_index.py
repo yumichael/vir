@@ -363,7 +363,7 @@ def get_nn_index_tests(
                 # One reference point, checked under every metric.
                 for m in range(len(METRIC_CODES)):
                     metric_code = at1(METRIC_CODES, m)
-                    p = float(at1(METRIC_EXPONENTS, m))
+                    p = at1(METRIC_EXPONENTS, m)
                     name = metric_name(metric_code)
 
                     o_count, o_min_measure = oracle_closest_points(
@@ -521,7 +521,7 @@ def check_tie_breaking_ordering(
     ref_point = np.array([0.5, 0.5], dtype=coord_type)
     for m in range(len(METRIC_CODES)):
         metric_code = at1(METRIC_CODES, m)
-        result_label, _ = query_nearest(nn_index, ref_point, metric_code, float(at1(METRIC_EXPONENTS, m)))
+        result_label, _ = query_nearest(nn_index, ref_point, metric_code, at1(METRIC_EXPONENTS, m))
 
         if result_label != 1:
             return False, f"Expected label 1 (smallest) under metric {m}, got {result_label}"
@@ -540,7 +540,7 @@ def check_tie_breaking_ordering(
     ref_point2 = np.array([0.50000001, 0.50000001], dtype=coord_type)
     for m in range(len(METRIC_CODES)):
         metric_code = at1(METRIC_CODES, m)
-        result_label2, _ = query_nearest(nn_index, ref_point2, metric_code, float(at1(METRIC_EXPONENTS, m)))
+        result_label2, _ = query_nearest(nn_index, ref_point2, metric_code, at1(METRIC_EXPONENTS, m))
 
         if result_label2 != 1:
             return False, f"Expected label 1 from near cluster under metric {m}, got {result_label2}"
@@ -672,7 +672,7 @@ def test_empty_rebuild_keeps_deleted_labels_unmapped(index_factory: IndexFactory
     nn_index._rebuild()  # pyright: ignore[reportPrivateUsage] -- Verify internal dispatch or rebuild invariants.
     _assert_index_contents(nn_index, {})
     with pytest.raises(ValueError, match='empty'):
-        _ = nn_index.nearest(np.zeros(2))
+        nn_index.nearest(np.zeros(2))
     for label in (3, 997):
         with pytest.raises(KeyError):
             nn_index.remove(label)
@@ -754,7 +754,7 @@ if __name__ == "__main__":
         w_correctness = np.array([0.2, 0.2, 0.2, 0.0, 0.2, 0.2], dtype=np.float64)
         record = np.zeros(len(w_correctness), dtype=np.int64)
         t0 = time.time()
-        _ = correctness_func(rng, 100, w_correctness, 50, record)  # Warmup
+        correctness_func(rng, 100, w_correctness, 50, record)  # Warmup
         print(f"Compilation finished in {time.time() - t0:.4f}s")
 
         n_ops = 10_000

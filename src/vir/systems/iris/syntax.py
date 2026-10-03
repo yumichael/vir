@@ -65,5 +65,5 @@ def validate_grouping_ambiguity(source: str) -> None:
         if _complete_parenthesis_layers(compact, position + 1, closing) >= 2:
             raise AmbiguousGroupingError(
                 "square grouping whose sole body is a depth-two-or-greater parenthesis grouping is ambiguous; "
-                + "insert a brace grouping to select the intended layering"
+                "insert a brace grouping to select the intended layering"
             )

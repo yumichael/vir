@@ -188,12 +188,12 @@ def test_membership_and_query_errors_preserve_state(int_type: StandardIntType):
     points = _palette(2)
     lattice = _make_lattice(points, 2, 0.0, 2.0, int_type)
     with pytest.raises(ValueError, match='no active'):
-        _ = lattice.nearest(0)
+        lattice.nearest(0)
     for row in (-1, len(points)):
         with pytest.raises(IndexError, match='Point index'):
             lattice.activate(row, 1)
         with pytest.raises(IndexError, match='Point index'):
-            _ = lattice.nearest(row)
+            lattice.nearest(row)
     lattice.activate(2, 30)
     assigned = lattice.assigned.copy()
     with pytest.raises(ValueError, match='already active'):
@@ -240,20 +240,20 @@ def test_out_of_range_labels_do_not_activate_points():
 )
 def test_invalid_point_arrays_are_rejected(points: Matrix[StandardFloat]):
     with pytest.raises((TypeError, ValueError)):
-        _ = _make_lattice(points, 2, 1e-9, 2.0)
+        _make_lattice(points, 2, 1e-9, 2.0)
 
 
 @pytest.mark.parametrize('side,jitter', [(1, 0.0), (3, 0.0), (512, 0.0), (256, -1e-9), (256, 1e-5)])
 def test_constructor_rejects_unsupported_lattice_parameters(side: int, jitter: float):
     with pytest.raises(ValueError, match='side or jitter'):
-        _ = _make_lattice(np.zeros((1, 3)), side, jitter, 2.0)
+        _make_lattice(np.zeros((1, 3)), side, jitter, 2.0)
 
 
 def test_empty_palette_has_no_members():
     lattice = _make_lattice(np.empty((0, 3)), 2, 0.0, 2.0)
     assert len(lattice) == 0
     with pytest.raises(IndexError):
-        _ = lattice.nearest(0)
+        lattice.nearest(0)
 
 
 @pytest.mark.parametrize(
@@ -270,7 +270,7 @@ def test_factory_rejects_unsupported_types_and_metrics(
 ):
     count_type, coordinate_type, label_type, metric = parameters
     with pytest.raises((TypeError, ValueError)):
-        _ = get_rgb_lattice_jitclass(count_type, coordinate_type, label_type, distance_metric=metric)
+        get_rgb_lattice_jitclass(count_type, coordinate_type, label_type, distance_metric=metric)
 
 
 @njit

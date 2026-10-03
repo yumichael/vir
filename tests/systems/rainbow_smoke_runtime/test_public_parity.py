@@ -191,7 +191,7 @@ def test_selected_public_outputs_and_rng_match_legacy(
     dtype: StandardFloatType,
     parameters: dict[str, object],
 ) -> None:
-    _ = assert_public_pair(monkeypatch, parameters | {'float': dtype}, golden=golden, case=_case(request))
+    assert_public_pair(monkeypatch, parameters | {'float': dtype}, golden=golden, case=_case(request))
 
 
 # Fixed palettes cannot store moving representatives. All other mutable routes
@@ -313,7 +313,7 @@ def test_migration_during_public_growth_matches_legacy(
     parameters: dict[str, object] = dict(a=algorithm, float=dtype)
     if algorithm == 1:
         parameters['nra'] = 'x'
-    _ = assert_public_pair(monkeypatch, parameters, golden=golden, case=_case(request))
+    assert_public_pair(monkeypatch, parameters, golden=golden, case=_case(request))
 
 
 def _use_repeated_palette(monkeypatch: pytest.MonkeyPatch, dtype: StandardFloatType) -> None:
@@ -348,7 +348,7 @@ def test_arbitrary_palette_compaction_and_migration_match_legacy(
     plan = ColorPlan('grid', side=8, fallback_side=8, fallback='fixed', phases=4, compact=True)
     _force_plan(monkeypatch, plan)
     _check_migration(monkeypatch, plan, migrate=migrate)
-    _ = assert_public_pair(
+    assert_public_pair(
         monkeypatch, dict(a=2, c='test_palette', cj=0.0, float=dtype), golden=golden, case=_case(request)
     )
 
@@ -376,7 +376,7 @@ def test_arbitrary_palette_public_selection_and_ordering_match_legacy(
         return Permuter()
 
     monkeypatch.setattr(rainbow_smoke_play, 'compile_permuter', compile_permuter)
-    _ = assert_public_pair(
+    assert_public_pair(
         monkeypatch,
         dict(a=algorithm, c='test_palette', q=0, o=order, cj=0.0, float=dtype),
         golden=golden,
@@ -391,12 +391,12 @@ def test_public_capacity_error_precedes_canvas_allocation(monkeypatch: pytest.Mo
 
     monkeypatch.setattr(rainbow_smoke_play, 'create_connected_2d_grid', no_canvas)
     with pytest.raises(ValueError, match='int32 node capacity'):
-        _ = _run(z=(1, HIERARCHY_CAPACITY + 1), a=0, q=0, x=0, sn=1, la=version)
+        _run(z=(1, HIERARCHY_CAPACITY + 1), a=0, q=0, x=0, sn=1, la=version)
 
 
 def test_public_paint_dtype_capacity_error_precedes_allocation() -> None:
     with pytest.raises(ValueError, match='pixel count must fit int_type'):
-        _ = _run(z=(65536, 65536), a=0, q=0, x=0, sn=1, la=0, int=np.int32)
+        _run(z=(65536, 65536), a=0, q=0, x=0, sn=1, la=0, int=np.int32)
 
 
 def _case(request: pytest.FixtureRequest) -> str:
@@ -450,7 +450,7 @@ def test_promoted_buckets_preserve_golden(
         return CheckedIndex
 
     monkeypatch.setattr(bindings, 'get_adaptive_bucket_class', promoted)
-    _ = assert_public_pair(
+    assert_public_pair(
         monkeypatch, dict(a=algorithm, c='test_palette', q=0, cj=0.0, sn=24), golden=golden, case=_case(request)
     )
 
@@ -478,7 +478,5 @@ def test_pixel_search_routes_preserve_golden(
         )
 
     monkeypatch.setattr(bindings, 'get_pixel_frontier_class', pixel_index)
-    _ = assert_public_pair(
-        monkeypatch, dict(a=2, q=0, pd=metric, z=(16, 32), sn=24), golden=golden, case=_case(request)
-    )
+    assert_public_pair(monkeypatch, dict(a=2, q=0, pd=metric, z=(16, 32), sn=24), golden=golden, case=_case(request))
     assert constructed == [metric]

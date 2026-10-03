@@ -89,7 +89,7 @@ def _assert_queries(
         args = (reference, p) if metric == 3 else (reference,)
         if not active.any():
             with pytest.raises(ValueError, match='empty'):
-                _ = query(*args)
+                query(*args)
         else:
             points: Matrix[StandardFloat] = index.points
             row = _brute_force(points, active, labels, reference, metric, p)
@@ -136,7 +136,7 @@ def _assert_tree(index: FixedTreeState, active: Vector[np.bool_], labels: Vector
         return rows
 
     if len(index.points):
-        _ = visit(int(index.root), -1)
+        visit(int(index.root), -1)
     else:
         assert index.root == -1
     assert len(seen) == len(index.points)
@@ -317,7 +317,7 @@ def test_out_of_range_labels_do_not_activate_points():
 def test_invalid_point_arrays_are_rejected(points: Matrix[StandardFloat]):
     tree = get_kd_tree_with_active_points_jitclass(np.int64, np.float64, np.int64)
     with pytest.raises(ValueError):
-        _ = tree(points)
+        tree(points)
 
 
 def test_invalid_queries_are_rejected():
@@ -326,10 +326,10 @@ def test_invalid_queries_are_rejected():
     for query in (index.nearest, index.nearest_l1, index.nearest_linf):
         for point in (np.zeros(2), np.array([np.nan]), np.array([np.inf])):
             with pytest.raises(ValueError):
-                _ = query(point)
+                query(point)
     for p in (0.5, np.nan, np.inf):
         with pytest.raises(ValueError, match='finite p'):
-            _ = index.nearest_lp(np.zeros(1), p)
+            index.nearest_lp(np.zeros(1), p)
 
 
 @njit

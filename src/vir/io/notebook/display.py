@@ -36,9 +36,9 @@ def view(
     figure = cast(Callable[..., Figure], plt.figure)
     imshow = cast(Callable[..., AxesImage], plt.imshow)
     axis = cast(Callable[..., tuple[float, float, float, float]], plt.axis)
-    _ = figure(figsize=view.figsize if figsize is None else figsize)
-    _ = imshow(image, cmap=cmap)
-    _ = axis('off')
+    figure(figsize=view.figsize if figsize is None else figsize)
+    imshow(image, cmap=cmap)
+    axis('off')
 
 
 def show_random_colormap(A: Array[np.generic], seed: int | None = None):

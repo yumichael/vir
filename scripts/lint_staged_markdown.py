@@ -35,7 +35,7 @@ def index_documents(root: Path) -> dict[str, bytes]:
         documents[path] = content
         # Git tracks files, but Markdown can also link to their parent directories.
         for parent in PurePosixPath(path).parents:
-            _ = documents.setdefault(str(parent), b'')
+            documents.setdefault(str(parent), b'')
     return documents
 
 
@@ -99,7 +99,7 @@ def lint_staged(root: Path, paths: list[str]) -> int:
         if diagnostic['file'] in active and (diagnostic['file'] in staged or diagnostic['rule'] in LINK_RULES):
             print(
                 f'{diagnostic["file"]}:{diagnostic["line"]}:{diagnostic["column"]}: '
-                + f'[{diagnostic["rule"]}] {diagnostic["message"]}'
+                f'[{diagnostic["rule"]}] {diagnostic["message"]}'
             )
             failed = True
     return int(failed)

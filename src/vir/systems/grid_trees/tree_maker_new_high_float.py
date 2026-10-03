@@ -77,18 +77,18 @@ def _bitcast_codegen(target_type: NumbaType):
 
 
 @intrinsic
-def bitcast_float64_to_int64_numba(_typingctx: object, x: NumbaType):
+def bitcast_float64_to_int64_numba(typingctx: object, x: NumbaType):
     return nb.int64(x), _bitcast_codegen(nb.int64)
 
 
 # Compiler arguments are Numba types; implementation arguments are runtime scalars.
 # Numba strict signature comparison incorrectly treats their annotations as mismatched.
 @overload(bitcast_float64_to_int64, strict=False)
-def bitcast_float64_to_int64_overload(_x: NumbaType):
+def bitcast_float64_to_int64_overload(x: NumbaType):
     intrinsic_call = cast(Callable[[float], int], cast(object, bitcast_float64_to_int64_numba))
 
-    def impl(_x: float) -> int:
-        return intrinsic_call(_x)
+    def impl(x: float) -> int:
+        return intrinsic_call(x)
 
     return impl
 
@@ -99,16 +99,16 @@ def bitcast_int64_to_float64(val: SupportsIndex) -> float:
 
 
 @intrinsic
-def bitcast_int64_to_float64_numba(_typingctx: object, x: NumbaType):
+def bitcast_int64_to_float64_numba(typingctx: object, x: NumbaType):
     return nb.float64(x), _bitcast_codegen(nb.float64)
 
 
 @overload(bitcast_int64_to_float64, strict=False)
-def bitcast_int64_to_float64_overload(_x: NumbaType):
+def bitcast_int64_to_float64_overload(x: NumbaType):
     intrinsic_call = cast(Callable[[int], float], cast(object, bitcast_int64_to_float64_numba))
 
-    def impl(_x: int) -> float:
-        return intrinsic_call(_x)
+    def impl(x: int) -> float:
+        return intrinsic_call(x)
 
     return impl
 
@@ -298,13 +298,15 @@ def make_undirected_tree_generalized_special(
             assert frontier_treap is not None
             if isinstance(select_priority, float):
                 next_index = int(select_priority * (len(frontier_treap) - 1))
-            else:
+            elif isinstance(select_priority, int):  # pyright: ignore[reportUnnecessaryIsInstance] -- Retain runtime validation.
                 if select_priority >= len(frontier_treap):
                     next_index = len(frontier_treap) - 1
                 elif select_priority < -len(frontier_treap):
                     next_index = -len(frontier_treap)
                 else:
                     next_index = select_priority
+            else:
+                assert False  # pyright: ignore[reportUnreachable] -- Keep the runtime type guard.
             popped_priority0, _popped_priority1, current_node_float, previous_node_float = frontier_treap.pop(
                 next_index
             )
@@ -458,13 +460,15 @@ def make_undirected_tree_generalized_general(
             assert frontier_treap is not None
             if isinstance(select_priority, float):
                 next_index = int(select_priority * (len(frontier_treap) - 1))
-            else:
+            elif isinstance(select_priority, int):  # pyright: ignore[reportUnnecessaryIsInstance] -- Retain runtime validation.
                 if select_priority >= len(frontier_treap):
                     next_index = len(frontier_treap) - 1
                 elif select_priority < -len(frontier_treap):
                     next_index = -len(frontier_treap)
                 else:
                     next_index = select_priority
+            else:
+                assert False  # pyright: ignore[reportUnreachable] -- Keep the runtime type guard.
             popped_priority0, _popped_priority1, current_node_float, previous_node_float, current_node_data = (
                 frontier_treap.pop(next_index)
             )
@@ -614,7 +618,7 @@ def get_clockwise_direction_vector(direction_vector: tuple[Real, Real]):
 
 
 @njit(inline='always')
-def random_priority_function(_a: TreeMakingPriorityParameters):
+def random_priority_function(a: TreeMakingPriorityParameters):
     return np.random.randint(-(2**60), 2**60)
 
 
@@ -996,6 +1000,8 @@ def get_zoom_functions(
                     distance_function = spiral_angle_function
                 case 'circular':
                     distance_function = circular_function
+                case _:  # pyright: ignore[reportUnnecessaryComparison] -- Keep the exhaustive runtime guard.
+                    assert False  # pyright: ignore[reportUnreachable] -- Keep the runtime dispatch guard.
         case 'knight':
             distance_function = get_knight_norm_distance
         case 'wall':
@@ -1142,7 +1148,7 @@ def get_zoom_functions(
         priority = cloudy_function(priority)
 
         if force_grow:
-            growth_measure = float(np.nan_to_num(start_next_distance, nan=0.0))
+            growth_measure: Floating = np.nan_to_num(start_next_distance, nan=0.0)  # pyright: ignore[reportAssignmentType] -- A scalar input produces a scalar of the same dtype.
             growth = force_grow * growth_measure
             priority += growth
 
@@ -1176,7 +1182,7 @@ def get_zoom_functions(
         priority = cloudy_function(priority)
 
         if force_grow:
-            growth_measure = float(np.nan_to_num(start_next_distance, nan=0.0))
+            growth_measure: Floating = np.nan_to_num(start_next_distance, nan=0.0)  # pyright: ignore[reportAssignmentType] -- A scalar input produces a scalar of the same dtype.
             growth = force_grow * growth_measure
             priority += growth
 
@@ -1187,6 +1193,8 @@ def get_zoom_functions(
             return zoom_node_data_function, zoom_priority_function
         case 'value':
             return zoom_node_data_function, zoom_priority_function_search_by_value
+        case _:  # pyright: ignore[reportUnnecessaryComparison] -- Keep the exhaustive runtime guard.
+            assert False  # pyright: ignore[reportUnreachable] -- Keep the runtime dispatch guard.
 
 
 def test_run():  # Not really tested anymore
@@ -1425,7 +1433,7 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
                     zip(start_grid_coordinates, [origin] * len(start_grid_coordinates), strict=True)
                 )
             resolved_starts, matching_origins = zip(*starts_and_origins, strict=True)
-            start_coordinates = np.asarray(resolved_starts, dtype=np.int64).reshape(-1, 2)
+            start_coordinates = cast(Matrix[np.int64], np.asarray(resolved_starts, dtype=np.int64))
         else:
             assert isinstance(starts, list)
             start_coordinates = np.asarray(starts, dtype=np.int64)

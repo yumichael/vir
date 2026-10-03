@@ -11,6 +11,7 @@ from vir.core.base.numeric_types import (
     Array3D,
     Integer,
     Matrix,
+    StandardFloat,
     StandardFloatType,
     StandardInt,
     StandardIntType,
@@ -89,7 +90,7 @@ def _validate_algorithm_parameters(values: Mapping[str, object], supplied: froze
     version = values['legacy_algorithm']
     assert isinstance(algorithm, str)
     assert version is None or isinstance(version, int)
-    _ = resolve_algorithm_version(algorithm, version)
+    resolve_algorithm_version(algorithm, version)
     algorithm_by_parameter = dict(
         frontier_choice_power='grow_by_best_neighbor_from_ordered_colors',
         neighborhood_representative_algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',
@@ -133,14 +134,14 @@ rainbow_smoke_specs = ParamAliasHelper(
         color_generator=ParameterSpec(
             alias=('c', 'color_set'),
             type=str,
-            allow=lambda _value: True,
+            allow=lambda _color_generator: True,
             values=('allrgb',),
             default='allrgb',
         ),
         frontier_choice_power=ParameterSpec(
             alias='fcp',
             type=float,
-            allow=lambda _value: True,
+            allow=lambda _fcp: True,
             values=AliasedValues((0.0, 0)),
             default=inf,
         ),
@@ -184,7 +185,7 @@ rainbow_smoke_specs = ParamAliasHelper(
             allow=lambda h: 0.0 <= h < 1.0 if isinstance(h, float) else isinstance(h, int) and h in range(360),
             default=0.0,
         ),
-        start=ParameterSpec(alias='s', type=str, allow=lambda _value: True, values=('',), default=''),
+        start=ParameterSpec(alias='s', type=str, allow=lambda _start: True, values=('',), default=''),
         starts=ParameterSpec(
             alias='ss',
             type=list | None,
@@ -353,7 +354,7 @@ def rainbow_smoke(
         implementation_plan = select_implementation(
             algorithm_name=algorithm,
             requested_version=legacy_algorithm,
-            colors=ordered_colors.values.reshape(-1, 3),
+            colors=cast(Matrix[StandardFloat], ordered_colors.values),
             colorspace=colorspace,
             allrgb=color_generator == 'allrgb',
             color_jitter=color_jitter,
@@ -377,12 +378,12 @@ def rainbow_smoke(
         )
 
     with progress.phase('grow'):
-        _ = rainbow_smoke_internal(
+        rainbow_smoke_internal(
             rng=rng_growth,
-            canvas=cast(GrowthCanvas, cast(object, canvas)),
+            canvas=cast(GrowthCanvas, canvas),  # pyright: ignore[reportInvalidCast] -- Grid2D inherits a variable-length shape annotation; its Numba specification fixes rank at two.
             paint=paint,
             starts=cast(Iterable[Integer], start_nodes),
-            colors=ordered_colors.values.reshape(-1, 3),
+            colors=cast(Matrix[StandardFloat], ordered_colors.values),
         )
 
     with progress.phase('render_image'):

@@ -1,4 +1,5 @@
 from collections import Counter
+from typing import cast
 
 import numpy as np
 from numba import njit
@@ -6,7 +7,7 @@ from numba import njit
 from vir.core.algorithms.array import flatten_indices
 from vir.core.algorithms.spacefill import get_hilbert_walk, transform_hilbert_curve
 from vir.core.base.math import invert_permutation
-from vir.core.base.numeric_types import StandardInt, Vector, at1
+from vir.core.base.numeric_types import Matrix, StandardInt, Vector, at1
 from vir.core.color import (
     ColorProperty,
     ColorRepresentation,
@@ -76,7 +77,7 @@ def get_color_reorder(
             canonical_hilbert_walk, start_end[0], start_end[1], orientation_bit=int(orientation_str)
         )
         assert color_translations.rgb_uint8 is not None
-        original_colors_flattened = flatten_rgb(color_translations.rgb_uint8.reshape(-1, 3))
+        original_colors_flattened = flatten_rgb(cast(Matrix[np.uint8], color_translations.rgb_uint8))
         space_filling_walk_flattened = flatten_rgb(space_filling_walk)
         space_filling_walk_indices = invert_permutation(space_filling_walk_flattened)
         space_filling_key = space_filling_walk_indices[original_colors_flattened]

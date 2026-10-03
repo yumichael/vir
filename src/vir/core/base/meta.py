@@ -13,12 +13,12 @@ def cache[F: Callable[..., object]](function: F) -> F:
     return cast(F, _cache(function))
 
 
-def null(*_args: object, **_kwargs: object) -> None:
+def null(*args: object, **kwargs: object) -> None:
     return None
 
 
 @njit
-def null_njit(*_args: object) -> None:
+def null_njit(*args: object) -> None:
     return None
 
 

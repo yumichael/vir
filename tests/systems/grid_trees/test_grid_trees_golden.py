@@ -19,7 +19,7 @@ from vir.systems.grid_trees import tree_maker_new_high_float as maker
 from vir.systems.grid_trees.tile_walk import tile_walk as tiles
 
 # CMasher registers the colormaps used by the studio renderers at import time.
-_ = import_module('cmasher')
+import_module('cmasher')
 
 
 class _Graph(Protocol):
@@ -141,7 +141,7 @@ def test_render_artifacts_golden(case: GridTreesCase, golden: GoldenStore) -> No
         # Characterize the existing writer boundary without accepting a broken
         # image as a golden output. The artifact API itself supports this case.
         with pytest.raises(KeyError, match='cycle_moore_image'):
-            _ = invoke(
+            invoke(
                 cast(object, artifacts.get_output_images),
                 artifacts=result,
                 generate_cycle=True,
@@ -239,15 +239,15 @@ def test_image_writer_golden(sorted_names: bool, filler: bool, tmp_path: Path, g
         filler=filler,
         p=2.0,
     )
-    _ = invoke(cast(object, artifacts.write_grid_tree_images), **params)
+    invoke(cast(object, artifacts.write_grid_tree_images), **params)
     paths = sorted(folder.glob('*.png'))
     assert len(paths) == 4
     before = {path.name: path.read_bytes() for path in paths}
     output = {path.name.split('.png')[0]: array(invoke(cast(object, iio.imread), path)) for path in paths}
-    _ = invoke(cast(object, artifacts.write_grid_tree_images), **params)
+    invoke(cast(object, artifacts.write_grid_tree_images), **params)
     assert before == {path.name: path.read_bytes() for path in paths}
     paths[0].unlink()
-    _ = invoke(cast(object, artifacts.write_grid_tree_images), **params)
+    invoke(cast(object, artifacts.write_grid_tree_images), **params)
     for path in paths:
         np.testing.assert_array_equal(array(invoke(cast(object, iio.imread), path)), output[path.stem])
     golden_pixels = {name: pixels for name, pixels in output.items() if filler or 'grayscale' not in name}
@@ -281,12 +281,12 @@ def test_image_writer_golden(sorted_names: bool, filler: bool, tmp_path: Path, g
 )
 def test_unsupported_priority_options(parameters: dict[str, object]) -> None:
     with pytest.raises(AssertionError):
-        _ = invoke(cast(object, maker.get_zoom_functions), **(dict(p=2.0) | parameters))
+        invoke(cast(object, maker.get_zoom_functions), **(dict(p=2.0) | parameters))
 
 
 def test_red_filler_golden(tmp_path: Path, golden: GoldenStore) -> None:
     folder = tmp_path / 'red_filler'
-    _ = invoke(
+    invoke(
         cast(object, artifacts.write_grid_tree_images),
         tree_shape=(4, 4),
         seed=13,
@@ -327,7 +327,7 @@ def test_rejected_growth_option_combinations(parameters: dict[str, object]) -> N
         dict(tree_shape=(4, 4), seed=13, p=2.0, generate_cycle=False, starts_count=3) | parameters
     )
     with pytest.raises(AssertionError):
-        _ = invoke(
+        invoke(
             cast(object, maker.create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority), **params
         )
 
@@ -338,7 +338,7 @@ def test_rejected_growth_option_combinations(parameters: dict[str, object]) -> N
 )
 def test_rejected_artifact_option_combinations(parameters: dict[str, object]) -> None:
     with pytest.raises(AssertionError):
-        _ = invoke(
+        invoke(
             cast(object, artifacts.generate_tree_grid_artifacts),
             **(dict(tree_shape=(4, 4), seed=13, p=2.0) | parameters),
         )
@@ -348,4 +348,4 @@ def test_rejected_artifact_option_combinations(parameters: dict[str, object]) ->
 def test_rejected_mosaic_shape_groups(shapes: list[list[tuple[int, int]]]) -> None:
     walk = np.array([(0, 0), (0, 1), (1, 1), (1, 0)], dtype=np.int64)
     with pytest.raises(AssertionError):
-        _ = invoke(cast(object, tiles.make_mosaic_walk), walk, shapes, False)
+        invoke(cast(object, tiles.make_mosaic_walk), walk, shapes, False)

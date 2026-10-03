@@ -64,7 +64,7 @@ def test_python_scalar_promotion() -> None:
         assert type(operation(1 << 64)) is int
         assert type(operation(-(1 << 63) - 1)) is int
     with pytest.raises(TypeError):
-        _ = uf.sign(True)
+        uf.sign(True)
 
 
 def test_integer_array_preservation() -> None:
@@ -176,7 +176,7 @@ def test_static_contracts(tmp_path: Path) -> None:
             ('unknown', 'Array[np.float32] | np.float32'),
         )
         for argument, result_type in cases:
-            source.append(f'    _ = assert_type(uf.{name}({argument}), {result_type})')
+            source.append(f'    assert_type(uf.{name}({argument}), {result_type})')
     for name in ('floor', 'sign'):
         for argument, result_type in (
             ('i32', 'np.int32'),
@@ -185,7 +185,7 @@ def test_static_contracts(tmp_path: Path) -> None:
             ('integer', 'Integer | np.longlong | np.ulonglong | np.bool_'),
             ('py', 'np.float64 | Integer | np.longlong | np.ulonglong | np.bool_'),
         ):
-            source.append(f'    _ = assert_type(uf.{name}({argument}), {result_type})')
+            source.append(f'    assert_type(uf.{name}({argument}), {result_type})')
     for expression, result_type in (
         ('uf.sqrt(py)', 'np.float16 | np.float64'),
         ('uf.sqrt(boolean)', 'np.float16'),
@@ -199,7 +199,7 @@ def test_static_contracts(tmp_path: Path) -> None:
         ('uf.arctan2(py, py)', 'np.float16 | np.float64'),
         ('uf.arctan2(boolean, boolean)', 'np.float16'),
     ):
-        source.append(f'    _ = assert_type({expression}, {result_type})')
+        source.append(f'    assert_type({expression}, {result_type})')
     rejected_lines: set[int] = set()
     for expression in (
         'uf.sqrt("bad")',
@@ -212,16 +212,17 @@ def test_static_contracts(tmp_path: Path) -> None:
         'uf.arctan2(vector, vector)',
     ):
         rejected_lines.add(len(source))
-        source.append(f'    _ = {expression}')
-    _ = (tmp_path / 'contracts.py').write_text('\n'.join(source) + '\n')
+        source.append(f'    {expression}')
+    (tmp_path / 'contracts.py').write_text('\n'.join(source) + '\n')
     configuration = dict(
         include=['contracts.py'],
         extraPaths=[str(Path(__file__).resolve().parents[3] / 'src')],
         typeCheckingMode='all',
+        reportUnusedCallResult='none',
         pythonVersion='3.14',
         pythonPlatform='All',
     )
-    _ = (tmp_path / 'pyrightconfig.json').write_text(json.dumps(configuration))
+    (tmp_path / 'pyrightconfig.json').write_text(json.dumps(configuration))
     result = subprocess.run(
         [sys.executable, '-m', 'basedpyright', '--project', str(tmp_path), '--outputjson'],
         cwd=tmp_path,

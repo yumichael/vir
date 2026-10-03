@@ -17,8 +17,8 @@ _TOKEN_RE = re.compile(r"<[^<>]*>|\[|\]|\(|\)|\{|\}|[^\s\[\](){}]+")
 _IRIS_NUMBER_RE = re.compile(r"(?P<number>(?:\d+(?:\.\d+)?|\.\d+|\d+/\d+))(?P<primes>'*)")
 _TAGGED_ARRAY_RE = re.compile(
     r"^(?::(?P<environment>[^:\s]+):)?"
-    + r"(?P<vector_space>[A-Za-z]+)\((?P<coord_system>[a-z]+)\):"
-    + r"(?P<structure>[\s\S]*)$"
+    r"(?P<vector_space>[A-Za-z]+)\((?P<coord_system>[a-z]+)\):"
+    r"(?P<structure>[\s\S]*)$"
 )
 _ENVIRONMENT_RE = re.compile(r"[^:\s]+")
 _VECTOR_SPACE_RE = re.compile(r"[A-Za-z]+")
@@ -79,9 +79,9 @@ class _ArrayStructureParser:
         return [self._parse_partition_body(None)]
 
     def _parse_partition(self) -> list[list[_TextAtom]]:
-        _ = self._take("[")
+        self._take("[")
         result = self._parse_partition_body("]")
-        _ = self._take("]")
+        self._take("]")
         return result
 
     def _parse_partition_body(self, closing: str | None) -> list[list[_TextAtom]]:
@@ -99,9 +99,9 @@ class _ArrayStructureParser:
         return [self._parse_segment_body(closing)]
 
     def _parse_segment(self) -> list[_TextAtom]:
-        _ = self._take("(")
+        self._take("(")
         result = self._parse_segment_body(")")
-        _ = self._take(")")
+        self._take(")")
         return result
 
     def _parse_segment_body(self, closing: str | None) -> list[_TextAtom]:
@@ -127,9 +127,9 @@ class _ArrayStructureParser:
         return atoms
 
     def _parse_atom(self) -> _TextAtom:
-        _ = self._take("{")
+        self._take("{")
         if self._peek() == "}":
-            _ = self._take("}")
+            self._take("}")
             return _TextAtom()
 
         if self._peek() == "{":
@@ -140,7 +140,7 @@ class _ArrayStructureParser:
                 if self._peek() != "{":
                     self._fail("entries and latent atoms cannot be mixed in one atom")
                 children.append(self._parse_atom())
-            _ = self._take("}")
+            self._take("}")
             return _TextAtom(latent_atoms=tuple(children))
 
         entries: list[str] = []
@@ -151,7 +151,7 @@ class _ArrayStructureParser:
             if token in "[](){}":
                 self._fail(f"unexpected grouping marker {token!r} inside atom")
             entries.append(self._take())
-        _ = self._take("}")
+        self._take("}")
         return _TextAtom(tuple(entries))
 
     def _peek(self) -> str | None:

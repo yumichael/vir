@@ -17,14 +17,14 @@ def test_color_conversion_settings_have_a_validated_parallel_threshold():
 
     for invalid in (True, 1.5, "65536"):
         with pytest.raises(TypeError, match="integer or None"):
-            _ = runtime_checked(ColorConversionSettings)(parallel_min_color_count=invalid)
+            runtime_checked(ColorConversionSettings)(parallel_min_color_count=invalid)
     for invalid in (0, -1):
         with pytest.raises(ValueError, match="positive"):
-            _ = ColorConversionSettings(parallel_min_color_count=invalid)
+            ColorConversionSettings(parallel_min_color_count=invalid)
 
 
 def test_color_conversion_process_settings_can_be_configured_and_reset():
-    _ = reset_color_conversion_settings()
+    reset_color_conversion_settings()
     try:
         configured = configure_color_conversion(parallel_min_color_count=None)
 

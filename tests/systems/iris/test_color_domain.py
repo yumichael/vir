@@ -198,9 +198,9 @@ def test_color_domain_scope_names_are_dot_prefixed_and_unknown_names_are_rejecte
     assert all(name.startswith(".") and len(name) == 2 for name in names)
     assert ColorDomain.helper_value_vectors(".n", dtype=np.float32).values.dtype == np.float32
     with pytest.raises(ValueError, match="unknown Iris Color-domain helper value"):
-        _ = ColorDomain.helper_value("r")
+        ColorDomain.helper_value("r")
     with pytest.raises(TypeError, match="name must be a string"):
-        _ = runtime_checked(ColorDomain.helper_value)(None)
+        runtime_checked(ColorDomain.helper_value)(None)
 
 
 def test_color_domain_boundary_rejects_ambiguous_shapes_domains_and_names():
@@ -209,18 +209,18 @@ def test_color_domain_boundary_rejects_ambiguous_shapes_domains_and_names():
     float16_vectors = VectorArray(np.zeros((2, 3), dtype=np.float16), ColorVectorSpace.SRGB)
 
     with pytest.raises(TypeError, match="ColorArray"):
-        _ = runtime_checked(ColorDomain.to_vector_array)(image.values)
+        runtime_checked(ColorDomain.to_vector_array)(image.values)
     with pytest.raises(ValueError, match="entry_count"):
-        _ = ColorDomain.to_vector_array(image)
+        ColorDomain.to_vector_array(image)
     with pytest.raises(TypeError, match="VectorArray"):
-        _ = runtime_checked(ColorDomain.to_color_array)(image)
+        runtime_checked(ColorDomain.to_color_array)(image)
     with pytest.raises(ValueError, match="Color-domain"):
-        _ = ColorDomain.to_color_array(digits)
+        ColorDomain.to_color_array(digits)
     with pytest.raises(TypeError, match="float32 or float64"):
-        _ = ColorDomain.to_color_array(float16_vectors)
+        ColorDomain.to_color_array(float16_vectors)
     with pytest.raises(TypeError, match="Color-domain vector space"):
-        _ = runtime_checked(ColorDomain.coordinate_system_names)(DigitsDomain.VectorSpace.TEN)
+        runtime_checked(ColorDomain.coordinate_system_names)(DigitsDomain.VectorSpace.TEN)
     with pytest.raises(ValueError, match="unknown coordinate system"):
-        _ = ColorDomain.representation(ColorVectorSpace.SRGB, "hsl")
+        ColorDomain.representation(ColorVectorSpace.SRGB, "hsl")
     with pytest.raises(ValueError, match="unknown derived coordinate"):
-        _ = ColorDomain.derived_property(ColorVectorSpace.OKLAB, "c")
+        ColorDomain.derived_property(ColorVectorSpace.OKLAB, "c")

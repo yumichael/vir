@@ -234,7 +234,7 @@ def _parse_preamble(lines: list[_Line], path: Path) -> Preamble:
     if environment not in _ENVIRONMENT_NAMES:
         raise IrisTestSyntaxError(
             f"{path}:{directives['environment'].number}: unsupported environment {environment!r}; "
-            + f"expected one of {', '.join(sorted(_ENVIRONMENT_NAMES))}"
+            f"expected one of {', '.join(sorted(_ENVIRONMENT_NAMES))}"
         )
     if "settings" not in directives:
         return Preamble(environment, SettingsClause())
@@ -372,7 +372,7 @@ def _parse_vector_array(
         if tagged.environment != environment:
             raise IrisTestSyntaxError(
                 f"{path}:{line.number}: tagged-array environment {tagged.environment!r} does not match "
-                + f"fixture environment {environment!r}"
+                f"fixture environment {environment!r}"
             )
     space_name = tagged.vector_space
     coord_system = tagged.coord_system
@@ -385,7 +385,7 @@ def _parse_vector_array(
     if coord_system != expected_coord_system:
         raise IrisTestSyntaxError(
             f"{path}:{line.number}: vector space {space_name!r} requires base coord system "
-            + f"{expected_coord_system!r}, got {coord_system!r}"
+            f"{expected_coord_system!r}, got {coord_system!r}"
         )
     entries = tagged.entries
     parsed_entries: list[list[float]] = []

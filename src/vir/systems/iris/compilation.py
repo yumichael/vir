@@ -198,7 +198,7 @@ def _validate_length(length: object, count_dtype: np.dtype[StandardInt], name: s
 
 def _assess_length(length: int, count_dtype: np.dtype[StandardInt]) -> LengthAssessment:
     try:
-        _ = _validate_length(length, count_dtype, "length")
+        _validate_length(length, count_dtype, "length")
     except ValueError, OverflowError:
         return LengthAssessment.INVALID
     return LengthAssessment.VALID
@@ -228,7 +228,7 @@ def _validate_input_array(
         )
     if structured.vector_space not in accepted_input_vector_spaces:
         raise ValueError(f"input vector space {structured.vector_space} is not accepted by this compilation result")
-    _ = _validate_length(len(structured), settings.count_dtype, "input length")
+    _validate_length(len(structured), settings.count_dtype, "input length")
     return structured
 
 
@@ -426,9 +426,9 @@ def classify_source(
 ) -> frozenset[CompileKind]:
     _validate_source(source)
     _validate_environment(environment)
-    _ = _normalize_dtype(count_dtype, _COUNT_DTYPES, "count_dtype")
-    _ = _normalize_dtype(value_dtype, _VALUE_DTYPES, "value_dtype")
-    _ = _normalize_policy(inexact_index_policy, "inexact_index_policy")
-    _ = _normalize_policy(representative_read_policy, "representative_read_policy")
-    _ = _normalize_policy(nan_output_policy, "nan_output_policy")
+    _normalize_dtype(count_dtype, _COUNT_DTYPES, "count_dtype")
+    _normalize_dtype(value_dtype, _VALUE_DTYPES, "value_dtype")
+    _normalize_policy(inexact_index_policy, "inexact_index_policy")
+    _normalize_policy(representative_read_policy, "representative_read_policy")
+    _normalize_policy(nan_output_policy, "nan_output_policy")
     raise NotImplementedError("Iris source classification is not implemented")

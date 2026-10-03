@@ -1,13 +1,13 @@
 """Compact live-subtree tracking without changing hyperplane query results."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import cast
 
 import numpy as np
 import pytest
 
 from tests.core.structures.index_contracts import ExpectedPoints, HyperplaneIndex, Point
-from vir.core.base.numeric_types import Integer, StandardFloatType, StandardIntType, at1, at2
+from vir.core.base.numeric_types import Integer, StandardFloatType, StandardInt, StandardIntType, at1
 from vir.core.structures.nearest_neighbor.kd_tree_with_labeled_points_hyperplane import (
     get_kd_tree_with_labeled_points_hyperplane_pruning_jitclass,
 )
@@ -44,7 +44,8 @@ def _assert_live_subtrees(index: HyperplaneIndex, expected: ExpectedPoints):
         assert node not in seen
         seen.add(node)
         assert at1(index.tree_parents, node) == parent
-        left, right, valid = at2(index.tree_data, node, 0), at2(index.tree_data, node, 1), at2(index.tree_data, node, 3)
+        # NumPy's iteration stub loses the scalar type even for an explicitly sliced row.
+        left, right, _, valid = cast(Iterable[StandardInt], index.tree_data[node, :])
         labels: set[int] = set()
         if valid:
             label = int(at1(index.tree_labels, node))
@@ -76,7 +77,7 @@ def _assert_same_queries(index: HyperplaneIndex, original: HyperplaneIndex, refe
     ):
         if len(original) == 0:
             with pytest.raises(ValueError, match='empty'):
-                _ = cast(Callable[..., tuple[Integer, Point]], getattr(index, method))(reference, *args)
+                cast(Callable[..., tuple[Integer, Point]], getattr(index, method))(reference, *args)
         else:
             expected_label, expected_point = cast(Callable[..., tuple[Integer, Point]], getattr(original, method))(
                 reference, *args
@@ -169,7 +170,7 @@ def test_tolerance_and_tie_queries_with_empty_branches(int_type: StandardIntType
             assert index.nearest_with_tolerance(reference)[0] == min(expected)
         else:
             with pytest.raises(ValueError, match='empty'):
-                _ = index.nearest_with_tolerance(reference)
+                index.nearest_with_tolerance(reference)
         for query in (index.nearest_ties_labels_assign, index.nearest_ties_labels_assign_two_pass):
             count = query(reference, buffer)
             assert count == len(expected)
