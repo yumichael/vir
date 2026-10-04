@@ -45,7 +45,7 @@ def get_color_reorder(
         raise ValueError("color ordering requires a palette with shape (color_count, 3)")
     if color_order == '~':
         color_order = '_~'
-    if color_order.startswith('sf_') or color_order.startswith('sf~_'):
+    if color_order.startswith(('sf_', 'sf~_')):
         has_shuffle_secondary_key = color_order.startswith('sf~_')
         color_order = color_order[color_order.index('_') + 1 :]
         assert len(color_order) == 4 and color_order[2] == ';'

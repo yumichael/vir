@@ -56,8 +56,6 @@ class Singleton(type):
 class Stop(BaseException):
     """Raise to interrupt interactive notebook work."""
 
-    pass
-
 
 def validate_instance(value: object, expected: type | tuple[type, ...], message: str) -> None:
     """Validate public inputs at runtime, including calls from untyped Python."""
