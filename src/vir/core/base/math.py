@@ -1,5 +1,5 @@
 from collections.abc import Collection
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 from numba import njit
@@ -10,14 +10,20 @@ from vir.core.base.numeric_types import ArithmeticT, Array, Integer, StandardFlo
 tau = np.pi * 2
 
 
-@njit(inline='always')
-def is_power_of_two(n: Integer) -> bool | np.bool_:
-    return (n & (n - 1)) == 0 and n > 0
+@register_jitable(inline="always")
+def is_power_of_two(n: Integer) -> bool:
+    assert n > 0
+    return bool((n & (n - 1)) == 0)
 
 
-@njit(inline='always')
-def highest_power_of_2_dividing[T: (int, np.int32, np.int64)](n: T) -> T:
-    return n & (~(n - 1))
+@register_jitable(inline="always")
+def highest_power_of_2_dividing[T: Integer](n: T) -> T:
+    assert n > 0
+    result = n & ~(n - 1)
+    if TYPE_CHECKING:
+        return cast(T, result)
+    else:
+        return result
 
 
 @register_jitable(inline='always')
