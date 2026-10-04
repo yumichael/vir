@@ -5,7 +5,7 @@ import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.meta import cache
-from vir.core.base.misc import array_is_less, stringify_1d_array
+from vir.core.base.misc import lexicographic_is_less, stringify_1d_array
 from vir.core.base.numeric_types import (
     Integer,
     Matrix,
@@ -23,7 +23,7 @@ from vir.core.base.numeric_types import (
 def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_type: type[T]):
     """
     Factory function to create a treap class specialized for 1D items
-    using only 'array_is_less' to define BST ordering (and equality detection).
+    using only 'lexicographic_is_less' to define BST ordering (and equality detection).
     """
 
     data_type_numba = from_dtype(data_type)
@@ -48,7 +48,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
     class ArrayTreap1Slow:
         """
         A treap (tree-based heap) implemented with implicit indexing,
-        using 'array_is_less' to compare multi-dimensional items.
+        using 'lexicographic_is_less' to compare multi-dimensional items.
         """
 
         def __init__(self, capacity: int, item_size: int):
@@ -165,7 +165,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
 
         def insert(self, item: RealSequence):
             """
-            Insert a new item into the treap, maintaining BST order via array_is_less.
+            Insert a new item into the treap, maintaining BST order via lexicographic_is_less.
             """
             new_idx = self._new_node(item)
 
@@ -182,7 +182,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
                 self.path_buffer[path_size] = cur
                 path_size += 1
                 parent = cur
-                if array_is_less(item, self.data[cur, :]):
+                if lexicographic_is_less(item, self.data[cur, :]):
                     cur = at1(self.left, cur)
                 else:
                     # If not less, go right
@@ -190,7 +190,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
 
             # Attach new_idx to parent
             self.parent[new_idx] = parent
-            if array_is_less(item, self.data[parent, :]):
+            if lexicographic_is_less(item, self.data[parent, :]):
                 self.left[parent] = new_idx
             else:
                 self.right[parent] = new_idx
@@ -297,14 +297,14 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
         def search(self, item: RealSequence):
             """
             Search for a node whose stored item is 'item', returning the node index if found, else -1.
-            We assume 'item' <-> 'self.data[cur]' if array_is_less says so,
+            We assume 'item' <-> 'self.data[cur]' if lexicographic_is_less says so,
             and equality is the case when neither is less than the other.
             """
             cur = self.root
             while cur != -1:
-                if array_is_less(item, self.data[cur, :]):
+                if lexicographic_is_less(item, self.data[cur, :]):
                     cur = at1(self.left, cur)
-                elif array_is_less(self.data[cur, :], item):
+                elif lexicographic_is_less(self.data[cur, :], item):
                     cur = at1(self.right, cur)
                 else:
                     # Not less in either direction => they are equal
@@ -320,9 +320,9 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
             # Find node
             cur = self.root
             while cur != -1:
-                if array_is_less(item, self.data[cur, :]):
+                if lexicographic_is_less(item, self.data[cur, :]):
                     cur = at1(self.left, cur)
-                elif array_is_less(self.data[cur, :], item):
+                elif lexicographic_is_less(self.data[cur, :], item):
                     cur = at1(self.right, cur)
                 else:
                     # Found
@@ -439,7 +439,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
         def inorder(self):
             """
             Perform an in-order traversal and return a 1D NumPy array
-            of node indices in 'sorted' order (as defined by array_is_less).
+            of node indices in 'sorted' order (as defined by lexicographic_is_less).
             """
             result = np.empty(self.size, dtype=np.int64)
             stack = np.empty(self.capacity, dtype=np.int64)
@@ -496,7 +496,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
 def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_type: type[T]):
     """
     Factory function to create a treap class specialized for 1D items
-    using only 'array_is_less' to define BST ordering (and equality detection).
+    using only 'lexicographic_is_less' to define BST ordering (and equality detection).
 
     This "fast" version uses an "Array of Structs" (AoS) layout for node
     bookkeeping (left, right, parent, priority, subtree_size) to improve
@@ -532,7 +532,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
     class ArrayTreap1Fast:
         """
         A treap (tree-based heap) implemented with implicit indexing,
-        using 'array_is_less' to compare multi-dimensional items.
+        using 'lexicographic_is_less' to compare multi-dimensional items.
         (AoS (i.e. Array of Struct) "fast" version)
         """
 
@@ -659,7 +659,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
 
         def insert(self, item: RealSequence):
             """
-            Insert a new item into the treap, maintaining BST order via array_is_less.
+            Insert a new item into the treap, maintaining BST order via lexicographic_is_less.
             """
             new_idx = self._new_node(item)
 
@@ -676,7 +676,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
                 self.path_buffer[path_size] = cur
                 path_size += 1
                 parent = cur
-                if array_is_less(item, self.data[cur, :]):
+                if lexicographic_is_less(item, self.data[cur, :]):
                     cur = at2(self.nodes, cur, LEFT)
                 else:
                     # If not less, go right
@@ -684,7 +684,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
 
             # Attach new_idx to parent
             self.nodes[new_idx, PARENT] = parent
-            if array_is_less(item, self.data[parent, :]):
+            if lexicographic_is_less(item, self.data[parent, :]):
                 self.nodes[parent, LEFT] = new_idx
             else:
                 self.nodes[parent, RIGHT] = new_idx
@@ -794,14 +794,14 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
         def search(self, item: RealSequence):
             """
             Search for a node whose stored item is 'item', returning the node index if found, else -1.
-            We assume 'item' <-> 'self.data[cur]' if array_is_less says so,
+            We assume 'item' <-> 'self.data[cur]' if lexicographic_is_less says so,
             and equality is the case when neither is less than the other.
             """
             cur = self.root
             while cur != -1:
-                if array_is_less(item, self.data[cur, :]):
+                if lexicographic_is_less(item, self.data[cur, :]):
                     cur = at2(self.nodes, cur, LEFT)
-                elif array_is_less(self.data[cur, :], item):
+                elif lexicographic_is_less(self.data[cur, :], item):
                     cur = at2(self.nodes, cur, RIGHT)
                 else:
                     # Not less in either direction => they are equal
@@ -817,9 +817,9 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             # Find node
             cur = self.root
             while cur != -1:
-                if array_is_less(item, self.data[cur, :]):
+                if lexicographic_is_less(item, self.data[cur, :]):
                     cur = at2(self.nodes, cur, LEFT)
-                elif array_is_less(self.data[cur, :], item):
+                elif lexicographic_is_less(self.data[cur, :], item):
                     cur = at2(self.nodes, cur, RIGHT)
                 else:
                     # Found
@@ -940,7 +940,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
         def inorder(self):
             """
             Perform an in-order traversal and return a 1D NumPy array
-            of node indices in 'sorted' order (as defined by array_is_less).
+            of node indices in 'sorted' order (as defined by lexicographic_is_less).
             """
             result = np.empty(self.size, dtype=np.int64)
             stack = np.empty(self.capacity, dtype=np.int64)

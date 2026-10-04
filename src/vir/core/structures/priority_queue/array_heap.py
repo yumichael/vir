@@ -5,7 +5,7 @@ import numpy as np
 
 from vir.core.base.jit import from_dtype, jitclass
 from vir.core.base.meta import cache
-from vir.core.base.misc import array_is_less, stringify_1d_array
+from vir.core.base.misc import lexicographic_is_less, stringify_1d_array
 from vir.core.base.numeric_types import (
     Integer,
     Matrix,
@@ -80,7 +80,7 @@ def get_array_heap_1d_items_jitclass_direct[T: StandardInt | StandardFloat](data
             return self.output
 
         def heappushpop(self, item: RealSequence):
-            if self.size > 0 and array_is_less(self.heap[0, :], item):
+            if self.size > 0 and lexicographic_is_less(self.heap[0, :], item):
                 item, self.heap[0] = self.heap[0, :], array_value(item)
                 self._siftup(0, self.size)
             return item
@@ -94,7 +94,7 @@ def get_array_heap_1d_items_jitclass_direct[T: StandardInt | StandardFloat](data
             while pos > startpos:
                 parentpos = (pos - 1) >> 1
                 parent = self.heap[parentpos, :]
-                if array_is_less(self.buffer, parent):
+                if lexicographic_is_less(self.buffer, parent):
                     self.heap[pos] = parent
                     pos = parentpos
                     continue
@@ -107,7 +107,7 @@ def get_array_heap_1d_items_jitclass_direct[T: StandardInt | StandardFloat](data
             childpos = 2 * pos + 1
             while childpos < endpos:
                 rightpos = childpos + 1
-                if rightpos < endpos and not array_is_less(self.heap[childpos, :], self.heap[rightpos, :]):
+                if rightpos < endpos and not lexicographic_is_less(self.heap[childpos, :], self.heap[rightpos, :]):
                     childpos = rightpos
                 self.heap[pos] = self.heap[childpos, :]
                 pos = childpos
@@ -249,7 +249,7 @@ def get_array_heap_1d_items_jitclass_indirect[T: StandardInt | StandardFloat](da
                 parent_idx = at1(self.heap, parentpos)
                 parent_val = self.data[parent_idx, :]
 
-                if array_is_less(new_item_val, parent_val):
+                if lexicographic_is_less(new_item_val, parent_val):
                     self.heap[pos] = parent_idx
                     pos = parentpos
                     continue
@@ -272,7 +272,7 @@ def get_array_heap_1d_items_jitclass_indirect[T: StandardInt | StandardFloat](da
                 child_idx = at1(self.heap, childpos)
                 if rightpos < endpos:
                     right_idx = at1(self.heap, rightpos)
-                    if not array_is_less(self.data[child_idx, :], self.data[right_idx, :]):
+                    if not lexicographic_is_less(self.data[child_idx, :], self.data[right_idx, :]):
                         childpos = rightpos
                         child_idx = right_idx
 

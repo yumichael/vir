@@ -1,10 +1,12 @@
 import random
 from collections.abc import Iterable
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 from numba import njit
+from numba.extending import register_jitable
 
-from vir.core.base.numeric_types import RealSequence, at1
+from vir.core.base.numeric_types import Real, RealSequence
 
 
 def get_human_readable_time_delta(seconds: float) -> str:
@@ -17,21 +19,23 @@ def stringify_1d_array(array: Iterable[object]) -> str:
     return '[' + ', '.join([str(entry) for entry in array]) + ']'
 
 
-@njit(inline='always')
-def array_is_less(a: RealSequence, b: RealSequence) -> bool:
-    """
-    Compare two arrays element-by-element.
-    Return True if 'a' is lexicographically less than 'b';
-    False otherwise.
-    """
-    m = len(a)
-    for i in range(m):
-        left, right = at1(a, i), at1(b, i)
+@register_jitable(inline="always")
+def lexicographic_is_less(a: RealSequence, b: RealSequence) -> bool:
+    assert len(a) == len(b)
+
+    for i in range(len(a)):
+        if TYPE_CHECKING:
+            left = cast(Real, a[i])
+            right = cast(Real, b[i])
+        else:
+            left = a[i]
+            right = b[i]
+
         if left < right:
             return True
-        elif left > right:
+        if left > right:
             return False
-    # They are equal
+
     return False
 
 
