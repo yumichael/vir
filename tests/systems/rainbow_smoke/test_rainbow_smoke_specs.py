@@ -110,7 +110,7 @@ def test_rainbow_smoke_aliases_and_pass_through_values(
     [(1, 1.0, 1), (2.0, 2.0, 2), (8, 8.0, 8), (1.5, 1.5, 1.5), (9, 9, 9), (np.inf, np.inf, np.inf)],
 )
 def test_distance_metrics_prefer_explicit_numeric_aliases_over_the_allow_predicate(
-    name: str, value: object, canonical: dict[str, object], aliased: dict[str, object]
+    name: str, value: int | float, canonical: int | float, aliased: int | float
 ):
     canonical_name = rainbow_smoke_specs.get_canonical_name(name)
     result = rainbow_smoke_specs.convert_to_canonical(**{name: value})[canonical_name]

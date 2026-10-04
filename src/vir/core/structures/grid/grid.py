@@ -1,5 +1,5 @@
 from functools import cache
-from typing import Protocol, override
+from typing import Protocol, cast, override
 
 import numpy as np
 from numba.core import types
@@ -28,6 +28,25 @@ class GridState(Protocol):
     def get_neighbors(self, from_node: GridCoordinates) -> Matrix[StandardInt]: ...
     def randomize_neighbors_orders(self) -> None: ...
     def randomize_neighbors_orders_with_rng(self, rng: np.random.Generator) -> None: ...
+
+
+class Grid2DState(GridState, Protocol):
+    @property
+    @override
+    def shape(self) -> tuple[int, int]: ...
+    def __init__(self, shape: tuple[int, int], max_neighbors_count: int) -> None: ...
+    @override
+    def unflatten_index(self, raveled_index: Integer) -> tuple[Integer, Integer]: ...
+    def get_coordinates(self, node: Integer) -> tuple[Integer, Integer]: ...
+
+
+class Grid3DState(GridState, Protocol):
+    @property
+    @override
+    def shape(self) -> tuple[int, int, int]: ...
+    def __init__(self, shape: tuple[int, int, int], max_neighbors_count: int) -> None: ...
+    @override
+    def unflatten_index(self, raveled_index: Integer) -> tuple[Integer, Integer, Integer]: ...
 
 
 @cache
@@ -108,7 +127,7 @@ def get_grid_jitclass_internals(count_type: StandardIntType):
 
 
 @cache
-def get_grid_2d_jitclass(count_type: StandardIntType):
+def get_grid_2d_jitclass(count_type: StandardIntType) -> type[Grid2DState]:
     count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
     grid_2d_spec = (
@@ -133,11 +152,12 @@ def get_grid_2d_jitclass(count_type: StandardIntType):
             '''Get the (y, x) coordinates of the corresponding node in the underlying graph.'''
             return divmod(node, self.shape[1])
 
-    return Grid2D
+    # Numba fixes shape to UniTuple(..., 2); the inherited Python annotation is rank-agnostic.
+    return cast(type[Grid2DState], Grid2D)
 
 
 @cache
-def get_grid_3d_jitclass(count_type: StandardIntType):
+def get_grid_3d_jitclass(count_type: StandardIntType) -> type[Grid3DState]:
     count_type_numba = from_dtype(count_type)
     Graph = get_graph_jitclass(count_type)
     grid_3d_spec = (
@@ -160,7 +180,8 @@ def get_grid_3d_jitclass(count_type: StandardIntType):
             multi_index1, multi_index2 = divmod(rem, self.shape[2])
             return multi_index0, multi_index1, multi_index2
 
-    return Grid3D
+    # Numba fixes shape to UniTuple(..., 3); expose that specialized interface to callers.
+    return cast(type[Grid3DState], Grid3D)
 
 
 Grid2D = get_grid_2d_jitclass(np.int64)

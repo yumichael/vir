@@ -9,7 +9,6 @@ import pytest
 from vir.core.base.numeric_types import Matrix, StandardFloat, StandardFloatType, StandardInt, Vector
 from vir.core.structures.grid.grid_helper import create_connected_2d_grid
 from vir.systems.rainbow_smoke.rainbow_smoke import rainbow_smoke_internal_factory
-from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
 from vir.systems.rainbow_smoke_runtime.selection import ALGORITHM_NAMES, select_implementation
 
 
@@ -25,7 +24,7 @@ def _grow(
     power: float = np.inf,
 ) -> tuple[Vector[StandardInt], str]:
     shape = (8, 8)
-    canvas = cast(GrowthCanvas, cast(object, create_connected_2d_grid(shape, connectivity)))
+    canvas = create_connected_2d_grid(shape, connectivity)
     plan = select_implementation(
         algorithm_name=ALGORITHM_NAMES[algorithm],
         requested_version=version,

@@ -15,7 +15,6 @@ from vir.systems.rainbow_smoke import (
     rainbow_smoke_play,
 )
 from vir.systems.rainbow_smoke_runtime.bindings import color_lookup_class, pixel_lookup_class
-from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
 from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
 
 
@@ -59,7 +58,7 @@ def test_growth_matches_across_integer_storage(
     colors = colors[np.random.default_rng(831).permutation(len(colors))]
     if plan.kind != 'lattice':
         colors[1::4] = colors[0, :]
-    canvas = cast(GrowthCanvas, cast(object, create_connected_2d_grid((8, 8), 'eight')))
+    canvas = create_connected_2d_grid((8, 8), 'eight')
     results: list[tuple[object, str]] = []
     for count_type in (np.int32, np.int64):
         lookup = color_lookup_class(plan, 2, np.float64, count_type)

@@ -35,7 +35,6 @@ from vir.systems.rainbow_smoke.rainbow_smoke_helper import (
     get_color_reorder,
     is_legacy_color_order,
 )
-from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
 from vir.systems.rainbow_smoke_runtime.selection import (
     resolve_algorithm_version,
     select_implementation,
@@ -350,11 +349,15 @@ def rainbow_smoke(
         ordered_colors = ColorArray(color_translations.get(representation).values[color_reorder], representation)
         ordered_colors.values[...] += rng_color_jitter.random(ordered_colors.values.shape) * color_jitter
 
+    # Both generators produce (N, 3) palettes; conversion and the 1-D permutation preserve rank.
+    # ColorArray validates float32/float64 storage, and jitter updates the same array in place.
+    ordered_values = cast(Matrix[StandardFloat], ordered_colors.values)
+
     with progress.phase('select_implementation'):
         implementation_plan = select_implementation(
             algorithm_name=algorithm,
             requested_version=legacy_algorithm,
-            colors=cast(Matrix[StandardFloat], ordered_colors.values),
+            colors=ordered_values,
             colorspace=colorspace,
             allrgb=color_generator == 'allrgb',
             color_jitter=color_jitter,
@@ -380,10 +383,10 @@ def rainbow_smoke(
     with progress.phase('grow'):
         rainbow_smoke_internal(
             rng=rng_growth,
-            canvas=cast(GrowthCanvas, canvas),  # pyright: ignore[reportInvalidCast] -- Grid2D inherits a variable-length shape annotation; its Numba specification fixes rank at two.
+            canvas=canvas,
             paint=paint,
             starts=cast(Iterable[Integer], start_nodes),
-            colors=cast(Matrix[StandardFloat], ordered_colors.values),
+            colors=ordered_values,
         )
 
     with progress.phase('render_image'):

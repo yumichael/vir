@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from typing import cast
 
 from vir.core.base.meta import validate_instance
-from vir.core.base.numeric_types import at1, iter_scalars
+from vir.core.base.numeric_types import StandardInt, Vector, at1, iter_scalars
 from vir.systems.iris.arrays import AtomShape, Division, validate_nonnegative_int
 
 
@@ -207,8 +208,11 @@ class ParenthesisGroupingFrame:
             [
                 int(value)
                 for value in iter_scalars(
-                    self.source_division.partition_segment_offsets[1:]
-                    - self.source_division.partition_segment_offsets[:-1]
+                    cast(
+                        Vector[StandardInt],
+                        self.source_division.partition_segment_offsets[1:]
+                        - self.source_division.partition_segment_offsets[:-1],
+                    )
                 )
             ],
             [len(segment) for segment in output_segments],

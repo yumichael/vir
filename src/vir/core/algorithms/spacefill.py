@@ -1,20 +1,22 @@
 from collections.abc import Callable
 from functools import cache
-from importlib import import_module
 from typing import cast
 
 import numpy as np
 from numba import njit, prange
 
+from vir.core.algorithms._vendor.hilbert.decode import (
+    decode as _decode,  # pyright: ignore[reportUnknownVariableType] -- Vendored code has no annotations; narrow its public contract below.
+)
 from vir.core.base.math import is_power_of_two
 from vir.core.base.misc import set_seed
-from vir.core.base.numeric_types import Matrix, Real, RealSequence, StandardInt, Vector
+from vir.core.base.numeric_types import Matrix, RealSequence, StandardInt, Vector, at1
 from vir.core.structures.grid import Grid2D
 
 # The vendored decoder is unannotated; its public contract returns one row per index.
 decode = cast(
     Callable[[Vector[StandardInt], int, int], Matrix[np.uint64]],
-    import_module("vir.core.algorithms._vendor.hilbert.decode").decode,
+    _decode,
 )
 
 
@@ -436,7 +438,7 @@ def make_2d_color_gradient(
     m, n = canvas_shape
     color_width = len(start_color0)
     assert color_width == len(end_color0) == len(start_color1) == len(end_color1) == 3
-    color_dtype = type(cast(Real, start_color0[0]))
+    color_dtype = type(at1(start_color0, 0))
     assert color_dtype == type(end_color0[0]) == type(start_color1[0]) == type(end_color1[0])  # noqa: E721
     gradient = np.zeros((m, n, color_width), dtype=color_dtype)
     for i in range(color_width):

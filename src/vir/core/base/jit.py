@@ -7,6 +7,7 @@ from typing import Protocol, cast
 from numba import njit as njit
 from numba.core import types as types
 from numba.core.types import Type as NumbaType
+from numba.extending import register_jitable as register_jitable
 from numpy.typing import DTypeLike
 
 

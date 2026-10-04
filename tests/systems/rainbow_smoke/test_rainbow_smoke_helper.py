@@ -85,3 +85,16 @@ def test_get_color_reorder_builds_ctl_from_core_hsl_and_srgb_chroma():
     ctl[..., 1:] = hsl.values[..., 1:]
     expected = np.lexsort([ctl[..., coordinate] for coordinate in (2, 1, 0)])
     np.testing.assert_array_equal(reorder, expected)
+
+
+@pytest.mark.parametrize('shape', [(3,), (2, 2, 3)])
+def test_color_reorder_rejects_non_palette_shapes(shape: tuple[int, ...]):
+    translations = ColorTranslations(ColorArray(np.zeros(shape, dtype=np.float64), ColorRepresentation.SRGB))
+    with pytest.raises(ValueError, match='palette with shape'):
+        get_color_reorder(
+            'sf_rk;0',
+            color_translations=translations,
+            rng_color_shuffle=np.random.default_rng(1),
+            rng_gray_hues=np.random.default_rng(2),
+            hue_offset=0.0,
+        )

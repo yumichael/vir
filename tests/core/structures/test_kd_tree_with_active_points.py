@@ -8,8 +8,10 @@ import pytest
 from numba import njit
 from numpy.typing import NDArray
 
+from tests.typing_support import runtime_checked
 from vir.core.base.misc import set_seed
 from vir.core.base.numeric_types import (
+    Array,
     Floating,
     Integer,
     Matrix,
@@ -314,10 +316,10 @@ def test_out_of_range_labels_do_not_activate_points():
 
 
 @pytest.mark.parametrize('points', [np.empty((0, 0)), np.zeros(3), np.array([[np.nan]]), np.array([[np.inf]])])
-def test_invalid_point_arrays_are_rejected(points: Matrix[StandardFloat]):
+def test_invalid_point_arrays_are_rejected(points: Array[np.float64]):
     tree = get_kd_tree_with_active_points_jitclass(np.int64, np.float64, np.int64)
     with pytest.raises(ValueError):
-        tree(points)
+        runtime_checked(tree)(points)
 
 
 def test_invalid_queries_are_rejected():

@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING, cast
 
 import numpy as np
@@ -196,11 +196,9 @@ def generate_spiral_coordinates(
     out: Matrix[StandardInt],
 ):
     if TYPE_CHECKING:
-        r0, c0 = cast(tuple[Integer, Integer], tuple(rect_bounds[0]))
-        rb, cb = cast(tuple[Integer, Integer], tuple(rect_bounds[1]))
+        (r0, c0), (rb, cb) = cast(Iterable[Iterable[Integer]], rect_bounds)
     else:
-        r0, c0 = rect_bounds[0]
-        rb, cb = rect_bounds[1]
+        (r0, c0), (rb, cb) = rect_bounds
     min_r, max_r, min_c, max_c = r0, rb - 1, c0, cb - 1
     rows, cols = rb - r0, cb - c0
     total_points = rows * cols

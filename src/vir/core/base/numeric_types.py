@@ -9,18 +9,21 @@ NumPy scalars. Their Type counterparts are scalar classes passed as dtype
 arguments or to kernel factories. Integer, Floating, and Real describe arithmetic
 values that can also be Python scalars.
 
-NumPy's scalar indexing overload returns Any. The inlined at1/at2/at3 accessors
-narrow that boundary using the declared rank and element type, preserving native
-float32 arithmetic. Use explicit slices such as array[i, :] for rows.
+NumPy's scalar indexing overload returns Any. The at1/at2/at3 accessors infer
+scalar types from array dtypes while preserving ordinary NumPy indexing in Python.
+Numba inlines them inside compiled callers; boxing occurs only when the outer
+compiled caller returns to Python. Use explicit slices such as array[i, :] for rows.
+at1 also accepts ordinary Python sequences and infers their element type.
+Object-dtype arrays yield their stored Python objects, so their result type is object.
 """
 
-from collections.abc import Iterator
-from typing import TYPE_CHECKING, TypeVar, cast
+from collections.abc import Iterable, Iterator, Sequence
+from typing import TYPE_CHECKING, TypeGuard, TypeVar, cast, overload
 
 import numpy as np
 from numpy.typing import ArrayLike
 
-from vir.core.base.jit import njit
+from vir.core.base.jit import register_jitable
 
 # Standard NumPy scalar families for kernels supporting either 32-bit or 64-bit storage.
 type StandardInt = np.int32 | np.int64
@@ -37,6 +40,10 @@ type Real = Integer | Floating
 # classes cover Python int/float and the kernels' 32/64-bit signed/float arithmetic.
 ArithmeticT = TypeVar('ArithmeticT', int, float, np.int32, np.int64, np.float32, np.float64)
 
+# Scalar dtype families whose indexing returns a NumPy scalar. Object dtype returns
+# arbitrary stored Python objects and uses the conservative accessor overloads.
+type NumpyScalar = np.number | np.bool_ | np.flexible | np.datetime64 | np.timedelta64
+
 # Rank contracts: prefer Vector/Matrix/Array3D whenever the rank is known.
 # Elements must be NumPy scalar types; shapes carry integer dimensions rather than Any.
 type Array[T: np.generic] = np.ndarray[tuple[int, ...], np.dtype[T]]
@@ -47,31 +54,69 @@ type Matrix[T: np.generic] = np.ndarray[tuple[int, int], np.dtype[T]]
 type Array3D[T: np.generic] = np.ndarray[tuple[int, int, int], np.dtype[T]]
 
 
-@njit(inline='always')
-def at1[T: np.generic](array: Vector[T], i: Integer) -> T:
+def has_shape[S: tuple[int, ...], T: np.generic](array: Array[T], shape: S) -> TypeGuard[np.ndarray[S, np.dtype[T]]]:
+    """Check exact dimensions and narrow shape while preserving the inferred dtype.
+
+    A mismatch does not exclude the same rank with different dimension lengths,
+    so only successful checks narrow the type.
+    """
+    return array.shape == shape
+
+
+@overload
+def at1[T: NumpyScalar](array: Vector[T], i: Integer) -> T: ...
+
+
+@overload
+def at1[T](array: Sequence[T], i: Integer) -> T: ...
+
+
+@overload
+def at1(array: Vector[np.generic], i: Integer) -> object: ...
+
+
+@register_jitable(inline='always')
+def at1(array: Vector[np.generic] | Sequence[object], i: Integer) -> object:
     if TYPE_CHECKING:
-        return cast(T, array[i])
+        # Sequence stubs require int; NumPy integers implement Python's indexing protocol.
+        return cast(object, array[cast(int, i)])
     else:
         return array[i]
 
 
-@njit(inline='always')
-def at2[T: np.generic](array: Matrix[T], i: Integer, j: Integer) -> T:
+@overload
+def at2[T: NumpyScalar](array: Matrix[T], i: Integer, j: Integer) -> T: ...
+
+
+@overload
+def at2(array: Matrix[np.generic], i: Integer, j: Integer) -> object: ...
+
+
+@register_jitable(inline='always')
+def at2(array: Matrix[np.generic], i: Integer, j: Integer) -> object:
     if TYPE_CHECKING:
-        return cast(T, array[i, j])
+        return cast(object, array[i, j])
     else:
         return array[i, j]
 
 
-@njit(inline='always')
-def at3[T: np.generic](array: Array3D[T], i: Integer, j: Integer, k: Integer) -> T:
+@overload
+def at3[T: NumpyScalar](array: Array3D[T], i: Integer, j: Integer, k: Integer) -> T: ...
+
+
+@overload
+def at3(array: Array3D[np.generic], i: Integer, j: Integer, k: Integer) -> object: ...
+
+
+@register_jitable(inline='always')
+def at3(array: Array3D[np.generic], i: Integer, j: Integer, k: Integer) -> object:
     if TYPE_CHECKING:
-        return cast(T, array[i, j, k])
+        return cast(object, array[i, j, k])
     else:
         return array[i, j, k]
 
 
-@njit(inline='always')
+@register_jitable(inline='always')
 def array_value(value: RealSequence) -> ArrayLike:
     """Expose numeric rows to NumPy setters, including mixed Python/NumPy scalars."""
     if TYPE_CHECKING:
@@ -81,7 +126,23 @@ def array_value(value: RealSequence) -> ArrayLike:
         return value
 
 
-def iter_scalars[T: np.generic](array: Vector[T]) -> Iterator[T]:
-    """Iterate a vector without losing its scalar type in NumPy's iteration stubs."""
-    for i in range(len(array)):
-        yield at1(array, i)
+@overload
+def iter_scalars[T: NumpyScalar](array: Vector[T]) -> Iterator[T]: ...
+
+
+@overload
+def iter_scalars(array: Vector[np.generic]) -> Iterator[object]: ...
+
+
+# Array iterators cannot be returned through a C wrapper; compiled callers inline this function.
+@register_jitable(inline="always", no_cfunc_wrapper=True)
+def iter_scalars(array: Vector[np.generic]) -> Iterator[object]:
+    """Preserve native iteration and infer NumPy scalar types from the dtype.
+
+    Other dtypes yield objects: in particular, object arrays return their stored
+    Python objects rather than instances of np.object_.
+    """
+    if TYPE_CHECKING:
+        return iter(cast(Iterable[object], array))
+    else:
+        return iter(array)

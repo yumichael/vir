@@ -7,7 +7,7 @@ from matplotlib.colors import Colormap
 from matplotlib.figure import Figure
 from matplotlib.image import AxesImage
 
-from vir.core.base.numeric_types import Array, at1
+from vir.core.base.numeric_types import Array
 
 
 class _ImageViewer(Protocol):
@@ -49,5 +49,5 @@ def show_random_colormap(A: Array[np.generic], seed: int | None = None):
     h, w = array.shape
     img = np.zeros((h, w, 3), dtype=float)
     for i in range(len(values)):
-        img[np.equal(at1(values, i), array)] = colors[i, :]
+        img[np.equal(values[i], array)] = colors[i, :]  # pyright: ignore[reportAny] -- NumPy scalar/object values pass directly to the ufunc.
     view(img)

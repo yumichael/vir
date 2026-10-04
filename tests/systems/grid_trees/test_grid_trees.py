@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from vir.core.color import ColorArray, ColorRepresentation
 from vir.systems.grid_trees import generate_tree_grid_artifacts
@@ -41,3 +42,22 @@ def test_tree_maker():
     assert test['cycle_moore_image'] is not None
     assert isinstance(test['cycle_test_image'], np.ndarray)
     assert test['cycle_test_image'].shape == (size * 2, size * 2, 3)
+
+
+def test_spiral_coordinates_reject_extra_rectangle_rows():
+    from vir.systems.grid_trees.tile_walk.tile_walk import generate_spiral_coordinates
+
+    bounds = np.array([[0, 0], [2, 2], [3, 3]], dtype=np.int64)
+    with pytest.raises(ValueError):
+        generate_spiral_coordinates(bounds, 0, True, np.empty((4, 2), dtype=np.int64))
+
+
+@pytest.mark.parametrize('metric', [np.float32(1.5), np.int64(3)])
+def test_spiral_radius_accepts_numpy_numeric_scalars(metric: np.float32 | np.int64):
+    actual = generate_tree_grid_artifacts(
+        tree_shape=(4, 4), p='radial', spiral_factor=0.4, spiral_radius_metric=metric, seed=11, starts_count=1
+    )
+    expected = generate_tree_grid_artifacts(
+        tree_shape=(4, 4), p='radial', spiral_factor=0.4, spiral_radius_metric=float(metric), seed=11, starts_count=1
+    )
+    np.testing.assert_array_equal(actual['search_grayscale_image'], expected['search_grayscale_image'])

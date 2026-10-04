@@ -6,7 +6,6 @@ They matched with JIT enabled and disabled in 32-bit and 64-bit runs.
 
 import hashlib
 import json
-from typing import cast
 
 import numpy as np
 import pytest
@@ -15,7 +14,6 @@ from vir.core.base.misc import set_seed
 from vir.core.base.numeric_types import StandardFloatType, StandardIntType
 from vir.core.structures.grid import create_connected_2d_grid
 from vir.systems.rainbow_smoke import best_neighbor, best_neighborhood_representative, closest_pixel_to_best
-from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
 
 GROWTH_FACTORIES = (
     best_neighbor.make_grow,
@@ -232,7 +230,7 @@ def test_dynamic_tree_growth_preserves_paint_and_rng(
 
     result = grow(
         rng=rng,
-        canvas=cast(GrowthCanvas, canvas),  # pyright: ignore[reportInvalidCast] -- Grid2D inherits a variable-length shape annotation; its Numba specification fixes rank at two.
+        canvas=canvas,
         paint=paint,
         starts=starts,
         colors=colors,

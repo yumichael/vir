@@ -202,6 +202,7 @@ class ColorDomain:
         colors = ColorArray(np.array([definition.coordinates], dtype=dtype), representation)
         if representation is not base_representation:
             colors = convert_colors(colors, base_representation)
+        # A single coordinate row is rank 2; ColorArray validates dtype and conversion preserves shape.
         return VectorArray(cast(Matrix[StandardFloat], colors.values), definition.vector_space)
 
     @staticmethod
@@ -217,6 +218,7 @@ class ColorDomain:
         base_colors = (
             colors if colors.representation is base_representation else convert_colors(colors, base_representation)
         )
+        # The boundary above checks rank 2; ColorArray validates dtype and conversion preserves shape.
         return VectorArray(cast(Matrix[StandardFloat], base_colors.values), vector_space)
 
     @staticmethod
@@ -238,6 +240,7 @@ class ColorDomain:
         source_colors = ColorDomain.to_color_array(vectors)
         assert isinstance(vectors.vector_space, ColorVectorSpace)
         converted = convert_colors(source_colors, target_representation)
+        # VectorArray is rank 2; to_color_array validates float32/float64 and conversion preserves shape.
         return VectorArray(cast(Matrix[StandardFloat], converted.values), vector_space)
 
     @staticmethod

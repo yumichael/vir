@@ -285,7 +285,10 @@ class Division:
     @property
     def segment_entry_spans(self) -> tuple[EntrySpan, ...]:
         return tuple(
-            EntrySpan(int(at1(self.atom_entry_offsets, start)), int(at1(self.atom_entry_offsets, stop)))
+            EntrySpan(
+                int(at1(self.atom_entry_offsets, start)),
+                int(at1(self.atom_entry_offsets, stop)),
+            )
             for start, stop in zip(
                 iter_scalars(self.segment_atom_offsets[:-1]), iter_scalars(self.segment_atom_offsets[1:]), strict=True
             )

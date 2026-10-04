@@ -7,7 +7,8 @@ import numpy as np
 import pytest
 from numba import njit
 
-from vir.core.base.numeric_types import Integer, Matrix, StandardFloat, StandardInt, StandardIntType, Vector, at1
+from tests.typing_support import runtime_checked
+from vir.core.base.numeric_types import Array, Integer, Matrix, StandardFloat, StandardInt, StandardIntType, Vector, at1
 from vir.core.structures.nearest_neighbor import get_rgb_lattice_jitclass, supports_rgb_lattice
 from vir.core.structures.nearest_neighbor.color_index import RgbLatticeState
 
@@ -238,9 +239,9 @@ def test_out_of_range_labels_do_not_activate_points():
         np.array([[1.0, 0, 0]]),
     ],
 )
-def test_invalid_point_arrays_are_rejected(points: Matrix[StandardFloat]):
+def test_invalid_point_arrays_are_rejected(points: Array[np.float64]):
     with pytest.raises((TypeError, ValueError)):
-        _make_lattice(points, 2, 1e-9, 2.0)
+        runtime_checked(_make_lattice)(points, 2, 1e-9, 2.0)
 
 
 @pytest.mark.parametrize('side,jitter', [(1, 0.0), (3, 0.0), (512, 0.0), (256, -1e-9), (256, 1e-5)])

@@ -1,11 +1,10 @@
 import random
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, cast
 
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import Real, RealSequence
+from vir.core.base.numeric_types import RealSequence, at1
 
 
 def get_human_readable_time_delta(seconds: float) -> str:
@@ -27,11 +26,7 @@ def array_is_less(a: RealSequence, b: RealSequence) -> bool:
     """
     m = len(a)
     for i in range(m):
-        if TYPE_CHECKING:
-            # Scalar ndarray indexing erases its element type in NumPy stubs.
-            left, right = cast(Real, a[i]), cast(Real, b[i])
-        else:
-            left, right = a[i], b[i]
+        left, right = at1(a, i), at1(b, i)
         if left < right:
             return True
         elif left > right:

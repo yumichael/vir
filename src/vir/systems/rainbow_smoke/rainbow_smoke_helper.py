@@ -41,6 +41,8 @@ def get_color_reorder(
     hue_offset: float,
 ):
     rgb = color_translations.get(ColorRepresentation.SRGB)
+    if rgb.values.ndim != 2:
+        raise ValueError("color ordering requires a palette with shape (color_count, 3)")
     if color_order == '~':
         color_order = '_~'
     if color_order.startswith('sf_') or color_order.startswith('sf~_'):
@@ -77,6 +79,7 @@ def get_color_reorder(
             canonical_hilbert_walk, start_end[0], start_end[1], orientation_bit=int(orientation_str)
         )
         assert color_translations.rgb_uint8 is not None
+        # ColorTranslations validates uint8 storage and the same shape as the palette above.
         original_colors_flattened = flatten_rgb(cast(Matrix[np.uint8], color_translations.rgb_uint8))
         space_filling_walk_flattened = flatten_rgb(space_filling_walk)
         space_filling_walk_indices = invert_permutation(space_filling_walk_flattened)

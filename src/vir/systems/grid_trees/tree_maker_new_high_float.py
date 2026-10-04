@@ -4,6 +4,7 @@ import struct
 from collections.abc import Callable, Iterable
 from functools import cache, lru_cache
 from itertools import product
+from numbers import Number
 from typing import TYPE_CHECKING, Protocol, Required, SupportsFloat, SupportsIndex, Unpack, cast, override
 
 import numba as nb
@@ -828,7 +829,7 @@ def get_zoom_functions(
     spiral_factor: float | None = None,
     spiral_function: str | None = None,
     spiral_preadd: float | None = None,
-    spiral_radius_metric: float | str | None = None,
+    spiral_radius_metric: Number | Real | str | None = None,
     scaling_factor: float | None = None,
     scaling_function: str | None = None,
     scaling_preadd: float | None = None,
@@ -965,7 +966,7 @@ def get_zoom_functions(
                         spiral_radius_function = get_euclidean_norm2
                     else:
                         spiral_radius_function = make_get_p_norm(2.0)
-                case float() | int():
+                case Number():
                     spiral_radius_function = make_get_p_norm(spiral_radius_metric)
                 case 'knight':
                     spiral_radius_function = get_knight_norm
@@ -1290,7 +1291,7 @@ class ZoomParameters(TypedDict, total=False):
     spiral_factor: float | None
     spiral_function: str | None
     spiral_preadd: float | None
-    spiral_radius_metric: float | str | None
+    spiral_radius_metric: Number | Real | str | None
     scaling_factor: float | None
     scaling_function: str | None
     scaling_preadd: float | None
@@ -1433,6 +1434,7 @@ def create_grid_tree_using_zoom_priority_new_high_previous_count_float_priority(
                     zip(start_grid_coordinates, [origin] * len(start_grid_coordinates), strict=True)
                 )
             resolved_starts, matching_origins = zip(*starts_and_origins, strict=True)
+            # Each product chooses one coordinate per validated 2-coordinate origin; dtype is explicit.
             start_coordinates = cast(Matrix[np.int64], np.asarray(resolved_starts, dtype=np.int64))
         else:
             assert isinstance(starts, list)

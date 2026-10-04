@@ -4,6 +4,7 @@ from typing import cast
 import numpy as np
 from numba import njit
 
+from vir.core.base.jit import register_jitable
 from vir.core.base.numeric_types import ArithmeticT, Array, Integer, StandardFloat, StandardInt, Vector, at1
 
 tau = np.pi * 2
@@ -19,7 +20,7 @@ def highest_power_of_2_dividing[T: (int, np.int32, np.int64)](n: T) -> T:
     return n & (~(n - 1))
 
 
-@njit(inline='always')
+@register_jitable(inline='always')
 def identity[T](x: T) -> T:
     return x
 

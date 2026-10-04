@@ -2,7 +2,6 @@ import numpy as np
 import pytest
 
 from tests.typing_support import runtime_checked
-from vir.core.base.numeric_types import StandardFloatType
 from vir.core.color import ColorArray, ColorCoordinateSystem, ColorRepresentation, ColorVectorSpace
 
 
@@ -38,9 +37,9 @@ def test_color_array_rejects_values_without_three_trailing_channels(shape: tuple
 
 
 @pytest.mark.parametrize("dtype", [np.float16, np.int64, np.uint8])
-def test_color_array_rejects_unsupported_dtypes(dtype: StandardFloatType):
+def test_color_array_rejects_unsupported_dtypes(dtype: type[np.float16] | type[np.int64] | type[np.uint8]):
     with pytest.raises(TypeError, match="dtype float32 or float64"):
-        ColorArray(np.empty((2, 3), dtype=dtype), ColorRepresentation.SRGB)
+        runtime_checked(ColorArray)(np.empty((2, 3), dtype=dtype), ColorRepresentation.SRGB)
 
 
 def test_color_array_requires_numpy_values_and_representation_tag():
