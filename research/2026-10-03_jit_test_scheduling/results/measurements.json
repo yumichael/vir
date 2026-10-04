@@ -1,0 +1,1012 @@
+[
+  {
+    "name": "file2-t2-a",
+    "workers": 2,
+    "scheduler": "loadfile",
+    "threads": 2,
+    "started": 1791092680.360266,
+    "wall_seconds": 541.6466516249347,
+    "exitcode": 0,
+    "cpu_seconds": 1035.988573,
+    "sum_worker_peak_rss_bytes": 16235724800,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "2",
+      "--maxprocesses=2",
+      "--dist=loadfile",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/file2-t2-a/junit.xml"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0",
+      "psutil": "7.2.2"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [530.51, 526.06],
+    "sampled_peak_worker_rss_bytes": 15543173120,
+    "largest_files_seconds": [
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        243.2691088176798
+      ],
+      ["tests/core/structures/test_color_indexes.py", 233.28561782673933],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        154.8995409226045
+      ],
+      ["tests/systems/grid_trees/test_grid_trees_golden.py", 93.15015483950265],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        49.70349199930206
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 48.476698751794174],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        45.91951037151739
+      ],
+      [
+        "tests/core/structures/test_kd_tree_live_subtrees.py",
+        22.940954251680523
+      ]
+    ]
+  },
+  {
+    "name": "file3-t2-a",
+    "workers": 3,
+    "scheduler": "loadfile",
+    "threads": 2,
+    "started": 1791091560.170932,
+    "wall_seconds": 402.7292900085449,
+    "exitcode": 0,
+    "cpu_seconds": 1110.02038,
+    "sum_worker_peak_rss_bytes": 16722132992,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "3",
+      "--maxprocesses=3",
+      "--dist=loadfile",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/file3-t2-a/junit.xml"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [372.18, 391.76, 376.72],
+    "sampled_peak_worker_rss_bytes": 16024174592,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 275.25533028435893],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        249.25632478180341
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        159.8125022482127
+      ],
+      ["tests/systems/grid_trees/test_grid_trees_golden.py", 96.64169190451503],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 61.71704612998292],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        58.13552699959837
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        42.89507791539654
+      ],
+      [
+        "tests/core/structures/test_kd_tree_with_active_points.py",
+        19.82659133686684
+      ]
+    ]
+  },
+  {
+    "name": "file4-t2-a",
+    "workers": 4,
+    "scheduler": "loadfile",
+    "threads": 2,
+    "started": 1791089699.6642408,
+    "wall_seconds": 335.13077116012573,
+    "exitcode": 0,
+    "cpu_seconds": 1210.535218,
+    "sum_worker_peak_rss_bytes": 16412196864,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "4",
+      "--maxprocesses=4",
+      "--dist=loadfile",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/file4-t2-a/junit.xml"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [314.49, 307.09, 324.44, 309.71],
+    "sampled_peak_worker_rss_bytes": 15058108416,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 293.6930917066056],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        267.5228789348621
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        175.7999405786395
+      ],
+      [
+        "tests/systems/grid_trees/test_grid_trees_golden.py",
+        107.05050928075798
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        79.96939987665974
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 57.049576790537685],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        44.6039942051284
+      ],
+      [
+        "tests/core/structures/test_kd_tree_with_active_points.py",
+        26.51463429373689
+      ]
+    ]
+  },
+  {
+    "name": "final-ci",
+    "workers": 3,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791094047.297894,
+    "wall_seconds": 392.69731849990785,
+    "exitcode": 0,
+    "cpu_seconds": 1111.231982,
+    "sum_worker_peak_rss_bytes": 17694883840,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit-ci",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/final-ci/junit.xml"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0",
+      "psutil": "7.2.2"
+    },
+    "coverage_sha256": "ff8c1d420ef37476c1edfcead25ac6e0169c9fd94953d5df35e482429c3f911d",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1720
+    },
+    "unique_tests": 2438,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [381.6, 378.32, 381.41],
+    "sampled_peak_worker_rss_bytes": 15991324672,
+    "largest_files_seconds": [
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        259.86667495034635
+      ],
+      ["tests/core/structures/test_color_indexes.py", 247.49333191802725],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        159.82003833842464
+      ],
+      ["tests/systems/grid_trees/test_grid_trees_golden.py", 96.87540616071783],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        64.54123803437687
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 62.17513787536882],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        51.21781991724856
+      ],
+      [
+        "tests/core/structures/test_nearest_neighbor_index.py",
+        24.32204712368548
+      ]
+    ],
+    "original_suite_outcomes_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "additional_scheduler_tests": 4
+  },
+  {
+    "name": "final-local",
+    "workers": 8,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791093827.421346,
+    "wall_seconds": 219.8344550000038,
+    "exitcode": 0,
+    "cpu_seconds": 1571.074028,
+    "sum_worker_peak_rss_bytes": 18382323712,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/final-local/junit.xml"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0",
+      "psutil": "7.2.2"
+    },
+    "coverage_sha256": "ff8c1d420ef37476c1edfcead25ac6e0169c9fd94953d5df35e482429c3f911d",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1720
+    },
+    "unique_tests": 2438,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [
+      203.07, 207.49, 212.83, 201.42, 212.03, 206.78, 208.19, 204.47
+    ],
+    "sampled_peak_worker_rss_bytes": 17073242112,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 359.64899241621606],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        334.25502846739255
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        203.33629618259147
+      ],
+      [
+        "tests/systems/grid_trees/test_grid_trees_golden.py",
+        123.94281315617263
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        104.55051812436432
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        94.973306955304
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 82.27040516678244],
+      ["tests/systems/rainbow_smoke/test_growth.py", 39.140200577210635]
+    ],
+    "original_suite_outcomes_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "additional_scheduler_tests": 4
+  },
+  {
+    "name": "group12-t2-a",
+    "workers": 12,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791093245.623659,
+    "wall_seconds": 213.22931054094806,
+    "exitcode": 0,
+    "cpu_seconds": 1691.050543,
+    "sum_worker_peak_rss_bytes": 20293271552,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "12",
+      "--maxprocesses=12",
+      "--dist=loadgroup",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/group12-t2-a/junit.xml",
+      "-p",
+      "bench_groups"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0",
+      "psutil": "7.2.2"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [
+      140.7, 146.56, 138.88, 143.81, 206.46, 134.32, 142.22, 141.45, 169.02,
+      167.45, 148.36, 140.11
+    ],
+    "sampled_peak_worker_rss_bytes": 17003446272,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 396.1083169914782],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        355.8293364269193
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        196.4982916309964
+      ],
+      [
+        "tests/systems/grid_trees/test_grid_trees_golden.py",
+        136.53492802986875
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        120.15675974148326
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        104.4769495378714
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 90.60486484109424],
+      [
+        "tests/core/structures/test_kd_tree_with_active_points.py",
+        44.16590279061347
+      ]
+    ]
+  },
+  {
+    "name": "group18-t2-a",
+    "workers": 18,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791093459.003583,
+    "wall_seconds": 214.04542941693217,
+    "exitcode": 0,
+    "cpu_seconds": 1745.732992,
+    "sum_worker_peak_rss_bytes": 24067325952,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "18",
+      "--maxprocesses=18",
+      "--dist=loadgroup",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/group18-t2-a/junit.xml",
+      "-p",
+      "bench_groups"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0",
+      "psutil": "7.2.2"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [
+      90.13, 147.23, 89.4, 87.85, 110.38, 81.39, 115.04, 114.04, 111.13, 110.57,
+      206.84, 122.9, 88.7, 85.71, 169.32, 167.8, 87.42, 87.05
+    ],
+    "sampled_peak_worker_rss_bytes": 19476447232,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 438.95066962437704],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        361.5192136687692
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        196.0394950902555
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        160.6207669612486
+      ],
+      ["tests/systems/grid_trees/test_grid_trees_golden.py", 136.370835370617],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        112.13230771035887
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 100.13986224704422],
+      [
+        "tests/core/structures/test_kd_tree_with_active_points.py",
+        54.27667442103848
+      ]
+    ]
+  },
+  {
+    "name": "group3-t2-a",
+    "workers": 3,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791091962.909579,
+    "wall_seconds": 390.6459250450134,
+    "exitcode": 0,
+    "cpu_seconds": 1106.606435,
+    "sum_worker_peak_rss_bytes": 17266245632,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "3",
+      "--maxprocesses=3",
+      "--dist=loadgroup",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/group3-t2-a/junit.xml",
+      "-p",
+      "bench_groups"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [378.16, 379.6, 379.27],
+    "sampled_peak_worker_rss_bytes": 15407628288,
+    "largest_files_seconds": [
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        261.81143705220893
+      ],
+      ["tests/core/structures/test_color_indexes.py", 247.65925309527665],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        160.8128307077568
+      ],
+      ["tests/systems/grid_trees/test_grid_trees_golden.py", 97.11600833386183],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 63.13629608601332],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        60.48205799795687
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        50.97960779257119
+      ],
+      [
+        "tests/core/structures/test_nearest_neighbor_index.py",
+        23.94555375748314
+      ]
+    ]
+  },
+  {
+    "name": "group4-t2-a",
+    "workers": 4,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791090987.447878,
+    "wall_seconds": 324.6007740497589,
+    "exitcode": 0,
+    "cpu_seconds": 1206.652318,
+    "sum_worker_peak_rss_bytes": 16847536128,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "4",
+      "--maxprocesses=4",
+      "--dist=loadgroup",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/group4-t2-a/junit.xml",
+      "-p",
+      "bench_groups"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [312.34, 312.48, 314.07, 310.79],
+    "sampled_peak_worker_rss_bytes": 15530491904,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 290.92477521533147],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        271.31791487382725
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        166.33826966024935
+      ],
+      [
+        "tests/systems/grid_trees/test_grid_trees_golden.py",
+        100.14115458284505
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 67.77593129361048],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        65.215618877206
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        48.7775611684192
+      ],
+      ["tests/systems/rainbow_smoke/test_growth.py", 26.36074467236176]
+    ]
+  },
+  {
+    "name": "group6-t2-a",
+    "workers": 6,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791089302.3678951,
+    "wall_seconds": 397.2848958969116,
+    "exitcode": 0,
+    "cpu_seconds": 2214.816273,
+    "sum_worker_peak_rss_bytes": 16864444416,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "6",
+      "--maxprocesses=6",
+      "--dist=loadgroup",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/group6-t2-a/junit.xml",
+      "-p",
+      "bench_groups"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "excluded_reason": "Candidate hook incorrectly checked worker dist=no; no xdist_group marks were applied.",
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "passed": 1716,
+      "skipped": 718
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [383.86, 382.23, 384.07, 381.99, 385.62, 380.5],
+    "sampled_peak_worker_rss_bytes": null,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 485.7211821207311],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        362.9289956204593
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        360.7091153343208
+      ],
+      [
+        "tests/systems/grid_trees/test_grid_trees_golden.py",
+        161.16708725201897
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 142.38421441521496],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        141.63862191978842
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        86.50162329641171
+      ],
+      [
+        "tests/core/structures/test_kd_tree_with_active_points.py",
+        76.77302921516821
+      ]
+    ]
+  },
+  {
+    "name": "group6-t2-b",
+    "workers": 6,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791091312.076941,
+    "wall_seconds": 248.08372402191162,
+    "exitcode": 0,
+    "cpu_seconds": 1348.28406,
+    "sum_worker_peak_rss_bytes": 19437256704,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "6",
+      "--maxprocesses=6",
+      "--dist=loadgroup",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/group6-t2-b/junit.xml",
+      "-p",
+      "bench_groups"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [234.81, 233.57, 236.12, 239.87, 236.93, 235.81],
+    "sampled_peak_worker_rss_bytes": 16879976448,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 303.62290208460763],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        293.59401632705703
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        184.7546630317811
+      ],
+      ["tests/systems/grid_trees/test_grid_trees_golden.py", 113.2551121590659],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        84.86314675281756
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 75.69856762653217],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        59.66616746108048
+      ],
+      ["tests/systems/rainbow_smoke/test_growth.py", 31.355899249669164]
+    ]
+  },
+  {
+    "name": "group8-t2-a",
+    "workers": 8,
+    "scheduler": "loadgroup",
+    "threads": 2,
+    "started": 1791092468.115433,
+    "wall_seconds": 212.10548679204658,
+    "exitcode": 0,
+    "cpu_seconds": 1518.416815,
+    "sum_worker_peak_rss_bytes": 19292094464,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "8",
+      "--maxprocesses=8",
+      "--dist=loadgroup",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/group8-t2-a/junit.xml",
+      "-p",
+      "bench_groups"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0",
+      "psutil": "7.2.2"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "skipped": 718,
+      "passed": 1716
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [
+      204.04, 200.07, 205.33, 197.48, 199.06, 197.24, 196.92, 199.97
+    ],
+    "sampled_peak_worker_rss_bytes": 16338780160,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 340.8998809568584],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        321.80664936522953
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        195.80397112923674
+      ],
+      [
+        "tests/systems/grid_trees/test_grid_trees_golden.py",
+        119.19812896056101
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        105.94636337808333
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        91.12308245315216
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 78.90368312364444],
+      ["tests/systems/rainbow_smoke/test_growth.py", 37.46181538212113]
+    ]
+  },
+  {
+    "name": "load4-t2-a",
+    "workers": 4,
+    "scheduler": "load",
+    "threads": 2,
+    "started": 1791088939.090353,
+    "wall_seconds": 363.24949502944946,
+    "exitcode": 0,
+    "cpu_seconds": 1354.680385,
+    "sum_worker_peak_rss_bytes": 13036290048,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "4",
+      "--maxprocesses=4",
+      "--dist=load",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/load4-t2-a/junit.xml"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "passed": 1716,
+      "skipped": 718
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [349.78, 347.82, 351.44, 352.12],
+    "sampled_peak_worker_rss_bytes": null,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 318.77388483448885],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        269.3230861329939
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        262.56327491858974
+      ],
+      [
+        "tests/systems/grid_trees/test_grid_trees_golden.py",
+        100.71067116805352
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        82.87100020935759
+      ],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 61.97919225203805],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        58.384060953045264
+      ],
+      ["tests/systems/rainbow_smoke/test_growth.py", 30.915664995089173]
+    ]
+  },
+  {
+    "name": "serial-t2-a",
+    "workers": 0,
+    "scheduler": "no",
+    "threads": 2,
+    "started": 1791090034.8049731,
+    "wall_seconds": 912.7013177871704,
+    "exitcode": 0,
+    "cpu_seconds": 874.576285,
+    "sum_worker_peak_rss_bytes": 13645905920,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "poe",
+      "test-jit",
+      "-n",
+      "0",
+      "--maxprocesses=1",
+      "--dist=no",
+      "-p",
+      "bench_observer",
+      "--durations=30",
+      "--junitxml=/tmp/vir-jit-study/serial-t2-a/junit.xml"
+    ],
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "versions": {
+      "pytest": "9.1.1",
+      "pytest-xdist": "3.8.0",
+      "numba": "0.67.0",
+      "llvmlite": "0.49.0",
+      "numpy": "2.5.3",
+      "poethepoet": "0.48.0"
+    },
+    "coverage_sha256": "0d51a7fe3300a07d7170875abcb90e9e535fe222cc00e1354ee325ebb5d771a1",
+    "outcomes": {
+      "passed": 1716,
+      "skipped": 718
+    },
+    "unique_tests": 2434,
+    "threads_observed": [2],
+    "jit_disabled_observed": [0],
+    "worker_elapsed_seconds": [888.09],
+    "sampled_peak_worker_rss_bytes": 13635239936,
+    "largest_files_seconds": [
+      ["tests/core/structures/test_color_indexes.py", 262.94959266786464],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_public_parity.py",
+        130.8582398777362
+      ],
+      [
+        "tests/systems/rainbow_smoke/test_rainbow_smoke_golden.py",
+        104.08294164342806
+      ],
+      ["tests/systems/grid_trees/test_grid_trees_golden.py", 90.70661686453968],
+      ["tests/systems/rainbow_smoke/test_rainbow_smoke.py", 47.89979274640791],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_optimized_growth.py",
+        42.721236997749656
+      ],
+      [
+        "tests/systems/rainbow_smoke_runtime/test_integer_storage.py",
+        36.99201195477508
+      ],
+      ["tests/systems/rainbow_smoke/test_growth.py", 27.343155585462227]
+    ]
+  }
+]

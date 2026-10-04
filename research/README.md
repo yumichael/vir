@@ -16,6 +16,7 @@ Production unit tests are not required for research code. Keep useful lightweigh
 
 Keep recorded evidence unchanged when reorganizing code. Historical paths and source hashes describe the original runs; current notes and commands describe how to use the reorganized project.
 
-| Project                                             | Scope                                                                                                             |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [Rainbow Smoke](2026-09-06_rainbow_smoke/README.md) | Performance and exact nearest-neighbor search for the classic algorithms (`a=0`, `a=1`) and sand circles (`a=2`). |
+| Project                                                         | Scope                                                                                                             |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [Rainbow Smoke](2026-09-06_rainbow_smoke/README.md)             | Performance and exact nearest-neighbor search for the classic algorithms (`a=0`, `a=1`) and sand circles (`a=2`). |
+| [JIT test scheduling](2026-10-03_jit_test_scheduling/README.md) | Full-suite compilation reuse, worker scheduling, and separate local/CI profiles.                                  |

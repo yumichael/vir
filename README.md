@@ -142,11 +142,14 @@ Tests live in `tests/`, mirroring the `src/vir/` structure. Run them via the poe
 
 ```sh
 poe test        # fast — JIT disabled (NUMBA_DISABLE_JIT=1), use this for normal dev
-poe test-jit    # JIT enabled — verifies numba kernels compile; slower
+poe test-jit    # JIT enabled — full suite across up to eight worker processes
+poe test-jit-ci # JIT enabled — up to three workers for the hosted macOS runner
 poe test-large  # adds -m large — runs large-data variants skipped by default
 ```
 
-CI runs `poe test` then `poe test-jit` on every push and pull request.
+CI runs `poe test` then `poe test-jit-ci` on every push and pull request.
+
+`test-jit` groups cases by file and NumPy dtype parameters, retaining compilation reuse while dividing expensive files between workers. Each worker defaults to two Numba execution threads so parallel kernels execute concurrently. The same cases and assertions run as in serial mode; use `poe test-jit -n 0` for serial execution, live output/debugging, or `--golden-record`. Override the worker count with, for example, `poe test-jit -n 2`. The CI profile caps workers at three for GitHub's smaller `macos-26` runner. Compilation is reused in memory during a run, but the current kernels do not enable Numba's disk cache, so a new run compiles them again. See the [scheduling measurements](research/2026-10-03_jit_test_scheduling/README.md) for comparisons and CI validation limits.
 
 Rainbow Smoke and Grid Trees have stored artwork baselines in both execution modes. See the [golden fixture guide](tests/golden_fixtures.md) for coverage, provenance, and intentional update instructions.
 

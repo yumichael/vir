@@ -64,4 +64,4 @@ jobs:
 
       # 2. Compilation check (JIT enabled)
       - name: Run JIT compilation tests
-        run: uv run poe test-jit -v
+        run: uv run poe test-jit-ci -v --durations=20

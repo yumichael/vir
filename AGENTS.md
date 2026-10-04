@@ -34,6 +34,7 @@ scripts/run-prettier --write-repo
 scripts/run-prettier --check-repo
 uv run poe test
 uv run poe test-jit
+uv run poe test-jit-ci
 uv run poe test-large
 uv run poe typecheck
 uv run poe typecheck-staged
@@ -89,9 +90,9 @@ basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/`; new m
 - Tests mirror the `src/vir/` structure under `tests/`. There is no test infrastructure for notebooks.
 - Use focused tests for narrow changes and broaden coverage when touching shared structures, algorithms, or public workflow.
 - Fast default test command: `uv run poe test`.
-- JIT verification: `uv run poe test-jit`.
+- JIT verification: `uv run poe test-jit`; `uv run poe test-jit-ci` uses the smaller hosted-runner worker cap.
 - Large-data variants: `uv run poe test-large`; tests marked `large` are skipped by default.
-- CI runs `poe test` then `poe test-jit` in sequence, both with `-v`.
+- CI runs `poe test` then `poe test-jit-ci` in sequence, both with `-v`.
 
 ## Git And Hooks
 

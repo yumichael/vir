@@ -27,6 +27,7 @@ dev = [
     "ruff>=0.16.9",
     "rumdl>=0.2.77",
     "basedpyright==1.40.1",
+    "pytest-xdist>=3.8.0",
 ]
 
 [build-system]
@@ -51,7 +52,8 @@ filterwarnings = [
 
 [tool.poe.tasks]
 test = { cmd = "pytest", env = { NUMBA_DISABLE_JIT = "1" } }
-test-jit = "pytest"
+test-jit = { cmd = "pytest -n auto --maxprocesses=8 --dist=loadgroup", env = { NUMBA_DISABLE_JIT = "0", NUMBA_NUM_THREADS = { default = "2" } } }
+test-jit-ci = { ref = "test-jit --maxprocesses=3" }
 test-large = "pytest -m large"
 typecheck = "python scripts/typecheck.py"
 typecheck-staged = "python scripts/typecheck.py --staged"
