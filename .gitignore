@@ -89,6 +89,7 @@ htmlcov/
 
 # Throwaway working space (matches at any depth)
 **/throwaway/
+**/tmp/
 
 # Scratch space for piping debug output
 scratch/

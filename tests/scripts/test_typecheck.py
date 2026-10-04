@@ -91,6 +91,9 @@ def boundary_files() -> dict[str, bytes]:
         ('src/vir/example.py', 'import throwaway.scratch as scratch'),
         ('src/vir/example.py', 'from vir.throwaway import scratch'),
         ('src/vir/example.py', 'from .throwaway import scratch'),
+        ('src/vir/example.py', 'import tmp.scratch as scratch'),
+        ('src/vir/example.py', 'from vir.tmp import scratch'),
+        ('src/vir/example.py', 'from .tmp import scratch'),
         ('src/vir/example.py', 'from ...research import experiment'),
         ('src/vir/example.py', 'from scripts._vendor import helper'),
         ('tests/example.py', 'from tests._vendor import helper'),
@@ -102,7 +105,13 @@ def boundary_files() -> dict[str, bytes]:
 )
 def test_import_boundary_rejects_outside_code(source: str, statement: str) -> None:
     files = boundary_files() | {source: statement.encode()}
-    outside = {'research/experiment.py', 'studio/notebook.py', 'archives/legacy.py', 'throwaway/scratch.py'}
+    outside = {
+        'research/experiment.py',
+        'studio/notebook.py',
+        'archives/legacy.py',
+        'throwaway/scratch.py',
+        'tmp/scratch.py',
+    }
     with pytest.raises(ValueError, match=r'import (outside|escapes) maintained scope'):
         gate.check_import_boundaries(files, outside)
 
@@ -138,6 +147,8 @@ def test_research_changes_do_not_invalidate_cache_but_vendor_changes_do(
         'archives/old.py': b'import unfinished',
         'throwaway/scratch.py': b'import unfinished',
         'src/vir/throwaway/scratch.py': b'import unfinished',
+        'tmp/scratch.py': b'import unfinished',
+        'src/vir/tmp/scratch.py': b'import unfinished',
         'research/pyproject.toml': b'research config',
         **boundary_files(),
     }
@@ -159,6 +170,8 @@ def test_research_changes_do_not_invalidate_cache_but_vendor_changes_do(
     initial = gate.staged_cache_key(tmp_path, first, 'dependencies')
     contents['research/experiment.py'] = b'completely different'
     contents['research/new.py'] = b'another experiment'
+    contents['tmp/scratch.py'] = b'changed temporary code'
+    contents['src/vir/tmp/scratch.py'] = b'changed nested temporary code'
     updated = gate.indexed_files(tmp_path)
     gate.check_import_boundaries(updated, set(contents))
     assert gate.staged_cache_key(tmp_path, updated, 'dependencies') == initial

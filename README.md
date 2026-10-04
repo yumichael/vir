@@ -16,6 +16,8 @@ sh setup-dev.sh
 
 This installs the Python development dependencies, including Ruff, rumdl, and basedpyright, and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/). Run it once after cloning; use `uv sync` for later dependency updates. Python and Markdown development need only the uv environment.
 
+Use `tmp/` for disposable local files. Directories named `tmp` or `throwaway` at any depth are ignored by Git and excluded from repository formatting, linting, and type checks; maintained Python cannot depend on their code.
+
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Each checker selects its file types from that set:
 
 | Files                  | Formatter and checker     |
@@ -80,7 +82,7 @@ uv run poe typecheck-staged
 
 The first command checks working files. The second checks all maintained modules from a temporary snapshot of the Git index, including the indexed configuration and lockfile. It never stages, stashes, or modifies working files. Installed dependencies are exposed without editable `vir` imports or `.pth` search paths, so unstaged local modules cannot satisfy snapshot imports. The installed basedpyright version must match the indexed lockfile; run `uv sync --locked` after dependency changes. The commit hook runs this staged check on every commit, and CI checks the checkout with the same configuration and locked checker.
 
-Successful staged type and import-boundary checks share one cache record in the system temporary directory, one dependency fingerprint, and one Git index listing. Indexed inputs cover maintained Python and its permitted vendored dependencies, configuration, typing metadata and the lockfile. The key also includes the runner, Python and environment settings, and installed-file metadata. A second fingerprint covers indexed Python paths throughout the repository. Unchanged fingerprints reuse both results; changes only to outside Python paths rerun the boundary check and retain the type result if it passes. Unrelated research, notebook, archive, and throwaway content edits reuse both results. Changed maintained inputs or dependencies require both checks. CI and working-file checks remain fresh; use `uv run poe typecheck-staged --no-cache` to force both checks without reading or updating the cache.
+Successful staged type and import-boundary checks share one cache record in the system temporary directory, one dependency fingerprint, and one Git index listing. Indexed inputs cover maintained Python and its permitted vendored dependencies, configuration, typing metadata and the lockfile. The key also includes the runner, Python and environment settings, and installed-file metadata. A second fingerprint covers indexed Python paths throughout the repository. Unchanged fingerprints reuse both results; changes only to outside Python paths rerun the boundary check and retain the type result if it passes. Unrelated research, notebook, archive, `throwaway/`, and `tmp/` content edits reuse both results. Changed maintained inputs or dependencies require both checks. CI and working-file checks remain fresh; use `uv run poe typecheck-staged --no-cache` to force both checks without reading or updating the cache.
 
 All maintained Python must pass with zero diagnostics under the repository's intentionally chosen configuration. The runner rejects diagnostic baseline files and configuration, including before staged cache reuse. Checks use baseline lock mode to prevent automatic suppression updates.
 

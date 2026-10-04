@@ -141,7 +141,7 @@ allow-dict-calls-with-keyword-arguments = true
 
 [tool.basedpyright]
 include = ["src", "scripts", "tests"]
-exclude = ["**/_vendor", "**/throwaway"]
+exclude = ["**/_vendor", "**/throwaway", "**/tmp"]
 ignore = ["**/_vendor"]
 extraPaths = ["src"]
 pythonVersion = "3.14"
@@ -165,6 +165,18 @@ reportAny = "none"
 
 [[tool.basedpyright.executionEnvironments]]
 root = "throwaway"
+reportUnknownVariableType = "none"
+reportUnknownMemberType = "none"
+reportUnknownArgumentType = "none"
+reportUnknownParameterType = "none"
+reportUnknownLambdaType = "none"
+reportMissingParameterType = "none"
+reportUntypedFunctionDecorator = "none"
+reportMissingTypeStubs = "none"
+reportAny = "none"
+
+[[tool.basedpyright.executionEnvironments]]
+root = "tmp"
 reportUnknownVariableType = "none"
 reportUnknownMemberType = "none"
 reportUnknownArgumentType = "none"

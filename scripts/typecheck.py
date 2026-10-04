@@ -22,7 +22,7 @@ CHECK_ROOTS = ('src', 'scripts', 'tests')
 
 def allowed_source(path: Path) -> bool:
     """Repository code permitted as a dependency of maintained Python."""
-    if not path.parts or path.parts[0] not in CHECK_ROOTS or 'throwaway' in path.parts:
+    if not path.parts or path.parts[0] not in CHECK_ROOTS or {'throwaway', 'tmp'}.intersection(path.parts):
         return False
     return '_vendor' not in path.parts or path.parts[0] == 'src'
 
@@ -63,7 +63,7 @@ def check_import_boundaries(files: dict[str, bytes], local_paths: set[str]) -> N
     # The snapshot and boundary resolver must agree with basedpyright's search roots.
     expected: dict[str, object] = {
         'include': list(CHECK_ROOTS),
-        'exclude': ['**/_vendor', '**/throwaway'],
+        'exclude': ['**/_vendor', '**/throwaway', '**/tmp'],
         'ignore': ['**/_vendor'],
         'extraPaths': ['src'],
     }
