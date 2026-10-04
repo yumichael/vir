@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, cast
 
 import numpy as np
 from numba import njit
-from numba.extending import register_jitable
 
 from vir.core.base.numeric_types import Real, RealSequence
 
@@ -19,7 +18,7 @@ def stringify_1d_array(array: Iterable[object]) -> str:
     return '[' + ', '.join([str(entry) for entry in array]) + ']'
 
 
-@register_jitable(inline="always")
+@njit(inline="always")
 def lexicographic_is_less(a: RealSequence, b: RealSequence) -> bool:
     assert len(a) == len(b)
 
