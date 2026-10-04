@@ -43,6 +43,7 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 
 ## Code Style
 
+- Before defining a basic/shared helper, constant, type alias, or similar foundational definition, review `src/vir/core/base` for an existing definition to import. If none exists, consider whether the new definition belongs there rather than locally.
 - Ruff is the source of truth for Python formatting and linting, and both are enforced by the pre-commit hook and by CI.
 - The inactive paths are declared in `[tool.ruff] exclude`, `.prettierignore`, and `.rumdl.toml`; these do not repeat `.gitignore`, which all three tools already read.
 - `archives/` holds legacy/reference code and `_vendor/` holds vendored code; avoid cleanup or edits in either unless the task specifically requires it.
@@ -60,13 +61,20 @@ Run tests through the Poe tasks rather than bare `pytest`; they set the intended
 
 ## Type Checking
 
-- basedpyright checks `src/`, `scripts/`, and `tests/` with the strongest diagnostic preset, `typeCheckingMode = "all"`, with unused call results, unused parameters, and implicit string concatenation diagnostics disabled. All maintained modules must pass with zero diagnostics; new modules are checked automatically. Notebooks, research, archives, and vendored code are outside the enforced scope.
+basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/`; new modules are included automatically. Notebooks, research, archives, and vendored code are outside the enforced scope.
+
+`typeCheckingMode = "all"` is a tentative starting point, not an objective. Require zero diagnostics under the repository's intentionally chosen configuration. Disable individual rules globally when their noise, boilerplate, fragile workarounds, or code distortion outweighs their value; reconsider a rule before accumulating local workarounds. Keep useful correctness diagnostics enabled when a legitimate edge case only needs a narrow suppression.
+
+- Runtime correctness, semantics, numerical behavior, performance, and clarity take precedence. Make the static model describe existing code; do not change runtime behavior or test/benchmark inputs to satisfy the checker. Type deliberately invalid test inputs honestly.
+- Prefer direct Python/NumPy/Numba code and type-only solutions over typing-driven runtime machinery or indirection. Preserve array shapes, scalar types, direct imports, and precise callable signatures. Annotate interfaces and ambiguous values while allowing local inference.
+- Cast only to express a real, verified invariant beyond the type system. Prefer source-generic casts such as `cast(T, result)` for type-preserving operations over concrete casts that duplicate dtype information and can silently drift.
+- Use `TYPE_CHECKING` branches and narrow rule-specific `# pyright: ignore[...]` comments for genuine typing or library-stub limitations when they preserve cleaner runtime code. Explain non-obvious exceptions and avoid unjustified `Any`.
+- Centralize recurring NumPy/Numba stub limitations in accurately typed helpers. Consider `register_jitable` for tiny semantically transparent adapters that need ordinary Python semantics and compiled callers; avoid Python→Numba boundaries introduced solely for typing.
+- Preserve intentional runtime validation and defensive/exhaustive guards even when annotations make them statically unnecessary or unreachable. Prefer narrow, explained diagnostic ignores; if a diagnostic systematically opposes useful runtime checks, reconsider the rule itself.
 - Maintained Python may import maintained modules, standard-library modules, installed dependencies in `uv.lock`, and code in `_vendor/` directories under `src/`. Vendored code must respect the same import boundary. The hook, local type checks, and CI enforce static imports independently of type diagnostics; keep runtime module loading within this boundary too.
 - Run `uv run poe typecheck` after Python changes. The commit hook runs `uv run --no-sync python scripts/typecheck.py --staged` against an isolated index snapshot; CI uses the same configuration and locked checker.
-- Annotate interfaces and ambiguous values while allowing local inference. Fix errors without weakening configuration, expanding exclusions or introducing a baseline, or adding unjustified `Any`, casts, or ignores. Keep necessary dynamic-library exceptions narrow and explain them.
 - Staged checks share a cache for successful type and import-boundary results. Unchanged maintained inputs, permitted vendored dependencies, environment, and indexed Python paths reuse both results; changes only to outside Python paths rerun the boundary check. Out-of-scope content edits reuse both results. Use `uv run poe typecheck-staged --no-cache` to force both checks. CI and working-file checks do not use this cache.
-- Preserve runtime type and value guards, including exhaustive `assert False` branches, even when annotations make them statically unreachable. Use narrow, explained diagnostic ignores where necessary.
-- Diagnostic baselines are forbidden. The runner rejects baseline files and configuration before checking types or reusing staged results.
+- Do not expand exclusions or introduce diagnostic baselines to hide errors. The runner rejects baseline files and configuration before checking types or reusing staged results.
 
 ## Notebooks
 

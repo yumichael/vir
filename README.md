@@ -65,7 +65,11 @@ CI runs the Ruff checks, `scripts/check-markdown`, and `scripts/run-prettier --c
 
 ## Python type checking
 
-basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/` using the strongest diagnostic preset, `typeCheckingMode = "all"`, in `pyproject.toml`, with unused call results, unused parameters, and implicit string concatenation diagnostics disabled. Vendored code is excluded; notebooks, research projects, and archives are outside the enforced scope. New modules in the maintained directories are included automatically. NumPy shape/value validation and Numba compilation tests remain necessary.
+This repository uses basedpyright with a strict configuration in `pyproject.toml`. The current `typeCheckingMode = "all"` is a starting point rather than a requirement to keep every diagnostic enabled: rules may be disabled when they cause more noise, boilerplate, or code distortion than value.
+
+Runtime correctness, numerical behavior, performance, and clarity take priority over satisfying the typechecker. See [AGENTS.md](AGENTS.md#type-checking) for the detailed contributor guidelines.
+
+Checks cover maintained Python in `src/`, `scripts/`, and `tests/`, including new modules automatically. Vendored code is excluded; notebooks, research projects, and archives are outside the enforced scope. NumPy shape/value validation and Numba compilation tests remain necessary.
 
 An independent import-boundary check permits maintained Python to import other maintained modules, standard-library modules, and installed packages from the resolved dependencies in `uv.lock`. The repository-code exception is `_vendor/` directories anywhere under `src/`; their imports are checked against the same boundary. Static imports, including relative imports and imports in type stubs, cannot depend on other repository code. This check uses indexed content in the hook and working content locally and in CI. Runtime module loading must also respect this boundary; the static check does not resolve arbitrary runtime paths.
 
@@ -78,11 +82,9 @@ The first command checks working files. The second checks all maintained modules
 
 Successful staged type and import-boundary checks share one cache record in the system temporary directory, one dependency fingerprint, and one Git index listing. Indexed inputs cover maintained Python and its permitted vendored dependencies, configuration, typing metadata and the lockfile. The key also includes the runner, Python and environment settings, and installed-file metadata. A second fingerprint covers indexed Python paths throughout the repository. Unchanged fingerprints reuse both results; changes only to outside Python paths rerun the boundary check and retain the type result if it passes. Unrelated research, notebook, archive, and throwaway content edits reuse both results. Changed maintained inputs or dependencies require both checks. CI and working-file checks remain fresh; use `uv run poe typecheck-staged --no-cache` to force both checks without reading or updating the cache.
 
-All maintained Python must pass with zero diagnostics. The runner rejects diagnostic baseline files and configuration, including before staged cache reuse. Checks use baseline lock mode to prevent automatic suppression updates.
+All maintained Python must pass with zero diagnostics under the repository's intentionally chosen configuration. The runner rejects diagnostic baseline files and configuration, including before staged cache reuse. Checks use baseline lock mode to prevent automatic suppression updates.
 
 In VS Code, install the recommended basedpyright extension and select the project interpreter. Pylance provides completions, navigation, and hover information; basedpyright provides type diagnostics using the version installed in that environment. Reload the VS Code window after installing the extension. Editor diagnostics apply to working files, while the hook applies to indexed files.
-
-Annotate function interfaces and ambiguous containers; let the checker infer ordinary local variables. Keep new code free of `Any`, unjustified casts, and blanket ignores. When a third-party or Numba boundary genuinely needs an exception, keep it narrow and explain it. Fix diagnostics without weakening the configuration, expanding exclusions, or adding baseline entries.
 
 ## Notebooks
 
