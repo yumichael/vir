@@ -9,7 +9,10 @@ extend-enable = [
     "MD070", # Detect nested code fences that close the outer block early.
     "MD080", # Heading anchors must be unique, including explicit IDs.
 ]
-disable = ["MD040"] # Allow fenced code blocks without a language label.
+disable = [
+    "MD038", # Disable to allow surrounding space in inline code spans
+    "MD040", # Disable to allow fenced code blocks without a language label.
+]
 
 # Leave include unset to use rumdl's native Markdown extensions.
 # Match the active-file boundary in Ruff and .prettierignore.
