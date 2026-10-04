@@ -92,6 +92,7 @@ select = [
     "PT",   # pytest best practices
     "PERF101", # Avoid unnecessary list casts when iterating.
     "PERF402", # Prefer direct list copies over append loops.
+    "PGH004", # Require specific rule codes in noqa suppressions.
 ]
 # N (naming) intentionally omitted — it's just easier what with AI generated code.
 # D (docstrings) intentionally omitted — too noisy for a creative repo.
