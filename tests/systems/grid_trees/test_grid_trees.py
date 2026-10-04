@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from vir.core.base.jit import config
 from vir.core.color import ColorArray, ColorRepresentation
 from vir.systems.grid_trees import generate_tree_grid_artifacts
 from vir.systems.grid_trees.tree_maker_new_high_float import GridTreeOptions
@@ -48,7 +49,9 @@ def test_spiral_coordinates_reject_extra_rectangle_rows():
     from vir.systems.grid_trees.tile_walk.tile_walk import generate_spiral_coordinates
 
     bounds = np.array([[0, 0], [2, 2], [3, 3]], dtype=np.int64)
-    with pytest.raises(ValueError):
+    # Numba's compiled unpacking raises ValueError without a message.
+    expected_args = ('too many values to unpack (expected 2)',) if config.DISABLE_JIT else ()
+    with pytest.raises(ValueError, check=lambda error: error.args == expected_args):
         generate_spiral_coordinates(bounds, 0, True, np.empty((4, 2), dtype=np.int64))
 
 

@@ -19,7 +19,7 @@ import pytest
 from numba import njit
 
 from tests.core.structures.index_contracts import Coordinate, ExpectedPoints, IndexFactory, LabeledIndex, Point
-from vir.core.base.jit import from_dtype, jitclass
+from vir.core.base.jit import config, from_dtype, jitclass
 from vir.core.base.misc import set_seed
 from vir.core.base.numeric_types import (
     Integer,
@@ -649,7 +649,12 @@ def test_failed_replacement_after_rebuild_keeps_label_unmapped(index_factory: In
     nn_index = index_factory(int_type, np.float64, int_type)(1, 2, 1024)
     nn_index[997] = np.array([1.0, 2.0])
 
-    with pytest.raises(ValueError):
+    match = (
+        r'could not broadcast input array from shape \(3,\) into shape \(2,\)'
+        if config.DISABLE_JIT
+        else r'cannot assign slice of shape \(2,\) from input of shape \(3,\)'
+    )
+    with pytest.raises(ValueError, match=match):
         nn_index[997] = np.array([3.0, 4.0, 5.0])
     _assert_index_contents(nn_index, {})
     with pytest.raises(KeyError):

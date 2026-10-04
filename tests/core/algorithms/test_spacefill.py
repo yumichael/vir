@@ -8,7 +8,8 @@ from vir.core.algorithms.spacefill import (
 )
 
 
-def test_3d_moore_walk_correctness(bits: int = 2):
+def test_3d_moore_walk_correctness():
+    bits = 2
     dims = 3
     hilbert_walk = get_hilbert_walk(bits - 1, dims)
     moore_walk = get_3d_moore_walk(dims, bits, hilbert_walk)
@@ -20,7 +21,8 @@ def test_3d_moore_walk_correctness(bits: int = 2):
         assert np.abs(a - b).sum() == 1
 
 
-def test_3d_moore_walk_free_correctness(bits: int = 2):
+def test_3d_moore_walk_free_correctness():
+    bits = 2
     dims = 3
     hilbert_walk = get_hilbert_walk(bits - 1, dims)
     for field in range(2**8):
@@ -34,7 +36,8 @@ def test_3d_moore_walk_free_correctness(bits: int = 2):
             assert np.abs(a - b).sum() == 1, f"Failed for flips {flips.astype(np.int64)} at index {i}: {a}, {b}"
 
 
-def test_3d_corner_walk_free_correctness(bits: int = 2):
+def test_3d_corner_walk_free_correctness():
+    bits = 2
     dims = 3
     hilbert_walk = get_hilbert_walk(bits - 1, dims)
     for field in range(2**8):

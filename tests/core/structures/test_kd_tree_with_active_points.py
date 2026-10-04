@@ -318,7 +318,13 @@ def test_out_of_range_labels_do_not_activate_points():
 @pytest.mark.parametrize('points', [np.empty((0, 0)), np.zeros(3), np.array([[np.nan]]), np.array([[np.inf]])])
 def test_invalid_point_arrays_are_rejected(points: Array[np.float64]):
     tree = get_kd_tree_with_active_points_jitclass(np.int64, np.float64, np.int64)
-    with pytest.raises(ValueError):
+    if points.ndim != 2:
+        match = 'Points must be a two-dimensional array'
+    elif points.shape[1] == 0:
+        match = 'Points must have at least one coordinate'
+    else:
+        match = 'Point coordinates must be finite'
+    with pytest.raises(ValueError, match=match):
         runtime_checked(tree)(points)
 
 
@@ -327,7 +333,8 @@ def test_invalid_queries_are_rejected():
     index.activate(0, 0)
     for query in (index.nearest, index.nearest_l1, index.nearest_linf):
         for point in (np.zeros(2), np.array([np.nan]), np.array([np.inf])):
-            with pytest.raises(ValueError):
+            match = 'incorrect dimension' if point.size != 1 else 'must be finite'
+            with pytest.raises(ValueError, match=match):
                 query(point)
     for p in (0.5, np.nan, np.inf):
         with pytest.raises(ValueError, match='finite p'):

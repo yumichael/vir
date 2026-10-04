@@ -247,7 +247,8 @@ def test_rejects_symlinks_and_unmerged_inputs(tmp_path: Path, monkeypatch: pytes
         return f'{metadata} {"a" * 40} {stage}\tsrc/example.py\0'.encode()
 
     monkeypatch.setattr(subprocess, 'check_output', read_git)
-    with pytest.raises(ValueError):
+    match = 'regular indexed files' if metadata == '120000' else 'Unmerged index entry'
+    with pytest.raises(ValueError, match=match):
         gate.indexed_files(tmp_path)
 
 

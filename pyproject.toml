@@ -89,6 +89,9 @@ select = [
     "RUF",  # ruff-specific rules (miscellaneous best practices)
     "PIE",  # small, low-noise correctness/simplification family
     "T10",  # catch accidentally committed debugger calls
+    "PT",   # pytest best practices
+    "PERF101", # Avoid unnecessary list casts when iterating.
+    "PERF402", # Prefer direct list copies over append loops.
 ]
 # N (naming) intentionally omitted — it's just easier what with AI generated code.
 # D (docstrings) intentionally omitted — too noisy for a creative repo.
@@ -101,6 +104,10 @@ ignore = [
     "SIM108", # Flags if/else assignment to same variable; style preference, not a bug.
     "SIM110", # Suggests `any()`/`all()` over for-loops; Numba doesn't support generator expressions.
     "SIM118", # Flags `for x in my_dict.keys()`; using `.keys()` is more explicit.
+    "PT006", # Parametrization name format is a style preference.
+    "PT007", # Parametrization value containers are a style preference.
+    "PT015", # Keep always-false assertions in production and Numba-compiled code.
+    "PT018", # Allow composite assertions.
 ]
 
 [tool.jupytext]
@@ -131,10 +138,10 @@ formats = "ipynb,py:percent"
     "F841", # Local variable is assigned to but never used — fine, gives hint to the code.
 ]
 
-# Preserve source-hashed Rainbow Smoke research from before PIE was enabled.
-"research/2026-09-06_rainbow_smoke/**/*" = [
-    "PIE810",
-]
+# Preserve hashed research sources with exceptions only for existing diagnostics.
+"research/2026-09-06_rainbow_smoke/checks/test_grid_migration.py" = ["PT011"]
+"research/2026-09-06_rainbow_smoke/implementations/early_baseline/rainbow_smoke_helper.py" = ["PIE810"]
+"research/2026-09-06_rainbow_smoke/implementations/rainbow_smoke/rainbow_smoke_helper.py" = ["PIE810"]
 
 [tool.ruff.lint.flake8-comprehensions]
 allow-dict-calls-with-keyword-arguments = true
