@@ -2,6 +2,8 @@
 
 Keep each research project in `YYYY-MM-DD_<snake_case_topic>/`, using its creation date and retaining that date when revising it. Related investigations share one project and its `README.md` overview. Group studies into named subfolders when useful, keeping their reports, reproducible scripts in `experiments/`, and recorded evidence in `results/` together. Scripts generate temporary modules outside the repository and write new measurements to standard output.
 
+Keep the project list in chronological order, oldest first, using the nominal date in each project's directory name.
+
 ## Implementation and environment guidelines
 
 Create research as independently runnable code within its project directory. Freeze a copy only when the code is directly under study or is an actively developed dependency. Import stable dependencies from their maintained location, regardless of their package. Keep experimental candidates in the project too, and record where copied code came from and why it is included.
