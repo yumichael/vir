@@ -76,6 +76,9 @@ indent-style = "space"
 skip-magic-trailing-comma = false
 
 [tool.ruff.lint]
+# Opt into individually selected preview lint rules; formatting stays stable.
+preview = true
+explicit-preview-rules = true
 select = [
     "E",    # pycodestyle errors
     "W",    # pycodestyle warnings
@@ -93,6 +96,56 @@ select = [
     "PERF101", # Avoid unnecessary list casts when iterating.
     "PERF402", # Prefer direct list copies over append loops.
     "PGH004", # Require specific rule codes in noqa suppressions.
+    "PLE",    # Pylint correctness errors.
+    "NPY001", # Avoid deprecated NumPy type aliases.
+    "NPY003", # Avoid deprecated NumPy functions.
+    "NPY201", # Use APIs compatible with NumPy 2.
+    "PGH003", # Require specific type-checker suppression codes.
+    "PGH005", # Catch invalid unittest.mock assertion names.
+    "A004",   # Avoid imports that shadow builtins.
+    "A005",   # Avoid modules that shadow the standard library.
+    "BLE001", # Catch specific exceptions where supported.
+    "TRY002", # Raise a meaningful exception type.
+    "COM818", # Catch accidental trailing-comma tuples.
+    "PTH210", # Use valid suffixes in Path.with_suffix().
+    "TC004",  # Keep runtime-used imports available at runtime.
+    "TC005",  # Remove empty TYPE_CHECKING blocks.
+    "TC007",  # Quote type aliases that depend on typing-only imports.
+    "TC008",  # Remove unnecessary quotes from type aliases.
+    "TC010",  # Avoid quoted operands in runtime union types.
+    "LOG009", # Use documented logging.WARNING instead of logging.WARN.
+    "G001",   # Use logging's lazy formatting instead of str.format().
+    "G002",   # Use logging's lazy formatting instead of percent formatting.
+    "G003",   # Use logging's lazy formatting instead of concatenation.
+    "G004",   # Use logging's lazy formatting instead of f-strings.
+    "G201",   # Use logging.exception() for exception tracebacks.
+    "G202",   # Avoid redundant exc_info on logging.exception().
+    "PLC0207", # Limit split() when only the first or last part is needed.
+    "PLC2401", # Avoid non-ASCII identifiers.
+    "PLC2403", # Avoid non-ASCII names in imports.
+    "PLR0124", # Catch comparisons of a name with itself.
+    "PLR0133", # Catch comparisons between constants.
+    "PLR0206", # Avoid parameters on property getters.
+    "PLR1708", # Return instead of raising StopIteration in generators.
+    "PLR1722", # Use sys.exit() in scripts.
+    "PLR1733", # Avoid repeated lookups while iterating dictionary items.
+    "PLR1736", # Avoid repeated indexing while using enumerate().
+    "PLW0120", # Avoid loop else clauses without a possible break.
+    "PLW0127", # Avoid self-assignment.
+    "PLW0128", # Avoid duplicate names in an assignment target.
+    "PLW0129", # Catch assertions on string literals.
+    "PLW0133", # Catch exceptions that are constructed but never raised.
+    "PLW0177", # Avoid direct comparisons with NaN.
+    "PLW0245", # Catch super() calls missing parentheses.
+    "PLW0406", # Avoid importing a module from itself.
+    "PLW0711", # Catch exception handlers using boolean operations.
+    "PLW1501", # Use valid file-open modes.
+    "PLW1507", # Catch shallow copies of os.environ.
+    "PLW1508", # Use valid defaults for os.getenv().
+    "PLW1509", # Avoid preexec_fn in subprocess.Popen().
+    "PLW1510", # Explicitly choose subprocess.run() exit-status handling.
+    "PLW2101", # Avoid creating and immediately discarding a lock.
+    "PLW3201", # Catch misspelled special methods.
 ]
 # N (naming) intentionally omitted — it's just easier what with AI generated code.
 # D (docstrings) intentionally omitted — too noisy for a creative repo.
@@ -143,6 +196,15 @@ formats = "ipynb,py:percent"
 "research/2026-09-06_rainbow_smoke/checks/test_grid_migration.py" = ["PT011"]
 "research/2026-09-06_rainbow_smoke/implementations/early_baseline/rainbow_smoke_helper.py" = ["PIE810"]
 "research/2026-09-06_rainbow_smoke/implementations/rainbow_smoke/rainbow_smoke_helper.py" = ["PIE810"]
+"research/2026-09-06_rainbow_smoke/experiments/run_allrgb_audit.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/experiments/run_allrgb_phase_grid.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/experiments/run_allrgb_validation.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/experiments/run_image_offset_budget.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/experiments/run_lifted_bounds.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/experiments/runtime_adversaries_followups_schedule.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/experiments/verify_full_resolution_runner.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_pixel_frontiers.py" = ["PLW1510"]
+"research/2026-10-03_jit_test_scheduling/experiments/benchmark.py" = ["PLW1510"]
 
 [tool.ruff.lint.flake8-comprehensions]
 allow-dict-calls-with-keyword-arguments = true

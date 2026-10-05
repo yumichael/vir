@@ -5,13 +5,13 @@ import pytest
 
 from tests.golden_support import GoldenStore
 from tests.systems.rainbow_smoke.rainbow_smoke_golden_cases import CASES, RainbowSmokeCase
-from tests.systems.rainbow_smoke_runtime.test_public_parity import assert_public_pair, small_plans
+from tests.systems.rainbow_smoke_runtime.test_public_parity import assert_public_pair
+
+# Reuse the same documented allocation-only intervention as the runtime tests.
+from tests.systems.rainbow_smoke_runtime.test_public_parity import small_plans as small_plans
 from vir.core.base.numeric_types import Matrix
 from vir.systems.iris import ColorVectorSpace, VectorArray
 from vir.systems.rainbow_smoke import rainbow_smoke_play
-
-# Reuse the same documented allocation-only intervention as the runtime tests.
-small_plans = small_plans
 
 
 def palette(name: str) -> Matrix[np.float64]:

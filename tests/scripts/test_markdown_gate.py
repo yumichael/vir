@@ -249,6 +249,7 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path: Path):
         cwd=tmp_path,
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.returncode == 1, result.stderr
@@ -353,6 +354,7 @@ source "$VIR_TEST_HOOK"
         },
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.returncode == (0 if failure == 'none' else 1), result.stdout + result.stderr
@@ -426,7 +428,11 @@ def test_prettier_file_selection():
 def prettier_env():
     modules = ROOT / 'node_modules'
     saved_node = subprocess.run(
-        ['git', 'config', '--local', '--get', 'vir.nodeExecutable'], cwd=ROOT, capture_output=True, text=True
+        ['git', 'config', '--local', '--get', 'vir.nodeExecutable'],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout.strip()
     node = os.environ.get('VIR_NODE') or saved_node or shutil.which('node')
     if not node or not Path(node).is_file() or not (modules / 'prettier/bin/prettier.cjs').is_file():
@@ -452,6 +458,7 @@ def test_prettier_stdin_contract(prettier_env: dict[str, str], path: str, conten
         input=content,
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.returncode == expected, result.stdout + result.stderr
@@ -472,6 +479,7 @@ def test_prettier_reads_large_nonblocking_stdin(prettier_env: dict[str, str], in
         text=True,
         preexec_fn=lambda: os.set_blocking(0, False),
         timeout=10,
+        check=False,
     )
 
     assert result.returncode == (2 if invalid_suffix else 0), result.stdout + result.stderr
@@ -511,6 +519,7 @@ source "$VIR_TEST_RUNNER" --check-repo
         env={**prettier_env, 'VIR_TEST_RUNNER': str(ROOT / 'scripts/run-prettier')},
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.returncode == 0, result.stdout + result.stderr

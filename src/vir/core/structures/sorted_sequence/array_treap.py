@@ -94,7 +94,7 @@ def get_array_treap_1d_items_jitclass_slow[T: StandardInt | StandardFloat](data_
             Allocate a new node from the free list and initialize it.
             """
             if self.free_list_top == 0:
-                raise Exception("Treap capacity exceeded")
+                raise IndexError("Treap capacity exceeded")
 
             self.free_list_top -= 1
             idx = at1(self.free_list, self.free_list_top)
@@ -583,7 +583,7 @@ def get_array_treap_1d_items_jitclass_fast[T: StandardInt | StandardFloat](data_
             Allocate a new node from the free list and initialize it.
             """
             if self.free_list_top == 0:
-                raise Exception("Treap capacity exceeded")
+                raise IndexError("Treap capacity exceeded")
 
             self.free_list_top -= 1
             idx = at1(self.free_list, self.free_list_top)

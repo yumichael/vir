@@ -17,6 +17,10 @@ from vir.core.base.numeric_types import at1, at2
 from vir.core.structures.sorted_sequence import (
     get_array_treap_1d_items_jitclass as get_array_treap_1d_items_jitclass,
 )
+from vir.core.structures.sorted_sequence.array_treap import (
+    get_array_treap_1d_items_jitclass_fast,
+    get_array_treap_1d_items_jitclass_slow,
+)
 
 
 # ---------------------------------------------------------------------
@@ -216,6 +220,26 @@ DATA_TYPES = [
     pytest.param(np.int64, id='int64'),
     pytest.param(np.float64, id='float64'),
 ]
+
+
+@pytest.mark.parametrize('variant', ['slow', 'fast'])
+@pytest.mark.parametrize('data_type', DATA_TYPES)
+def test_capacity_exceeded(variant: str, data_type: type[np.int64] | type[np.float64]):
+    if variant == 'slow':
+        TreapClass = get_array_treap_1d_items_jitclass_slow(data_type)
+    else:
+        TreapClass = get_array_treap_1d_items_jitclass_fast(data_type)
+    first = np.array([1], dtype=data_type)
+    second = np.array([2], dtype=data_type)
+
+    @nb.njit
+    def fill_past_capacity() -> None:
+        treap = TreapClass(1, 1)
+        treap.insert(first)
+        treap.insert(second)
+
+    with pytest.raises(IndexError, match='Treap capacity exceeded'):
+        fill_past_capacity()
 
 
 @pytest.mark.parametrize('data_type', DATA_TYPES)

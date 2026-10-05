@@ -420,7 +420,7 @@ def get_nn_index_tests(
                 try:
                     nn_index.remove(label)
                     return False, f"DEL_MISSING should have raised exception at op {op_num} for label {label}"
-                except Exception:
+                except Exception:  # noqa: BLE001 -- Numba only supports matching Exception in compiled handlers.
                     pass
 
             else:
@@ -479,7 +479,7 @@ def get_nn_index_tests(
 
                 try:
                     nn_index.remove(label)
-                except Exception:
+                except Exception:  # noqa: BLE001 -- Numba only supports matching Exception in compiled handlers.
                     pass
                 else:
                     assert False, 'DEL_MISSING should have raised exception'
@@ -771,7 +771,7 @@ if __name__ == "__main__":
             print(f"✅ Correctness Test PASSED: {message}")
         else:
             print(f"❌ Correctness Test FAILED: {message}")
-            exit(1)
+            sys.exit(1)
 
         # Test tie-breaking specifically
         print("\nRunning Tie-Breaking Test...")
@@ -780,7 +780,7 @@ if __name__ == "__main__":
             print(f"✅ Tie-Breaking Test PASSED: {message}")
         else:
             print(f"❌ Tie-Breaking Test FAILED: {message}")
-            exit(1)
+            sys.exit(1)
 
         if do_benchmark_test:
             print("\nRunning Benchmark Test...")
