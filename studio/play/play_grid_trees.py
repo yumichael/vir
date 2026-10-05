@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.1
+#       jupytext_version: 1.19.5
 #   kernelspec:
 #     display_name: vir (3.12.x)
 #     language: python
@@ -535,7 +535,7 @@ iio.imwrite(
 view(play[artifact_name + '_image'])
 
 # %%
-##### Different colormaps cycle walks
+# Different colormaps cycle walks
 
 # %%
 artifact_name = 'cycle_okh'

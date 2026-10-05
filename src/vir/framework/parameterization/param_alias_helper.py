@@ -24,6 +24,8 @@ class _ResolvedSpec(TypedDict):
 
 
 class AliasedValue(tuple[object, ...]):
+    __slots__: tuple[()] = ()
+
     def __new__(cls, *args: object):
         return super().__new__(cls, args)
 

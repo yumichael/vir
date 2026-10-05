@@ -146,9 +146,58 @@ select = [
     "PLW1510", # Explicitly choose subprocess.run() exit-status handling.
     "PLW2101", # Avoid creating and immediately discarding a lock.
     "PLW3201", # Catch misspelled special methods.
+    "PLC0131", # Avoid contradictory type-parameter variance.
+    "PLC0132", # Match type-parameter declarations to their assigned names.
+    "LOG002",  # Use module names rather than filenames for loggers.
+    "G010",    # Use logging.warning() rather than deprecated warn().
+    "FURB129", # Iterate over file objects without readlines().
+    "FURB132", # Use discard() for conditional set removal.
+    "FURB181", # Use hashlib.hexdigest() directly.
+    "FURB188", # Use string methods to remove prefixes and suffixes.
+    "DTZ003",  # Use timezone-aware UTC datetimes instead of utcnow().
+    "DTZ004",  # Use timezone-aware UTC datetimes instead of utcfromtimestamp().
+    "S323",    # Avoid disabling TLS certificate verification.
+    "PLE4703", # Avoid changing a set while iterating over it.
+    "PLW0244", # Avoid redefining inherited slots.
+    "UP051",   # Avoid deprecated abstract-method decorators.
+    "PT029",   # Specify the expected warning in pytest.warns().
+    "RUF045",  # Annotate dataclass fields and class variables explicitly.
+    "RUF071",  # Compare filesystem path components rather than character prefixes.
+    "RUF073",  # Avoid mixing f-string and percent interpolation.
+    "RUF077",  # Avoid default values on method receiver parameters.
+    "RET502",  # Make None-returning branches explicit alongside value returns.
+    "RET503",  # Make implicit None-returning paths explicit alongside value returns.
+    "TRY201",  # Use bare re-raises to preserve tracebacks.
+    "TRY203",  # Avoid exception handlers that only re-raise.
+    "YTT",     # Avoid fragile Python-version checks.
+    "SLOT",    # Declare slots on immutable builtin subclasses.
+    "EXE",     # Keep Python executable permissions and shebangs consistent.
+    "LOG001",  # Create loggers through logging.getLogger().
+    "LOG004",  # Use logging.exception() only inside exception handlers.
+    "LOG007",  # Keep exception tracebacks enabled in logging.exception().
+    "LOG014",  # Use logging exc_info only inside exception handlers.
+    "G101",    # Avoid extra fields that collide with LogRecord attributes.
+    "S306",    # Avoid unsafe tempfile.mktemp().
+    "S307",    # Avoid evaluating strings as code with eval().
+    "S501",    # Avoid disabling certificate checks in HTTP clients.
+    "S506",    # Use safe YAML loaders.
+    "S602",    # Review subprocess shell execution explicitly.
+    "S604",    # Review other shell-executing APIs explicitly.
+    "S608",    # Avoid SQL assembled through string interpolation.
+    "S609",    # Avoid wildcard injection in shell commands.
+    # Redundant formatting checks are intentional; retain the current quote policy.
+    "D206", "D207", "D208", # Check docstring indentation.
+    "Q004",   # Remove unnecessarily escaped quote characters.
+    "E111", "E112", "E113", "E114", "E115", "E116",
+    "E117", "E201", "E202", "E203", "E204", "E211",
+    "E221", "E222", "E223", "E224", "E225", "E226",
+    "E227", "E228", "E231", "E241", "E242", "E251",
+    "E252", "E261", "E262", "E265", "E266", "E271",
+    "E272", "E273", "E274", "E275", "E301", "E302",
+    "E303", "E304", "E305", "E306", "E502", "W391",
 ]
 # N (naming) intentionally omitted — it's just easier what with AI generated code.
-# D (docstrings) intentionally omitted — too noisy for a creative repo.
+# Docstring indentation is enforced; docstring presence and prose style remain optional.
 
 ignore = [
     "E501",   # Line too long — too lazy to enforce, doesn't really matter.
@@ -194,8 +243,6 @@ formats = "ipynb,py:percent"
 
 # Preserve hashed research sources with exceptions only for existing diagnostics.
 "research/2026-09-06_rainbow_smoke/checks/test_grid_migration.py" = ["PT011"]
-"research/2026-09-06_rainbow_smoke/implementations/early_baseline/rainbow_smoke_helper.py" = ["PIE810"]
-"research/2026-09-06_rainbow_smoke/implementations/rainbow_smoke/rainbow_smoke_helper.py" = ["PIE810"]
 "research/2026-09-06_rainbow_smoke/experiments/run_allrgb_audit.py" = ["PLW1510"]
 "research/2026-09-06_rainbow_smoke/experiments/run_allrgb_phase_grid.py" = ["PLW1510"]
 "research/2026-09-06_rainbow_smoke/experiments/run_allrgb_validation.py" = ["PLW1510"]
@@ -203,6 +250,8 @@ formats = "ipynb,py:percent"
 "research/2026-09-06_rainbow_smoke/experiments/run_lifted_bounds.py" = ["PLW1510"]
 "research/2026-09-06_rainbow_smoke/experiments/runtime_adversaries_followups_schedule.py" = ["PLW1510"]
 "research/2026-09-06_rainbow_smoke/experiments/verify_full_resolution_runner.py" = ["PLW1510"]
+"research/2026-09-06_rainbow_smoke/implementations/early_baseline/rainbow_smoke_helper.py" = ["PIE810"]
+"research/2026-09-06_rainbow_smoke/implementations/rainbow_smoke/rainbow_smoke_helper.py" = ["PIE810"]
 "research/2026-09-06_rainbow_smoke/sand_circles/experiments/compare_pixel_frontiers.py" = ["PLW1510"]
 "research/2026-10-03_jit_test_scheduling/experiments/benchmark.py" = ["PLW1510"]
 
