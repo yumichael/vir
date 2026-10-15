@@ -26,7 +26,7 @@ dev = [
     "jupytext>=1.19.5",
     "ruff>=0.16.9",
     "rumdl>=0.2.77",
-    "basedpyright==1.40.1",
+    "basedpyright==1.40.2",
     "pytest-xdist>=3.8.0",
 ]
 
