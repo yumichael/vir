@@ -6,7 +6,7 @@ This file is the single source of truth for agent instructions. `CLAUDE.md` only
 
 ## Project Overview
 
-Vir is a Python 3.14 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in `studio/play/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, independent research projects live in `research/`, and `archives/` holds legacy reference code.
+Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in `studio/play/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, independent research projects live in `research/`, and `archives/` holds legacy reference code.
 
 Research code follows the [research organization guidelines](research/README.md). Freeze only code directly under study or actively developed dependencies; import stable dependencies from their maintained location. Ideally, each experiment runner explicitly declares which files or packages its project copies. Use the current project environment and record it in research notes; do not freeze external dependencies or proactively repair research after shared interfaces change.
 

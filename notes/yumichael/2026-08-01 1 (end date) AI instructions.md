@@ -879,6 +879,7 @@ Some comments:
 - > the source must be derivable to a permutation of the input atoms only
   - It's a permutation of the array's entries actually.
 - > ### Per-entry index uses the enclosing-array position
+
   - Ideally decide on a consistent term for the whole array. I don't like "enclosing" as it seems to introduce an unnecessary concept.
 - > `[reseq]` — resequences atoms of the entire partition.\
   > `(reseq)` — resequences each segment independently.

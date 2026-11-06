@@ -95,6 +95,7 @@ def test_ignores_unstaged_edits_and_unchanged_diagnostics(
         ('docs/guide.mdx', 'target.md', b'# Renamed\n', 'MD051'),
         ('README.md', 'archives/old.md', b'# Renamed\n', 'MD051'),
         ('README.md', 'assets/image.png', None, 'MD057'),
+        ('README.md', 'src/example.py', None, 'MD057'),
         ('README.md', 'assets/', None, 'MD057'),
     ],
 )
@@ -184,15 +185,17 @@ def test_worktree_target_cannot_hide_a_broken_indexed_link(
         assert target in output
 
 
-def test_link_targets_include_binary_files_directories_and_excluded_markdown(indexed_repo: IndexedRepo):
+def test_link_targets_include_non_markdown_files_directories_and_excluded_markdown(indexed_repo: IndexedRepo):
     root, documents = indexed_repo
     documents.update(
         {
             'README.md': (
                 b'# Title\n\n![Example image](assets/image.png)\n\n'
-                b'[Assets](assets/)\n\n[Root](./)\n\n[Legacy](archives/old.md#legacy)\n'
+                b'[Assets](assets/)\n\n[Root](./)\n\n[Legacy](archives/old.md#legacy)\n\n'
+                b'[Source](src/example.py)\n\n[Source directory](src/)\n'
             ),
             'assets/image.png': b'\x89PNG\0\xff',
+            'src/example.py': b'print(1)\n',
             'archives/old.md': b'## Legacy\n',
         }
     )

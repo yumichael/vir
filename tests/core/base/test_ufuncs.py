@@ -219,7 +219,7 @@ def test_static_contracts(tmp_path: Path) -> None:
         extraPaths=[str(Path(__file__).resolve().parents[3] / 'src')],
         typeCheckingMode='all',
         reportUnusedCallResult='none',
-        pythonVersion='3.14',
+        pythonVersion='3.15',
         pythonPlatform='All',
     )
     (tmp_path / 'pyrightconfig.json').write_text(json.dumps(configuration))

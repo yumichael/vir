@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 from typing import TypedDict, cast
 
@@ -21,26 +22,24 @@ MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdown', '.mdwn', '.mkd', '.mkdn', '.m
 LINK_RULES = {'MD051', 'MD057'}
 
 
-def index_documents(root: Path) -> dict[str, bytes]:
-    """Supply all indexed paths as link targets, with Markdown content for anchors."""
+def index_documents(root: Path) -> tuple[dict[str, bytes], list[bytes]]:
+    """Read indexed Markdown and collect the other indexed link targets."""
     names = subprocess.check_output(['git', 'ls-files', '--cached', '-z'], cwd=root)
-    documents = {'.': b''}
+    documents: dict[str, bytes] = {}
+    targets = [b'./']
     for name in names.split(b'\0'):
         if not name:
             continue
         path = name.decode('utf-8')
-        content = (
-            subprocess.check_output(['git', 'show', f':{path}'], cwd=root) if path.endswith(MARKDOWN_SUFFIXES) else b''
-        )
-        documents[path] = content
-        # Git tracks files, but Markdown can also link to their parent directories.
-        for parent in PurePosixPath(path).parents:
-            documents.setdefault(str(parent), b'')
-    return documents
+        if path.endswith(MARKDOWN_SUFFIXES):
+            documents[path] = subprocess.check_output(['git', 'show', f':{path}'], cwd=root)
+        else:
+            targets.append(name)
+    return documents, targets
 
 
 def lint_staged(root: Path, paths: list[str]) -> int:
-    documents = index_documents(root)
+    documents, targets = index_documents(root)
     missing = set(paths) - documents.keys()
     if missing:
         raise ValueError(f'Staged Markdown missing from index: {", ".join(sorted(missing))}')
@@ -51,10 +50,7 @@ def lint_staged(root: Path, paths: list[str]) -> int:
     active = {
         path
         for path in documents
-        if path.endswith(MARKDOWN_SUFFIXES)
-        and not path.startswith('archives/')
-        and '_vendor' not in PurePosixPath(path).parts
-        and path not in ignored
+        if not path.startswith('archives/') and '_vendor' not in PurePosixPath(path).parts and path not in ignored
     }
     if not active:
         return 0
@@ -68,27 +64,32 @@ def lint_staged(root: Path, paths: list[str]) -> int:
         if b'\0' in content:
             raise ValueError(f'Indexed Markdown contains a NUL byte: {path}')
         payload.extend(path.encode('utf-8') + b'\0' + content + b'\0')
-    result = subprocess.run(
-        [
-            'rumdl',
-            'check',
-            '--config',
-            str(root / '.rumdl.toml'),
-            '--stdin-batch',
-            '--stdin-batch-closed-world',
-            # Include inactive documents when resolving anchors; filter diagnostics below.
-            '--no-exclude',
-            '--respect-gitignore=false',
-            '--no-cache',
-            '--deny-config-warnings',
-            '--output-format',
-            'json',
-        ],
-        input=payload,
-        stdout=subprocess.PIPE,
-        cwd=root,
-        check=False,
-    )
+    with tempfile.TemporaryDirectory() as directory:
+        targets_path = Path(directory) / 'targets'
+        targets_path.write_bytes(b'\0'.join(targets) + b'\0')
+        result = subprocess.run(
+            [
+                'rumdl',
+                'check',
+                '--config',
+                str(root / '.rumdl.toml'),
+                '--stdin-batch',
+                '--stdin-batch-closed-world',
+                '--stdin-batch-targets',
+                str(targets_path),
+                # Include inactive documents when resolving anchors; filter diagnostics below.
+                '--no-exclude',
+                '--respect-gitignore=false',
+                '--no-cache',
+                '--deny-config-warnings',
+                '--output-format',
+                'json',
+            ],
+            input=payload,
+            stdout=subprocess.PIPE,
+            cwd=root,
+            check=False,
+        )
     if result.returncode not in (0, 1):
         print(result.stdout.decode('utf-8', errors='replace'), file=sys.stderr, end='')
         return 1

@@ -5,7 +5,7 @@ from itertools import product as product
 from math import prod as prod
 from pathlib import Path as Path
 
-import cmasher as cmasher  # pyright: ignore[reportMissingTypeStubs] -- CMasher 1.9.2 omits the py.typed marker.
+import cmasher as cmasher  # pyright: ignore[reportMissingTypeStubs] -- CMasher omits the py.typed marker.
 import imageio.v3 as _iio
 import matplotlib as _mpl
 import matplotlib.pyplot as _plt
