@@ -40,7 +40,7 @@ node_modules -> /Users/you/.local/share/vir/npm/node_modules
 
 ## Later sessions and dependency updates
 
-The `export` commands above apply to the current shell. [Direnv](#optional-automatic-environment-loading-with-direnv) can load them automatically for this project. In later sessions, `uv run ...` and `uv sync` find the external Python environment through `.venv` without activation or another export. If `UV_PROJECT_ENVIRONMENT` is set, it takes precedence over the link, so keep it pointed at the same environment or unset it. Activating an environment does not select it for uv project commands; uv does not use `VIRTUAL_ENV` for those commands by default.
+The `export` commands above apply to the current shell. In later sessions, `uv run ...` and `uv sync` find the external Python environment through `.venv` without activation or another export. If `UV_PROJECT_ENVIRONMENT` is set, it takes precedence over the link, so keep it pointed at the same environment or unset it.
 
 Run normal project commands as usual:
 
@@ -52,17 +52,17 @@ scripts/check-markdown
 scripts/run-prettier --check-repo
 ```
 
-rumdl uses the Python environment and updates through `uv sync`. The Prettier commands use the saved npm installation and do not need `VIR_NPM_PREFIX` in every shell. When installing or updating Prettier, pass the prefix again:
+rumdl uses the Python environment and updates through `uv sync`. The Prettier commands use the saved npm installation. After `package-lock.json` changes, rerun the setup script to install the pinned version:
 
 ```sh
-VIR_NPM_PREFIX="$HOME/.local/share/vir/npm" sh scripts/setup-prettier.sh
+sh scripts/setup-prettier.sh
 ```
 
-Ensure `VIR_NPM_PREFIX` is set whenever rerunning that setup script, either explicitly as above or through direnv. Without it, the script replaces the `node_modules` link with an installation inside the repository. Use this setup script after `package-lock.json` changes so the external install matches the repository's pinned versions.
+The setup script derives the npm prefix from the existing `node_modules` link. Pass `VIR_NPM_PREFIX` explicitly when creating the link or changing its destination.
 
 ## Optional automatic environment loading with direnv
 
-[Direnv](https://direnv.net/) loads project environment variables when you enter the repository in a hooked shell and unloads them when you leave. It is useful for keeping `VIR_NPM_PREFIX` set during setup runs and making installed commands available directly. The external installations, symbolic links, and saved formatter paths also work without direnv.
+[Direnv](https://direnv.net/) makes installed commands such as `python`, `rumdl`, and `prettier` available directly in hooked shells. The repository's `.envrc` adds `.venv/bin` and `node_modules/.bin` to `PATH` when those installations are present and sets `VIRTUAL_ENV` to the repository's `.venv`. These paths work for both local installations and symbolic links. Direnv restores the previous environment when you leave the checkout.
 
 Install direnv and [hook it into your shell](https://direnv.net/docs/hook.html). For zsh, add this to the end of `~/.zshrc`, then restart the shell:
 
@@ -70,43 +70,17 @@ Install direnv and [hook it into your shell](https://direnv.net/docs/hook.html).
 eval "$(direnv hook zsh)"
 ```
 
-Create a local `.envrc` at the repository root using your chosen installation paths:
-
-```sh
-export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/vir"
-export VIRTUAL_ENV="$UV_PROJECT_ENVIRONMENT"
-PATH_add "$VIRTUAL_ENV/bin"
-
-export VIR_NPM_PREFIX="$HOME/.local/share/vir/npm"
-PATH_add "$VIR_NPM_PREFIX/node_modules/.bin"
-```
-
-`UV_PROJECT_ENVIRONMENT` explicitly selects the environment for uv; the `.venv` link already provides discovery when that variable is absent. `VIRTUAL_ENV` and the Python `PATH_add` make the environment visible to other tools and put its commands on `PATH`. The npm `PATH_add` makes commands such as `prettier` available directly, while the repository's formatter scripts use their saved paths. Omit the npm lines if you do not use Prettier.
-
-If you keep downloaded Node distributions under `$HOME/.local/share/node/versions`, you can also add this to `.envrc` to select an installed Node 24 version for the shell and setup scripts:
-
-```sh
-export NODE_VERSIONS="$HOME/.local/share/node/versions"
-use node 24
-```
-
-[`use node`](https://direnv.net/man/direnv-stdlib.1.html#use-node-version) selects the highest matching installed version from directories such as `node-v24.18.1-darwin-arm64`; it does not install Node. Omit these lines if Node.js and npm are already available through your preferred installation method.
-
-Keep `.envrc` in your personal Git excludes, such as `.git/info/exclude` in a normal clone; this repository's `.gitignore` does not exclude it. After reviewing a new or edited `.envrc`, enable it from the repository root:
+After reviewing the repository's `.envrc`, enable it from the repository root:
 
 ```sh
 direnv allow .
 ```
 
-Direnv selects existing installations; run the setup scripts to create or update the dependencies. In a shell where this `.envrc` is loaded, `sh scripts/setup-prettier.sh` automatically receives `VIR_NPM_PREFIX`.
-
-Automatic loading depends on the shell hook running. GUI applications and noninteractive tool shells may not run that hook, and later shell startup code can change `PATH` order. Prefer `uv run ...` for Python project commands. When a command needs the full `.envrc` environment, use [`direnv exec`](https://direnv.net/man/direnv.1.html#commands) explicitly:
+Automatic loading depends on the shell hook running. GUI applications and noninteractive tool shells can use the symbolic links, saved formatter paths, and `uv run ...` directly. To load `.envrc` for a single command, use [`direnv exec`](https://direnv.net/man/direnv.1.html#commands):
 
 ```sh
-direnv exec . sh scripts/setup-prettier.sh
+direnv exec . python --version
 ```
-
-This loads the local environment for that command, including the npm prefix and optional Node selection. The symbolic links and saved formatter configuration remain useful for tools launched outside a hooked shell.
 
 ## Editors and coding agents
 
@@ -170,7 +144,7 @@ If you use direnv, check which configuration is loaded and compare command disco
 ```sh
 direnv status
 command -v python
-direnv exec . python -c 'import sys; print(sys.prefix)'
+direnv exec . python -c 'from pathlib import Path; import sys; print(Path(sys.prefix).resolve())'
 ```
 
 The last command should print the external environment path. If plain `python` resolves elsewhere, inspect `PATH` changes in your shell startup files; `uv run ...` still selects the project environment explicitly.

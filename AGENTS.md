@@ -20,7 +20,7 @@ Active files are the files that Git does not ignore and that are not under `arch
 - The project environment defaults to `.venv` in the repository and may be activated for interactive sessions; `UV_PROJECT_ENVIRONMENT` set to an absolute path relocates it outside.
 - Node.js and npm are optional unless editing Prettier files as defined in [README.md](README.md#setup); run `sh scripts/setup-prettier.sh` once before the first such edit to install the pinned Prettier dependency.
 - `scripts/setup-prettier.sh` may install Prettier outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
-- Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links; ensure `VIR_NPM_PREFIX` is set to the existing prefix whenever rerunning Prettier setup.
+- Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links. Prettier setup reuses the installation through the existing `node_modules` link.
 
 ## Common Commands
 

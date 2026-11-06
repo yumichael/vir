@@ -36,7 +36,7 @@ Before editing Prettier files for the first time, install [Node.js with npm](htt
 sh scripts/setup-prettier.sh
 ```
 
-This installs the version in `package-lock.json` and records the Node executable and Prettier installation in local Git configuration. To install outside the repository, set `VIR_NPM_PREFIX` to a dedicated absolute directory every time you run this script; [direnv can load it automatically](docs/external_dependencies.md#optional-automatic-environment-loading-with-direnv). Setup creates an ignored `node_modules` symbolic link so the VS Code extension discovers the same installation. Saved paths let the hook find Prettier from Git clients that do not inherit the shell environment.
+This installs the version in `package-lock.json` and records the Node executable and Prettier installation in local Git configuration. To set up an [external installation](docs/external_dependencies.md#prettier-tooling-optional), pass a dedicated absolute directory as `VIR_NPM_PREFIX`. Setup creates an ignored `node_modules` symbolic link so the VS Code extension discovers the same installation. Later setup runs reuse the installation through that link. Saved paths let the hook find Prettier from Git clients that do not inherit the shell environment.
 
 `uv run ...` needs no activated environment. It uses `UV_PROJECT_ENVIRONMENT` when set, otherwise `.venv`, which can be a symbolic link to an external environment. Activating is a convenience for interactive sessions:
 
