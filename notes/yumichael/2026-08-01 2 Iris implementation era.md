@@ -1547,3 +1547,9 @@ In `vir`, I have a `direnv` thing setup so I can have the repo's Python installa
 ---
 
 `vir` is the repo location in my Google Drive; `tori` in the same directory is a symlink that points to `vir`. `vir` used to be named `tori`. I think I directly renamed the folder. Problem is, on Google Drive, it's still being synced as `tori`. I want Google Drive to become updated as `vir`. I also have another computer, my old Mac, on streaming mode instead of the mirror mode I have on this computer, that I want to use and I want to not have syncing conflicts between the two computers.
+
+---
+
+TODO
+
+- Review GitHub actions linting
