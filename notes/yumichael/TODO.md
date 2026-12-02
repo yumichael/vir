@@ -2,9 +2,9 @@
 
 ## Hygiene
 
-- Review GitHub actions linting.
+- [ ] Review GitHub actions linting.
 
 ## Iris
 
-- Add `==` `<=` `>=` `<<` `>>` operators.
-- Add `!'` operator for inverse sorting.
+- [ ] Add `==` `<=` `>=` `<<` `>>` operators.
+- [ ] Add `!'` operator for inverse sorting.
