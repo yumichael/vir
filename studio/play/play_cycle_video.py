@@ -65,10 +65,78 @@ og_lollipops_params = CycleTreeSpec(
 )
 
 # %%
-image = """~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.jpeg"""  # e.g. Path('~/Pictures/source.png') or an existing image array
+size = 2048
+cyclone_params = CycleTreeSpec(
+    name="Cyclone",
+    tree_shape=(size, size),
+    seed=137,
+    select_priority=-1,
+    invert_distance_diffs=False,
+    p='radial',
+    starts_count=1,
+    previous_count=2,
+    cloudy=1.0,
+    force_grow=10.0,
+    spiral_factor=10.0,
+)
+
+# %%
+size = 2048
+cyclone2_params = CycleTreeSpec(
+    name="Cyclone2",
+    tree_shape=(size, size),
+    seed=137,
+    select_priority=-1,
+    invert_distance_diffs=False,
+    p='radial',
+    starts_count=1,
+    previous_count=2,
+    cloudy=1.0,
+    force_grow=0.0,
+    spiral_factor=10.0,
+)
+
+# %%
+size = 2048
+fuzzy_snail_params = CycleTreeSpec(
+    name='Fuzzy Snail',
+    tree_shape=(size, size),
+    seed=232,
+    select_priority=-1,
+    invert_distance_diffs=True,
+    p='radial',
+    starts_count=1,
+    previous_count=10,
+    cloudy=10.0,
+    force_grow=0.1,
+    spiral_factor=100.0,
+    # original_start=True,
+    initial_behavior='average',
+)
+
+# %%
+size = 2048
+magic_snail_params = CycleTreeSpec(
+    name='Magic Snail',
+    tree_shape=(size, size),
+    seed=237,
+    select_priority=-1,
+    invert_distance_diffs=False,
+    p='radial',
+    starts_count=1,
+    previous_count=10,
+    cloudy=10.0,
+    force_grow=10.0,
+    spiral_factor=100.0,
+    # original_start=True,
+    initial_behavior='average',
+)
+
+# %%
+image = """~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.2.png"""  # e.g. Path('~/Pictures/source.png') or an existing image array
 image_name = "Bismuth"
-tree_specs = None  # e.g. handdrawn_squares_params
-use_moore = True
+tree_specs = magic_snail_params
+use_moore = False
 
 # %%
 cycle_image = prepare_cycle_image(image, tree_specs=tree_specs, use_moore=use_moore)
@@ -91,7 +159,7 @@ view(cycle_image.pixels)
 ffmpeg = "ffmpeg"
 settings = VideoSettings(
     fps=60,
-    frame_count=1024,
+    frame_count=512,
     codec="hevc",
     pixel_format=None,
     quality=None,
@@ -113,7 +181,7 @@ def video_filename(
     cycle_name = "(Moore)" if use_moore else tree_specs.get("name") if tree_specs else None
     stem = " | ".join(part for part in (image_name, cycle_name) if part) or "cycle_video"
     extension = ".mov" if settings.codec == "prores4444" else ".mp4"
-    return f"{stem} ease={settings.easing_exponent}{extension}"
+    return f"{stem} ease={settings.easing_exponent} fps={settings.fps} fc={settings.frame_count}{extension}"
 
 
 file_name = video_filename(
@@ -127,3 +195,5 @@ output = Path("~/gdrive/archive/art/vir output/hamiltonian_cycle") / file_name
 
 # %%
 save_cycle_video(cycle_image, output, settings, ffmpeg=ffmpeg, show_progress=True)
+
+# %%
