@@ -17,6 +17,7 @@ from vir.systems.grid_trees.tree_maker_new_high_float import GridTreeOptions
 
 
 class CycleTreeSpec(GridTreeOptions, total=False):
+    name: str
     tree_shape: tuple[int, int]
 
 
@@ -128,6 +129,7 @@ def prepare_cycle_image(
         raise ValueError('Supply grid-tree specifications for a grid-tree cycle.')
 
     options = tree_specs.copy()
+    options.pop('name', None)
     tree_shape = options.pop('tree_shape', None)
     if pixels is not None:
         height, width = pixels.shape[:2]

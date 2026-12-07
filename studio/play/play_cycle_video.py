@@ -22,7 +22,7 @@
 # %%
 from vir.studio import *
 
-from vir.systems.grid_trees.cycle_video import VideoSettings, prepare_cycle_image, save_cycle_video
+from vir.systems.grid_trees.cycle_video import CycleTreeSpec, VideoSettings, prepare_cycle_image, save_cycle_video
 
 # %% [markdown]
 # ## Choose the image and cycle
@@ -34,8 +34,40 @@ from vir.systems.grid_trees.cycle_video import VideoSettings, prepare_cycle_imag
 # Arrays can be grayscale, RGB, or RGBA with integer values in `[0, 255]` or floating-point values in `[0, 1]`. Video input uses 8-bit RGB and discards alpha.
 
 # %%
+size = 2048
+handdrawn_squares_params = CycleTreeSpec(
+    name="Hand-drawn squares",
+    tree_shape=(size, size),
+    p=np.inf,
+    starts_count=100,
+    previous_count=5,
+    # cloudy=1.0,
+    cloudy0=0.67,
+    force_grow=0.001,
+    # original_start=True,
+    # initial_behavior='average',
+    seed=0,
+)
+
+# %%
+# OG lollipops
+size = 2048
+og_lollipops_params = CycleTreeSpec(
+    name="OG lollipops",
+    tree_shape=(size, size),
+    p=2.0,
+    starts_count=100,
+    previous_count=10,
+    cloudy=0.2,
+    force_grow=0.001,
+    # original_start=True,
+    # initial_behavior='average',
+    seed=173,
+)
+
+# %%
 image = None  # e.g. Path('~/Pictures/source.png') or an existing image array
-tree_specs = dict(tree_shape=(32, 32), seed=1, p='radial')
+tree_specs = handdrawn_squares_params
 use_moore = False
 
 # %%
@@ -52,11 +84,13 @@ view(cycle_image.pixels)
 # The easing exponent is `6` for the backup notebook's acceleration and deceleration, or `1` for linear sampling. The last-to-first transition finishes the traversal. Use a new output filename for each encode.
 
 # %%
-output = Path('~/gdrive/archive/art/vir output/hamiltonian_cycle/all_rgb.mp4')
+base_name = tree_specs.get('name', 'cycle_video') if tree_specs else 'cycle_video'
+file_name = base_name + (' (Moore)' if use_moore else '')
+output = Path(f'~/gdrive/archive/art/vir output/hamiltonian_cycle/{file_name}.mp4')
 ffmpeg = 'ffmpeg'
 settings = VideoSettings(
     fps=60,
-    frame_count=480,
+    frame_count=1024,
     codec='hevc',
     pixel_format=None,
     quality=None,
