@@ -1,0 +1,92 @@
+import sys
+from math import prod
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from vir.core.algorithms.spacefill import create_2d_moore_curve_walk, generate_moore_colors_walk
+from vir.core.base.numeric_types import Array3D
+from vir.core.color.color_utilities import format_image
+from vir.systems.grid_trees.cycle_video import CycleTreeSpec, VideoSettings, prepare_cycle_image, save_cycle_video
+from vir.systems.grid_trees.cycle_video.video import (
+    _cycle_ranks,  # pyright: ignore[reportPrivateUsage] -- Verify the streamed frame mechanics independently of FFmpeg.
+    _frame_offset,  # pyright: ignore[reportPrivateUsage] -- Check the exact offset sequence.
+    _shift_frame,  # pyright: ignore[reportPrivateUsage] -- Compare the reusable buffer with a NumPy roll.
+)
+
+
+def test_linear_spacing_includes_wraparound():
+    length, frames = 2**24, 2**12
+    offsets = [_frame_offset(k, frames, length, 1) for k in range(frames)]
+    assert offsets == list(range(0, length, 2**12))
+    assert (offsets[0] - offsets[-1]) % length == 2**12
+    assert [_frame_offset(k, 8, 4, 1) for k in range(8)] == [0, 0, 1, 2, 2, 2, 3, 0]
+
+
+def test_easing_matches_backup():
+    length, frames = 2**24, 480
+    half = frames / 2
+    midpoint = length // 2
+    expected = [
+        round(midpoint * (k / half) ** 6)
+        if k <= half
+        else round(midpoint + (length - midpoint) * (1 - (1 - (k - half) / half) ** 6))
+        for k in range(frames)
+    ]
+    assert [_frame_offset(k, frames, length, 6) for k in range(frames)] == [x % length for x in expected]
+
+
+@pytest.mark.parametrize('side', [2, 8])
+def test_moore_walk_and_shift(side: int):
+    pixels: Array3D[np.uint8] = np.arange(side * side * 3, dtype=np.uint8).reshape(side, side, 3)
+    prepared = prepare_cycle_image(pixels)
+    expected = [row * side + col for row, col in create_2d_moore_curve_walk(side)]
+    np.testing.assert_array_equal(prepared.walk, expected)
+    ranks = _cycle_ranks(prepared.walk, side)
+    colors = prepared.pixels.reshape(-1, 3)[prepared.walk]
+    frame = np.empty_like(colors)
+    for step in (0, 1, len(colors) - 1):
+        _shift_frame(colors, ranks, step, frame)
+        np.testing.assert_array_equal(frame[prepared.walk], np.roll(colors, step, axis=0))
+
+
+def test_generated_tree_image_matches_loaded_image(tmp_path: Path):
+    specs: CycleTreeSpec = CycleTreeSpec(tree_shape=(2, 8), seed=1)
+    generated = prepare_cycle_image(tree_specs=specs)
+    assert generated.pixels.shape == (4, 16, 3)
+    _cycle_ranks(generated.walk, 16)
+    np.testing.assert_array_equal(
+        generated.pixels.reshape(-1, 3)[generated.walk], format_image(generate_moore_colors_walk(1, 2))
+    )
+    assert len(np.unique(generated.pixels.reshape(-1, 3), axis=0)) == prod(generated.pixels.shape[:2])
+    image_path = tmp_path / 'source.png'
+    Image.fromarray(generated.pixels).save(image_path)
+    loaded = prepare_cycle_image(image_path, tree_specs=CycleTreeSpec(seed=1))
+    np.testing.assert_array_equal(loaded.walk, generated.walk)
+    np.testing.assert_array_equal(loaded.pixels, generated.pixels)
+
+
+def test_incompatible_cycle_inputs():
+    pixels = np.zeros((6, 8, 3), dtype=np.uint8)
+    with pytest.raises(ValueError, match='square'):
+        prepare_cycle_image(pixels)
+    with pytest.raises(ValueError, match=r'\(3, 4\)'):
+        prepare_cycle_image(pixels, tree_specs=CycleTreeSpec(tree_shape=(4, 4), seed=0))
+    with pytest.raises(ValueError, match='four-neighbor'):
+        prepare_cycle_image(pixels, tree_specs=CycleTreeSpec(seed=0, connectivity='knight'))
+    with pytest.raises(ValueError, match='even'):
+        prepare_cycle_image(pixels[:, :-1], tree_specs=CycleTreeSpec(seed=0))
+    with pytest.raises(ValueError, match='bits per channel'):
+        prepare_cycle_image(tree_specs=CycleTreeSpec(tree_shape=(4, 5), seed=0))
+
+
+def test_failed_encoder_leaves_no_output(tmp_path: Path):
+    prepared = prepare_cycle_image(np.zeros((32, 32, 3), dtype=np.uint8))
+    path = tmp_path / 'failed.mp4'
+    # Python reads the encoder's first option as a help request and exits.
+    with pytest.raises(RuntimeError, match=r'FFmpeg failed \(exit status 0'):
+        save_cycle_video(prepared, path, VideoSettings(frame_count=512), ffmpeg=sys.executable)
+    assert not path.exists()
+    assert list(tmp_path.iterdir()) == []

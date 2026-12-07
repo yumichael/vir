@@ -393,6 +393,8 @@ def randomly_flip_colors(colors: Matrix[StandardInt | np.uint64], color_value_li
 
 @cache
 def get_hilbert_walk(bits: int, dims: int) -> Matrix[np.uint64]:
+    if bits == 0:
+        return np.zeros((1, dims), dtype=np.uint64)
     return decode(np.arange(1 << (bits * dims)), dims, bits)
 
 

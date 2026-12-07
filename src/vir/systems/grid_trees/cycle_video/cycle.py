@@ -1,0 +1,159 @@
+from dataclasses import dataclass
+from pathlib import Path
+from typing import cast
+
+import numpy as np
+from numba import njit
+from PIL import Image
+
+from vir.core.algorithms.array import copy_colors_using_walk
+from vir.core.algorithms.spacefill import generate_moore_colors_walk, hilbert_index_to_xy
+from vir.core.base.math import is_power_of_two
+from vir.core.base.numeric_types import Array, Array3D, StandardFloat, Vector
+from vir.core.color.color_utilities import format_image
+from vir.core.structures.graph import get_hamiltonian_cycle_walk
+from vir.systems.grid_trees.grid_trees_helper import create_grid_tree_using_zoom_priority
+from vir.systems.grid_trees.tree_maker_new_high_float import GridTreeOptions
+
+
+class CycleTreeSpec(GridTreeOptions, total=False):
+    tree_shape: tuple[int, int]
+
+
+@dataclass(frozen=True)
+class CycleImage:
+    pixels: Array3D[np.uint8]
+    # Each entry is a row-major pixel index, in cycle order.
+    walk: Vector[np.int32]
+
+
+@njit
+def _moore_walk(side: int) -> Vector[np.int32]:
+    """Flatten the same four Hilbert quadrants as create_2d_moore_curve_walk."""
+    half = side // 2
+    area = half * half
+    walk = np.empty(4 * area, dtype=np.int32)
+    for i in range(area):
+        row, col = hilbert_index_to_xy(half, i)
+        left = row * side + (half - 1 - col)
+        right = row * side + (half + col)
+        walk[i] = left
+        walk[area + i] = left + half * side
+        walk[3 * area - 1 - i] = right + half * side
+        walk[4 * area - 1 - i] = right
+    return walk
+
+
+def _load_pixels(image: str | Path | Image.Image | Array[np.generic]) -> Array3D[np.uint8]:
+    if isinstance(image, (str, Path)):
+        with Image.open(Path(image).expanduser()) as opened:
+            return np.asarray(opened.convert('RGB'), dtype=np.uint8)
+    if isinstance(image, Image.Image):
+        return np.asarray(image.convert('RGB'), dtype=np.uint8)
+
+    if image.ndim == 2:
+        image = image[..., np.newaxis]
+    if image.ndim != 3 or image.shape[2] not in (1, 3, 4):
+        raise ValueError('Expected a grayscale, RGB, or RGBA image array.')
+    if image.size == 0:
+        raise ValueError('Image dimensions must be positive.')
+
+    rgb = image[..., :3]
+    if rgb.dtype.kind in 'ui':
+        integers = cast(Array[np.integer], rgb)
+        if integers.dtype != np.uint8 and (integers.min() < 0 or integers.max() > 255):
+            raise ValueError('Integer image values must be in [0, 255].')
+        rgb = rgb.astype(np.uint8, copy=False)
+    elif rgb.dtype.kind == 'f':
+        levels = cast(Array[StandardFloat], rgb)
+        if not (0 <= levels.min() <= levels.max() <= 1):
+            raise ValueError('Floating-point image values must be finite and in [0, 1].')
+        rgb = format_image(levels)
+    else:
+        raise ValueError('Image arrays must contain integer or floating-point pixel values.')
+    if rgb.shape[2] == 1:
+        rgb = np.repeat(rgb, 3, axis=2)
+    return np.ascontiguousarray(rgb, dtype=np.uint8)
+
+
+def _tree_walk(tree_shape: tuple[int, int], options: GridTreeOptions) -> Vector[np.int32]:
+    if options.get('connectivity') not in (None, 'four'):
+        raise ValueError('A grid-tree cycle requires four-neighbor connectivity.')
+    starts = options.get('starts')
+    if isinstance(starts, list) and (
+        not starts or any(not (0 <= row < tree_shape[0] and 0 <= col < tree_shape[1]) for row, col in starts)
+    ):
+        raise ValueError('Explicit starts must be nonempty and lie inside tree_shape.')
+    try:
+        cycle = create_grid_tree_using_zoom_priority(tree_shape=tree_shape, generate_cycle=True, **options)[2]
+    except (AssertionError, IndexError, TypeError, ValueError) as exc:
+        detail = str(exc) or 'check the tree parameters, starts, and origins'
+        raise ValueError(f'Invalid grid-tree specifications ({detail}).') from exc
+    assert cycle is not None
+    return get_hamiltonian_cycle_walk(cycle.graph).astype(np.int32)
+
+
+def prepare_cycle_image(
+    image: str | Path | Image.Image | Array[np.generic] | None = None,
+    *,
+    tree_specs: CycleTreeSpec | None = None,
+) -> CycleImage:
+    """Build a grid-tree cycle, or a standard Moore cycle when tree_specs is omitted.
+
+    Tree shapes use (rows, columns) and are half the corresponding image dimensions.
+    Without an input image, tree_shape fixes the canvas for an all-RGB Moore color walk.
+    Path, Pillow, and array inputs are converted to 8-bit RGB without resizing.
+    """
+    pixels = None if image is None else _load_pixels(image)
+    if tree_specs is None:
+        if pixels is None:
+            raise ValueError('Supply an image for a standard Moore cycle, or supply grid-tree specifications.')
+        height, width = pixels.shape[:2]
+        if height != width or height < 2 or not is_power_of_two(height):
+            raise ValueError('A standard Moore cycle requires a square image with a power-of-two side of at least 2.')
+        if height * width > 2**31:
+            raise ValueError('The cycle exceeds the 32-bit pixel index range.')
+        return CycleImage(pixels, _moore_walk(height))
+
+    options = tree_specs.copy()
+    tree_shape = options.pop('tree_shape', None)
+    if pixels is not None:
+        height, width = pixels.shape[:2]
+        if height < 2 or width < 2 or height % 2 or width % 2:
+            raise ValueError('A grid-tree cycle requires two positive even image dimensions.')
+        inferred_shape = height // 2, width // 2
+        if tree_shape is None:
+            tree_shape = inferred_shape
+        elif tree_shape != inferred_shape:
+            raise ValueError(f'tree_shape must be {inferred_shape} for a {height}x{width} image.')
+
+    if (
+        not isinstance(tree_shape, tuple)
+        or len(tree_shape) != 2
+        or any(type(side) is not int or side <= 0 for side in tree_shape)
+    ):
+        raise ValueError('Supply tree_shape as a pair of positive integers (rows, columns).')
+    if type(options.get('seed')) is not int:
+        raise ValueError('Grid-tree specifications require an integer seed.')
+
+    if 'p' not in options and 'altered_p' not in options:
+        options['p'] = 'radial'
+
+    shape = tree_shape[0] * 2, tree_shape[1] * 2
+    count = shape[0] * shape[1]
+    if count > 2**31:
+        raise ValueError('The cycle exceeds the 32-bit pixel index range.')
+
+    if pixels is not None:
+        return CycleImage(pixels, _tree_walk(tree_shape, options))
+
+    bits, remainder = divmod(count.bit_length() - 1, 3)
+    if not is_power_of_two(count) or remainder or not 1 <= bits <= 8:
+        raise ValueError(
+            'An all-RGB image needs 2**(3 * bits) pixels for 1 to 8 bits per channel (4096x4096 for 8 bits).'
+        )
+    walk = _tree_walk(tree_shape, options)
+    colors = format_image(generate_moore_colors_walk(options['seed'], bits))
+    # Each entry in the color walk is an RGB triple.
+    pixels = cast(Array3D[np.uint8], copy_colors_using_walk(colors, shape, walk))
+    return CycleImage(pixels, walk)
