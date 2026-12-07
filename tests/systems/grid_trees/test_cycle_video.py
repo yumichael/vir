@@ -9,7 +9,13 @@ from PIL import Image
 from vir.core.algorithms.spacefill import create_2d_moore_curve_walk, generate_moore_colors_walk
 from vir.core.base.numeric_types import Array3D
 from vir.core.color.color_utilities import format_image
-from vir.systems.grid_trees.cycle_video import CycleTreeSpec, VideoSettings, prepare_cycle_image, save_cycle_video
+from vir.systems.grid_trees.cycle_video import (
+    CyclePathSpec,
+    CycleTreeSpec,
+    VideoSettings,
+    prepare_cycle_image,
+    save_cycle_video,
+)
 from vir.systems.grid_trees.cycle_video.video import (
     _cycle_ranks,  # pyright: ignore[reportPrivateUsage] -- Verify the streamed frame mechanics independently of FFmpeg.
     _frame_offset,  # pyright: ignore[reportPrivateUsage] -- Check the exact offset sequence.
@@ -114,3 +120,49 @@ def test_explicit_cycle_choice_with_existing_image():
         prepare_cycle_image(pixels, use_moore=False)
     with pytest.raises(ValueError, match='square'):
         prepare_cycle_image(tree_specs=CycleTreeSpec(tree_shape=(2, 8), seed=1), use_moore=True)
+
+
+@pytest.mark.parametrize('closed', [True, False])
+def test_reconstruct_moore_reference(tmp_path: Path, closed: bool):
+    pixels = np.zeros((8, 8, 3), dtype=np.uint8)
+    if closed:
+        walk = prepare_cycle_image(pixels, use_moore=True).walk
+    else:
+        raster = np.arange(64, dtype=np.int32).reshape(8, 8)
+        raster[1::2] = raster[1::2, ::-1]
+        walk = raster.ravel()
+
+    reference = np.empty_like(pixels)
+    reference.reshape(-1, 3)[walk] = format_image(generate_moore_colors_walk(5, 2))
+    path = tmp_path / 'reference.png'
+    Image.fromarray(reference).save(path)
+    specs = CyclePathSpec(name='Reference', path=path)
+    recovered = prepare_cycle_image(pixels, tree_specs=specs, use_moore=True)
+    assert recovered.closed == closed
+    np.testing.assert_array_equal(recovered.pixels, pixels)
+    _cycle_ranks(recovered.walk, 8, recovered.closed)
+
+    if closed:
+        start = int(walk.argmin())
+        expected = np.roll(walk, -start)
+        if expected[1] > expected[-1]:
+            expected = np.roll(expected[::-1], 1)
+        specs['require_cycle'] = True
+        np.testing.assert_array_equal(prepare_cycle_image(tree_specs=specs).walk, expected)
+    else:
+        expected = walk
+        np.testing.assert_array_equal(prepare_cycle_image(tree_specs=specs).pixels, reference)
+        specs['require_cycle'] = True
+        with pytest.raises(ValueError, match='Hamiltonian cycle'):
+            prepare_cycle_image(tree_specs=specs)
+    np.testing.assert_array_equal(recovered.walk, expected)
+
+
+def test_reject_invalid_path_reference(tmp_path: Path):
+    path = tmp_path / 'invalid.png'
+    Image.fromarray(np.zeros((8, 8, 3), dtype=np.uint8)).save(path)
+    specs = CyclePathSpec(name='Invalid', path=path)
+    with pytest.raises(ValueError, match='exactly once'):
+        prepare_cycle_image(tree_specs=specs)
+    with pytest.raises(ValueError, match='same dimensions'):
+        prepare_cycle_image(np.zeros((8, 10, 3), dtype=np.uint8), tree_specs=specs)

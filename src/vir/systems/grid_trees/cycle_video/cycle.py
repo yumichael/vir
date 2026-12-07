@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import NotRequired, TypedDict, TypeGuard, cast
 
 import numpy as np
 from numba import njit
@@ -12,6 +12,7 @@ from vir.core.base.math import is_power_of_two
 from vir.core.base.numeric_types import Array, Array3D, StandardFloat, Vector
 from vir.core.color.color_utilities import format_image
 from vir.core.structures.graph import get_hamiltonian_cycle_walk
+from vir.systems.grid_trees.cycle_video.reconstruct import reconstruct_moore_walk
 from vir.systems.grid_trees.grid_trees_helper import create_grid_tree_using_zoom_priority
 from vir.systems.grid_trees.tree_maker_new_high_float import GridTreeOptions
 
@@ -21,11 +22,25 @@ class CycleTreeSpec(GridTreeOptions, total=False):
     tree_shape: tuple[int, int]
 
 
+class CyclePathSpec(TypedDict, closed=True):
+    name: str
+    path: str | Path
+    require_cycle: NotRequired[bool]
+
+
+type CycleSpec = CycleTreeSpec | CyclePathSpec
+
+
+def _is_path_spec(specs: CycleSpec) -> TypeGuard[CyclePathSpec]:
+    return 'path' in specs
+
+
 @dataclass(frozen=True)
 class CycleImage:
     pixels: Array3D[np.uint8]
-    # Each entry is a row-major pixel index, in cycle order.
+    # Each entry is a row-major pixel index, in traversal order.
     walk: Vector[np.int32]
+    closed: bool = True
 
 
 @njit
@@ -102,7 +117,7 @@ def _validate_moore_shape(height: int, width: int) -> None:
 def prepare_cycle_image(
     image: str | Path | Image.Image | Array[np.generic] | None = None,
     *,
-    tree_specs: CycleTreeSpec | None = None,
+    tree_specs: CycleSpec | None = None,
     use_moore: bool | None = None,
 ) -> CycleImage:
     """Prepare RGB pixels and the spatial cycle used to animate them.
@@ -113,10 +128,20 @@ def prepare_cycle_image(
     for either animation cycle. With an input image, tree_specs applies to grid-tree
     animation and its tree_shape can be inferred. Tree dimensions are half the image
     dimensions in (rows, columns) order.
+
+    A reference path spec selects the recovered traversal. It also provides
+    the starting pixels when image is omitted. Set require_cycle in the spec
+    to require adjacent first and last pixels.
     """
     if use_moore is None:
         use_moore = tree_specs is None
     pixels = None if image is None else _load_pixels(image)
+    if tree_specs is not None and _is_path_spec(tree_specs):
+        reference = _load_pixels(tree_specs['path'])
+        if pixels is not None and pixels.shape != reference.shape:
+            raise ValueError('The input and path reference images must have the same dimensions.')
+        walk, closed = reconstruct_moore_walk(reference, require_cycle=tree_specs.get('require_cycle', False))
+        return CycleImage(reference if pixels is None else pixels, walk, closed)
     if pixels is not None and use_moore:
         height, width = pixels.shape[:2]
         _validate_moore_shape(height, width)
@@ -128,7 +153,8 @@ def prepare_cycle_image(
             raise ValueError('Supply an image or grid-tree specifications to generate one.')
         raise ValueError('Supply grid-tree specifications for a grid-tree cycle.')
 
-    options = tree_specs.copy()
+    # Reference specifications returned above.
+    options = cast(CycleTreeSpec, tree_specs).copy()
     options.pop('name', None)
     tree_shape = options.pop('tree_shape', None)
     if pixels is not None:

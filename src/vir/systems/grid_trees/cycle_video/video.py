@@ -38,7 +38,7 @@ def _frame_offset(frame: int, frames: int, length: int, exponent: float) -> int:
 
 
 @njit
-def _cycle_ranks(walk: Vector[np.int32], width: int) -> Vector[np.int32]:
+def _cycle_ranks(walk: Vector[np.int32], width: int, closed: bool = True) -> Vector[np.int32]:
     ranks = np.full(len(walk), -1, dtype=np.int32)
     previous = int(at1(walk, -1))
     for rank in range(len(walk)):
@@ -47,8 +47,8 @@ def _cycle_ranks(walk: Vector[np.int32], width: int) -> Vector[np.int32]:
             raise ValueError('The cycle must visit every pixel exactly once.')
         y, x = divmod(pixel, width)
         previous_y, previous_x = divmod(previous, width)
-        if abs(y - previous_y) + abs(x - previous_x) != 1:
-            raise ValueError('Consecutive cycle pixels must be four-neighbors, including at wraparound.')
+        if (rank != 0 or closed) and abs(y - previous_y) + abs(x - previous_x) != 1:
+            raise ValueError('Consecutive traversal pixels must be four-neighbors, including wraparound for a cycle.')
         ranks[pixel] = rank
         previous = pixel
     return ranks
@@ -145,7 +145,7 @@ def save_cycle_video(
         raise ValueError('Expected one int32 cycle index per pixel.')
     if settings.codec == 'hevc' and (min(height, width) < 16 or height % 2 or width % 2):
         raise ValueError('HEVC via libx265 requires even dimensions of at least 16 pixels.')
-    ranks = _cycle_ranks(walk, width)
+    ranks = _cycle_ranks(walk, width, cycle_image.closed)
     colors = image.reshape(-1, 3)[walk]
     frame = np.empty_like(colors, order='C')
     frame_bytes = memoryview(frame).cast('B')

@@ -2,6 +2,12 @@ from vir.systems.grid_trees.cycle_video.cycle import (
     CycleImage as CycleImage,
 )
 from vir.systems.grid_trees.cycle_video.cycle import (
+    CyclePathSpec as CyclePathSpec,
+)
+from vir.systems.grid_trees.cycle_video.cycle import (
+    CycleSpec as CycleSpec,
+)
+from vir.systems.grid_trees.cycle_video.cycle import (
     CycleTreeSpec as CycleTreeSpec,
 )
 from vir.systems.grid_trees.cycle_video.cycle import (
