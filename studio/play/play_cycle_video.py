@@ -28,7 +28,7 @@ from vir.systems.grid_trees.cycle_video import CycleTreeSpec, VideoSettings, pre
 # ## Choose the image and cycle
 #
 # - **Generate all-RGB.** Leave `image = None` and set `tree_shape` and `seed`. Each pixel dimension is twice its tree dimension. Set `tree_shape=(2048, 2048)` to use all $2^{24}$ RGB colors at 4096x4096.
-# - **Use an existing image.** Set `image` to a path, a Pillow image, or a NumPy array.
+# - **Use an existing image.** Set `image` to a path, a Pillow image, or a NumPy array and set `image_name` to the name you want in the filename.
 # - **Choose the animation cycle.** Set `use_moore = True` for a standard Moore curve on a square image with a power-of-two side of at least 2. Set it to `False` for the grid-tree cycle on an image with even dimensions. With an existing image, you can omit `tree_shape` to infer it for the grid-tree cycle. For a generated image, keep `tree_specs` in either mode to preserve its color arrangement.
 #
 # Arrays can be grayscale, RGB, or RGBA with integer values in `[0, 255]` or floating-point values in `[0, 1]`. Video input uses 8-bit RGB and discards alpha.
@@ -50,7 +50,6 @@ handdrawn_squares_params = CycleTreeSpec(
 )
 
 # %%
-# OG lollipops
 size = 2048
 og_lollipops_params = CycleTreeSpec(
     name="OG lollipops",
@@ -62,13 +61,14 @@ og_lollipops_params = CycleTreeSpec(
     force_grow=0.001,
     # original_start=True,
     # initial_behavior='average',
-    seed=173,
+    seed=5,
 )
 
 # %%
-image = None  # e.g. Path('~/Pictures/source.png') or an existing image array
-tree_specs = handdrawn_squares_params
-use_moore = False
+image = """~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.jpeg"""  # e.g. Path('~/Pictures/source.png') or an existing image array
+image_name = "Bismuth"
+tree_specs = None  # e.g. handdrawn_squares_params
+use_moore = True
 
 # %%
 cycle_image = prepare_cycle_image(image, tree_specs=tree_specs, use_moore=use_moore)
@@ -81,23 +81,49 @@ view(cycle_image.pixels)
 #
 # Use `prores4444` with `.mov`. Pixel formats are `yuv444p10le` and `yuva444p10le`. Leave quality unset for profile defaults, or set qscale from 1 to 31. Lower values give higher quality for both encoders.
 #
+# Output names join `image_name` and the cycle label with ` | ` when both are supplied. The cycle label is the tree name or `(Moore)`. Set `image_name` for Moore even if you generate the starting image from tree specs.
+#
 # The encode cell reports FFmpeg's encoded frame count. The output path appears when the file is ready.
 #
 # The easing exponent is `6` for the backup notebook's acceleration and deceleration, or `1` for linear sampling. The last-to-first transition finishes the traversal. Use a new output filename for each encode.
 
 # %%
-ffmpeg = 'ffmpeg'
+ffmpeg = "ffmpeg"
 settings = VideoSettings(
     fps=60,
     frame_count=1024,
-    codec='hevc',
+    codec="hevc",
     pixel_format=None,
     quality=None,
-    easing_exponent=1,
+    easing_exponent=6,
 )
-base_name = tree_specs.get('name', 'cycle_video') if tree_specs else 'cycle_video'
-file_name = base_name + (' (Moore)' if use_moore else '') + (f' ease={settings.easing_exponent}')
-output = Path(f'~/gdrive/archive/art/vir output/hamiltonian_cycle/{file_name}.mp4')
+
+
+def video_filename(
+    *,
+    image: object,
+    image_name: str | None,
+    tree_specs: CycleTreeSpec | None,
+    use_moore: bool,
+    settings: VideoSettings,
+) -> str:
+    if (image is not None or use_moore) and not image_name:
+        raise ValueError("Set image_name when supplying an image or using a Moore curve.")
+
+    cycle_name = "(Moore)" if use_moore else tree_specs.get("name") if tree_specs else None
+    stem = " | ".join(part for part in (image_name, cycle_name) if part) or "cycle_video"
+    extension = ".mov" if settings.codec == "prores4444" else ".mp4"
+    return f"{stem} ease={settings.easing_exponent}{extension}"
+
+
+file_name = video_filename(
+    image=image,
+    image_name=image_name,
+    tree_specs=tree_specs,
+    use_moore=use_moore,
+    settings=settings,
+)
+output = Path("~/gdrive/archive/art/vir output/hamiltonian_cycle") / file_name
 
 # %%
 save_cycle_video(cycle_image, output, settings, ffmpeg=ffmpeg, show_progress=True)
