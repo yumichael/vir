@@ -84,9 +84,6 @@ view(cycle_image.pixels)
 # The easing exponent is `6` for the backup notebook's acceleration and deceleration, or `1` for linear sampling. The last-to-first transition finishes the traversal. Use a new output filename for each encode.
 
 # %%
-base_name = tree_specs.get('name', 'cycle_video') if tree_specs else 'cycle_video'
-file_name = base_name + (' (Moore)' if use_moore else '')
-output = Path(f'~/gdrive/archive/art/vir output/hamiltonian_cycle/{file_name}.mp4')
 ffmpeg = 'ffmpeg'
 settings = VideoSettings(
     fps=60,
@@ -94,8 +91,11 @@ settings = VideoSettings(
     codec='hevc',
     pixel_format=None,
     quality=None,
-    easing_exponent=6,
+    easing_exponent=1,
 )
+base_name = tree_specs.get('name', 'cycle_video') if tree_specs else 'cycle_video'
+file_name = base_name + (' (Moore)' if use_moore else '') + (f' ease={settings.easing_exponent}')
+output = Path(f'~/gdrive/archive/art/vir output/hamiltonian_cycle/{file_name}.mp4')
 
 # %%
 save_cycle_video(cycle_image, output, settings, ffmpeg=ffmpeg)
