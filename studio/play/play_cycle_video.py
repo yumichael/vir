@@ -98,49 +98,57 @@ cyclone2_params = CycleTreeSpec(
 
 # %%
 size = 2048
-fuzzy_snail_params = CycleTreeSpec(
-    name='Fuzzy Snail',
+vortex01_params = CycleTreeSpec(
+    name="Vortex 0.1",
     tree_shape=(size, size),
-    seed=232,
-    select_priority=-1,
-    invert_distance_diffs=True,
-    p='radial',
-    starts_count=1,
-    previous_count=10,
-    cloudy=10.0,
-    force_grow=0.1,
-    spiral_factor=100.0,
-    # original_start=True,
-    initial_behavior='average',
-)
-
-# %%
-size = 2048
-magic_snail_params = CycleTreeSpec(
-    name='Magic Snail',
-    tree_shape=(size, size),
-    seed=237,
+    seed=137,
     select_priority=-1,
     invert_distance_diffs=False,
     p='radial',
     starts_count=1,
-    previous_count=10,
-    cloudy=10.0,
-    force_grow=10.0,
-    spiral_factor=100.0,
-    # original_start=True,
-    initial_behavior='average',
+    previous_count=20,
+    cloudy=0.5,
+    force_grow=0.0,
+    spiral_factor=0.1,
+)
+
+# %%
+size = 2048
+vortex04_params = CycleTreeSpec(
+    name="Vortex 0.4",
+    tree_shape=(size, size),
+    seed=137,
+    select_priority=-1,
+    invert_distance_diffs=False,
+    p='radial',
+    starts_count=1,
+    previous_count=20,
+    cloudy=0.5,
+    force_grow=0.0,
+    spiral_factor=0.4,
 )
 
 # %%
 image = """~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.2.png"""  # e.g. Path('~/Pictures/source.png') or an existing image array
 image_name = "Bismuth"
-tree_specs = magic_snail_params
-use_moore = False
+tree_specs = vortex04_params
+use_moore = True
 
 # %%
 cycle_image = prepare_cycle_image(image, tree_specs=tree_specs, use_moore=use_moore)
 view(cycle_image.pixels)
+plt.title("Video starting image")
+
+# Place the Moore RGB color walk on the same spatial cycle used by the video.
+pixel_count = len(cycle_image.walk)
+color_bits = min(8, ((pixel_count - 1).bit_length() + 2) // 3)
+color_seed = tree_specs["seed"] if tree_specs else 0
+moore_colors = format_image(generate_moore_colors_walk(color_seed, color_bits))
+if len(moore_colors) != pixel_count:
+    moore_colors = moore_colors[np.arange(pixel_count, dtype=np.int64) * len(moore_colors) // pixel_count]
+view(copy_colors_using_walk(moore_colors, cycle_image.pixels.shape[:2], cycle_image.walk))
+plt.title("Cycle Moore RGB")
+del moore_colors
 
 # %% [markdown]
 # ## Encode
