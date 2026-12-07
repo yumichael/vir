@@ -82,12 +82,15 @@ def test_incompatible_cycle_inputs():
         prepare_cycle_image(tree_specs=CycleTreeSpec(tree_shape=(4, 5), seed=0))
 
 
-def test_failed_encoder_leaves_no_output(tmp_path: Path):
+@pytest.mark.parametrize("show_progress", [False, True])
+def test_failed_encoder_leaves_no_output(tmp_path: Path, show_progress: bool):
     prepared = prepare_cycle_image(np.zeros((32, 32, 3), dtype=np.uint8))
     path = tmp_path / 'failed.mp4'
     # Python reads the encoder's first option as a help request and exits.
     with pytest.raises(RuntimeError, match=r'FFmpeg failed \(exit status 0'):
-        save_cycle_video(prepared, path, VideoSettings(frame_count=512), ffmpeg=sys.executable)
+        save_cycle_video(
+            prepared, path, VideoSettings(frame_count=512), ffmpeg=sys.executable, show_progress=show_progress
+        )
     assert not path.exists()
     assert list(tmp_path.iterdir()) == []
 

@@ -81,6 +81,8 @@ view(cycle_image.pixels)
 #
 # Use `prores4444` with `.mov`. Pixel formats are `yuv444p10le` and `yuva444p10le`. Leave quality unset for profile defaults, or set qscale from 1 to 31. Lower values give higher quality for both encoders.
 #
+# The encode cell reports FFmpeg's encoded frame count. The output path appears when the file is ready.
+#
 # The easing exponent is `6` for the backup notebook's acceleration and deceleration, or `1` for linear sampling. The last-to-first transition finishes the traversal. Use a new output filename for each encode.
 
 # %%
@@ -98,4 +100,4 @@ file_name = base_name + (' (Moore)' if use_moore else '') + (f' ease={settings.e
 output = Path(f'~/gdrive/archive/art/vir output/hamiltonian_cycle/{file_name}.mp4')
 
 # %%
-save_cycle_video(cycle_image, output, settings, ffmpeg=ffmpeg)
+save_cycle_video(cycle_image, output, settings, ffmpeg=ffmpeg, show_progress=True)

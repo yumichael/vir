@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from contextlib import suppress
 from dataclasses import dataclass
 from fractions import Fraction
@@ -7,6 +8,7 @@ from pathlib import Path
 from shutil import which
 from subprocess import DEVNULL, PIPE, Popen
 from tempfile import TemporaryDirectory, TemporaryFile
+from threading import Thread
 
 import numpy as np
 from numba import njit, prange
@@ -101,14 +103,30 @@ def _video_options(settings: VideoSettings, suffix: str) -> list[str]:
     return [*encoder, '-pix_fmt', pixel_format, '-movflags', '+faststart']
 
 
+def _show_encoding_progress(lines: Iterable[bytes], total: int) -> None:
+    previous_frame = 0
+    for line in lines:
+        key, _, value = line.partition(b'=')
+        if key == b'frame' and value.strip().isdigit():
+            frame = int(value)
+            if frame > previous_frame:
+                print(f'\rEncoding {frame:,}/{total:,} frames ({frame * 100 // total}%)', end='', flush=True)
+                previous_frame = frame
+    print(flush=True)
+
+
 def save_cycle_video(
     cycle_image: CycleImage,
     output: str | Path,
     settings: VideoSettings | None = None,
     *,
     ffmpeg: str | Path = 'ffmpeg',
+    show_progress: bool = False,
 ) -> Path:
-    """Stream one traversal to FFmpeg and publish the completed video at a new path."""
+    """Stream one traversal to FFmpeg and publish the completed video at a new path.
+
+    With show_progress enabled, display FFmpeg's encoded frame count as it runs.
+    """
     if settings is None:
         settings = VideoSettings()
     path = Path(output).expanduser().absolute()
@@ -135,12 +153,14 @@ def save_cycle_video(
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=path.parent) as directory, TemporaryFile() as stderr:
         temporary = Path(directory) / path.name
+        progress_options = ['-progress', 'pipe:1'] if show_progress else []
         command = [
             binary,
             '-hide_banner',
             '-loglevel',
             'error',
             '-xerror',
+            *progress_options,
             '-f',
             'rawvideo',
             '-pixel_format',
@@ -154,29 +174,39 @@ def save_cycle_video(
             *options,
             str(temporary),
         ]
-        with Popen(command, stdin=PIPE, stdout=DEVNULL, stderr=stderr) as encoder:
+        with Popen(command, stdin=PIPE, stdout=PIPE if show_progress else DEVNULL, stderr=stderr) as encoder:
             assert encoder.stdin is not None
+            progress_thread = None
+            if show_progress:
+                assert encoder.stdout is not None
+                print(f'Encoding 0/{settings.frame_count:,} frames (0%)', end='', flush=True)
+                progress_thread = Thread(target=_show_encoding_progress, args=(encoder.stdout, settings.frame_count))
+                progress_thread.start()
             pipe_closed_early = False
             try:
-                previous_step = -1
-                for k in range(settings.frame_count):
-                    step = _frame_offset(k, settings.frame_count, len(walk), settings.easing_exponent)
-                    if step != previous_step:
-                        _shift_frame(colors, ranks, step, frame)
-                        previous_step = step
-                    encoder.stdin.write(frame_bytes)
-                encoder.stdin.close()
-                status = encoder.wait()
-            except BrokenPipeError:
-                pipe_closed_early = True
-                with suppress(BrokenPipeError):
+                try:
+                    previous_step = -1
+                    for k in range(settings.frame_count):
+                        step = _frame_offset(k, settings.frame_count, len(walk), settings.easing_exponent)
+                        if step != previous_step:
+                            _shift_frame(colors, ranks, step, frame)
+                            previous_step = step
+                        encoder.stdin.write(frame_bytes)
                     encoder.stdin.close()
+                except BrokenPipeError:
+                    pipe_closed_early = True
+                    with suppress(BrokenPipeError):
+                        encoder.stdin.close()
                 status = encoder.wait()
             except BaseException:
                 encoder.kill()
                 with suppress(BrokenPipeError):
                     encoder.stdin.close()
+                encoder.wait()
                 raise
+            finally:
+                if progress_thread is not None:
+                    progress_thread.join()
         if status or pipe_closed_early or not temporary.is_file():
             stderr.seek(0)
             details = stderr.read().decode(errors='replace').strip()
