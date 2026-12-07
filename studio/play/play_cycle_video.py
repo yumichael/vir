@@ -28,17 +28,18 @@ from vir.systems.grid_trees.cycle_video import VideoSettings, prepare_cycle_imag
 # ## Choose the image and cycle
 #
 # - **Generate all-RGB.** Leave `image = None` and set `tree_shape` and `seed`. Each pixel dimension is twice its tree dimension. Set `tree_shape=(2048, 2048)` to use all $2^{24}$ RGB colors at 4096x4096.
-# - **Use an image with a grid tree.** Set `image` to a path, a Pillow image, or a NumPy array. Specify `tree_specs`, omitting `tree_shape` to infer it. Both image dimensions must be even. You can add settings such as `p='radial'` using the same tree parameters as the grid-trees play notebook. The default priority is radial.
-# - **Use an image with a standard Moore curve.** Set `tree_specs = None`. Supply a square image whose side is a power of two and at least 2.
+# - **Use an existing image.** Set `image` to a path, a Pillow image, or a NumPy array.
+# - **Choose the animation cycle.** Set `use_moore = True` for a standard Moore curve on a square image with a power-of-two side of at least 2. Set it to `False` for the grid-tree cycle on an image with even dimensions. With an existing image, you can omit `tree_shape` to infer it for the grid-tree cycle. For a generated image, keep `tree_specs` in either mode to preserve its color arrangement.
 #
 # Arrays can be grayscale, RGB, or RGBA with integer values in `[0, 255]` or floating-point values in `[0, 1]`. Video input uses 8-bit RGB and discards alpha.
 
 # %%
 image = None  # e.g. Path('~/Pictures/source.png') or an existing image array
-tree_specs = dict(tree_shape=(64, 128), seed=1, p='radial')
+tree_specs = dict(tree_shape=(32, 32), seed=1, p='radial')
+use_moore = False
 
 # %%
-cycle_image = prepare_cycle_image(image, tree_specs=tree_specs)
+cycle_image = prepare_cycle_image(image, tree_specs=tree_specs, use_moore=use_moore)
 view(cycle_image.pixels)
 
 # %% [markdown]

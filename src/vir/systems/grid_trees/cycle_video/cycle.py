@@ -93,27 +93,39 @@ def _tree_walk(tree_shape: tuple[int, int], options: GridTreeOptions) -> Vector[
     return get_hamiltonian_cycle_walk(cycle.graph).astype(np.int32)
 
 
+def _validate_moore_shape(height: int, width: int) -> None:
+    if height != width or height < 2 or not is_power_of_two(height):
+        raise ValueError('A standard Moore cycle requires a square image with a power-of-two side of at least 2.')
+
+
 def prepare_cycle_image(
     image: str | Path | Image.Image | Array[np.generic] | None = None,
     *,
     tree_specs: CycleTreeSpec | None = None,
+    use_moore: bool | None = None,
 ) -> CycleImage:
-    """Build a grid-tree cycle, or a standard Moore cycle when tree_specs is omitted.
+    """Prepare RGB pixels and the spatial cycle used to animate them.
 
-    Tree shapes use (rows, columns) and are half the corresponding image dimensions.
-    Without an input image, tree_shape fixes the canvas for an all-RGB Moore color walk.
-    Path, Pillow, and array inputs are converted to 8-bit RGB without resizing.
+    Set use_moore to True for a standard Moore curve or False for a grid-tree cycle.
+    The default uses a grid-tree cycle when tree_specs is supplied and Moore otherwise.
+    Without an input image, tree_specs defines the all-RGB image's color arrangement
+    for either animation cycle. With an input image, tree_specs applies to grid-tree
+    animation and its tree_shape can be inferred. Tree dimensions are half the image
+    dimensions in (rows, columns) order.
     """
+    if use_moore is None:
+        use_moore = tree_specs is None
     pixels = None if image is None else _load_pixels(image)
-    if tree_specs is None:
-        if pixels is None:
-            raise ValueError('Supply an image for a standard Moore cycle, or supply grid-tree specifications.')
+    if pixels is not None and use_moore:
         height, width = pixels.shape[:2]
-        if height != width or height < 2 or not is_power_of_two(height):
-            raise ValueError('A standard Moore cycle requires a square image with a power-of-two side of at least 2.')
+        _validate_moore_shape(height, width)
         if height * width > 2**31:
             raise ValueError('The cycle exceeds the 32-bit pixel index range.')
         return CycleImage(pixels, _moore_walk(height))
+    if tree_specs is None:
+        if pixels is None:
+            raise ValueError('Supply an image or grid-tree specifications to generate one.')
+        raise ValueError('Supply grid-tree specifications for a grid-tree cycle.')
 
     options = tree_specs.copy()
     tree_shape = options.pop('tree_shape', None)
@@ -147,6 +159,8 @@ def prepare_cycle_image(
     if pixels is not None:
         return CycleImage(pixels, _tree_walk(tree_shape, options))
 
+    if use_moore:
+        _validate_moore_shape(*shape)
     bits, remainder = divmod(count.bit_length() - 1, 3)
     if not is_power_of_two(count) or remainder or not 1 <= bits <= 8:
         raise ValueError(
@@ -156,4 +170,4 @@ def prepare_cycle_image(
     colors = format_image(generate_moore_colors_walk(options['seed'], bits))
     # Each entry in the color walk is an RGB triple.
     pixels = cast(Array3D[np.uint8], copy_colors_using_walk(colors, shape, walk))
-    return CycleImage(pixels, walk)
+    return CycleImage(pixels, _moore_walk(shape[0]) if use_moore else walk)

@@ -90,3 +90,24 @@ def test_failed_encoder_leaves_no_output(tmp_path: Path):
         save_cycle_video(prepared, path, VideoSettings(frame_count=512), ffmpeg=sys.executable)
     assert not path.exists()
     assert list(tmp_path.iterdir()) == []
+
+
+def test_explicit_moore_cycle_preserves_generated_image():
+    specs = CycleTreeSpec(tree_shape=(4, 4), seed=1)
+    tree = prepare_cycle_image(tree_specs=specs, use_moore=False)
+    moore = prepare_cycle_image(tree_specs=specs, use_moore=True)
+    standard = prepare_cycle_image(tree.pixels)
+    np.testing.assert_array_equal(moore.pixels, tree.pixels)
+    np.testing.assert_array_equal(moore.walk, standard.walk)
+    assert not np.array_equal(moore.walk, tree.walk)
+
+
+def test_explicit_cycle_choice_with_existing_image():
+    pixels = np.zeros((8, 8, 3), dtype=np.uint8)
+    specs = CycleTreeSpec(seed=1)
+    moore = prepare_cycle_image(pixels, tree_specs=specs, use_moore=True)
+    np.testing.assert_array_equal(moore.walk, prepare_cycle_image(pixels).walk)
+    with pytest.raises(ValueError, match='grid-tree specifications'):
+        prepare_cycle_image(pixels, use_moore=False)
+    with pytest.raises(ValueError, match='square'):
+        prepare_cycle_image(tree_specs=CycleTreeSpec(tree_shape=(2, 8), seed=1), use_moore=True)
