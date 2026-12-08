@@ -12,6 +12,7 @@ from vir.core.color.color_utilities import format_image
 from vir.systems.grid_trees.cycle_video import (
     CyclePathSpec,
     CycleTreeSpec,
+    NamedImageSpec,
     VideoSettings,
     prepare_cycle_image,
     save_cycle_video,
@@ -171,3 +172,23 @@ def test_reject_invalid_path_reference(tmp_path: Path):
         prepare_cycle_image(tree_specs=specs)
     with pytest.raises(ValueError, match='same dimensions'):
         prepare_cycle_image(np.zeros((8, 10, 3), dtype=np.uint8), tree_specs=specs)
+
+
+def test_starting_image_can_use_a_different_tree_from_the_animation():
+    source_specs = CycleTreeSpec(name='Source', tree_shape=(4, 4), seed=1)
+    animation_specs = CycleTreeSpec(name='Animation', tree_shape=(4, 4), seed=2)
+    source = prepare_cycle_image(tree_specs=source_specs)
+    animation = prepare_cycle_image(tree_specs=animation_specs)
+    prepared = prepare_cycle_image(source_specs, tree_specs=animation_specs)
+    np.testing.assert_array_equal(prepared.pixels, source.pixels)
+    np.testing.assert_array_equal(prepared.walk, animation.walk)
+    assert not np.array_equal(prepared.walk, source.walk)
+
+
+def test_named_image_path_supplies_starting_pixels_without_reconstruction(tmp_path: Path):
+    pixels = np.full((8, 8, 3), 42, dtype=np.uint8)
+    path = tmp_path / 'source.png'
+    Image.fromarray(pixels).save(path)
+    prepared = prepare_cycle_image(NamedImageSpec(name='Source', path=path), use_moore=True)
+    np.testing.assert_array_equal(prepared.pixels, pixels)
+    np.testing.assert_array_equal(prepared.walk, prepare_cycle_image(pixels).walk)

@@ -22,6 +22,11 @@ class CycleTreeSpec(GridTreeOptions, total=False):
     tree_shape: tuple[int, int]
 
 
+class NamedImageSpec(TypedDict, closed=True):
+    name: str
+    path: str | Path
+
+
 class CyclePathSpec(TypedDict, closed=True):
     name: str
     path: str | Path
@@ -29,6 +34,7 @@ class CyclePathSpec(TypedDict, closed=True):
 
 
 type ImageSource = str | Path | Image.Image | Array[np.generic]
+type ImageSpec = ImageSource | NamedImageSpec | CycleTreeSpec
 type CycleSpec = CycleTreeSpec | CyclePathSpec | ImageSource
 
 
@@ -125,13 +131,26 @@ def _prepare_reference(
     return CycleImage(reference if pixels is None else pixels, walk, closed)
 
 
+def _starting_pixels(image: ImageSpec | None) -> Array3D[np.uint8] | None:
+    if image is None:
+        return None
+    if not isinstance(image, dict):
+        return _load_pixels(image)
+    if 'path' in image:
+        return _load_pixels(image['path'])
+    return _prepare_tree_image(image, None, use_moore=False).pixels
+
+
 def prepare_cycle_image(
-    image: ImageSource | None = None,
+    image: ImageSpec | None = None,
     *,
     tree_specs: CycleSpec | None = None,
     use_moore: bool | None = None,
 ) -> CycleImage:
     """Prepare RGB pixels and the spatial cycle used to animate them.
+
+    An image tree spec generates the starting all-RGB image independently of
+    the animation cycle. A named image spec loads its path.
 
     Set use_moore to True for a standard Moore curve or False for a grid-tree cycle.
     The default uses a grid-tree cycle when tree_specs is supplied and Moore otherwise.
@@ -147,7 +166,7 @@ def prepare_cycle_image(
     """
     if use_moore is None:
         use_moore = tree_specs is None
-    pixels = None if image is None else _load_pixels(image)
+    pixels = _starting_pixels(image)
     if tree_specs is not None:
         if not isinstance(tree_specs, dict):
             return _prepare_reference(tree_specs, pixels)
@@ -165,7 +184,11 @@ def prepare_cycle_image(
         raise ValueError('Supply grid-tree specifications for a grid-tree cycle.')
 
     # Reference specifications returned above.
-    options = cast(CycleTreeSpec, tree_specs).copy()
+    return _prepare_tree_image(cast(CycleTreeSpec, tree_specs), pixels, use_moore=use_moore)
+
+
+def _prepare_tree_image(tree_specs: CycleTreeSpec, pixels: Array3D[np.uint8] | None, *, use_moore: bool) -> CycleImage:
+    options = tree_specs.copy()
     options.pop('name', None)
     tree_shape = options.pop('tree_shape', None)
     if pixels is not None:

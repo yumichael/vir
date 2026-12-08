@@ -26,6 +26,8 @@ from vir.systems.grid_trees.cycle_video import (
     CyclePathSpec,
     CycleSpec,
     CycleTreeSpec,
+    ImageSpec,
+    NamedImageSpec,
     VideoSettings,
     prepare_cycle_image,
     save_cycle_video,
@@ -34,8 +36,8 @@ from vir.systems.grid_trees.cycle_video import (
 # %% [markdown]
 # ## Choose the image and cycle
 #
-# - **Generate all-RGB.** Leave `image = None` and set `tree_shape` and `seed`. Each pixel dimension is twice its tree dimension. Set `tree_shape=(2048, 2048)` to use all $2^{24}$ RGB colors at 4096x4096.
-# - **Use an existing image.** Set `image` to a path, a Pillow image, or a NumPy array and set `image_name` to the name you want in the filename.
+# - **Generate all-RGB.** Set `image` to a `CycleTreeSpec` to generate the starting image from that tree. Set `tree_specs` independently to choose the animation cycle. To use the same tree for both, leave `image = None` and set `tree_specs` to the tree. Each pixel dimension is twice its tree dimension. Set `tree_shape=(2048, 2048)` to use all $2^{24}$ RGB colors at 4096x4096.
+# - **Use an existing image.** Set `image` to a `NamedImageSpec(name="Bismuth", path=Path("source.png"))`, a path, a Pillow image, or a NumPy array.
 # - **Recover a traversal from an all-RGB reference.** Set `image = None` and `tree_specs = Path("reference.png")` to animate the reference along its own recovered traversal. You can also assign a Pillow image or NumPy array directly to `tree_specs`. Use `CyclePathSpec(name="My traversal", path=Path("reference.png"), require_cycle=True)` to name a file reference and require a closed cycle. The reference must preserve the exact Vir 3-D Moore RGB palette in a lossless image. You can supply a different starting `image` of the same dimensions. For an open path, pixel shifts wrap from one endpoint to the other.
 # - **Choose the animation cycle.** Set `use_moore = True` for a standard Moore curve on a square image with a power-of-two side of at least 2. Set it to `False` for the grid-tree cycle on an image with even dimensions. With an existing image, you can omit `tree_shape` to infer it for the grid-tree cycle. For a generated image, keep `tree_specs` in either mode to preserve its color arrangement.
 #
@@ -59,8 +61,8 @@ handdrawn_squares_params = CycleTreeSpec(
 
 # %%
 size = 2048
-og_lollipops_params = CycleTreeSpec(
-    name="OG lollipops",
+og_lollipops_5_params = CycleTreeSpec(
+    name="OG lollipops 5",
     tree_shape=(size, size),
     p=2.0,
     starts_count=100,
@@ -70,6 +72,21 @@ og_lollipops_params = CycleTreeSpec(
     # original_start=True,
     # initial_behavior='average',
     seed=5,
+)
+
+# %%
+size = 2048
+og_lollipops_173_params = CycleTreeSpec(
+    name="OG lollipops 173",
+    tree_shape=(size, size),
+    p=2.0,
+    starts_count=100,
+    previous_count=10,
+    cloudy=0.2,
+    force_grow=0.001,
+    # original_start=True,
+    # initial_behavior='average',
+    seed=173,
 )
 
 # %%
@@ -155,9 +172,23 @@ magic_spiral_2_params = CyclePathSpec(
 )
 
 # %%
-image = """~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.2.png"""  # e.g. Path('~/Pictures/source.png') or an existing image array
-image_name = "Bismuth"
-tree_specs = magic_spiral_2_params  # or Path("reference.png") with image = None
+really_og_lollipops_params = CyclePathSpec(
+    name="Really OG Lollipops",
+    path=Path(
+        "~/gdrive/archive/art/grid_trees output/copies of the best/og geometric shapes/old moore(seed=0123, p=2.0, starts_count=100, previous_count=10, cloudy=0.2, force_grow=0.001, original_start=True, initial_behavior=average).png"
+    ),
+    require_cycle=True,
+)
+
+# %%
+bismuth_params = NamedImageSpec(
+    name="Bismuth",
+    path=Path("~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.2.png"),
+)
+
+# %%
+image = handdrawn_squares_params  # or bismuth_params
+tree_specs = og_lollipops_5_params  # or Path("reference.png") with image = None
 use_moore = False
 
 # %%
@@ -189,7 +220,7 @@ del moore_colors
 #
 # Use `prores4444` with `.mov`. Pixel formats are `yuv444p10le` and `yuva444p10le`. Leave quality unset for profile defaults, or set qscale from 1 to 31. Lower values give higher quality for both encoders.
 #
-# Output names join `image_name` and the cycle label with ` | ` when both are supplied. The cycle label is the tree name, the reference name or file stem, or `(Moore)` for the standard spatial curve. Set `image_name` for Moore even if you generate the starting image from tree specs.
+# Output names join the starting image label and the cycle label with ` | ` when both are supplied. Labels use the `name` field of a spec or the stem of a plain file path. The standard spatial Moore curve uses `(Moore)` as its cycle label.
 #
 # The encode cell reports FFmpeg's encoded frame count. The output path appears when the file is ready.
 #
@@ -207,38 +238,42 @@ settings = VideoSettings(
 )
 
 
+def source_label(source: ImageSpec | CycleSpec | None) -> str | None:
+    if isinstance(source, (str, Path)):
+        return Path(source).stem
+    if isinstance(source, dict):
+        return source.get("name")
+    return None
+
+
 def video_filename(
     *,
-    image: object,
-    image_name: str | None,
+    image: ImageSpec | None,
     tree_specs: CycleSpec | None,
     use_moore: bool,
     settings: VideoSettings,
 ) -> str:
     standard_moore = use_moore and (tree_specs is None or (isinstance(tree_specs, dict) and "path" not in tree_specs))
-    if (image is not None or standard_moore) and not image_name:
-        raise ValueError("Set image_name when supplying an image or using a Moore curve.")
-
-    cycle_name = None
+    image_label = source_label(image)
+    cycle_label = source_label(tree_specs)
     if standard_moore:
-        cycle_name = "(Moore)"
-    elif isinstance(tree_specs, (str, Path)):
-        cycle_name = Path(tree_specs).stem
-    elif isinstance(tree_specs, dict):
-        cycle_name = tree_specs.get("name")
-    stem = " | ".join(part for part in (image_name, cycle_name) if part) or "cycle_video"
+        if image is None:
+            image_label = cycle_label or "all_rgb"
+        image_label = image_label or "image"
+        cycle_label = "(Moore)"
+    stem = " | ".join(part for part in (image_label, cycle_label) if part) or "cycle_video"
     extension = ".mov" if settings.codec == "prores4444" else ".mp4"
     return f"{stem} ease={settings.easing_exponent} fps={settings.fps} fc={settings.frame_count}{extension}"
 
 
 file_name = video_filename(
     image=image,
-    image_name=image_name,
     tree_specs=tree_specs,
     use_moore=use_moore,
     settings=settings,
 )
 output = Path("~/gdrive/archive/art/vir output/hamiltonian_cycle") / file_name
+print(output)
 
 # %%
 save_cycle_video(cycle_image, output, settings, ffmpeg=ffmpeg, show_progress=True)
