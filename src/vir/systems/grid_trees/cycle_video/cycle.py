@@ -9,7 +9,7 @@ from PIL import Image
 from vir.core.algorithms.array import copy_colors_using_walk
 from vir.core.algorithms.spacefill import generate_moore_colors_walk, hilbert_index_to_xy
 from vir.core.base.math import is_power_of_two
-from vir.core.base.numeric_types import Array, Array3D, StandardFloat, Vector
+from vir.core.base.numeric_types import Array, Array3D, StandardFloat, Vector, at1
 from vir.core.color.color_utilities import format_image
 from vir.core.structures.graph import get_hamiltonian_cycle_walk
 from vir.systems.grid_trees.cycle_video.reconstruct import reconstruct_moore_walk
@@ -51,6 +51,23 @@ class CycleImage:
 
 
 @njit
+def cycle_ranks(walk: Vector[np.int32], width: int, closed: bool = True) -> Vector[np.int32]:
+    ranks = np.full(len(walk), -1, dtype=np.int32)
+    previous = int(at1(walk, -1))
+    for rank in range(len(walk)):
+        pixel = int(at1(walk, rank))
+        if pixel < 0 or pixel >= len(walk) or ranks[pixel] != -1:
+            raise ValueError('The cycle must visit every pixel exactly once.')
+        y, x = divmod(pixel, width)
+        previous_y, previous_x = divmod(previous, width)
+        if (rank != 0 or closed) and abs(y - previous_y) + abs(x - previous_x) != 1:
+            raise ValueError('Consecutive traversal pixels must be four-neighbors, including wraparound for a cycle.')
+        ranks[pixel] = rank
+        previous = pixel
+    return ranks
+
+
+@njit
 def _moore_walk(side: int) -> Vector[np.int32]:
     """Flatten the same four Hilbert quadrants as create_2d_moore_curve_walk."""
     half = side // 2
@@ -67,7 +84,7 @@ def _moore_walk(side: int) -> Vector[np.int32]:
     return walk
 
 
-def _load_pixels(image: ImageSource) -> Array3D[np.uint8]:
+def load_pixels(image: ImageSource) -> Array3D[np.uint8]:
     if isinstance(image, (str, Path)):
         with Image.open(Path(image).expanduser()) as opened:
             return np.asarray(opened.convert('RGB'), dtype=np.uint8)
@@ -124,7 +141,7 @@ def _validate_moore_shape(height: int, width: int) -> None:
 def _prepare_reference(
     source: ImageSource, pixels: Array3D[np.uint8] | None, *, require_cycle: bool = False
 ) -> CycleImage:
-    reference = _load_pixels(source)
+    reference = load_pixels(source)
     if pixels is not None and pixels.shape != reference.shape:
         raise ValueError('The input and path reference images must have the same dimensions.')
     walk, closed = reconstruct_moore_walk(reference, require_cycle=require_cycle)
@@ -135,9 +152,9 @@ def _starting_pixels(image: ImageSpec | None) -> Array3D[np.uint8] | None:
     if image is None:
         return None
     if not isinstance(image, dict):
-        return _load_pixels(image)
+        return load_pixels(image)
     if 'path' in image:
-        return _load_pixels(image['path'])
+        return load_pixels(image['path'])
     return _prepare_tree_image(image, None, use_moore=False).pixels
 
 

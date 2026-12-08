@@ -17,8 +17,8 @@ from vir.systems.grid_trees.cycle_video import (
     prepare_cycle_image,
     save_cycle_video,
 )
+from vir.systems.grid_trees.cycle_video.cycle import cycle_ranks
 from vir.systems.grid_trees.cycle_video.video import (
-    _cycle_ranks,  # pyright: ignore[reportPrivateUsage] -- Verify the streamed frame mechanics independently of FFmpeg.
     _frame_offset,  # pyright: ignore[reportPrivateUsage] -- Check the exact offset sequence.
     _shift_frame,  # pyright: ignore[reportPrivateUsage] -- Compare the reusable buffer with a NumPy roll.
 )
@@ -51,7 +51,7 @@ def test_moore_walk_and_shift(side: int):
     prepared = prepare_cycle_image(pixels)
     expected = [row * side + col for row, col in create_2d_moore_curve_walk(side)]
     np.testing.assert_array_equal(prepared.walk, expected)
-    ranks = _cycle_ranks(prepared.walk, side)
+    ranks = cycle_ranks(prepared.walk, side)
     colors = prepared.pixels.reshape(-1, 3)[prepared.walk]
     frame = np.empty_like(colors)
     for step in (0, 1, len(colors) - 1):
@@ -63,7 +63,7 @@ def test_generated_tree_image_matches_loaded_image(tmp_path: Path):
     specs: CycleTreeSpec = CycleTreeSpec(tree_shape=(2, 8), seed=1)
     generated = prepare_cycle_image(tree_specs=specs)
     assert generated.pixels.shape == (4, 16, 3)
-    _cycle_ranks(generated.walk, 16)
+    cycle_ranks(generated.walk, 16)
     np.testing.assert_array_equal(
         generated.pixels.reshape(-1, 3)[generated.walk], format_image(generate_moore_colors_walk(1, 2))
     )
@@ -141,7 +141,7 @@ def test_reconstruct_moore_reference(tmp_path: Path, closed: bool):
     recovered = prepare_cycle_image(pixels, tree_specs=specs, use_moore=True)
     assert recovered.closed == closed
     np.testing.assert_array_equal(recovered.pixels, pixels)
-    _cycle_ranks(recovered.walk, 8, recovered.closed)
+    cycle_ranks(recovered.walk, 8, recovered.closed)
     for source in (path, str(path), reference, Image.fromarray(reference)):
         direct = prepare_cycle_image(tree_specs=source)
         assert direct.closed == closed
