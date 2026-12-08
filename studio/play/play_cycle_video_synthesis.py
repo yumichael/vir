@@ -38,8 +38,28 @@ from vir.systems.grid_trees.cycle_video import (
 )
 
 # %%
-references = cycle_demo_references()
-# references = [Path('first.png'), Path('second.png'), Path('third.png')]
+size = 1024
+handdrawn_squares_params = CycleTreeSpec(
+    name="Hand-drawn squares",
+    tree_shape=(size, size),
+    p=np.inf,
+    starts_count=100,
+    previous_count=5,
+    # cloudy=1.0,
+    cloudy0=0.67,
+    force_grow=0.001,
+    # original_start=True,
+    # initial_behavior='average',
+    seed=0,
+)
+
+# %%
+atrium_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_z0dufzz0dufzz0du.jpeg')
+forest_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_c2rmllc2rmllc2rm.jpeg')
+
+# %%
+# references = cycle_demo_references()
+references = [atrium_image, forest_image]
 
 # %% [markdown]
 # Single-cycle offsets are absolute. Multi-cycle displacements are relative. Set `single_cycle = False` to try the multi-cycle examples.
@@ -47,7 +67,7 @@ references = cycle_demo_references()
 # %%
 single_cycle = True
 if single_cycle:
-    animation = prepare_single_cycle(references)  # offsets=[0, 0.25, 0.65]
+    animation = prepare_single_cycle(references, handdrawn_squares_params)  # offsets=[0, 0.25, 0.65]
 else:
     tree = CycleTreeSpec(seed=2, p='radial')
     transitions = [CycleTransition(None, 0.25), CycleTransition(tree, -0.23)]  # Optional duration and easing_exponent
@@ -83,7 +103,7 @@ settings = VideoSettings(
     quality=None,
     easing_exponent=6,
 )
-output = '~/gdrive/archive/art/vir output/cycle video synthesis/test'
+output = '~/gdrive/archive/art/vir output/cycle video synthesis/atrium | forest > handdrawn squares'
 if output:
     print(save_cycle_synthesis(animation, result, output, settings, global_easing=False))
 
