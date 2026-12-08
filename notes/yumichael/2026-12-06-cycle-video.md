@@ -67,3 +67,32 @@ Additionally:
 ---
 
 Look at the play cycle video notebook and what it does. So far I've just been experimenting with running one image through the cycler, and if the image is not all RGB with the same cycle, it would have only one canonical offset where it looks like something understandable. My question is is there a way to, given a Hamiltonian cycle and a bunch of reference images of compatible dimensions, generate a combined image that looks as close as possible to each input image at particular rotations through the cycle?
+
+---
+
+Implement multi-image synthesis for Hamiltonian cycle videos under `src/vir/systems/grid_trees/cycle_video`, and prepare a new play notebook, `play_cycle_video_synthesis`, as the user-facing interface.
+
+The goal is to generate a single image that resembles several different reference images at specified rotational offsets along a shared Hamiltonian cycle.
+
+Reuse the existing cycle generation, reconstruction, image loading, and video encoding infrastructure. Support all the existing ways of specifying a Hamiltonian cycle.
+
+Implement the following synthesis strategies:
+
+- **Pixelwise averaging:** Inverse-rotate each reference image by its desired offset along the cycle, then take the weighted pixelwise average. This is the exact minimizer of weighted pixelwise squared error.
+- **Single-scale optimization:** Minimize the weighted squared error between each rotated synthesized image and its corresponding reference image after spatial downsampling. Optimize the full-resolution RGB pixel values subject to valid RGB bounds. Use area averaging for downsampling and projected gradient descent or another suitable optimization algorithm.
+- **Multiscale optimization:** Generalize the preceding strategy to minimize a weighted combination of reconstruction errors at multiple spatial resolutions, optionally including the original resolution. Normalize each scale's error by its number of elements so that the weights have an intuitive interpretation.
+
+Additionally:
+
+- Allow the user to supply reference images as file paths or in-memory images.
+- Allow the user to specify rotational offsets explicitly, with equally spaced offsets as the default. Support specifying offsets as fractions of a full traversal.
+- Allow the user to assign relative importance weights to reference images.
+- Provide optional histogram matching between reference images to improve compatibility, since every rotation necessarily preserves the same RGB color histogram.
+- Preview each synthesized canonical frame alongside its corresponding reference image, both at full resolution and at a configurable downsampled resolution.
+- Report reconstruction errors and, for iterative strategies, optimization progress.
+- Allow saving the synthesized image losslessly and encoding its cycle video using the existing video settings. Ensure that the specified canonical offsets are actually represented in the encoded frames.
+- Design for efficient synthesis at 4096×4096 and potentially larger resolutions. Avoid constructing explicit transformation matrices or unnecessarily materializing full-resolution intermediate arrays. Reuse buffers where practical and leverage NumPy and Numba as appropriate.
+
+Add tests covering rotation conventions, the exact averaging solution, downsampling and its adjoint, optimization correctness on small synthetic examples, and integration with the existing cycle video infrastructure.
+
+Keep the notebook interface convenient for experimentation with different combinations of reference images, cycles, offsets, optimization resolutions, and weights.
