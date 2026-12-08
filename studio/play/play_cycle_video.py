@@ -195,8 +195,18 @@ nebula_params = NamedImageSpec(
 )
 
 # %%
-image = handdrawn_squares_params  # or bismuth_params
-tree_specs = og_lollipops_5_params  # or Path("reference.png") with image = None
+dabest_params = NamedImageSpec(
+    name="Dabest",
+    path=Path("~/gdrive/mac/art/raytrace/demo/dabest.bmp"),
+)
+
+# %%
+image = bismuth_params  # dabest_params
+# tree_specs = CyclePathSpec(
+#     **{key: value for key, value in handdrawn_squares_params.items() if key != 'tree_shape'},
+#     tree_shape=(1080 // 2, 1920 // 2),
+# )  # or Path("reference.png") with image = None
+tree_specs = handdrawn_squares_params
 use_moore = False
 
 # %%
