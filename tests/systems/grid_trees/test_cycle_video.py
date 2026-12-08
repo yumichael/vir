@@ -141,6 +141,11 @@ def test_reconstruct_moore_reference(tmp_path: Path, closed: bool):
     assert recovered.closed == closed
     np.testing.assert_array_equal(recovered.pixels, pixels)
     _cycle_ranks(recovered.walk, 8, recovered.closed)
+    for source in (path, str(path), reference, Image.fromarray(reference)):
+        direct = prepare_cycle_image(tree_specs=source)
+        assert direct.closed == closed
+        np.testing.assert_array_equal(direct.pixels, reference)
+        np.testing.assert_array_equal(direct.walk, recovered.walk)
 
     if closed:
         start = int(walk.argmin())

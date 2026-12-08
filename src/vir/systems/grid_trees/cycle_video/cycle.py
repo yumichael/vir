@@ -28,10 +28,11 @@ class CyclePathSpec(TypedDict, closed=True):
     require_cycle: NotRequired[bool]
 
 
-type CycleSpec = CycleTreeSpec | CyclePathSpec
+type ImageSource = str | Path | Image.Image | Array[np.generic]
+type CycleSpec = CycleTreeSpec | CyclePathSpec | ImageSource
 
 
-def _is_path_spec(specs: CycleSpec) -> TypeGuard[CyclePathSpec]:
+def _is_path_spec(specs: CycleTreeSpec | CyclePathSpec) -> TypeGuard[CyclePathSpec]:
     return 'path' in specs
 
 
@@ -60,7 +61,7 @@ def _moore_walk(side: int) -> Vector[np.int32]:
     return walk
 
 
-def _load_pixels(image: str | Path | Image.Image | Array[np.generic]) -> Array3D[np.uint8]:
+def _load_pixels(image: ImageSource) -> Array3D[np.uint8]:
     if isinstance(image, (str, Path)):
         with Image.open(Path(image).expanduser()) as opened:
             return np.asarray(opened.convert('RGB'), dtype=np.uint8)
@@ -114,8 +115,18 @@ def _validate_moore_shape(height: int, width: int) -> None:
         raise ValueError('A standard Moore cycle requires a square image with a power-of-two side of at least 2.')
 
 
+def _prepare_reference(
+    source: ImageSource, pixels: Array3D[np.uint8] | None, *, require_cycle: bool = False
+) -> CycleImage:
+    reference = _load_pixels(source)
+    if pixels is not None and pixels.shape != reference.shape:
+        raise ValueError('The input and path reference images must have the same dimensions.')
+    walk, closed = reconstruct_moore_walk(reference, require_cycle=require_cycle)
+    return CycleImage(reference if pixels is None else pixels, walk, closed)
+
+
 def prepare_cycle_image(
-    image: str | Path | Image.Image | Array[np.generic] | None = None,
+    image: ImageSource | None = None,
     *,
     tree_specs: CycleSpec | None = None,
     use_moore: bool | None = None,
@@ -129,19 +140,19 @@ def prepare_cycle_image(
     animation and its tree_shape can be inferred. Tree dimensions are half the image
     dimensions in (rows, columns) order.
 
-    A reference path spec selects the recovered traversal. It also provides
-    the starting pixels when image is omitted. Set require_cycle in the spec
-    to require adjacent first and last pixels.
+    Pass an all-RGB reference image or a CyclePathSpec as tree_specs to recover
+    its traversal. The reference also provides the starting pixels when image
+    is omitted. Set require_cycle in a CyclePathSpec to require adjacent first
+    and last pixels.
     """
     if use_moore is None:
         use_moore = tree_specs is None
     pixels = None if image is None else _load_pixels(image)
-    if tree_specs is not None and _is_path_spec(tree_specs):
-        reference = _load_pixels(tree_specs['path'])
-        if pixels is not None and pixels.shape != reference.shape:
-            raise ValueError('The input and path reference images must have the same dimensions.')
-        walk, closed = reconstruct_moore_walk(reference, require_cycle=tree_specs.get('require_cycle', False))
-        return CycleImage(reference if pixels is None else pixels, walk, closed)
+    if tree_specs is not None:
+        if not isinstance(tree_specs, dict):
+            return _prepare_reference(tree_specs, pixels)
+        if _is_path_spec(tree_specs):
+            return _prepare_reference(tree_specs['path'], pixels, require_cycle=tree_specs.get('require_cycle', False))
     if pixels is not None and use_moore:
         height, width = pixels.shape[:2]
         _validate_moore_shape(height, width)
