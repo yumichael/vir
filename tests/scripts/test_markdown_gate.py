@@ -264,6 +264,7 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path: Path):
     [
         ('none', True),
         ('whitespace', True),
+        ('research_size', True),
         ('markdown', True),
         ('markdown', False),
         ('ruff_format', True),
@@ -317,6 +318,10 @@ uv() {
   printf '%s\0' "$@" >> "$VIR_TEST_TRACE/uv_args"
   if [ "$1" != run ]; then return 99; fi
   if [ "$2" = --no-sync ]; then
+    if [ "$3" = python ] && [ "$4" = scripts/check_research_size.py ]; then
+      [ "$VIR_TEST_FAILURE" != research_size ]
+      return
+    fi
     [ "$3" = python ] && [ "$4" = scripts/typecheck.py ] && [ "$5" = --staged ] || return 99
     [ "$VIR_TEST_FAILURE" != typecheck ]
   elif [ "$2" = python ]; then
@@ -363,7 +368,8 @@ source "$VIR_TEST_HOOK"
     assert result.returncode == (0 if failure == 'none' else 1), result.stdout + result.stderr
     assert 'Unexpected Git operation' not in result.stderr
     assert 'All checks passed!' not in result.stdout
-    expected_args = ['run', 'python', 'scripts/lint_staged_markdown.py']
+    expected_args = ['run', '--no-sync', 'python', 'scripts/check_research_size.py']
+    expected_args += ['run', 'python', 'scripts/lint_staged_markdown.py']
     if markdown_staged:
         expected_args += [*documents][: len(gate.MARKDOWN_SUFFIXES) + 1]
     python_paths = ['example.py', 'example.pyi'] if markdown_staged else ['example.py']
