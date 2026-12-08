@@ -63,3 +63,7 @@ Additionally:
 - Stream frames directly to the video encoder, reusing memory where possible, rather than accumulating all frames in memory. Support full-resolution all-RGB images.
 - Preserve the original video's acceleration/deceleration behavior as an available setting. Generalize the formula in terms of normalized video progress and cycle displacement, and expose its exponent as a user-configurable parameter. An exponent of 1 should correspond to linear sampling, and an exponent of 6 should correspond to the original notebook's easing behavior.
 - Each video should represent one complete traversal of the cycle, including the transition from the last frame back to the first. For linear sampling, sample offsets `round(N * k / F)` for `k = 0, ..., F - 1`, modulo `N`, where `N` is the cycle length and `F` is the frame count. For example, with $2^{24}$ pixels and $2^{12}$ frames, consecutive frames should be exactly $2^{12}$ cycle steps apart, including at wraparound.
+
+---
+
+Look at the play cycle video notebook and what it does. So far I've just been experimenting with running one image through the cycler, and if the image is not all RGB with the same cycle, it would have only one canonical offset where it looks like something understandable. My question is is there a way to, given a Hamiltonian cycle and a bunch of reference images of compatible dimensions, generate a combined image that looks as close as possible to each input image at particular rotations through the cycle?
