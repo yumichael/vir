@@ -30,6 +30,11 @@ unfixable = [
     "MD070", # Repairing nested fences requires identifying the intended nesting.
 ]
 
+[per-file-ignores]
+"notes/**" = [
+    "MD036", # Allow emphasized lines to substitute for headings in notes.
+]
+
 # Use ATX (#) headings.
 [MD003]
 style = "atx"
