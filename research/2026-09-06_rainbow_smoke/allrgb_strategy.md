@@ -180,7 +180,7 @@ Algorithm-0 hue-band variants take 6.6–9.9 seconds in RGB and 7.2–8.2 in Okl
 
 Algorithm 2 retains its usual implementation. In the prospective cohort, RGB shuffle/hue bands take 40.4/25.6 seconds with approximately 2.6-second first calls; Oklab inward corners/spiral take 17.0/12.9 seconds with approximately 6.8-second first calls. These are different orders from the classic matrix, not an across-algorithm speed comparison. The zero-jitter and other-metric timings are recorded above.
 
-The [complete selected-path tables](allrgb_strategy_timing_tables.md) list all 93 input groups and every candidate from the final usual, prospective, carryover, and edge cohorts, including repetitions, first calls, template setup, peak RSS, and outcomes. The [audited machine-readable summary](results/allrgb_strategy_summary.json) also includes every development cohort, individual timing samples, and migration counters.
+The [complete selected-path tables](allrgb_strategy_timing_tables.md) list all 93 input groups and every candidate from the final usual, prospective, carryover, and edge cohorts, including repetitions, first calls, template setup, peak RSS, and outcomes. The [audited machine-readable summary](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/allrgb_strategy_summary.json") also includes every development cohort, individual timing samples, and migration counters.
 
 ## Interpretation and remaining limits
 

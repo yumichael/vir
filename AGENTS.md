@@ -10,6 +10,8 @@ Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/
 
 Research code follows the [research organization guidelines](research/README.md). Freeze only code directly under study or actively developed dependencies; import stable dependencies from their maintained location. Ideally, each experiment runner explicitly declares which files or packages its project copies. Use the current project environment and record it in research notes; do not freeze external dependencies or proactively repair research after shared interfaces change.
 
+Keep generated research artifacts out of Git by default. Select compact evidence for Git and archive bulky outputs with checksums and original paths. The commit gate and CI enforce the [research storage limits](research/README.md#recorded-evidence) on tracked research files.
+
 ## Environment
 
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its subsets defined in [README.md](README.md#setup), including Markdown variants and Python type stubs.

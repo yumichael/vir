@@ -51,13 +51,13 @@ Suffixes `4` and `1` select 4×4 and 1×1 leaves for the refinement controls. Th
 
 `scan` keeps frontier coordinates and labels in contiguous int32 arrays, with a label-to-position map for constant-time append and swap removal. A query scans the live prefix. It encodes the exact pair `(distance, pixel label)` in an int64 key and reduces the minimum, preserving ties. The integer encoding is valid for the tested canvas dimensions through 4096×4096 and all three spatial metrics. Its arrays reserve 16 bytes per canvas pixel; only the live prefix of the coordinate and label arrays participates in a query.
 
-Inspection of the compiled Euclidean scan found ARM vector loads, four-lane integer multiply/add instructions, and two-lane minimum comparisons. The [verification record](results/pixel_frontier_scan_verification.jsonl) includes an assembly digest and instruction samples. Contiguous storage and this vectorized reduction help explain the scan's low per-candidate cost; its total cost still grows with frontier size.
+Inspection of the compiled Euclidean scan found ARM vector loads, four-lane integer multiply/add instructions, and two-lane minimum comparisons. The [verification record](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_scan_verification.jsonl") includes an assembly digest and instruction samples. Contiguous storage and this vectorized reduction help explain the scan's low per-candidate cost; its total cost still grows with frontier size.
 
 `hybrid_scan16` and `hybrid_scan32` combine that packed set with `hybrid8`. After the bounded local search, the quadtree may visit at most approximately `frontier size / 16` or `/ 32` regions before falling back to a complete packed scan, with a minimum budget of four regions. This caps expensive branch traversal while retaining exact results. Both memberships are maintained, so the fallback has an update and memory cost even when it is unused.
 
 ## Screening results
 
-The [initial 512×512 sweep](results/pixel_frontier_screen_512.jsonl) completed 26 configurations, 540 complete growth runs, and 540 query replays, with exact reference agreement throughout. Another 540 replays omitted queries to measure update work. Separate [refinement](results/pixel_frontier_refinement_512.jsonl) and [local-search comparisons](results/pixel_frontier_local_512.jsonl) add 132 matching growth runs and 132 matching query replays.
+The [initial 512×512 sweep](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_screen_512.jsonl") completed 26 configurations, 540 complete growth runs, and 540 query replays, with exact reference agreement throughout. Another 540 replays omitted queries to measure update work. Separate [refinement](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_refinement_512.jsonl") and [local-search comparisons](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_local_512.jsonl") add 132 matching growth runs and 132 matching query replays.
 
 The refinement's median complete growth times, in seconds, use the same inputs and alternating candidate order:
 
@@ -76,7 +76,7 @@ The same screen's tight-AABB shuffled replay took 0.318 seconds, versus 0.103 wi
 
 ### 1024×2048 comparisons
 
-The [larger initial sweep](results/pixel_frontier_screen_2m.jsonl) completed 14 configurations with 166 exact growth comparisons. A separate [scan and fallback comparison](results/pixel_frontier_scan_2m.jsonl) added 60 exact growth comparisons across six configurations. The following medians are from that latter cohort alone, with two repetitions per candidate, in seconds.
+The [larger initial sweep](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_screen_2m.jsonl") completed 14 configurations with 166 exact growth comparisons. A separate [scan and fallback comparison](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_scan_2m.jsonl") added 60 exact growth comparisons across six configurations. The following medians are from that latter cohort alone, with two repetitions per candidate, in seconds.
 
 | Case                               | Tight AABB | Local search + quadtree | Packed scan | Local search + quadtree + scan fallback |
 | ---------------------------------- | ---------: | ----------------------: | ----------: | --------------------------------------: |
@@ -89,11 +89,11 @@ The [larger initial sweep](results/pixel_frontier_screen_2m.jsonl) completed 14 
 
 The plain scan overtakes the existing tree on the constant-color stress control, but falls behind the hierarchy on ordinary larger frontiers. The fallback trades some ordinary-case speed and additional storage for substantially better behavior on that control. The two tested fallback budgets retain the same exact query semantics.
 
-The [exhaustive query checks](results/pixel_frontier_verification.jsonl) cover arbitrary occupied subsets, updates, ties, full tiles, and partial edge tiles. The [bounds-checking pass](results/pixel_frontier_bounds_verification.jsonl) additionally enables Numba array bounds checks and includes the unpainted local-search variant. It completed 43,200 query comparisons. The [expanded bounds-checking pass](results/pixel_frontier_scan_verification.jsonl) includes the packed scan, both fallback budgets, and a larger partial-tile canvas, completing another 80,996 comparisons.
+The [exhaustive query checks](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_verification.jsonl") cover arbitrary occupied subsets, updates, ties, full tiles, and partial edge tiles. The [bounds-checking pass](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_bounds_verification.jsonl") additionally enables Numba array bounds checks and includes the unpainted local-search variant. It completed 43,200 query comparisons. The [expanded bounds-checking pass](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_scan_verification.jsonl") includes the packed scan, both fallback budgets, and a larger partial-tile canvas, completing another 80,996 comparisons.
 
 ## Full-resolution results
 
-The [4096×4096 campaign](results/pixel_frontier_full_4096.jsonl) completed all planned comparisons for 25 configurations, with 246 exact complete-growth comparisons in those finished cases. A twenty-sixth case, thin sheet, preserved one exact baseline before its remaining measurements were moved into the targeted follow-up below. Each uses 24 random starts. The table reports median growth times in seconds from two repetitions. The subsequent controls below add alternative indexes, another random seed, repeatability checks, and deliberately difficult cases.
+The [4096×4096 campaign](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_full_4096.jsonl") completed all planned comparisons for 25 configurations, with 246 exact complete-growth comparisons in those finished cases. A twenty-sixth case, thin sheet, preserved one exact baseline before its remaining measurements were moved into the targeted follow-up below. Each uses 24 random starts. The table reports median growth times in seconds from two repetitions. The subsequent controls below add alternative indexes, another random seed, repeatability checks, and deliberately difficult cases.
 
 | Case                                        | Tight AABB | Integer AABB | Local search + quadtree | With scan fallback | Unpainted local search + quadtree |
 | ------------------------------------------- | ---------: | -----------: | ----------------------: | -----------------: | --------------------------------: |
@@ -135,7 +135,7 @@ This case reverses the unpainted specialization's advantage on hue orders and ma
 
 ### Alternative-index controls
 
-The [full-size control cohort](results/pixel_frontier_controls_4096.jsonl) completed eight candidates on three identical-input workloads, with two exact growth repetitions per candidate: 48 complete-growth comparisons and 48 query replays. The following medians, in seconds, come from this cohort alone.
+The [full-size control cohort](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_controls_4096.jsonl") completed eight candidates on three identical-input workloads, with two exact growth repetitions per candidate: 48 complete-growth comparisons and 48 query replays. The following medians, in seconds, come from this cohort alone.
 
 | Pixel index             | Shuffled RGB | HSV hue | Shuffled Oklab |
 | ----------------------- | -----------: | ------: | -------------: |
@@ -154,7 +154,7 @@ These controls also show why small timing differences across separate cohorts sh
 
 ### Constant-color comparison
 
-The [full-size constant-color cohort](results/pixel_frontier_constant_4096.jsonl) completed two exact growth repetitions for four candidates, using the same analytic color oracle and identical inputs and paint hashes as the main campaign. Medians are in seconds.
+The [full-size constant-color cohort](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_constant_4096.jsonl") completed two exact growth repetitions for four candidates, using the same analytic color oracle and identical inputs and paint hashes as the main campaign. Medians are in seconds.
 
 | Pixel index         | Complete growth with exact color oracle |
 | ------------------- | --------------------------------------: |
@@ -169,7 +169,7 @@ Together with the 302.42-second raw-scan hue result, this control establishes a 
 
 ### Repeatability control
 
-The main campaign's median two-run spread was 0.68%, measured as `(maximum - minimum) / minimum`, across the 123 finished case/candidate groups. The largest spread was 20.01% for integer AABB on interleaved corner rankings with Oklab distance. A [three-repetition follow-up](results/pixel_frontier_repeat_4096.jsonl) reproduced all inputs and paint hashes and gave the following medians and ranges.
+The main campaign's median two-run spread was 0.68%, measured as `(maximum - minimum) / minimum`, across the 123 finished case/candidate groups. The largest spread was 20.01% for integer AABB on interleaved corner rankings with Oklab distance. A [three-repetition follow-up](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_repeat_4096.jsonl") reproduced all inputs and paint hashes and gave the following medians and ranges.
 
 | Pixel index                       | Median growth, seconds | Minimum–maximum, seconds |
 | --------------------------------- | ---------------------: | -----------------------: |
@@ -183,7 +183,7 @@ The repeated runs retain a substantial advantage over both AABB variants, but th
 
 ### Second random seed
 
-The [seed-7 cohort](results/pixel_frontier_seed7_4096.jsonl) changes the 24 random starts and the randomized color inputs. All five cases have different starts, color-array hashes, and final paint hashes from seed 0. Within each new case, all three candidates reproduce its reference exactly. Two repetitions give these median full-growth times in seconds.
+The [seed-7 cohort](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_seed7_4096.jsonl") changes the 24 random starts and the randomized color inputs. All five cases have different starts, color-array hashes, and final paint hashes from seed 0. Within each new case, all three candidates reproduce its reference exactly. Two repetitions give these median full-growth times in seconds.
 
 | Case                                | Integer AABB | Local search + quadtree | With scan fallback |
 | ----------------------------------- | -----------: | ----------------------: | -----------------: |
@@ -197,7 +197,7 @@ The hierarchy variants retain their advantage across these different realization
 
 ### Flat-grid limits
 
-The [full-size flat-grid control](results/pixel_frontier_flat_4096.jsonl) completed HSV hue with a 36.290-second growth median and a 34.425-second spatial replay median. Its shuffled-RGB and constant-color query replays each reached the 600-second phase limit before completing. Those are censored replay measurements, not 600-second growth timings, and neither has a complete-growth result in this cohort. Their source hashes still matched when audited after the workers exited.
+The [full-size flat-grid control](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_flat_4096.jsonl") completed HSV hue with a 36.290-second growth median and a 34.425-second spatial replay median. Its shuffled-RGB and constant-color query replays each reached the 600-second phase limit before completing. Those are censored replay measurements, not 600-second growth timings, and neither has a complete-growth result in this cohort. Their source hashes still matched when audited after the workers exited.
 
 The flat grid reads occupancy bits and skips point comparisons in empty tiles, but it still visits the intervening tile addresses. Large query distances therefore remain expensive. The quadtree's internal occupancy masks skip whole empty regions, which is materially different work despite both layouts using the same tile bits.
 
@@ -205,7 +205,7 @@ The flat grid reads occupancy bits and skips point comparisons in empty tiles, b
 
 The full-size thin-sheet palette has uniform red and green channels and blue fixed at 0.5 before the usual 1e-9 jitter. With the common balanced color index, its traced reference growth took 1,209.20 seconds and its first untraced tight-AABB growth took 1,233.45 seconds, preserving the complete paint permutation. The corresponding spatial replay took 39.14 seconds, or 9.67 seconds with queries omitted. This is predominantly a color-search workload, so improving the spatial index can address only a small part of its total time.
 
-After saving that full-size baseline, the remaining end-to-end repetitions for this case were deliberately curtailed so the serial queue could advance to spatial stress cases. The raw file contains a `case_curtailed` record with the preserved result and source-hash check; its worker termination is intentional. The [targeted follow-up](results/pixel_frontier_thin_sheet_4096.jsonl) completed two exact spatial replays for each candidate and one full growth each for `hybrid8` and `hybrid_scan32`. Colors, starts, initial RNG state, query sequence, and final paint hashes matched the original baseline.
+After saving that full-size baseline, the remaining end-to-end repetitions for this case were deliberately curtailed so the serial queue could advance to spatial stress cases. The raw file contains a `case_curtailed` record with the preserved result and source-hash check; its worker termination is intentional. The [targeted follow-up](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/sand_circles/results/pixel_frontier_thin_sheet_4096.jsonl") completed two exact spatial replays for each candidate and one full growth each for `hybrid8` and `hybrid_scan32`. Colors, starts, initial RNG state, query sequence, and final paint hashes matched the original baseline.
 
 | Pixel index                       | Spatial replay median, seconds | Complete growth, seconds |
 | --------------------------------- | -----------------------------: | -----------------------: |

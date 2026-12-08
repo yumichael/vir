@@ -4,7 +4,7 @@ Part of the [hue-band and octree study](hue_bands_and_octrees.md). All values ar
 
 ## 512×512
 
-[Raw records](results/hue_screen_512.jsonl). Repetitions per candidate: 1. Values are medians; with one repetition they are individual observations. When counts differ, a dagger marks a single observation. Named aliases remain visible here; aggregate analyses merge identical inputs.
+[Raw records](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/hue_screen_512.jsonl"). Repetitions per candidate: 1. Values are medians; with one repetition they are individual observations. When counts differ, a dagger marks a single observation. Named aliases remain visible here; aggregate analyses merge identical inputs.
 
 ### 512×512: a=0, q=0
 

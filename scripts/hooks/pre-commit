@@ -8,6 +8,9 @@ failed=0
 if ! git --no-pager diff --cached --check; then
   failed=1
 fi
+if ! uv run --no-sync python scripts/check_research_size.py; then
+  failed=1
+fi
 
 markdown_files=()
 python_files=()
@@ -16,7 +19,7 @@ while IFS= read -r -d '' f; do
   case "$f" in
     archives/*|_vendor/*|*/_vendor/*) continue ;;
   esac
-  if git check-ignore --no-index -q -- "$f"; then
+  if [[ "$f" != research/* ]] && git check-ignore --no-index -q -- "$f"; then
     continue
   fi
   case "$f" in

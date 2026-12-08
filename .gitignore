@@ -78,15 +78,19 @@ node_modules (1)
 !/assets/**/*.avi
 !/assets/**/*.webm
 
-# Keep research figures alongside their reports.
-!/research/**/results/*.png
-
-# Research runtime logs and locks
+# Research evidence is selected for Git under evidence/ or staged explicitly.
+/research/**/results/**
+!/research/**/results/**/
+!/research/**/results/**/*.md
+!/research/**/results/**/*.py
+!/research/**/evidence/**/*.png
+!/research/**/evidence/**/*.svg
+/research/**/*.log
+/research/**/*.jsonl
+/research/**/*.gz
+/research/**/*.interrupted_*
 /research/**/*.stderr.txt
-/research/**/*.stderr.txt.interrupted_*
 /research/**/run.lock
-/research/**/results/*_runtime/*.log
-/research/**/results/*_runtime/*_state.json
 
 # Local secrets / env
 .env

@@ -4,7 +4,7 @@ Completed September 27, 2026, following the [allrgb audit](allrgb_audit.md). Thi
 
 **Recommendation:** retain the established allrgb index choices across precisions, with dtype-aware pruning and RGB-lattice eligibility. Float32 offers about 4% median full-size speedup and about 26.5% less peak memory with native preparation, but changes images and sometimes slows growth substantially. Larger jitter preserves the classic grid advantage; Euclidean RGB algorithm 2 needs a coarser protected grid after the lattice becomes ineligible. Non-Euclidean fallback tuning and arbitrary-palette precision remain less settled.
 
-The [timing tables](precision_jitter_timing_tables.md) list hot growth, first-call cost, setup, memory, and candidate outcomes. The [machine-readable audit](results/precision_jitter_summary.json) checks 113 measured source-file versions and 81 transformed source versions without identity or source errors. The ledgers retain the optional failure and unstarted cases.
+The [timing tables](precision_jitter_timing_tables.md) list hot growth, first-call cost, setup, memory, and candidate outcomes. The [machine-readable audit](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/precision_jitter_summary.json") checks 113 measured source-file versions and 81 transformed source versions without identity or source errors. The ledgers retain the optional failure and unstarted cases.
 
 ## Questions and method
 

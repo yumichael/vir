@@ -6,7 +6,7 @@ Generated from the linked JSONL records by [summarize_boundary_orders.py](experi
 
 ## orders_screen_512
 
-[Raw records](results/orders_screen_512.jsonl).
+[Raw records](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/classic/results/orders_screen_512.jsonl").
 
 | Case                            | Repetitions | baseline | tight | adaptive | balanced | lattice | grid16 | grid32 |
 | ------------------------------- | ----------: | -------: | ----: | -------: | -------: | ------: | -----: | -----: |
@@ -117,7 +117,7 @@ Generated from the linked JSONL records by [summarize_boundary_orders.py](experi
 
 ## orders_confirm_2m
 
-[Raw records](results/orders_confirm_2m.jsonl).
+[Raw records](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/classic/results/orders_confirm_2m.jsonl").
 
 | Case                       | Repetitions | baseline | tight | adaptive | balanced | lattice |  grid16 | grid32 | grid64 |
 | -------------------------- | ----------: | -------: | ----: | -------: | -------: | ------: | ------: | -----: | -----: |
@@ -162,7 +162,7 @@ Generated from the linked JSONL records by [summarize_boundary_orders.py](experi
 
 ## orders_extra_2m
 
-[Raw records](results/orders_extra_2m.jsonl).
+[Raw records](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/classic/results/orders_extra_2m.jsonl").
 
 | Case                         | Repetitions | baseline | tight | balanced | lattice | grid16 | grid32 | grid64 |
 | ---------------------------- | ----------: | -------: | ----: | -------: | ------: | -----: | -----: | -----: |
@@ -171,7 +171,7 @@ Generated from the linked JSONL records by [summarize_boundary_orders.py](experi
 
 ## orders_tree_widths
 
-[Raw records](results/orders_tree_widths.jsonl).
+[Raw records](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/classic/results/orders_tree_widths.jsonl").
 
 | Case                       | Repetitions | baseline | baseline32 | tight | tight32 | balanced | balanced32 | grid32 | grid64 |
 | -------------------------- | ----------: | -------: | ---------: | ----: | ------: | -------: | ---------: | -----: | -----: |
@@ -186,7 +186,7 @@ Generated from the linked JSONL records by [summarize_boundary_orders.py](experi
 
 ## orders_crosschecks_512
 
-[Raw records](results/orders_crosschecks_512.jsonl).
+[Raw records](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/classic/results/orders_crosschecks_512.jsonl").
 
 | Case                              | Repetitions | baseline | tight | adaptive | balanced | hyperplane | hyperplane_live | lattice | grid16 | grid32 | grid64 |
 | --------------------------------- | ----------: | -------: | ----: | -------: | -------: | ---------: | --------------: | ------: | -----: | -----: | -----: |
@@ -211,7 +211,7 @@ Generated from the linked JSONL records by [summarize_boundary_orders.py](experi
 
 ## orders_border_grid_512
 
-[Raw records](results/orders_border_grid_512.jsonl).
+[Raw records](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/classic/results/orders_border_grid_512.jsonl").
 
 | Case               | Repetitions | tight | balanced | lattice | grid16 | grid32 | grid64 |
 | ------------------ | ----------: | ----: | -------: | ------: | -----: | -----: | -----: |
@@ -220,7 +220,7 @@ Generated from the linked JSONL records by [summarize_boundary_orders.py](experi
 
 ## orders_palettes_32k
 
-[Raw records](results/orders_palettes_32k.jsonl).
+[Raw records](../evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/classic/results/orders_palettes_32k.jsonl").
 
 | Case                          | Repetitions | baseline | tight | adaptive | balanced | grid16 | grid32 |
 | ----------------------------- | ----------: | -------: | ----: | -------: | -------: | -----: | -----: |

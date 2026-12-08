@@ -4,7 +4,7 @@ Times are seconds. Hot growth is the median of repeated fresh growths within one
 
 ## Full
 
-Raw measurements: [integer_width_full.jsonl](results/integer_width_full.jsonl); [source and workload manifest](results/integer_width_full.metadata.json).
+Raw measurements: [integer_width_full.jsonl](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/integer_width_full.jsonl"); [source and workload manifest](results/integer_width_full.metadata.json).
 
 | Case                                |             `current` hot |               `int32` hot |               `int64` hot |
 | ----------------------------------- | ------------------------: | ------------------------: | ------------------------: |
@@ -64,7 +64,7 @@ First-call excess and whole-worker peak RSS, respectively (seconds / GiB):
 
 ## Screen
 
-Raw measurements: [integer_width_screen.jsonl](results/integer_width_screen.jsonl); [source and workload manifest](results/integer_width_screen.metadata.json).
+Raw measurements: [integer_width_screen.jsonl](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/integer_width_screen.jsonl"); [source and workload manifest](results/integer_width_screen.metadata.json).
 
 | Case                                |          `index32` hot |            `int64` hot |
 | ----------------------------------- | ---------------------: | ---------------------: |
@@ -142,7 +142,7 @@ First-call excess and whole-worker peak RSS, respectively (seconds / GiB):
 
 ## Confirmation
 
-Raw measurements: [integer_width_confirmation.jsonl](results/integer_width_confirmation.jsonl); [source and workload manifest](results/integer_width_confirmation.metadata.json).
+Raw measurements: [integer_width_confirmation.jsonl](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/integer_width_confirmation.jsonl"); [source and workload manifest](results/integer_width_confirmation.metadata.json).
 
 | Case                                |          `current` hot |            `int32` hot |            `int64` hot |
 | ----------------------------------- | ---------------------: | ---------------------: | ---------------------: |
@@ -156,7 +156,7 @@ First-call excess and whole-worker peak RSS, respectively (seconds / GiB):
 
 ## Attribution
 
-Raw measurements: [integer_width_attribution.jsonl](results/integer_width_attribution.jsonl); [source and workload manifest](results/integer_width_attribution.metadata.json).
+Raw measurements: [integer_width_attribution.jsonl](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/integer_width_attribution.jsonl"); [source and workload manifest](results/integer_width_attribution.metadata.json).
 
 | Case       |          `current` hot |          `color64` hot |          `pixel64` hot |            `int32` hot |            `int64` hot |
 | ---------- | ---------------------: | ---------------------: | ---------------------: | ---------------------: | ---------------------: |
@@ -170,7 +170,7 @@ First-call excess and whole-worker peak RSS, respectively (seconds / GiB):
 
 ## Eight confirmation
 
-Raw measurements: [integer_width_eight_confirmation.jsonl](results/integer_width_eight_confirmation.jsonl); [source and workload manifest](results/integer_width_eight_confirmation.metadata.json).
+Raw measurements: [integer_width_eight_confirmation.jsonl](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/integer_width_eight_confirmation.jsonl"); [source and workload manifest](results/integer_width_eight_confirmation.metadata.json).
 
 | Case           |          `current` hot |            `int32` hot |
 | -------------- | ---------------------: | ---------------------: |

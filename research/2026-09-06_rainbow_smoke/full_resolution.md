@@ -6,7 +6,7 @@ The full-size results favor grids for classic algorithm 0, occupancy octrees for
 
 There were **666 completed measurements across 81 configurations**, **40 growth-phase timeouts**, and **one attempt stopped during setup by the study deadline**. The audit found matching input, paint, and supplied-RNG hashes within every completed configuration; 80 configurations have completed comparisons between different indexes. Peak worker RSS was **6.35 GiB**. Benchmark work stopped at 4:22:45 p.m. Pacific on September 8, with no worker left running. The remaining portion of the authorized 24-hour window was used for analysis.
 
-The [complete timing tables](full_resolution_timing_tables.md), [worst-case tables](full_resolution_robustness.md), and [audited JSON summary](results/full_resolution_summary.json) retain observation counts, ranges, unresolved comparisons, coverage, and links to compressed raw logs. A timeout is never substituted for a completed runtime.
+The [complete timing tables](full_resolution_timing_tables.md), [worst-case tables](full_resolution_robustness.md), and [audited JSON summary](evidence_archive.md#reading-archived-results "research/2026-09-06_rainbow_smoke/results/full_resolution_summary.json") retain observation counts, ranges, unresolved comparisons, coverage, and links to compressed raw logs. A timeout is never substituted for a completed runtime.
 
 ![Completed construction-and-growth timings and unresolved difficult cases](results/full_resolution_tradeoffs.png)
 

@@ -1,6 +1,6 @@
 # Research projects
 
-Keep each research project in `YYYY-MM-DD_<snake_case_topic>/`, using its creation date and retaining that date when revising it. Related investigations share one project and its `README.md` overview. Group studies into named subfolders when useful, keeping their reports, reproducible scripts in `experiments/`, and recorded evidence in `results/` together. Scripts generate temporary modules outside the repository and write new measurements to standard output.
+Keep each research project in `YYYY-MM-DD_<snake_case_topic>/`, using its creation date and retaining that date when revising it. Related investigations share one project and its `README.md` overview. Group studies into named subfolders when useful, keeping reports, implementation code, and reproducible scripts in the project. Scripts generate temporary modules outside the repository and write new measurements to standard output or the study's `results/` directory.
 
 Keep the project list in chronological order, oldest first, using the nominal date in each project's directory name.
 
@@ -16,7 +16,15 @@ Research code need not stay up to date or runnable indefinitely. Do not proactiv
 
 Production unit tests are not required for research code. Keep useful lightweight checks in the research project itself, with a way to disable JIT when compilation dominates checking time. Rainbow Smoke's [candidate checks](2026-09-06_rainbow_smoke/checks/README.md) compare exact output within each algorithm and configuration.
 
-Keep recorded evidence unchanged when reorganizing code. Historical paths and source hashes describe the original runs; current notes and commands describe how to use the reorganized project.
+## Recorded evidence
+
+Use `evidence/` for selected figures, compact result summaries, and small data files that support the reports. Keep existing selected files at their established paths when scripts depend on them. Generated files under `results/` are ignored by default. Explicitly stage an individual compact result when reproduction requires it at that path.
+
+Archive raw logs, bulk measurements, generated source bundles, and other bulky evidence outside Git. Preserve original relative paths, record checksums and the run provenance, and link the archive and retrieval instructions from the research report. Keep recorded evidence unchanged when reorganizing code. Historical paths, commit IDs, and source hashes describe the original runs.
+
+The commit gate and CI check the indexed research files against a 512 KiB per-file limit and a 24 MiB repository-wide research budget. The total includes reports and code as well as evidence, so the same limits apply anywhere within a research project.
+
+## Projects
 
 | Project                                                         | Scope                                                                                                             |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
