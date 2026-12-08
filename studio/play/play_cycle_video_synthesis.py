@@ -75,7 +75,16 @@ result = synthesize_cycle_image(
 view_cycle_synthesis(animation, result, preview_resolution=(32, 32))
 
 # %%
-settings = VideoSettings(fps=60, frame_count=240, codec='ffv1', easing_exponent=3)
-output = ''  # '~/Movies/cycle_synthesis'
+settings = VideoSettings(
+    fps=60,
+    frame_count=512,
+    codec="hevc",
+    pixel_format=None,
+    quality=None,
+    easing_exponent=6,
+)
+output = '~/gdrive/archive/art/vir output/cycle video synthesis/test'
 if output:
-    print(save_cycle_synthesis(animation, result, output, settings))
+    print(save_cycle_synthesis(animation, result, output, settings, global_easing=False))
+
+# %%
