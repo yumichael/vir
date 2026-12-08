@@ -187,6 +187,14 @@ bismuth_params = NamedImageSpec(
 )
 
 # %%
+nebula_params = NamedImageSpec(
+    name="Nebula",
+    path=Path(
+        "~/gdrive/archive/art/vir output/choice copies/(z=(4096,4096),a=0,o='ok_`B',q=0,cd=2,g='f',ss=[(2048,2048)],cj=1e-09,x=0)0m37.6s.png"
+    ),
+)
+
+# %%
 image = handdrawn_squares_params  # or bismuth_params
 tree_specs = og_lollipops_5_params  # or Path("reference.png") with image = None
 use_moore = False
