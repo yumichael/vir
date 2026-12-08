@@ -155,15 +155,16 @@ def _project_orbits(
 ) -> None:
     for leader in leaders:
         start = int(leader)
-        red = float(at2(pixels, start, 0))
-        green = float(at2(pixels, start, 1))
-        blue = float(at2(pixels, start, 2))
+        # Numba can keep float(float32) in float32. Widen before summing.
+        red = np.float64(at2(pixels, start, 0))
+        green = np.float64(at2(pixels, start, 1))
+        blue = np.float64(at2(pixels, start, 2))
         size = 1
         index = int(at1(permutation, start))
         while index != start:
-            red += float(at2(pixels, index, 0))
-            green += float(at2(pixels, index, 1))
-            blue += float(at2(pixels, index, 2))
+            red += np.float64(at2(pixels, index, 0))
+            green += np.float64(at2(pixels, index, 1))
+            blue += np.float64(at2(pixels, index, 2))
             size += 1
             index = int(at1(permutation, index))
         r, g, b = red / size, green / size, blue / size

@@ -27,6 +27,7 @@ from vir.systems.grid_trees.cycle_video import (
 )
 from vir.systems.grid_trees.cycle_video.synthesis import (
     _measure,  # pyright: ignore[reportPrivateUsage] -- Differentiate the loss used by the optimizer.
+    _project_orbits,  # pyright: ignore[reportPrivateUsage] -- Check the precision of the projection kernel.
 )
 from vir.systems.grid_trees.cycle_video.video import (
     _frame_offset,  # pyright: ignore[reportPrivateUsage] -- Compare the legacy traversal schedule.
@@ -123,6 +124,22 @@ def test_iterative_recovers_known_block_means_from_black(multiscale: bool):
     assert result.converged
     assert result.history[0].loss > result.history[-1].loss
     assert all(error == 0 for row in result.reference_errors for error in row)
+
+
+def test_large_orbit_accumulates_float32_gradients_in_float64():
+    size = 2**18
+    tiny = np.float32(float.fromhex('0x1p-26'))
+    gradient = np.empty((size, 3), dtype=np.float32)
+    gradient[:] = (tiny, -tiny, tiny)
+    gradient[0] = (1, -1, 1)
+    gradient[-1, 2] = -1
+    expected = gradient.mean(axis=0, dtype=np.float64).astype(np.float32)
+    permutation = np.arange(1, size + 1, dtype=np.int32)
+    permutation[-1] = 0
+
+    _project_orbits(gradient, permutation, np.array([0], dtype=np.int32))
+
+    np.testing.assert_array_equal(gradient, np.broadcast_to(expected, gradient.shape))
 
 
 def test_orbit_constraints_and_retrace():
