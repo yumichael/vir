@@ -194,9 +194,10 @@ def image_guided_edge_weights(
     tree_h, tree_w = (h, w) if double_pixels else (h // 2, w // 2)
     if 4 * tree_h * tree_w > 2**31:
         raise ValueError('The cycle exceeds the 32-bit pixel index range.')
-    if any(not np.isfinite(weight) or weight < 0 for weight in (
-        color_weight, orientation_weight, segmentation_weight, noise_weight
-    )):
+    if any(
+        not np.isfinite(weight) or weight < 0
+        for weight in (color_weight, orientation_weight, segmentation_weight, noise_weight)
+    ):
         raise ValueError('Objective weights must be finite and nonnegative.')
     if orientation_weight and (
         not orientation_scales or any(type(radius) is not int or radius < 0 for radius in orientation_scales)
