@@ -233,6 +233,21 @@ circle_zoom_1000_specs = CycleTreeSpec(
 )
 
 # %%
+tile_walk_specs = CyclePathSpec(
+    name="Tile Walk",
+    moore_seed=0,
+    path=Path(
+        "~/gdrive/archive/art/vir output/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)cycle_moore.png"
+    ),
+)
+
+# %%
+hairy_stone_blocks_specs = CyclePathSpec(
+    name='Hairy Stone Blocks',
+    path="~/gdrive/archive/art/grid_trees output/moore_systematic1/third iteration, publish/full sized search corner and further explorations/starts_count=25/[textured stone blocks] with cycle/publish copies/[textured stone blocks] 0019-i0013-s0121 @cycle_moore(seed=0121, p=0.5, starts_count=25, previous_count=5, cloudy=0.2, force_grow=0.0, original_start=True, initial_behavior='average').png",
+)
+
+# %%
 nebula_specs = NamedImageSpec(
     name="Nebula",
     path=Path(
@@ -247,27 +262,24 @@ bismuth_specs = NamedImageSpec(
 )
 
 # %%
-tile_walk_specs = CyclePathSpec(
-    name="Tile Walk",
-    moore_seed=0,
-    path=Path(
-        "~/gdrive/archive/art/vir output/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)cycle_moore.png"
-    ),
-)
-
-# %%
 dabest_specs = NamedImageSpec(
     name="Dabest",
     path=Path("~/gdrive/mac/art/raytrace/demo/dabest.bmp"),
 )
 
 # %%
-image = really_og_lollipops_specs  # dabest_specs
+atrium_specs = NamedImageSpec(
+    name="Atrium",
+    path=Path("~/gdrive/archive/art/ai generated/Gemini_Generated_Image_z0dufzz0dufzz0du.2.png"),
+)
+
+# %%
+image = bismuth_specs  # dabest_specs
 # tree_specs = CyclePathSpec(
 #     **{key: value for key, value in handdrawn_squares_specs.items() if key != 'tree_shape'},
 #     tree_shape=(1080 // 2, 1920 // 2),
 # )  # or Path("reference.png") with image = None
-tree_specs = handdrawn_squares_specs
+tree_specs = hairy_stone_blocks_specs
 use_moore = False
 
 # %%
