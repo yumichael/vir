@@ -2,7 +2,8 @@
 
 ## Hygiene
 
-- [ ] Completely erase from the repo the rainbow smoke generated research data that take up a humongous amount of space.
+- [x] Completely erase from the repo the rainbow smoke generated research data that take up a humongous amount of space.
+- [ ] Make Markdown filenames kebab case.
 - [ ] Review GitHub actions linting.
 
 ## Iris
