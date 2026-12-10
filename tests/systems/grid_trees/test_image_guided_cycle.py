@@ -1,8 +1,10 @@
 import itertools
+from typing import cast
 
 import numpy as np
 import pytest
 
+from vir.core.base.numeric_types import Matrix, Vector, at2, iter_scalars
 from vir.systems.grid_trees.cycle_video import ImageGuidedCycleSpec, prepare_cycle_image
 from vir.systems.grid_trees.cycle_video.cycle import cycle_ranks
 from vir.systems.grid_trees.cycle_video.image_guided import (
@@ -12,13 +14,13 @@ from vir.systems.grid_trees.cycle_video.image_guided import (
 )
 
 
-def _cost(walk, horizontal, vertical):
+def _cost(walk: Vector[np.int32], horizontal: Matrix[np.float32], vertical: Matrix[np.float32]) -> float | np.float32:
     width = horizontal.shape[1] + 1
     total = 0.0
-    for a, b in zip(walk, np.roll(walk, -1), strict=True):
+    for a, b in zip(iter_scalars(walk), iter_scalars(np.roll(walk, -1)), strict=True):
         y, x = divmod(int(a), width)
         ny, nx = divmod(int(b), width)
-        total += horizontal[y, min(x, nx)] if y == ny else vertical[min(y, ny), x]
+        total += at2(horizontal, y, min(x, nx)) if y == ny else at2(vertical, min(y, ny), x)
     return total
 
 
@@ -37,7 +39,7 @@ def test_splice_costs_and_optimality():
 
 
 @pytest.mark.parametrize('shape', [(1, 1), (1, 5), (5, 1), (3, 4), (8, 8)])
-def test_valid_reproducible_cycle(shape):
+def test_valid_reproducible_cycle(shape: tuple[int, int]):
     guide = np.random.default_rng(3).integers(0, 256, (*shape, 3), dtype=np.uint8)
     spec = ImageGuidedCycleSpec(guide=guide, double_pixels=True, seed=9)
     first = prepare_cycle_image(tree_specs=spec)
@@ -52,9 +54,8 @@ def test_valid_reproducible_cycle(shape):
 def test_doubled_guide_equivalence():
     guide = np.random.default_rng(2).integers(0, 256, (5, 7, 3), dtype=np.uint8)
     doubled = np.repeat(np.repeat(guide, 2, axis=0), 2, axis=1)
-    options = dict(orientation_scales=(0, 2), seed=7)
-    a = image_guided_edge_weights(guide, double_pixels=True, **options)
-    b = image_guided_edge_weights(doubled, **options)
+    a = image_guided_edge_weights(guide, double_pixels=True, orientation_scales=(0, 2), seed=7)
+    b = image_guided_edge_weights(doubled, orientation_scales=(0, 2), seed=7)
     for left, right in zip(a, b, strict=True):
         np.testing.assert_array_equal(left, right)
     np.testing.assert_array_equal(minimum_spanning_cycle(*a), minimum_spanning_cycle(*b))
@@ -74,8 +75,9 @@ def test_segmentation_boundary_crossings():
     )
     prepared = prepare_cycle_image(tree_specs=spec)
     expanded = np.repeat(np.repeat(labels, 2, axis=0), 2, axis=1)
-    ordered = expanded.ravel()[prepared.walk]
-    assert np.count_nonzero(ordered != np.roll(ordered, 1)) == 4
+    # Indexing a flat int32 array with the walk produces one int32 label per pixel.
+    ordered = cast(Vector[np.int32], expanded.ravel()[prepared.walk])
+    assert np.count_nonzero(np.not_equal(ordered, np.roll(ordered, 1))) == 4
 
 
 def test_orientation_prefers_vertical_contours():

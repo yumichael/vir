@@ -147,7 +147,7 @@ file_name = (
     f'{image_label} | {cycle_label} '
     f'ease={settings.easing_exponent} fps={settings.fps} fc={settings.frame_count}{extension}'
 )
-output = Path('~/gdrive/archive/art/vir output/hamiltonian_cycle') / file_name
+output = Path('~/gdrive/archive/art/vir output/cycle video/guided') / file_name
 print(output)
 
 # %%

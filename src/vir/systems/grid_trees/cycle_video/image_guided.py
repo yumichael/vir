@@ -1,9 +1,11 @@
 """Image-adaptive grid-tree cycles with additive pixel-edge objectives."""
 
+from typing import cast
+
 import numpy as np
 from numba import njit
 
-from vir.core.base.numeric_types import Array3D, Matrix, Vector
+from vir.core.base.numeric_types import Array3D, Matrix, Vector, at1, at2, at3
 from vir.core.color.arrays import ColorArray
 from vir.core.color.conversions import convert_colors
 from vir.core.color.representations import ColorRepresentation
@@ -33,10 +35,10 @@ def _box_rows(values: Matrix[np.float32], radius: int) -> Matrix[np.float32]:
     for y in range(h):
         total = 0.0
         for dx in range(-radius, radius + 1):
-            total += values[y, min(w - 1, max(0, dx))]
+            total += at2(values, y, min(w - 1, max(0, dx)))
         for x in range(w):
             out[y, x] = total / size
-            total += values[y, min(w - 1, x + radius + 1)] - values[y, max(0, x - radius)]
+            total += at2(values, y, min(w - 1, x + radius + 1)) - at2(values, y, max(0, x - radius))
     return out
 
 
@@ -51,8 +53,8 @@ def _gradient_difference(values: Matrix[np.float32]) -> Matrix[np.float32]:
     out = np.empty_like(values)
     for y in range(h):
         for x in range(w):
-            dx = (values[y, min(x + 1, w - 1)] - values[y, max(x - 1, 0)]) * 0.5
-            dy = (values[min(y + 1, h - 1), x] - values[max(y - 1, 0), x]) * 0.5
+            dx = (at2(values, y, min(x + 1, w - 1)) - at2(values, y, max(x - 1, 0))) * 0.5
+            dy = (at2(values, min(y + 1, h - 1), x) - at2(values, max(y - 1, 0), x)) * 0.5
             out[y, x] = dx * dx - dy * dy
     return out
 
@@ -70,10 +72,11 @@ def _tensor_difference(lab: Array3D[np.float32], radii: tuple[int, ...]) -> Matr
             smoothed = _box_blur(np.ascontiguousarray(lab[..., channel]), radius)
             difference += _gradient_difference(smoothed)
         difference = _box_blur(difference, radius)
-        magnitude = float(np.max(np.abs(difference)))
+        magnitude = float(cast(np.float32, np.max(np.abs(difference))))
         if magnitude > 0:
             result += difference / magnitude
-    return result / len(radii)
+    # Dividing a float32 array by a Python integer preserves its dtype and shape.
+    return cast(Matrix[np.float32], result / len(radii))
 
 
 @njit
@@ -86,13 +89,13 @@ def _color_edges(lab: Array3D[np.float32]) -> tuple[Matrix[np.float32], Matrix[n
             if x + 1 < w:
                 squared = 0.0
                 for c in range(3):
-                    delta = lab[y, x, c] - lab[y, x + 1, c]
+                    delta = at3(lab, y, x, c) - at3(lab, y, x + 1, c)
                     squared += delta * delta
                 horizontal[y, x] = np.sqrt(squared)
             if y + 1 < h:
                 squared = 0.0
                 for c in range(3):
-                    delta = lab[y, x, c] - lab[y + 1, x, c]
+                    delta = at3(lab, y, x, c) - at3(lab, y + 1, x, c)
                     squared += delta * delta
                 vertical[y, x] = np.sqrt(squared)
     return horizontal, vertical
@@ -133,20 +136,8 @@ def _orientation_edges(
     # Each of the four endpoints contributes half of Jxx-Jyy to a horizontal
     # splice, and its negative to a vertical splice.
     return (
-        0.5
-        * (
-            difference[::2, 1:-1:2]
-            + difference[1::2, 1:-1:2]
-            + difference[::2, 2::2]
-            + difference[1::2, 2::2]
-        ),
-        -0.5
-        * (
-            difference[1:-1:2, ::2]
-            + difference[1:-1:2, 1::2]
-            + difference[2::2, ::2]
-            + difference[2::2, 1::2]
-        ),
+        0.5 * (difference[::2, 1:-1:2] + difference[1::2, 1:-1:2] + difference[::2, 2::2] + difference[1::2, 2::2]),
+        -0.5 * (difference[1:-1:2, ::2] + difference[1:-1:2, 1::2] + difference[2::2, ::2] + difference[2::2, 1::2]),
     )
 
 
@@ -159,8 +150,8 @@ def _accumulate(
     """Normalize each objective by its largest absolute splice cost."""
     h_cost, v_cost = costs
     maximum = max(
-        float(np.max(np.abs(h_cost), initial=0)),
-        float(np.max(np.abs(v_cost), initial=0)),
+        float(cast(np.float32, np.max(np.abs(h_cost), initial=0))),
+        float(cast(np.float32, np.max(np.abs(v_cost), initial=0))),
     )
     if maximum > 0:
         horizontal += h_cost * (weight / maximum)
@@ -206,8 +197,7 @@ def image_guided_edge_weights(
     if segmentation_weight and segmentation is None:
         raise ValueError('A segmentation map is required when segmentation_weight is positive.')
     if segmentation is not None and (
-        segmentation.dtype.kind not in 'iu'
-        or segmentation.shape not in ((tree_h, tree_w), (2 * tree_h, 2 * tree_w))
+        segmentation.dtype.kind not in 'iu' or segmentation.shape not in ((tree_h, tree_w), (2 * tree_h, 2 * tree_w))
     ):
         raise ValueError('Segmentation must be an integer label map at tree or output resolution.')
 
@@ -232,14 +222,10 @@ def image_guided_edge_weights(
 
     if segmentation_weight and segmentation is not None:
         costs = (
-            (segmentation[:, :-1] != segmentation[:, 1:]).astype(np.float32),
-            (segmentation[:-1, :] != segmentation[1:, :]).astype(np.float32),
+            np.not_equal(segmentation[:, :-1], segmentation[:, 1:]).astype(np.float32),
+            np.not_equal(segmentation[:-1, :], segmentation[1:, :]).astype(np.float32),
         )
-        costs = (
-            _block_constant_edges(*costs)
-            if segmentation.shape == (tree_h, tree_w)
-            else splice_edge_weights(*costs)
-        )
+        costs = _block_constant_edges(*costs) if segmentation.shape == (tree_h, tree_w) else splice_edge_weights(*costs)
         _accumulate(horizontal, vertical, costs, segmentation_weight)
 
     if noise_weight:
@@ -253,9 +239,9 @@ def image_guided_edge_weights(
 
 @njit
 def _find_root(parent: Vector[np.int32], node: int) -> int:
-    while parent[node] != node:
-        parent[node] = parent[parent[node]]
-        node = int(parent[node])
+    while at1(parent, node) != node:
+        parent[node] = at1(parent, at1(parent, node))
+        node = int(at1(parent, node))
     return node
 
 
@@ -290,9 +276,7 @@ def _kruskal_tree(h: int, w: int, order: Vector[np.int64]):
     return tree
 
 
-def minimum_spanning_cycle(
-    horizontal: Matrix[np.float32], vertical: Matrix[np.float32]
-) -> Vector[np.int32]:
+def minimum_spanning_cycle(horizontal: Matrix[np.float32], vertical: Matrix[np.float32]) -> Vector[np.int32]:
     """Construct the minimum-cost grid-tree-induced Hamiltonian cycle."""
     h, wm1 = horizontal.shape
     w = wm1 + 1
