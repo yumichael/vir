@@ -9,9 +9,10 @@ from PIL import Image
 from vir.core.algorithms.array import copy_colors_using_walk
 from vir.core.algorithms.spacefill import generate_moore_colors_walk, hilbert_index_to_xy
 from vir.core.base.math import is_power_of_two
-from vir.core.base.numeric_types import Array, Array3D, StandardFloat, Vector, at1
+from vir.core.base.numeric_types import Array, Array3D, Matrix, StandardFloat, Vector, at1
 from vir.core.color.color_utilities import format_image
 from vir.core.structures.graph import get_hamiltonian_cycle_walk
+from vir.systems.grid_trees.cycle_video.image_guided import image_guided_edge_weights, minimum_spanning_cycle
 from vir.systems.grid_trees.cycle_video.reconstruct import reconstruct_moore_walk
 from vir.systems.grid_trees.grid_trees_helper import create_grid_tree_using_zoom_priority
 from vir.systems.grid_trees.tree_maker_new_high_float import GridTreeOptions
@@ -36,7 +37,20 @@ class CyclePathSpec(TypedDict, closed=True):
 
 type ImageSource = str | Path | Image.Image | Array[np.generic]
 type ImageSpec = ImageSource | NamedImageSpec | CycleTreeSpec
-type CycleSpec = CycleTreeSpec | CyclePathSpec | ImageSource
+class ImageGuidedCycleSpec(TypedDict, closed=True):
+    guide: ImageSource
+    name: NotRequired[str]
+    double_pixels: NotRequired[bool]
+    color_weight: NotRequired[float]
+    orientation_weight: NotRequired[float]
+    segmentation_weight: NotRequired[float]
+    segmentation: NotRequired[Matrix[np.integer]]
+    orientation_scales: NotRequired[tuple[int, ...]]
+    noise_weight: NotRequired[float]
+    seed: NotRequired[int]
+
+
+type CycleSpec = CycleTreeSpec | CyclePathSpec | ImageGuidedCycleSpec | ImageSource
 
 
 def _is_path_spec(specs: CycleTreeSpec | CyclePathSpec) -> TypeGuard[CyclePathSpec]:
@@ -187,6 +201,10 @@ def prepare_cycle_image(
     An image tree spec generates the starting all-RGB image independently of
     the animation cycle. A named image spec loads its path.
 
+    An ImageGuidedCycleSpec constructs a cycle from an independent guide image.
+    Set double_pixels=True when the guide is at half the desired output dimensions.
+    If image is omitted, the guide supplies the starting pixels.
+
     Set use_moore to True for a standard Moore curve or False for a grid-tree cycle.
     The default uses a grid-tree cycle when tree_specs is supplied and Moore otherwise.
     Without an input image, tree_specs defines the all-RGB image's color arrangement
@@ -200,6 +218,10 @@ def prepare_cycle_image(
     exact color order as a loop, including jumps between pixels. Set require_cycle
     to require four-neighbor steps throughout the loop.
     """
+    if isinstance(tree_specs, dict) and 'guide' in tree_specs:
+        if use_moore:
+            raise ValueError('An image-guided cycle cannot use the standard Moore cycle.')
+        return _prepare_image_guided(tree_specs, _starting_pixels(image))
     if use_moore is None:
         use_moore = tree_specs is None
     pixels = _starting_pixels(image)
@@ -274,3 +296,27 @@ def _prepare_tree_image(tree_specs: CycleTreeSpec, pixels: Array3D[np.uint8] | N
     # Each entry in the color walk is an RGB triple.
     pixels = cast(Array3D[np.uint8], copy_colors_using_walk(colors, shape, walk))
     return CycleImage(pixels, _moore_walk(shape[0]) if use_moore else walk)
+
+
+def _prepare_image_guided(spec: ImageGuidedCycleSpec, pixels: Array3D[np.uint8] | None) -> CycleImage:
+    guide = load_pixels(spec['guide'])
+    h, w = guide.shape[:2]
+    double_pixels = spec.get('double_pixels', False)
+    output_shape = (2 * h, 2 * w) if double_pixels else (h, w)
+    if pixels is not None and pixels.shape[:2] != output_shape:
+        raise ValueError('The starting image dimensions must match the image-guided cycle output.')
+    costs = image_guided_edge_weights(
+        guide,
+        double_pixels=double_pixels,
+        color_weight=spec.get('color_weight', 1.0),
+        orientation_weight=spec.get('orientation_weight', 1.0),
+        segmentation_weight=spec.get('segmentation_weight', 0.0),
+        segmentation=spec.get('segmentation'),
+        orientation_scales=spec.get('orientation_scales', (2, 8, 32)),
+        noise_weight=spec.get('noise_weight', 0.01),
+        seed=spec.get('seed', 0),
+    )
+    if pixels is None:
+        pixels = np.repeat(np.repeat(guide, 2, axis=0), 2, axis=1) if double_pixels else guide
+    walk = minimum_spanning_cycle(*costs)
+    return CycleImage(pixels, walk)
