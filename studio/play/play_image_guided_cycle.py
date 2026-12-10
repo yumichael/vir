@@ -1,0 +1,114 @@
+# ---
+# jupyter:
+#   jupytext:
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.6
+#   kernelspec:
+#     display_name: vir (3.15.x)
+#     language: python
+#     name: python3
+# ---
+
+# %% [markdown]
+# # Image-guided Hamiltonian cycle video
+#
+# Construct a minimum-cost grid-tree-induced cycle using image colors, local
+# orientations and optional segmentation labels. The guide determines the
+# geometry; an independent image of the output size can supply the palette.
+#
+# Use double_pixels=True for a native-resolution guide (2048x2048 gives
+# 4096x4096 output). Already doubled guides are detected automatically.
+# Orientation scales are box-filter radii in analysis pixels. Each objective
+# is normalized by its largest absolute splice cost. Set noise_weight=0
+# for the unperturbed optimum; seed controls the optional perturbation.
+#
+# Segmentation is an optional integer NumPy label map at tree or output size.
+# Set segmentation_weight > 0 to discourage boundary crossings.
+# For connected tree-size regions and segmentation alone, there are exactly
+# twice the number of regions minus two boundary crossings.
+
+# %%
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vir.systems.grid_trees.cycle_video import (
+    ImageGuidedCycleSpec,
+    VideoSettings,
+    prepare_cycle_image,
+    save_cycle_video,
+)
+from vir.systems.grid_trees.cycle_video.cycle import cycle_ranks
+
+# %%
+# A small synthetic example runs without any external files.
+y, x = np.mgrid[-1:1:256j, -1:1:256j]
+radius = np.hypot(x, y)
+angle = np.arctan2(y, x)
+guide = np.stack(
+    (
+        0.5 + 0.5 * np.cos(24 * radius + 4 * angle),
+        0.5 + 0.5 * np.cos(16 * radius - 3 * angle),
+        0.5 + 0.5 * np.sin(8 * angle),
+    ),
+    axis=-1,
+)
+# guide = Path('native_2048.png')
+# segmentation = np.load('labels.npy')
+segmentation = None
+image = None  # Or a separate RGB image of the output dimensions.
+spec = ImageGuidedCycleSpec(
+    name='Image guided',
+    guide=guide,
+    double_pixels=True,
+    color_weight=1.0,
+    orientation_weight=1.0,
+    orientation_scales=(2, 8, 32),
+    segmentation_weight=0.0,
+    segmentation=segmentation,
+    noise_weight=0.01,
+    seed=0,
+)
+
+# %%
+prepared = prepare_cycle_image(image, tree_specs=spec)
+moore = prepare_cycle_image(prepared.pixels)
+h, w = prepared.pixels.shape[:2]
+ranks = cycle_ranks(prepared.walk, w).reshape(h, w)
+fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+axes[0].imshow(prepared.pixels)
+axes[0].set_title('Starting image')
+axes[1].imshow(ranks, cmap='twilight')
+axes[1].set_title('Image-guided cycle rank')
+for ax in axes:
+    ax.axis('off')
+plt.show()
+
+# %% [markdown]
+# Compare equal fractional displacements with a standard Moore cycle.
+# The Moore baseline requires square power-of-two output dimensions.
+
+# %%
+fractions = (0.01, 0.1, 0.25, 0.5)
+fig, axes = plt.subplots(2, len(fractions), figsize=(14, 7))
+for row, (label, cycle) in enumerate((('Guided', prepared), ('Moore', moore))):
+    ordered = cycle.pixels.reshape(-1, 3)[cycle.walk]
+    for column, fraction in enumerate(fractions):
+        shifted = np.empty_like(ordered)
+        shifted[cycle.walk] = np.roll(ordered, round(len(ordered) * fraction), axis=0)
+        axes[row, column].imshow(shifted.reshape(h, w, 3))
+        axes[row, column].set_title(f'{label}: {fraction:.0%}')
+        axes[row, column].axis('off')
+plt.show()
+
+# %% [markdown]
+# Optional encode (FFmpeg required). Choose an unused output filename.
+
+# %%
+output = Path('image_guided_cycle.mp4')
+settings = VideoSettings(fps=60, frame_count=512, easing_exponent=1)
+# save_cycle_video(prepared, output, settings, show_progress=True)
