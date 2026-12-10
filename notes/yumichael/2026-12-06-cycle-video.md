@@ -15,6 +15,8 @@ Additionally:
 
 ---
 
+(This prompt is superseded by the next one.)
+
 Port the video-making feature for cyclically shifting the pixels of an image along a specified Hamiltonian cycle of its pixel-grid graph from `~/gdrive/mac/art/rainbow_smoke/backups/2025-03-18 grid_trees simple save.ipynb`.
 
 Prepare a new play notebook as the user-facing interface, following the existing play notebook conventions. Make a new folder under `src/vir/systems/grid_trees` for the implementation. Reuse existing functionality in `vir` wherever applicable.
