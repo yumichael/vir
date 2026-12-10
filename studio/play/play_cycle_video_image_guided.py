@@ -38,6 +38,7 @@ import numpy as np
 
 from vir.systems.grid_trees.cycle_video import (
     ImageGuidedCycleSpec,
+    ImageSpec,
     VideoSettings,
     prepare_cycle_image,
     save_cycle_video,
@@ -106,9 +107,50 @@ for row, (label, cycle) in enumerate((('Guided', prepared), ('Moore', moore))):
 plt.show()
 
 # %% [markdown]
-# Optional encode (FFmpeg required). Choose an unused output filename.
+# ## Encode
+#
+# Output names follow the cycle video notebook: starting image label and
+# cycle label separated by ` | `, followed by easing, FPS, and frame count.
+# The guide supplies the image label when image is None. With an independent
+# starting image, the guide label is included in the cycle label.
+# File paths use their stems; named image specs use their names.
+# Set the guide/image labels explicitly for in-memory images, and customize
+# the cycle spec name to distinguish different objective settings.
+# Use a new output filename for each encode (FFmpeg required).
 
 # %%
-output = Path('image_guided_cycle.mp4')
-settings = VideoSettings(fps=60, frame_count=512, easing_exponent=1)
-# save_cycle_video(prepared, output, settings, show_progress=True)
+ffmpeg = 'ffmpeg'
+settings = VideoSettings(
+    fps=60,
+    frame_count=512,
+    codec='hevc',
+    pixel_format=None,
+    quality=None,
+    easing_exponent=1,
+)
+
+
+def source_label(source: ImageSpec | None) -> str | None:
+    if isinstance(source, (str, Path)):
+        return Path(source).stem
+    if isinstance(source, dict):
+        return source.get('name')
+    return None
+
+
+guide_label = source_label(spec['guide']) or 'Synthetic guide'  # Edit for a different in-memory guide.
+image_label = guide_label if image is None else source_label(image) or 'image'  # Edit for an in-memory image.
+cycle_label = spec.get('name') or 'Image guided'
+if image is not None:
+    cycle_label = f'{cycle_label} ({guide_label})'
+
+extension = '.mov' if settings.codec == 'prores4444' else '.mp4'
+file_name = (
+    f'{image_label} | {cycle_label} '
+    f'ease={settings.easing_exponent} fps={settings.fps} fc={settings.frame_count}{extension}'
+)
+output = Path('~/gdrive/archive/art/vir output/hamiltonian_cycle') / file_name
+print(output)
+
+# %%
+# save_cycle_video(prepared, output, settings, ffmpeg=ffmpeg, show_progress=True)
