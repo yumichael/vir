@@ -40,7 +40,7 @@ type ImageSpec = ImageSource | NamedImageSpec | CycleTreeSpec
 
 
 class ImageGuidedCycleSpec(TypedDict, closed=True):
-    guide: ImageSource
+    guide: ImageSource | NamedImageSpec
     name: NotRequired[str]
     double_pixels: NotRequired[bool]
     color_weight: NotRequired[float]
@@ -107,7 +107,9 @@ def _moore_walk(side: int) -> Vector[np.int32]:
     return walk
 
 
-def load_pixels(image: ImageSource) -> Array3D[np.uint8]:
+def load_pixels(image: ImageSource | NamedImageSpec) -> Array3D[np.uint8]:
+    if isinstance(image, dict):
+        image = image['path']
     if isinstance(image, (str, Path)):
         with Image.open(Path(image).expanduser()) as opened:
             return np.asarray(opened.convert('RGB'), dtype=np.uint8)
@@ -185,10 +187,8 @@ def _prepare_reference(
 def _starting_pixels(image: ImageSpec | None) -> Array3D[np.uint8] | None:
     if image is None:
         return None
-    if not isinstance(image, dict):
+    if not isinstance(image, dict) or 'path' in image:
         return load_pixels(image)
-    if 'path' in image:
-        return load_pixels(image['path'])
     return _prepare_tree_image(image, None, use_moore=False).pixels
 
 
@@ -203,7 +203,8 @@ def prepare_cycle_image(
     An image tree spec generates the starting all-RGB image independently of
     the animation cycle. A named image spec loads its path.
 
-    An ImageGuidedCycleSpec constructs a cycle from an independent guide image.
+    An ImageGuidedCycleSpec constructs a cycle from an independent guide image,
+    which can also be supplied as a named image spec.
     Set double_pixels=True when the guide is at half the desired output dimensions.
     If image is omitted, the guide supplies the starting pixels.
 

@@ -7,7 +7,7 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.6
 #   kernelspec:
-#     display_name: vir (3.15.x)
+#     display_name: vir (3.15.2)
 #     language: python
 #     name: python3
 # ---
@@ -18,6 +18,7 @@
 # Construct a minimum-cost grid-tree-induced cycle using image colors, local
 # orientations and optional segmentation labels. The guide determines the
 # geometry; an independent image of the output size can supply the palette.
+# Use a named image spec such as `specs.bismuth_specs` to load a guide by path.
 #
 # Use double_pixels=True for a native-resolution guide (2048x2048 gives
 # 4096x4096 output). Already doubled guides are detected automatically.
@@ -45,6 +46,8 @@ from vir.systems.grid_trees.cycle_video import (
 )
 from vir.systems.grid_trees.cycle_video.cycle import cycle_ranks
 
+import cycle_video_specs as specs
+
 # %%
 # A small synthetic example runs without any external files.
 y, x = np.mgrid[-1:1:256j, -1:1:256j]
@@ -58,15 +61,15 @@ guide = np.stack(
     ),
     axis=-1,
 )
-# guide = Path('native_2048.png')
+guide = specs.bismuth_specs
 # segmentation = np.load('labels.npy')
 segmentation = None
 image = None  # Or a separate RGB image of the output dimensions.
 spec = ImageGuidedCycleSpec(
     name='Image guided',
     guide=guide,
-    double_pixels=True,
-    color_weight=1.0,
+    double_pixels=False,
+    color_weight=0.0,
     orientation_weight=1.0,
     orientation_scales=(2, 8, 32),
     segmentation_weight=0.0,
@@ -126,7 +129,7 @@ settings = VideoSettings(
     codec='hevc',
     pixel_format=None,
     quality=None,
-    easing_exponent=1,
+    easing_exponent=6,
 )
 
 
@@ -151,4 +154,4 @@ output = Path('~/gdrive/archive/art/vir output/cycle video/guided') / file_name
 print(output)
 
 # %%
-# save_cycle_video(prepared, output, settings, ffmpeg=ffmpeg, show_progress=True)
+save_cycle_video(prepared, output, settings, ffmpeg=ffmpeg, show_progress=True)

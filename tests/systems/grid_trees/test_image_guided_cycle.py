@@ -1,11 +1,13 @@
 import itertools
+from pathlib import Path
 from typing import cast
 
 import numpy as np
 import pytest
+from PIL import Image
 
 from vir.core.base.numeric_types import Matrix, Vector, at2, iter_scalars
-from vir.systems.grid_trees.cycle_video import ImageGuidedCycleSpec, prepare_cycle_image
+from vir.systems.grid_trees.cycle_video import ImageGuidedCycleSpec, NamedImageSpec, prepare_cycle_image
 from vir.systems.grid_trees.cycle_video.cycle import cycle_ranks
 from vir.systems.grid_trees.cycle_video.image_guided import (
     image_guided_edge_weights,
@@ -59,6 +61,16 @@ def test_doubled_guide_equivalence():
     for left, right in zip(a, b, strict=True):
         np.testing.assert_array_equal(left, right)
     np.testing.assert_array_equal(minimum_spanning_cycle(*a), minimum_spanning_cycle(*b))
+
+
+def test_named_image_guide_matches_path(tmp_path: Path):
+    pixels = np.random.default_rng(3).integers(0, 256, (4, 6, 3), dtype=np.uint8)
+    path = tmp_path / 'guide.png'
+    Image.fromarray(pixels).save(path)
+    named = prepare_cycle_image(tree_specs=ImageGuidedCycleSpec(guide=NamedImageSpec(name='Guide', path=path)))
+    plain = prepare_cycle_image(tree_specs=ImageGuidedCycleSpec(guide=path))
+    np.testing.assert_array_equal(named.pixels, pixels)
+    np.testing.assert_array_equal(named.walk, plain.walk)
 
 
 def test_segmentation_boundary_crossings():
