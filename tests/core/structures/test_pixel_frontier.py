@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from vir.core.base.numeric_types import StandardIntType
+from vir.core.base.numeric_types import StandardIntType, at1
 from vir.core.structures.nearest_neighbor.pixel_frontier import get_pixel_frontier_class
 
 
@@ -64,3 +64,38 @@ def test_full_tile_ties_and_distant_sparse_pixels(metric: float, count_type: Sta
     index[4096**2 - 1] = (4095, 4095)
     answer, _ = index.nearest((4095, 0))
     assert answer == 0
+
+
+@pytest.mark.parametrize('metric', [1.0, 2.0, 3.0, np.inf])
+@pytest.mark.parametrize('scan_factor', [0, 4096], ids=['tiles', 'packed'])
+def test_ranked_spatial_search_matches_exhaustive_search(metric: float, scan_factor: int) -> None:
+    height, width = 48, 48
+    size = height * width
+    nodes_by_rank = np.random.default_rng(893).permutation(size).astype(np.int32)
+    ranks = np.argsort(nodes_by_rank).astype(np.int32)
+    index = get_pixel_frontier_class(metric, ranked=True, scan_factor=scan_factor, instrument=True)(height, width)
+    index.set_priorities(ranks, nodes_by_rank)
+    # Two full tiles, an empty middle, and pixels tied across tile boundaries.
+    live = {y * width + x for y in range(8) for x in (*range(8), *range(16, 24))} | {17 * width + 7, 17 * width + 9}
+    for node in live:
+        index[node] = divmod(node, width)
+
+    def check(query: tuple[int, int]) -> int:
+        def key(node: int) -> tuple[float, int]:
+            y, x = divmod(node, width)
+            dy, dx = abs(y - query[0]), abs(x - query[1])
+            return (max(dy, dx) if metric == np.inf else dy**metric + dx**metric, int(at1(ranks, node)))
+
+        expected = min(live, key=key)
+        assert index.nearest(query) == (expected, divmod(expected, width))
+        return expected
+
+    for query in ((7, 8), (17, 8), (12, 11), (45, 45), (30, 2), (5, 13)):
+        winner = check(query)
+        index.remove(winner)
+        live.remove(winner)
+        check(query)
+    if scan_factor:
+        assert index.stats[8] > 0
+    else:
+        assert index.stats[8] == 0

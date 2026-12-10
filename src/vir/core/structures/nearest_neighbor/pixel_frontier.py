@@ -85,7 +85,7 @@ def packed_scan_class(metric: float, *, count_type: StandardIntType = np.int32):
                 self.positions[moved] = i
             self.positions[label] = -1
 
-        def nearest(self, point: tuple[Integer, Integer]):
+        def nearest_label(self, point: tuple[Integer, Integer]):
             assert self.num_active > 0
             best = np.int64(2**62)
             shift = self.label_bits
@@ -102,7 +102,10 @@ def packed_scan_class(metric: float, *, count_type: StandardIntType = np.int32):
                     distance = count_type(max(abs(dy), abs(dx)))
                 key = np.int64(distance) << shift | at1(self.active_labels, i)
                 best = min(best, key)
-            label = best & (np.int64(1) << shift) - 1
+            return best & (np.int64(1) << shift) - 1
+
+        def nearest(self, point: tuple[Integer, Integer]):
+            label = self.nearest_label(point)
             return (label, (label // self.width, label % self.width))
 
     return PackedPixels
@@ -127,8 +130,14 @@ def box_measure(qy: Integer, qx: Integer, y: Integer, x: Integer, side: Integer,
 
 @cache
 def get_pixel_frontier_class(
-    metric: float = 2, *, scan_factor: int = 32, instrument: bool = False, count_type: StandardIntType = np.int32
+    metric: float = 2,
+    *,
+    scan_factor: int = 32,
+    instrument: bool = False,
+    count_type: StandardIntType = np.int32,
+    ranked: bool = False,
 ):
+    """Index spatial nodes, optionally ordering distance ties by attached ranks."""
     tile = 8
     assert metric in (1, 2, 3, np.inf)
     index_capacity(count_type)
@@ -153,11 +162,15 @@ def get_pixel_frontier_class(
             ('stats', nb.int64[:]),
             ('packed', instance_type(Scan)),
         ]
+        + ([('ranks', count_numba[::1]), ('nodes_by_rank', count_numba[::1])] if ranked else [])
     )
     class PixelOccupancy:
         def __init__(self, height: Integer, width: Integer) -> None:
             assert 0 < height <= 4096 and 0 < width <= 4096
             self.height, self.width = (height, width)
+            if ranked:
+                self.ranks: Vector[StandardInt] = np.empty(0, count_type)
+                self.nodes_by_rank: Vector[StandardInt] = self.ranks
             self.packed = Scan(height, width) if scan_factor else Scan(1, 1)
             self.side: Integer = tile
             while self.side < max(height, width):
@@ -184,6 +197,15 @@ def get_pixel_frontier_class(
         def __bool__(self):
             return bool(self.num_active > 0)
 
+        def set_priorities(self, ranks: Vector[StandardInt], nodes_by_rank: Vector[StandardInt]) -> None:
+            if ranked:
+                self.ranks = ranks
+                self.nodes_by_rank = nodes_by_rank
+
+        def result(self, label: Integer):
+            node = at1(self.nodes_by_rank, label) if ranked else label
+            return (node, (node // self.width, node % self.width))
+
         def change(self, label: Integer, adding: bool):
             y, x = (label // self.width, label % self.width)
             leaf = at1(self.ycodes, y // tile) | at1(self.xcodes, x // tile)
@@ -195,10 +217,11 @@ def get_pixel_frontier_class(
             self.bits[leaf] = after
             self.num_active += 1 if adding else -1
             if scan_factor:
+                key = at1(self.ranks, label) if ranked else label
                 if adding:
-                    self.packed[label] = (y, x)
+                    self.packed[key] = (y, x)
                 else:
-                    self.packed.remove(label)
+                    self.packed.remove(key)
             if instrument:
                 self.stats[6 if adding else 7] += 1
             if (before != 0) == (after != 0):
@@ -234,9 +257,22 @@ def get_pixel_frontier_class(
                 cy = min(max(qy, y), y + tile - 1)
                 cx = min(max(qx, x), x + tile - 1)
                 distance = measure(cy - qy, cx - qx, metric)
+                if distance > best:
+                    return (best, label)
+                if ranked and metric == np.inf:
+                    # The Chebyshev minimizers form a rectangle in the full tile.
+                    for iy in range(max(y, qy - distance), min(y + tile - 1, qy + distance) + 1):
+                        for ix in range(max(x, qx - distance), min(x + tile - 1, qx + distance) + 1):
+                            candidate = at1(self.ranks, iy * self.width + ix)
+                            if distance < best or (distance == best and candidate < label):
+                                best, label = (distance, candidate)
+                            if instrument:
+                                self.stats[2] += 1
+                    return (best, label)
                 if metric == np.inf:
                     cy, cx = (max(y, qy - distance), max(x, qx - distance))
-                candidate = cy * self.width + cx
+                node = cy * self.width + cx
+                candidate = at1(self.ranks, node) if ranked else node
                 if distance < best or (distance == best and candidate < label):
                     best, label = (distance, candidate)
                 if instrument:
@@ -247,7 +283,8 @@ def get_pixel_frontier_class(
                 mask &= mask - np.uint64(1)
                 cy, cx = (y + bit // tile, x + bit % tile)
                 distance = measure(cy - qy, cx - qx, metric)
-                candidate = cy * self.width + cx
+                node = cy * self.width + cx
+                candidate = at1(self.ranks, node) if ranked else node
                 if distance < best or (distance == best and candidate < label):
                     best, label = (distance, candidate)
                 if instrument:
@@ -260,7 +297,7 @@ def get_pixel_frontier_class(
             if instrument:
                 self.stats[0] += 1
             distance = box_measure(qy, qx, ty * tile, tx * tile, tile, metric)
-            if distance > best or (distance == best and ty * tile * self.width + tx * tile >= label):
+            if distance > best or (not ranked and distance == best and ty * tile * self.width + tx * tile >= label):
                 return (best, label)
             return self.scan_leaf(
                 at1(self.ycodes, ty) | at1(self.xcodes, tx), ty * tile, tx * tile, qy, qx, best, label
@@ -294,7 +331,7 @@ def get_pixel_frontier_class(
                 if high_x < cols - 1:
                     gap = min(gap, (high_x + 1) * tile - qx)
                 if measure(gap, 0, metric) > best:
-                    return (label, (label // self.width, label % self.width))
+                    return self.result(label)
             self.stack[0] = (0, 0, 0, self.side, 0)
             top = 1
             visited = 0
@@ -315,8 +352,8 @@ def get_pixel_frontier_class(
                         if instrument:
                             self.stats[8] += 1
                             self.stats[2] += self.num_active
-                        return self.packed.nearest(point)
-                if distance > best or (distance == best and y * self.width + x >= label):
+                        return self.result(self.packed.nearest_label(point))
+                if distance > best or (not ranked and distance == best and y * self.width + x >= label):
                     continue
                 if node >= self.internal_count:
                     best, label = self.scan_leaf(node - self.internal_count, y, x, qy, qx, best, label)
@@ -336,6 +373,6 @@ def get_pixel_frontier_class(
                 for child in range(count):
                     self.stack[top] = self.children[child, :]
                     top += 1
-            return (label, (label // self.width, label % self.width))
+            return self.result(label)
 
     return PixelOccupancy

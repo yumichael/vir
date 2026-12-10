@@ -2,6 +2,8 @@
 
 Created: 2026-09-06. This project investigates Rainbow Smoke performance, color-order sensitivity, and exact nearest-neighbor indexes. The Rainbow Smoke classic algorithms are `a=0` and `a=1`; sand circles is `a=2`.
 
+Research runs before the growth priority comparison broke nearest-neighbor ties by the smallest row-major node index. Use `go=-1` to reproduce that tie rule with the current API.
+
 The algorithms share palette preparation, distance metrics, and index implementations, but give the color index different update workloads:
 
 | Algorithm          | Color index contents                               | Updates during growth                                                                    |
@@ -17,6 +19,8 @@ These differences explain why an index that works well for one algorithm can per
 Start with the [resource-usage research summary](resource_usage_summary.md) for how the recommended implementations changed across studies, the tradeoffs behind those changes, and the current direction.
 
 The [experiment guide](experiment_guide.md) describes the data structures, their query and update rules, custom color orders, and synthetic palettes, with examples and source links.
+
+The [growth priority comparison](growth_priority.md), completed December 9, records runtime and peak memory for all four tie-breaking modes across the three growth algorithms and both implementation versions. The allRGB benchmarks cover every combination at 512×512 and selected combinations at full resolution.
 
 The [production integer-width comparison](integer_width.md), completed September 28, records 335 exact growths, including 171 at full resolution on Python 3.14. The full-size int64 penalty is 8% at the median; coordinated int32 saves 1.2% at the median, with a confirmed 6.6–8.5% gain for eight-neighbor algorithm 0. Existing defaults remain unchanged. By explicit project choice, this experiment imports parameterized production implementations and records their source hashes instead of keeping another research copy. [Complete timings](integer_width_timing_tables.md) include compilation estimates, repeat ranges, and memory.
 

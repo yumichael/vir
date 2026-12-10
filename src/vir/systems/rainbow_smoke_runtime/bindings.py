@@ -10,8 +10,17 @@ from typing import Protocol, cast, final
 
 import numpy as np
 
-from vir.core.base.jit import instance_type, jitclass
-from vir.core.base.numeric_types import Integer, Matrix, StandardFloat, StandardFloatType, StandardIntType, Vector
+from vir.core.base.jit import from_dtype, instance_type, jitclass
+from vir.core.base.numeric_types import (
+    Integer,
+    Matrix,
+    StandardFloat,
+    StandardFloatType,
+    StandardInt,
+    StandardIntType,
+    Vector,
+    at1,
+)
 from vir.core.structures.nearest_neighbor.adaptive_buckets import get_adaptive_bucket_class
 from vir.core.structures.nearest_neighbor.color_index import ColorIndexConstructor
 from vir.core.structures.nearest_neighbor.guarded_color_index import (
@@ -42,6 +51,7 @@ class ColorLookupConstructor(Protocol):
 
 class PixelLookup(Protocol):
     def __bool__(self) -> bool: ...
+    def set_priorities(self, ranks: Vector[StandardInt], nodes_by_rank: Vector[StandardInt], /) -> None: ...
     def __setitem__(self, label: Integer, coordinates: Pixel, /) -> None: ...
     def remove(self, label: Integer, /) -> None: ...
     def nearest(self, point: Pixel, /) -> tuple[Integer, object]: ...
@@ -151,9 +161,13 @@ def pixel_lookup_class(
     metric: float,
     coordinate_type: StandardFloatType,
     count_type: StandardIntType,
+    *,
+    ranked: bool = False,
 ) -> PixelLookupConstructor:
     """Bind a canvas index with the resolved integer dtype."""
     if kind == 'occupancy':
+        if ranked:
+            return get_pixel_frontier_class(metric, count_type=count_type, ranked=True)
         return get_pixel_frontier_class(metric, count_type=count_type)
     # The original tree's generated class has no static interface. Describe just
     # the existing integer-coordinate operations at this compatibility boundary.
@@ -167,28 +181,43 @@ def pixel_lookup_class(
         ),
     )
 
+    count_numba = from_dtype(count_type)
+
     @final
-    @jitclass([('index', instance_type(Tree))])
+    @jitclass(
+        [('index', instance_type(Tree))]
+        + ([('ranks', count_numba[::1]), ('nodes_by_rank', count_numba[::1])] if ranked else [])
+    )
     class PixelTreeLookup:
         def __init__(self, height: Integer, width: Integer) -> None:
             self.index = Tree(height * width, 2, height * width)
+            if ranked:
+                self.ranks: Vector[StandardInt] = np.empty(0, count_type)
+                self.nodes_by_rank: Vector[StandardInt] = self.ranks
 
         def __bool__(self) -> bool:
             return len(self.index) > 0
 
+        def set_priorities(self, ranks: Vector[StandardInt], nodes_by_rank: Vector[StandardInt]) -> None:
+            if ranked:
+                self.ranks = ranks
+                self.nodes_by_rank = nodes_by_rank
+
         def __setitem__(self, label: Integer, point: Pixel) -> None:
-            self.index[label] = point
+            self.index[at1(self.ranks, label) if ranked else label] = point
 
         def remove(self, label: Integer) -> None:
-            self.index.remove(label)
+            self.index.remove(at1(self.ranks, label) if ranked else label)
 
         def nearest(self, point: Pixel) -> tuple[Integer, Vector[StandardFloat]]:
             if metric == 2:
-                return self.index.nearest(point)
-            if metric == 1:
-                return self.index.nearest_l1(point)
-            if metric == np.inf:
-                return self.index.nearest_linf(point)
-            return self.index.nearest_lp(point, metric)
+                label, coordinates = self.index.nearest(point)
+            elif metric == 1:
+                label, coordinates = self.index.nearest_l1(point)
+            elif metric == np.inf:
+                label, coordinates = self.index.nearest_linf(point)
+            else:
+                label, coordinates = self.index.nearest_lp(point, metric)
+            return (at1(self.nodes_by_rank, label) if ranked else label, coordinates)
 
     return PixelTreeLookup
