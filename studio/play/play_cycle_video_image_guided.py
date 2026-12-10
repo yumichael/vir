@@ -114,8 +114,8 @@ plt.show()
 # The guide supplies the image label when image is None. With an independent
 # starting image, the guide label is included in the cycle label.
 # File paths use their stems; named image specs use their names.
-# Set the guide/image labels explicitly for in-memory images, and customize
-# the cycle spec name to distinguish different objective settings.
+# Set the guide/image labels explicitly for in-memory images. Customize the
+# output filename manually to distinguish different objective settings.
 # Use a new output filename for each encode (FFmpeg required).
 
 # %%
@@ -140,9 +140,7 @@ def source_label(source: ImageSpec | None) -> str | None:
 
 guide_label = source_label(spec['guide']) or 'Synthetic guide'  # Edit for a different in-memory guide.
 image_label = guide_label if image is None else source_label(image) or 'image'  # Edit for an in-memory image.
-cycle_label = spec.get('name') or 'Image guided'
-if image is not None:
-    cycle_label = f'{cycle_label} ({guide_label})'
+cycle_label = '(guided)' if image is None else f'{guide_label} (guided)'
 
 extension = '.mov' if settings.codec == 'prores4444' else '.mp4'
 file_name = (
