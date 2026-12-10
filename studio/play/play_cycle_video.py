@@ -45,7 +45,7 @@ from vir.systems.grid_trees.cycle_video import (
 
 # %%
 size = 2048
-handdrawn_squares_params = CycleTreeSpec(
+handdrawn_squares_specs = CycleTreeSpec(
     name="Hand-drawn squares",
     tree_shape=(size, size),
     p=np.inf,
@@ -61,7 +61,7 @@ handdrawn_squares_params = CycleTreeSpec(
 
 # %%
 size = 2048
-og_lollipops_5_params = CycleTreeSpec(
+og_lollipops_5_specs = CycleTreeSpec(
     name="OG lollipops 5",
     tree_shape=(size, size),
     p=2.0,
@@ -76,7 +76,7 @@ og_lollipops_5_params = CycleTreeSpec(
 
 # %%
 size = 2048
-og_lollipops_173_params = CycleTreeSpec(
+og_lollipops_173_specs = CycleTreeSpec(
     name="OG lollipops 173",
     tree_shape=(size, size),
     p=2.0,
@@ -91,7 +91,7 @@ og_lollipops_173_params = CycleTreeSpec(
 
 # %%
 size = 2048
-cyclone_params = CycleTreeSpec(
+cyclone_specs = CycleTreeSpec(
     name="Cyclone",
     tree_shape=(size, size),
     seed=137,
@@ -107,7 +107,7 @@ cyclone_params = CycleTreeSpec(
 
 # %%
 size = 2048
-cyclone2_params = CycleTreeSpec(
+cyclone2_specs = CycleTreeSpec(
     name="Cyclone2",
     tree_shape=(size, size),
     seed=137,
@@ -123,7 +123,7 @@ cyclone2_params = CycleTreeSpec(
 
 # %%
 size = 2048
-vortex01_params = CycleTreeSpec(
+vortex01_specs = CycleTreeSpec(
     name="Vortex 0.1",
     tree_shape=(size, size),
     seed=137,
@@ -139,7 +139,7 @@ vortex01_params = CycleTreeSpec(
 
 # %%
 size = 2048
-vortex04_params = CycleTreeSpec(
+vortex04_specs = CycleTreeSpec(
     name="Vortex 0.4",
     tree_shape=(size, size),
     seed=137,
@@ -154,7 +154,7 @@ vortex04_params = CycleTreeSpec(
 )
 
 # %%
-magic_spiral_params = CyclePathSpec(
+magic_spiral_specs = CyclePathSpec(
     name="Magic Spiral",
     path=Path(
         "~/gdrive/archive/art/grid_trees output/copies of the best/radial/4096x4096 @cycle_moore(seed=0137,select_priority=-1,invert_distance_diffs=False,p='radial',starts_count=1,previous_count=2,cloudy=1.0,force_grow=10.0,spiral_factor=10.0).png"
@@ -163,7 +163,7 @@ magic_spiral_params = CyclePathSpec(
 )
 
 # %%
-magic_spiral_2_params = CyclePathSpec(
+magic_spiral_2_specs = CyclePathSpec(
     name="Magic Spiral 2",
     path=Path(
         "~/gdrive/archive/art/grid_trees output/copies of the best/radial/s0237 @cycle_moore(seed=0237,select_priority=-1,invert_distance_diffs=False,p='radial',starts_count=25,previous_count=10,cloudy=10.0,force_grow=10.0,radial_spiral=10.0,original_start=True,initial_behavior='average').png"
@@ -172,7 +172,7 @@ magic_spiral_2_params = CyclePathSpec(
 )
 
 # %%
-really_og_lollipops_params = CyclePathSpec(
+really_og_lollipops_specs = CyclePathSpec(
     name="Really OG Lollipops",
     path=Path(
         "~/gdrive/archive/art/grid_trees output/copies of the best/og geometric shapes/old moore(seed=0123, p=2.0, starts_count=100, previous_count=10, cloudy=0.2, force_grow=0.001, original_start=True, initial_behavior=average).png"
@@ -181,13 +181,59 @@ really_og_lollipops_params = CyclePathSpec(
 )
 
 # %%
-bismuth_params = NamedImageSpec(
-    name="Bismuth",
-    path=Path("~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.2.png"),
+size = 2048
+square_zoom_specs = CycleTreeSpec(
+    name="Square Zoom",
+    tree_shape=(size, size),
+    p=np.inf,
+    previous_count=2,
+    # original_start=True,
+    # initial_behavior='average',
+    origins=[(size // 2, size // 2)],
+    seed=0,
 )
 
 # %%
-nebula_params = NamedImageSpec(
+size = 2048
+circle_zoom_10_specs = CycleTreeSpec(
+    name="Circle Zoom 10",
+    tree_shape=(size, size),
+    p=2.0,
+    previous_count=10,
+    # original_start=True,
+    # initial_behavior='average',
+    origins=[(size // 2, size // 2)],
+    seed=0,
+)
+
+# %%
+size = 2048
+circle_zoom_100_specs = CycleTreeSpec(
+    name="Circle Zoom 100",
+    tree_shape=(size, size),
+    p=2.0,
+    previous_count=100,
+    # original_start=True,
+    # initial_behavior='average',
+    origins=[(size // 2, size // 2)],
+    seed=0,
+)
+
+# %%
+size = 2048
+circle_zoom_1000_specs = CycleTreeSpec(
+    name="Circle Zoom 1000",
+    tree_shape=(size, size),
+    p=2.0,
+    previous_count=1000,
+    # original_start=True,
+    # initial_behavior='average',
+    origins=[(size // 2, size // 2)],
+    seed=0,
+)
+
+# %%
+nebula_specs = NamedImageSpec(
     name="Nebula",
     path=Path(
         "~/gdrive/archive/art/vir output/choice copies/(z=(4096,4096),a=0,o='ok_`B',q=0,cd=2,g='f',ss=[(2048,2048)],cj=1e-09,x=0)0m37.6s.png"
@@ -195,18 +241,32 @@ nebula_params = NamedImageSpec(
 )
 
 # %%
-dabest_params = NamedImageSpec(
+bismuth_specs = NamedImageSpec(
+    name="Bismuth",
+    path=Path("~/gdrive/archive/art/ai generated/Gemini_Generated_Image_4r4qbq4r4qbq4r4q.2.png"),
+)
+
+# %%
+tile_walk_specs = NamedImageSpec(
+    name="Tile Walk",
+    path=Path(
+        "~/gdrive/archive/art/vir output/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)cycle_moore.png"
+    ),
+)
+
+# %%
+dabest_specs = NamedImageSpec(
     name="Dabest",
     path=Path("~/gdrive/mac/art/raytrace/demo/dabest.bmp"),
 )
 
 # %%
-image = bismuth_params  # dabest_params
+image = really_og_lollipops_specs  # dabest_specs
 # tree_specs = CyclePathSpec(
-#     **{key: value for key, value in handdrawn_squares_params.items() if key != 'tree_shape'},
+#     **{key: value for key, value in handdrawn_squares_specs.items() if key != 'tree_shape'},
 #     tree_shape=(1080 // 2, 1920 // 2),
 # )  # or Path("reference.png") with image = None
-tree_specs = handdrawn_squares_params
+tree_specs = handdrawn_squares_specs
 use_moore = False
 
 # %%

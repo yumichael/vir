@@ -67,7 +67,7 @@ references = [atrium_image, forest_image]
 # %%
 single_cycle = True
 if single_cycle:
-    animation = prepare_single_cycle(references, handdrawn_squares_params)  # offsets=[0, 0.25, 0.65]
+    animation = prepare_single_cycle(references)  # offsets=[0, 0.25, 0.65]
 else:
     tree = CycleTreeSpec(seed=2, p='radial')
     transitions = [CycleTransition(None, 0.25), CycleTransition(tree, -0.23)]  # Optional duration and easing_exponent
@@ -81,7 +81,13 @@ view_cycle_references(animation)
 result = synthesize_cycle_image(
     animation,
     strategy='multiscale',  # 'average' uses native resolution, 'single_scale' uses one level
-    resolutions=[Resolution((32, 32)), Resolution((16, 16), weight=2), Resolution(weight=0.1)],
+    resolutions=[
+        Resolution((256, 256)),
+        Resolution((128, 128)),
+        Resolution((64, 64)),
+        Resolution((32, 32)),
+        Resolution(weight=1),
+    ],
     # reference_weights=[1, 1, 1],
     # match_histograms=True,
     # closure_weight=0.5,  # Perceptual closure
@@ -103,7 +109,7 @@ settings = VideoSettings(
     quality=None,
     easing_exponent=6,
 )
-output = '~/gdrive/archive/art/vir output/cycle video synthesis/atrium | forest > handdrawn squares'
+output = '~/gdrive/archive/art/vir output/cycle video synthesis/atrium | forest > (Moore) B'
 if output:
     print(save_cycle_synthesis(animation, result, output, settings, global_easing=False))
 
