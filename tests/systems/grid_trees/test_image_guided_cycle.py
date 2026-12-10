@@ -64,8 +64,13 @@ def test_segmentation_boundary_crossings():
     guide = np.zeros((4, 6, 3), dtype=np.uint8)
     labels = np.repeat(np.arange(3, dtype=np.int32), 2)[None, :].repeat(4, axis=0)
     spec = ImageGuidedCycleSpec(
-        guide=guide, double_pixels=True, color_weight=0, orientation_weight=0,
-        segmentation_weight=1, segmentation=labels, noise_weight=0,
+        guide=guide,
+        double_pixels=True,
+        color_weight=0,
+        orientation_weight=0,
+        segmentation_weight=1,
+        segmentation=labels,
+        noise_weight=0,
     )
     prepared = prepare_cycle_image(tree_specs=spec)
     expanded = np.repeat(np.repeat(labels, 2, axis=0), 2, axis=1)
@@ -77,8 +82,12 @@ def test_orientation_prefers_vertical_contours():
     guide = np.zeros((5, 5, 3), dtype=np.uint8)
     guide[:, 2:] = 255
     h, v = image_guided_edge_weights(
-        guide, double_pixels=True, color_weight=0, orientation_weight=1,
-        orientation_scales=(0,), noise_weight=0,
+        guide,
+        double_pixels=True,
+        color_weight=0,
+        orientation_weight=1,
+        orientation_scales=(0,),
+        noise_weight=0,
     )
     assert np.all(h >= 0)
     assert np.all(v <= 0)
