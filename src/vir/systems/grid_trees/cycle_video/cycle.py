@@ -37,6 +37,8 @@ class CyclePathSpec(TypedDict, closed=True):
 
 type ImageSource = str | Path | Image.Image | Array[np.generic]
 type ImageSpec = ImageSource | NamedImageSpec | CycleTreeSpec
+
+
 class ImageGuidedCycleSpec(TypedDict, closed=True):
     guide: ImageSource
     name: NotRequired[str]
@@ -44,7 +46,7 @@ class ImageGuidedCycleSpec(TypedDict, closed=True):
     color_weight: NotRequired[float]
     orientation_weight: NotRequired[float]
     segmentation_weight: NotRequired[float]
-    segmentation: NotRequired[Matrix[np.integer]]
+    segmentation: NotRequired[Matrix[np.integer] | None]
     orientation_scales: NotRequired[tuple[int, ...]]
     noise_weight: NotRequired[float]
     seed: NotRequired[int]
