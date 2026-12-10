@@ -5,7 +5,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.5
+#       jupytext_version: 1.19.6
 #   kernelspec:
 #     display_name: vir (3.12.x)
 #     language: python
@@ -26,7 +26,11 @@ from vir.studio import *
 
 # %%
 def get_param_key(**params):
-    return f'{get_param_string_new(**params)}'
+    # Earlier filenames omit go and identify node-priority artwork.
+    priority = params.pop('go', 0)
+    if priority != -1:
+        params['go'] = priority
+    return get_param_string_new(**params)
 
 
 def get_filename(play):
@@ -40,6 +44,10 @@ output_root = Path('~/gdrive/archive/art/vir output/').expanduser()
 folder_name = '2026-08-01 native color (breaking change)'
 
 # %%
+# Growth priority breaks nearest-neighbor ties.
+# "earliest" (go=0, default) and "latest" (go=1) use paint or frontier discovery order.
+# "random" (go=2) gives each node one seeded rank for the entire run.
+# "node" (go=-1) restores the earlier row-major behavior for existing artwork.
 # 4096x4096 with 32 bits => 7m 39.3s
 # 3m 58.8s
 # 2m 48.8s
@@ -59,6 +67,7 @@ play = rainbow_smoke(
     colorspace='rgb',
     color_distance_metric=2,
     connectivity='knight',
+    growth_priority='earliest',
     # frontier_choice_power=-inf,
     neighborhood_representative_algorithm='mn',
     # pixel_distance_metric=2,

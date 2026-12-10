@@ -13,6 +13,7 @@ Implementation plans coordinate multi-step repository changes. They record inten
 | [Generative art golden fixtures](2026-09-27_generative_art_golden_fixtures.md)                             | Completed | Capture Grid Trees and Rainbow Smoke output baselines before environment upgrades.                                     |
 | [Rainbow Smoke production indexes](2026-09-27_rainbow_smoke_production_indexes.md)                         | Completed | Integrate researched exact indexes and selection while preserving growth logic and selectable legacy behavior.         |
 | [Rainbow Smoke integer storage](2026-09-28_rainbow_smoke_integer_width.md)                                 | Completed | Parameterize production indexes and measure integer-width speed tradeoffs.                                             |
+| [Rainbow Smoke growth priority](2026-12-09_rainbow_smoke_growth_priority.md)                               | Completed | Add configurable nearest-neighbor tie-breaking and preserve historical artwork through node priority.                  |
 
 ## Convention
 

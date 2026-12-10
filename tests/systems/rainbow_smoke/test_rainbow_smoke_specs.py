@@ -15,6 +15,7 @@ def test_notebook_parameters_convert_to_canonical_values_and_preferred_aliases()
         colorspace='rgb',
         color_distance_metric=2,
         connectivity='knight',
+        growth_priority='earliest',
         neighborhood_representative_algorithm='mn',
         starts=[(256, 256)],
         color_jitter=1e-9,
@@ -24,7 +25,7 @@ def test_notebook_parameters_convert_to_canonical_values_and_preferred_aliases()
         color_distance_metric=2.0,
         neighborhood_representative_algorithm='coordinate_minimum',
     )
-    aliased = dict(z=(512, 512), a=1, o='_c~', q=0, cd=2, g='k', nra='mn', ss=[(256, 256)], cj=1e-9, x=0)
+    aliased = dict(z=(512, 512), a=1, o='_c~', q=0, cd=2, g='k', go=0, nra='mn', ss=[(256, 256)], cj=1e-9, x=0)
 
     result = rainbow_smoke_specs.convert_to_canonical(**parameters)
 
@@ -48,6 +49,7 @@ def test_required_aliases_and_defaults_are_passed_to_the_decorated_function():
         canvas_shape=(2, 4),
         algorithm='grow_by_best_neighbor_from_ordered_colors',
         legacy_algorithm=None,
+        growth_priority='earliest',
         connectivity='four',
         color_generator='allrgb',
         frontier_choice_power=np.inf,
@@ -80,6 +82,10 @@ def test_required_aliases_and_defaults_are_passed_to_the_decorated_function():
             dict(a=1),
         ),
         (dict(a=2), dict(algorithm='grow_by_closest_pixel_to_best_from_ordered_colors'), dict(a=2)),
+        (dict(go=-1), dict(growth_priority='node'), dict(go=-1)),
+        (dict(go=0), dict(growth_priority='earliest'), dict(go=0)),
+        (dict(go=1), dict(growth_priority='latest'), dict(go=1)),
+        (dict(growth_priority='random'), dict(growth_priority='random'), dict(go=2)),
         (dict(color_set='s<J'), dict(color_generator='s<J'), dict(c='s<J')),
         (dict(color_order="<[1':]"), dict(color_permuter="<[1':]"), dict(o="<[1':]")),
         (dict(co='_rgb'), dict(color_permuter='_rgb'), dict(o='_rgb')),
@@ -144,6 +150,9 @@ def test_float_parameters_accept_the_explicit_integer_zero_alias(name: str, valu
         dict(z=(2,)),
         dict(a=1.0),
         dict(a=3),
+        dict(go=-2),
+        dict(go=3),
+        dict(go='newest'),
         dict(q=2),
         dict(cd=0.5),
         dict(pd='2'),

@@ -22,6 +22,7 @@ from vir.systems.rainbow_smoke_runtime.bindings import (
     color_lookup_class,
 )
 from vir.systems.rainbow_smoke_runtime.canvas import GrowthCanvas
+from vir.systems.rainbow_smoke_runtime.priority import random_labels, temporal_label
 from vir.systems.rainbow_smoke_runtime.selection import ColorPlan
 
 
@@ -85,17 +86,21 @@ def make_grow(
     color_distance_metric: float,
     frontier_choice_power: float,
     color_lookup: ColorLookupConstructor | None = None,
+    growth_priority: str = 'node',
 ):
     ColorIndex = color_lookup or color_lookup_class(ColorPlan('legacy'), color_distance_metric, float_type, int_type)
+    by_node = growth_priority == 'node'
+    randomized = growth_priority == 'random'
+    latest = growth_priority == 'latest'
 
     @njit
     def grow(
-        *,
         rng: np.random.Generator,
         canvas: GrowthCanvas,
         paint: Vector[StandardInt],
         starts: Iterable[Integer],
         colors: Matrix[StandardFloat],
+        priority_rng: np.random.Generator | None = None,
     ) -> Vector[StandardInt]:
         graph = canvas.graph
         assert len(graph) == len(colors)
@@ -104,6 +109,19 @@ def make_grow(
         color_index = 0
         frontier_nodes_buffer = np.empty(graph.max_neighbors_count, dtype=int_type)
         frontier_neighbor_counts_buffer = np.empty(graph.max_neighbors_count, dtype=np.float64)
+        if randomized:
+            assert priority_rng is not None
+            labels_by_node, nodes_by_label = random_labels(len(paint), int_type, priority_rng)
+        else:
+            labels_by_node = paint
+            nodes_by_label = paint if by_node else np.empty(len(paint), dtype=int_type)
+
+        def boundary_label(node: Integer) -> Integer:
+            if by_node:
+                return node
+            if randomized:
+                return at1(labels_by_node, node)
+            return temporal_label(at1(paint, node), len(paint), latest)
 
         def place_color(node: Integer):
             nonlocal color_index
@@ -117,16 +135,20 @@ def make_grow(
                 if paint[neighbor] == UNFILLED:
                     is_boundary = True
                 elif graph.neighbor_counts[neighbor] == neighbor_counts[neighbor]:
-                    boundary.remove(neighbor)
+                    boundary.remove(boundary_label(neighbor))
             if is_boundary:
-                boundary.put(node, color, at1(paint, node))
+                label = boundary_label(node)
+                if not by_node and not randomized:
+                    nodes_by_label[label] = node
+                boundary.put(label, color, at1(paint, node))
 
         for start in starts:
             place_color(start)
 
         while boundary:
             color = colors[color_index, :]
-            closest_color_node, _ = boundary.nearest(color, color_index)
+            closest_label, _ = boundary.nearest(color, color_index)
+            closest_color_node = closest_label if by_node else at1(nodes_by_label, closest_label)
             node = choose_frontier_node(
                 rng=rng,
                 canvas=canvas,

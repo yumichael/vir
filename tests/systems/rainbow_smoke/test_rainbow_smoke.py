@@ -197,12 +197,11 @@ def test_color_distance_metric_still_paints_every_pixel(color_distance_metric: f
 
 def test_color_distance_metric_reaches_the_growth_loop():
     """A metric far enough from Euclidean has to reorder some placement, not just compile to a different query."""
-    euclidean = rainbow_smoke(**_rainbow_smoke_kwargs() | dict(canvas_shape=(16, 32)))
+    parameters = _rainbow_smoke_kwargs() | dict(canvas_shape=(16, 32), go=-1)
+    euclidean = rainbow_smoke(**parameters)
 
     for color_distance_metric in (3, np.inf):
-        result = rainbow_smoke(
-            **_rainbow_smoke_kwargs() | dict(canvas_shape=(16, 32), color_distance_metric=color_distance_metric)
-        )
+        result = rainbow_smoke(**parameters | dict(color_distance_metric=color_distance_metric))
         assert not np.array_equal(result["paint"], euclidean["paint"]), color_distance_metric
 
 

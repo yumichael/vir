@@ -16,6 +16,19 @@ This project calls `a=0` and `a=1` the **Rainbow Smoke classic algorithms**, and
 
 Each rule requires exact nearest-neighbor searches, but their workloads differ: `a=0` adds and removes fixed boundary colors; `a=1` also changes representatives as neighbors are painted; `a=2` adds painted colors and separately updates the spatial frontier. The implementation selector chooses indexes for those workloads. The [research progression](../../research/2026-09-06_rainbow_smoke/resource_usage_summary.md) records the performance evidence and remaining limits.
 
+## Growth priority
+
+`growth_priority`, aliased as `go`, determines which pixel wins when nearest-neighbor distances are equal. It applies to the boundary color search in `a=0`, the frontier representative search in `a=1`, and both the painted color and spatial frontier searches in `a=2`. In `a=0`, `fcp` still chooses an unpainted neighbor of the winning boundary pixel.
+
+| Value      | Alias | Pixel selected on a distance tie                                                                                                                                                    |
+| ---------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node`     |  `-1` | The smallest row-major node index. Use `go=-1` to reproduce artwork made before growth priority was added.                                                                          |
+| `earliest` |   `0` | The earliest painted pixel or the earliest discovered frontier pixel. This is the default.                                                                                          |
+| `latest`   |   `1` | The latest painted pixel or the latest discovered frontier pixel.                                                                                                                   |
+| `random`   |   `2` | The pixel with the best rank in a uniformly shuffled permutation of all canvas nodes. Each node keeps its rank throughout growth, and both searches in `a=2` share the permutation. |
+
+Painting order follows the incoming color index, including starting pixels. Frontier discovery happens when a pixel first gains a painted neighbor. Pixels discovered by the same placement are put in uniformly random order, and frontier pixels retain their priority as their representative colors change. Both the per-placement shuffle and the canvas-wide permutation use a dedicated seeded random stream.
+
 ## Choosing an implementation
 
 `legacy_algorithm`, aliased as `la`, selects an integer implementation version independently for the chosen `a`:
@@ -23,14 +36,14 @@ Each rule requires exact nearest-neighbor searches, but their workloads differ: 
 | Value             | Behavior                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------- |
 | Omitted or `None` | Latest implementation for that growth algorithm; currently version 1.                 |
-| `0`               | Original dynamic AABB color and canvas trees, with the original growth and RNG rules. |
+| `0`               | Original dynamic AABB color and canvas trees.                                         |
 | `1`               | Researched index portfolio and guarded migration described below.                     |
 
 For example, `rainbow_smoke(a=2, o='~', la=0, ...)` requests the original implementation, while `la=1` fixes the current optimized version. Unsupported versions raise an error. The `a` values continue to identify artistic growth rules, and version numbers can evolve separately for each rule.
 
 The returned `implementation` dictionary records the resolved version, initial color index, fallback configuration, canvas index, and selection reason. It describes the selected strategy; it does not record whether a grid migrated during growth. `timings['select_implementation']` measures selection. As before, the first `grow` timing includes any deferred Numba compilation; repeat an identical configuration for a hot measurement.
 
-The seed mapping and artwork RNG draws are unchanged. Feature sampling uses separate fixed generators. The planned [RNG migration](../plans/2026-08-02_custom_random_number_generation.md) remains separate; an algorithm version does not select an RNG version.
+All implementation versions use the selected growth priority. The seed mapping for the existing artwork and preparation streams remains the same, and `go=-1` preserves their exact RNG draws. Feature sampling uses separate fixed generators. The planned [RNG migration](../plans/2026-08-02_custom_random_number_generation.md) remains separate.
 
 ## Version 1 selection
 
@@ -48,11 +61,13 @@ For allrgb, selection uses known palette geometry, coordinate precision, and pub
 
 Classic allrgb grids retire after their cumulative offset allowance is exhausted, or when their query work exceeds the monitored point budget. Migration copies current live membership into the selected fallback and retries the interrupted query. The classic rules retain their original boundary removal and representative-update behavior.
 
-Arbitrary palettes use bounded samples of the actual prepared coordinates, including jitter, to estimate duplicates, concentration, local dimensionality, order coherence, and bucket work. Some `a=2` grid candidates also receive a complete bucket-population check. The resulting choice can be a guarded grid, adaptive buckets, a balanced fixed-palette tree, a mutable hierarchy, or the existing tight-bounds tree. Broad repeated palettes can use exact duplicate compaction for insertion-only `a=2`; the smallest pixel label remains the representative. These criteria predict cost and the guards limit abandoned grid work. They do not bound the subsequent fallback's total runtime for arbitrary inputs.
+Arbitrary palettes use bounded samples of the actual prepared coordinates, including jitter, to estimate duplicates, concentration, local dimensionality, order coherence, and bucket work. Some `a=2` grid candidates also receive a complete bucket-population check. The resulting choice can be a guarded grid, adaptive buckets, a balanced fixed-palette tree, a mutable hierarchy, or the existing tight-bounds tree. Broad repeated palettes can use exact duplicate compaction for insertion-only `a=2`. The highest-priority pixel at each color remains its representative. These criteria predict cost and the guards limit abandoned grid work. They do not bound the subsequent fallback's total runtime for arbitrary inputs.
 
 Other distance exponents use the existing general-Lp tree kernels. Allrgb `a=0` directly selects the tight-bounds tree; other cases use the compatible subset of the coordinate-based selector. Both float64 and float32 are supported, but precision can change nearest-color ties, artwork, and lattice eligibility. The lattice constructor validates the actual palette against a sufficient jitter and rounding bound; exceeding that bound selects a general index. RGB Grid256 outside lattice eligibility remains a provisional performance choice from the precision and jitter follow-up.
 
 For `a=2`, square-grid canvases up to 4096 pixels per dimension and pixel distances 1, 2, 3, or infinity use 8×8 occupancy tiles, a quadtree of occupied tiles, and an exact packed scan fallback. Larger dimensions or other pixel metrics use the dynamic AABB tree. Connectivity affects the growth graph but does not require four-neighbor adjacency for this coordinate search.
+
+Color indexes use the priority rank as the label. The occupancy index keeps spatial node IDs for geometry and uses the rank to compare tied candidates and build packed scan keys. For a full tile at Chebyshev distance, the non-node modes compare all pixels in the closest rectangle.
 
 ## Code boundaries
 

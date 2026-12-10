@@ -71,6 +71,14 @@ def cases() -> list[RainbowSmokeCase]:
         result.append(RainbowSmokeCase(f'a{algorithm}_rectangle', dict(a=algorithm, z=(16, 32), sn=24, g='t')))
         result.append(RainbowSmokeCase(f'a{algorithm}_thin_row', dict(a=algorithm, z=(1, 8), sn=1, g='f')))
         result.append(RainbowSmokeCase(f'a{algorithm}_thin_column', dict(a=algorithm, z=(8, 1), sn=1, g='f')))
+        for priority in ('earliest', 'latest', 'random'):
+            result.append(
+                RainbowSmokeCase(
+                    f'a{algorithm}_priority_{priority}',
+                    dict(a=algorithm, go=priority, c='supplied_palette', q=0, cj=0.0, o='~'),
+                    'repeated',
+                )
+            )
     for choice in (-np.inf, -1.5, 0.0, 1.5, np.inf):
         result.append(RainbowSmokeCase(f'a0_frontier_{choice}', dict(a=0, fcp=choice, q=0, cj=0.0)))
     for representative in ('a', 'md', 'mn', 'mx', 'mr', 'x'):

@@ -99,8 +99,8 @@ def assert_public_pair(
     golden: GoldenStore,
     case: str,
 ) -> _Result:
-    # Preserve the fixtures' original integer width; explicit width cases override it.
-    parameters = dict(z=(8, 8), x=19, q=1, g='e', sn=4, o='ok_`C~', cj=1e-9, int=np.int64) | parameters
+    # Keep historical artwork on its original integer width and node priority.
+    parameters = dict(z=(8, 8), x=19, q=1, g='e', sn=4, o='ok_`C~', cj=1e-9, int=np.int64, go=-1) | parameters
     prepared: list[Arrays] = []
     original_factory = cast(object, vars(rainbow_smoke_play)['rainbow_smoke_internal_factory'])
 
@@ -126,15 +126,19 @@ def assert_public_pair(
     results: list[_Result] = []
     states: list[str] = []
     preparation_states: list[str] = []
+    ranked = parameters['go'] != -1
     for version in (0, 1, None):
         generators.clear()
         result = _run(**(parameters | dict(la=version)))
         results.append(result)
         # Initialization creates the artwork generator first, before the four
         # independent preparation generators and any selector sampling.
-        assert len(generators) >= 5
+        stream_count = 6 if ranked else 5
+        assert len(generators) >= stream_count
         states.append(json.dumps(cast(dict[str, object], generators[0].bit_generator.state), sort_keys=True))
-        preparation_states.append(json.dumps([g.bit_generator.state for g in generators[:5]], sort_keys=True))
+        preparation_states.append(
+            json.dumps([g.bit_generator.state for g in generators[:stream_count]], sort_keys=True)
+        )
         np.testing.assert_array_equal(np.sort(result['paint']), np.arange(result['paint'].size))
     old, current, latest = results
     np.testing.assert_array_equal(current['paint'], latest['paint'])
@@ -151,7 +155,7 @@ def assert_public_pair(
         case,
         dict(paint=current['paint'], image=current['image'], rng=json_bytes(preparation_states[0])) | prepared[0],
         parameters=parameters,
-        covers=('public_pipeline', 'legacy_current_parity', 'five_rng_streams', case),
+        covers=('public_pipeline', 'legacy_current_parity', 'six_rng_streams' if ranked else 'five_rng_streams', case),
         mode_reason='Float32 preparation and distance arithmetic differ between NumPy and Numba.'
         if parameters.get('float') is np.float32
         else None,
@@ -314,6 +318,23 @@ def test_migration_during_public_growth_matches_legacy(
     if algorithm == 1:
         parameters['nra'] = 'x'
     assert_public_pair(monkeypatch, parameters, golden=golden, case=_case(request))
+
+
+@pytest.mark.usefixtures('small_plans', 'isolated_compilation')
+@pytest.mark.parametrize('priority', ['earliest', 'latest', 'random'])
+def test_priority_migration_preserves_updated_representatives(
+    golden: GoldenStore, monkeypatch: pytest.MonkeyPatch, priority: str
+) -> None:
+    plan = ColorPlan('grid', side=8, fallback_side=8, fallback='adaptive')
+    _force_plan(monkeypatch, plan)
+    _check_migration(monkeypatch, plan)
+    _use_repeated_palette(monkeypatch, np.float64)
+    assert_public_pair(
+        monkeypatch,
+        dict(a=1, c='test_palette', q=0, cj=0.0, nra='x', go=priority),
+        golden=golden,
+        case=f'priority_migration_{priority}',
+    )
 
 
 def _use_repeated_palette(monkeypatch: pytest.MonkeyPatch, dtype: StandardFloatType) -> None:

@@ -35,6 +35,7 @@ def rainbow_smoke_internal_factory(
     neighborhood_representative_algorithm: str | None = None,
     pixel_distance_metric: float | None = None,
     implementation_plan: ImplementationPlan | None = None,
+    growth_priority: str = 'node',
 ):
     color_lookup = (
         None
@@ -44,7 +45,9 @@ def rainbow_smoke_internal_factory(
     pixel_lookup = (
         None
         if implementation_plan is None or implementation_plan.pixel is None or pixel_distance_metric is None
-        else pixel_lookup_class(implementation_plan.pixel, pixel_distance_metric, float_type, int_type)
+        else pixel_lookup_class(
+            implementation_plan.pixel, pixel_distance_metric, float_type, int_type, ranked=growth_priority != 'node'
+        )
     )
     match algorithm_name:
         case 'grow_by_best_neighbor_from_ordered_colors':
@@ -54,6 +57,7 @@ def rainbow_smoke_internal_factory(
                 float_type=float_type,
                 color_distance_metric=color_distance_metric,
                 color_lookup=color_lookup,
+                growth_priority=growth_priority,
                 frontier_choice_power=frontier_choice_power,
             )
         case 'grow_by_best_neighborhood_representative_from_ordered_colors':
@@ -63,6 +67,7 @@ def rainbow_smoke_internal_factory(
                 float_type=float_type,
                 color_distance_metric=color_distance_metric,
                 color_lookup=color_lookup,
+                growth_priority=growth_priority,
                 neighborhood_representative_algorithm=neighborhood_representative_algorithm,
             )
         case 'grow_by_closest_pixel_to_best_from_ordered_colors':
@@ -74,6 +79,7 @@ def rainbow_smoke_internal_factory(
                 color_lookup=color_lookup,
                 pixel_distance_metric=pixel_distance_metric,
                 pixel_lookup=pixel_lookup,
+                growth_priority=growth_priority,
             )
         case _:
             assert False, f'Unknown algorithm name: {algorithm_name}'

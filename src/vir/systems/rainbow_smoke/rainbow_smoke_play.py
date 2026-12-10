@@ -113,6 +113,11 @@ rainbow_smoke_specs = ParamAliasHelper(
             ),
         ),
         legacy_algorithm=ParameterSpec(alias='la', type=int | None, default=None),
+        growth_priority=ParameterSpec(
+            alias='go',
+            values=AliasedValues(('node', -1), ('earliest', 0), ('latest', 1), ('random', 2)),
+            default='earliest',
+        ),
         connectivity=ParameterSpec(
             alias='g',
             values=AliasedValues(
@@ -229,6 +234,7 @@ def rainbow_smoke(
     canvas_shape: tuple[int, int],
     algorithm: str,
     legacy_algorithm: int | None,
+    growth_priority: str,
     connectivity: str,
     color_generator: str,
     frontier_choice_power: float,
@@ -262,12 +268,13 @@ def rainbow_smoke(
     with progress.phase('initialize_random'):
         set_seed(seed)
         ss = np.random.SeedSequence(seed)
-        child_seed_sequences = ss.spawn(5)
+        child_seed_sequences = ss.spawn(6)
         rng_growth = np.random.default_rng(child_seed_sequences[0])
         rng_color_jitter = np.random.default_rng(child_seed_sequences[1])
         rng_color_shuffle = np.random.default_rng(child_seed_sequences[2])
         rng_gray_hues = np.random.default_rng(child_seed_sequences[3])
         rng_start = np.random.default_rng(child_seed_sequences[4])
+        priority_rng = None if growth_priority == 'node' else np.random.default_rng(child_seed_sequences[5])
 
     with progress.phase('create_canvas'):
         canvas = create_connected_2d_grid(canvas_shape, connectivity)
@@ -378,6 +385,7 @@ def rainbow_smoke(
             color_distance_metric=color_distance_metric,
             pixel_distance_metric=pixel_distance_metric,
             implementation_plan=implementation_plan,
+            growth_priority=growth_priority,
         )
 
     with progress.phase('grow'):
@@ -387,6 +395,7 @@ def rainbow_smoke(
             paint=paint,
             starts=cast(Iterable[Integer], start_nodes),
             colors=ordered_values,
+            priority_rng=priority_rng,
         )
 
     with progress.phase('render_image'):

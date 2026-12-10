@@ -1,6 +1,6 @@
 # Rainbow Smoke resource-usage research: how the recommendations changed
 
-Updated September 28, 2026, through the production integer-width comparison. The implementations preserve each algorithm's behavior at its chosen precision: `a=0` indexes boundary colors, `a=1` indexes moving frontier representatives, and `a=2` indexes all painted colors plus a pixel frontier. RGB/Oklab denote distance coordinates (`q=0/1`), independently of ordering. R1–R7 name successive research selection policies.
+Updated December 9, 2026, through the growth priority comparison. The implementations preserve each algorithm's behavior at its chosen precision: `a=0` indexes boundary colors, `a=1` indexes moving frontier representatives, and `a=2` indexes all painted colors plus a pixel frontier. RGB/Oklab denote distance coordinates (`q=0/1`), independently of ordering. R1–R7 name successive research selection policies.
 
 ## Progression
 
@@ -37,6 +37,8 @@ Updated September 28, 2026, through the production integer-width comparison. The
 1. **Precision and jitter → retain the portfolio, refine eligibility and RGB fallback.** The [September 27 follow-up](precision_and_jitter.md) finds about 4% median float32 speedup at full resolution; native preparation lowers peak memory by about 26.5%. Larger wins and slowdowns accompany changed images. The fastest tested index agrees across all 22 controlled and 13 native precision pairs, supporting shared selection with dtype-aware arithmetic and lattice limits. Classic grid choices carry over through jitter of 1. For Euclidean RGB `a=2` beyond lattice eligibility, protected Grid256 improves on Grid512 by 1.17–1.26× in targeted full-size checks and saves 448 MiB of bucket heads.
 
 1. **Python upgrade and integer widths → keep compact index defaults.** The [production comparison](integer_width.md) records 335 exact growths, including 171 at full size. Int64 costs 8% at the full-size median; coordinated int32 saves only 1.2%, with mixed effects. Eight-neighbor algorithm 0 confirms 6.6–8.5% gains. Factories now support both widths, while public defaults remain unchanged. This study imports production with source hashes instead of adding another copy.
+
+1. **Growth priority → retain the index portfolio with configurable ties.** The [growth priority comparison](growth_priority.md) confirms historical artwork and RNG state with node priority (`go=-1`) in every measured baseline comparison. At 4096×4096, earliest took 24% longer than node priority on optimized sand circles and added 176 MiB of net rank storage with int32. Random priority used 58% more CPU than node priority in an optimized `a=0` control that produced identical artwork.
 
 ## Current position
 

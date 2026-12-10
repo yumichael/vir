@@ -1,5 +1,9 @@
 # Rainbow Smoke growth priority feature prompts
 
+Status: Completed
+
+Created: 2026-12-09
+
 Add a `growth_priority` parameter to the Rainbow Smoke system to control tie-breaking in nearest-neighbor searches. Currently, ties favor the smallest spatial node index, introducing an undesirable directional bias.
 
 ## Parameter and semantics
@@ -64,3 +68,11 @@ The objective is to identify and address meaningful regressions, not to conduct 
 Update the Rainbow Smoke documentation, play notebook, and relevant parameter specifications. Describe the four priority modes and their precise semantics, including the default and the ability to reproduce existing artworks using `go=-1`.
 
 Keep the artistic growth rules independent of the underlying index implementations. At the end, summarize the implementation decisions, test results, benchmark results, and any remaining limitations.
+
+## Result
+
+The default is `go=0` (earliest) for both implementation versions. Color indexes use the existing minimum-label tie rule with ranks derived from painting order, first frontier discovery, or a shared random permutation. The occupancy index retains spatial coordinates for geometry and compares ranks on ties, including in packed scan keys. Node priority bypasses rank allocation and preserves the original RNG streams and artwork. See the [Rainbow Smoke growth priority reference](../systems/rainbow_smoke.md#growth-priority).
+
+The standard test suites each passed 1,802 tests with 718 skips, and the five large Hilbert golden cases passed separately in both execution modes. Twelve new goldens matched with and without JIT. Exhaustive growth and spatial references check all priority modes, all four specialized spatial metrics, full-tile ties, and the packed scan. Forced migration tests cover retained ranks on updated representatives. Ruff, rumdl, Prettier, and basedpyright passed.
+
+The [growth priority benchmark report](../../research/2026-09-06_rainbow_smoke/growth_priority.md) records the runtime, peak memory, and tradeoffs for both implementation versions.
