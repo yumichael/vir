@@ -18,6 +18,8 @@
 # Replace the demo references with paths or images of the same size. Integers are pixel steps. Fractions of a traversal can be signed. A cycle may be Moore (the default), a grid-tree spec, or a saved all-RGB traversal.
 
 # %%
+import cycle_video_specs as specs
+
 from vir.studio import *
 
 from vir.systems.grid_trees.cycle_video.notebook import (
@@ -38,28 +40,11 @@ from vir.systems.grid_trees.cycle_video import (
 )
 
 # %%
-size = 1024
-handdrawn_squares_params = CycleTreeSpec(
-    name="Hand-drawn squares",
-    tree_shape=(size, size),
-    p=np.inf,
-    starts_count=100,
-    previous_count=5,
-    # cloudy=1.0,
-    cloudy0=0.67,
-    force_grow=0.001,
-    # original_start=True,
-    # initial_behavior='average',
-    seed=0,
-)
-
-# %%
-atrium_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_z0dufzz0dufzz0du.jpeg')
-forest_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_c2rmllc2rmllc2rm.jpeg')
+handdrawn_squares_1024_specs = specs.handdrawn_squares_1024_specs
 
 # %%
 # references = cycle_demo_references()
-references = [atrium_image, forest_image]
+references = [specs.atrium_image, specs.forest_image]
 
 # %% [markdown]
 # Single-cycle offsets are absolute. Multi-cycle displacements are relative. Set `single_cycle = False` to try the multi-cycle examples.
