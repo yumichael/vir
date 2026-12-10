@@ -3,9 +3,10 @@ from itertools import permutations, product
 import numpy as np
 from numba import njit
 
-from vir.core.algorithms.spacefill import get_3d_moore_walk_free, get_hilbert_walk
+from vir.core.algorithms.spacefill import generate_moore_colors_walk, get_3d_moore_walk_free, get_hilbert_walk
 from vir.core.base.math import is_power_of_two
 from vir.core.base.numeric_types import Array3D, Matrix, Vector, at1, at2, at3
+from vir.core.color.color_utilities import format_image
 
 
 @njit
@@ -125,14 +126,19 @@ def _matching_walks(
             yield _assemble_walk(lookup, *octant_walks, flips, bits, gap), gap == -1
 
 
-def reconstruct_moore_walk(pixels: Array3D[np.uint8], *, require_cycle: bool = False) -> tuple[Vector[np.int32], bool]:
-    """Recover a Vir Moore ordering up to direction and, for cycles, starting pixel."""
+def reconstruct_moore_walk(
+    pixels: Array3D[np.uint8], *, require_cycle: bool = False, moore_seed: int | None = None
+) -> tuple[Vector[np.int32], bool]:
+    """Recover the seeded color order or infer it from spatial adjacency."""
     height, width = pixels.shape[:2]
     count = height * width
     bits, remainder = divmod(count.bit_length() - 1, 3)
     if min(height, width) < 2 or not is_power_of_two(count) or remainder or not 1 <= bits <= 8:
         raise ValueError('The reference must have 2**(3 * bits) pixels for 1 to 8 RGB bits per channel.')
     lookup = _pixel_by_color(pixels.reshape(-1, 3), bits)
+    if moore_seed is not None:
+        colors = format_image(generate_moore_colors_walk(moore_seed, bits)) >> (8 - bits)
+        return lookup[colors[:, 0], colors[:, 1], colors[:, 2]], True
 
     hilbert = get_hilbert_walk(bits - 1, 3)
     normal = _pack_colors(get_3d_moore_walk_free(3, bits, hilbert, np.zeros(8, dtype=np.bool_)), bits)

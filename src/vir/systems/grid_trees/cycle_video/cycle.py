@@ -31,6 +31,7 @@ class CyclePathSpec(TypedDict, closed=True):
     name: str
     path: str | Path
     require_cycle: NotRequired[bool]
+    moore_seed: NotRequired[int]
 
 
 type ImageSource = str | Path | Image.Image | Array[np.generic]
@@ -48,20 +49,26 @@ class CycleImage:
     # Each entry is a row-major pixel index, in traversal order.
     walk: Vector[np.int32]
     closed: bool = True
+    require_neighbors: bool = True
 
 
 @njit
-def cycle_ranks(walk: Vector[np.int32], width: int, closed: bool = True) -> Vector[np.int32]:
+def cycle_ranks(
+    walk: Vector[np.int32], width: int, closed: bool = True, require_neighbors: bool = True
+) -> Vector[np.int32]:
     ranks = np.full(len(walk), -1, dtype=np.int32)
     previous = int(at1(walk, -1))
     for rank in range(len(walk)):
         pixel = int(at1(walk, rank))
         if pixel < 0 or pixel >= len(walk) or ranks[pixel] != -1:
             raise ValueError('The cycle must visit every pixel exactly once.')
-        y, x = divmod(pixel, width)
-        previous_y, previous_x = divmod(previous, width)
-        if (rank != 0 or closed) and abs(y - previous_y) + abs(x - previous_x) != 1:
-            raise ValueError('Consecutive traversal pixels must be four-neighbors, including wraparound for a cycle.')
+        if require_neighbors and (rank != 0 or closed):
+            y, x = divmod(pixel, width)
+            previous_y, previous_x = divmod(previous, width)
+            if abs(y - previous_y) + abs(x - previous_x) != 1:
+                raise ValueError(
+                    'Consecutive traversal pixels must be four-neighbors, including wraparound for a cycle.'
+                )
         ranks[pixel] = rank
         previous = pixel
     return ranks
@@ -139,13 +146,24 @@ def _validate_moore_shape(height: int, width: int) -> None:
 
 
 def _prepare_reference(
-    source: ImageSource, pixels: Array3D[np.uint8] | None, *, require_cycle: bool = False
+    source: ImageSource,
+    pixels: Array3D[np.uint8] | None,
+    *,
+    require_cycle: bool = False,
+    moore_seed: int | None = None,
 ) -> CycleImage:
     reference = load_pixels(source)
     if pixels is not None and pixels.shape != reference.shape:
         raise ValueError('The input and path reference images must have the same dimensions.')
-    walk, closed = reconstruct_moore_walk(reference, require_cycle=require_cycle)
-    return CycleImage(reference if pixels is None else pixels, walk, closed)
+    walk, closed = reconstruct_moore_walk(reference, require_cycle=require_cycle, moore_seed=moore_seed)
+    if moore_seed is not None and require_cycle:
+        cycle_ranks(walk, reference.shape[1])
+    return CycleImage(
+        reference if pixels is None else pixels,
+        walk,
+        closed,
+        require_neighbors=moore_seed is None or require_cycle,
+    )
 
 
 def _starting_pixels(image: ImageSpec | None) -> Array3D[np.uint8] | None:
@@ -178,8 +196,9 @@ def prepare_cycle_image(
 
     Pass an all-RGB reference image or a CyclePathSpec as tree_specs to recover
     its traversal. The reference also provides the starting pixels when image
-    is omitted. Set require_cycle in a CyclePathSpec to require adjacent first
-    and last pixels.
+    is omitted. Set moore_seed to the original Moore RGB palette seed to use its
+    exact color order as a loop, including jumps between pixels. Set require_cycle
+    to require four-neighbor steps throughout the loop.
     """
     if use_moore is None:
         use_moore = tree_specs is None
@@ -188,7 +207,12 @@ def prepare_cycle_image(
         if not isinstance(tree_specs, dict):
             return _prepare_reference(tree_specs, pixels)
         if _is_path_spec(tree_specs):
-            return _prepare_reference(tree_specs['path'], pixels, require_cycle=tree_specs.get('require_cycle', False))
+            return _prepare_reference(
+                tree_specs['path'],
+                pixels,
+                require_cycle=tree_specs.get('require_cycle', False),
+                moore_seed=tree_specs.get('moore_seed'),
+            )
     if pixels is not None and use_moore:
         height, width = pixels.shape[:2]
         _validate_moore_shape(height, width)

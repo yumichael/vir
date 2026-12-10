@@ -164,10 +164,38 @@ def test_reconstruct_moore_reference(tmp_path: Path, closed: bool):
     np.testing.assert_array_equal(recovered.walk, expected)
 
 
+def test_seeded_moore_reference_preserves_jumps(tmp_path: Path):
+    colors = format_image(generate_moore_colors_walk(5, 2))
+    walk = np.arange(64, dtype=np.int32)
+    walk[[0, 32]] = walk[[32, 0]]
+    reference = np.empty((8, 8, 3), dtype=np.uint8)
+    reference.reshape(-1, 3)[walk] = colors
+    path = tmp_path / 'reference.png'
+    Image.fromarray(reference).save(path)
+    specs = CyclePathSpec(name='Seeded reference', path=path, moore_seed=5)
+
+    with pytest.raises(ValueError, match='Hamiltonian path'):
+        prepare_cycle_image(tree_specs=path)
+    prepared = prepare_cycle_image(tree_specs=specs)
+    assert prepared.closed
+    assert not prepared.require_neighbors
+    np.testing.assert_array_equal(prepared.walk, walk)
+    np.testing.assert_array_equal(prepared.pixels, reference)
+    ranks = cycle_ranks(prepared.walk, 8, require_neighbors=prepared.require_neighbors)
+    np.testing.assert_array_equal(ranks[walk], np.arange(64))
+
+    specs['require_cycle'] = True
+    with pytest.raises(ValueError, match='four-neighbors'):
+        prepare_cycle_image(tree_specs=specs)
+
+
 def test_reject_invalid_path_reference(tmp_path: Path):
     path = tmp_path / 'invalid.png'
     Image.fromarray(np.zeros((8, 8, 3), dtype=np.uint8)).save(path)
     specs = CyclePathSpec(name='Invalid', path=path)
+    with pytest.raises(ValueError, match='exactly once'):
+        prepare_cycle_image(tree_specs=specs)
+    specs['moore_seed'] = 0
     with pytest.raises(ValueError, match='exactly once'):
         prepare_cycle_image(tree_specs=specs)
     with pytest.raises(ValueError, match='same dimensions'):

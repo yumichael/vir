@@ -38,7 +38,7 @@ from vir.systems.grid_trees.cycle_video import (
 #
 # - **Generate all-RGB.** Set `image` to a `CycleTreeSpec` to generate the starting image from that tree. Set `tree_specs` independently to choose the animation cycle. To use the same tree for both, leave `image = None` and set `tree_specs` to the tree. Each pixel dimension is twice its tree dimension. Set `tree_shape=(2048, 2048)` to use all $2^{24}$ RGB colors at 4096x4096.
 # - **Use an existing image.** Set `image` to a `NamedImageSpec(name="Bismuth", path=Path("source.png"))`, a path, a Pillow image, or a NumPy array.
-# - **Recover a traversal from an all-RGB reference.** Set `image = None` and `tree_specs = Path("reference.png")` to animate the reference along its own recovered traversal. You can also assign a Pillow image or NumPy array directly to `tree_specs`. Use `CyclePathSpec(name="My traversal", path=Path("reference.png"), require_cycle=True)` to name a file reference and require a closed cycle. The reference must preserve the exact Vir 3-D Moore RGB palette in a lossless image. You can supply a different starting `image` of the same dimensions. For an open path, pixel shifts wrap from one endpoint to the other.
+# - **Recover a traversal from an all-RGB reference.** Set `image = None` and `tree_specs = Path("reference.png")` to animate the reference along its own recovered traversal. You can also assign a Pillow image or NumPy array directly to `tree_specs`. Use `CyclePathSpec(name="My traversal", path=Path("reference.png"), require_cycle=True)` to name a file reference and require a closed cycle. The reference must preserve the exact Vir 3-D Moore RGB palette in a lossless image. You can supply a different starting `image` of the same dimensions. For an open path, pixel shifts wrap from one endpoint to the other. If you know the original Moore RGB palette seed, set `moore_seed` in the `CyclePathSpec` to animate the exact color order, including any jumps between pixels. Tile Walk uses `moore_seed=0`.
 # - **Choose the animation cycle.** Set `use_moore = True` for a standard Moore curve on a square image with a power-of-two side of at least 2. Set it to `False` for the grid-tree cycle on an image with even dimensions. With an existing image, you can omit `tree_shape` to infer it for the grid-tree cycle. For a generated image, keep `tree_specs` in either mode to preserve its color arrangement.
 #
 # Arrays can be grayscale, RGB, or RGBA with integer values in `[0, 255]` or floating-point values in `[0, 1]`. Video input uses 8-bit RGB and discards alpha.
@@ -247,8 +247,9 @@ bismuth_specs = NamedImageSpec(
 )
 
 # %%
-tile_walk_specs = NamedImageSpec(
+tile_walk_specs = CyclePathSpec(
     name="Tile Walk",
+    moore_seed=0,
     path=Path(
         "~/gdrive/archive/art/vir output/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)/(mosaic_shape=(32,32),detailed_shape=(128,128),tiles='squares',order='walk',p=inf,force_grow=0.1,cloudy=0.1,starts_count=1000,previous_count=1,select_priority=0,seed=0002)cycle_moore.png"
     ),
@@ -280,7 +281,11 @@ color_bits = min(8, ((pixel_count - 1).bit_length() + 2) // 3)
 
 
 def preview_color_seed(specs: CycleSpec | None) -> int:
-    return specs.get("seed", 0) if isinstance(specs, dict) else 0
+    if specs is None or not isinstance(specs, dict):
+        return 0
+    if "path" in specs:
+        return specs.get("moore_seed", 0)
+    return specs.get("seed", 0)
 
 
 color_seed = preview_color_seed(tree_specs)

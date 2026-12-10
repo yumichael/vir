@@ -138,7 +138,7 @@ def save_cycle_video(
         raise ValueError('Expected one int32 cycle index per pixel.')
 
     def frames() -> Iterator[Array3D[np.uint8]]:
-        ranks = _cycle_ranks(walk, width, cycle_image.closed)
+        ranks = _cycle_ranks(walk, width, cycle_image.closed, require_neighbors=cycle_image.require_neighbors)
         colors = image.reshape(-1, 3)[walk]
         frame = np.empty_like(colors, order='C')
         previous_step = -1
