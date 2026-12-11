@@ -196,7 +196,7 @@ hairy_stone_blocks_specs = CyclePathSpec(
 nebula_specs = NamedImageSpec(
     name="Nebula",
     path=Path(
-        "~/gdrive/archive/art/vir output/choice copies/(z=(4096,4096),a=0,o='ok_`B',q=0,cd=2,g='f',ss=[(2048,2048)],cj=1e-09,x=0)0m37.6s.png"
+        "~/gdrive/archive/art/vir output/old rainbow smoke mainly... before fixing growth order bug (set go=-1 to repro)/choice copies/(z=(4096,4096),a=0,o='ok_`B',q=0,cd=2,g='f',ss=[(2048,2048)],cj=1e-09,x=0)0m37.6s.png"
     ),
 )
 
