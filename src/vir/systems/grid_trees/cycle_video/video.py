@@ -8,6 +8,7 @@ from math import pow as float_power
 from pathlib import Path
 from shutil import which
 from subprocess import DEVNULL, PIPE, Popen
+from sys import modules
 from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Thread
 
@@ -108,15 +109,36 @@ def _video_options(settings: VideoSettings, suffix: str) -> list[str]:
 
 
 def _show_encoding_progress(lines: Iterable[bytes], total: int) -> None:
+    handle = None
+    # Reuse one Jupyter display because carriage returns only rewrite terminal output reliably.
+    if 'ipykernel.zmqshell' in modules:
+        from ipykernel.zmqshell import ZMQInteractiveShell
+        from IPython.core.getipython import get_ipython
+        from IPython.display import DisplayHandle
+
+        if isinstance(get_ipython(), ZMQInteractiveShell):
+            handle = DisplayHandle()
+
+    initial = f'Encoding 0/{total:,} frames (0%)'
+    if handle is None:
+        print(initial, end='', flush=True)
+    else:
+        handle.display({'text/plain': initial}, raw=True)  # pyright: ignore[reportUnknownMemberType]
+
     previous_frame = 0
     for line in lines:
         key, _, value = line.partition(b'=')
         if key == b'frame' and value.strip().isdigit():
             frame = int(value)
             if frame > previous_frame:
-                print(f'\rEncoding {frame:,}/{total:,} frames ({frame * 100 // total}%)', end='', flush=True)
+                message = f'Encoding {frame:,}/{total:,} frames ({frame * 100 // total}%)'
+                if handle is None:
+                    print(f'\r{message}', end='', flush=True)
+                else:
+                    handle.update({'text/plain': message}, raw=True)  # pyright: ignore[reportUnknownMemberType]
                 previous_frame = frame
-    print(flush=True)
+    if handle is None:
+        print(flush=True)
 
 
 def save_cycle_video(
@@ -207,7 +229,6 @@ def _encode_frames(
             progress_thread = None
             if show_progress:
                 assert encoder.stdout is not None
-                print(f'Encoding 0/{frame_count:,} frames (0%)', end='', flush=True)
                 progress_thread = Thread(target=_show_encoding_progress, args=(encoder.stdout, frame_count))
                 progress_thread.start()
             pipe_closed_early = False
