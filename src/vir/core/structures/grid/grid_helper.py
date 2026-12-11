@@ -239,7 +239,8 @@ def stringify_grid(grid: GridState, border_horizontal: str = '_', border_vertica
 # Fastest
 @njit(parallel=True)
 def create_hamiltonian_cycle_grid_from_tree_grid(tree: GridState):
-    cycle_shape = mulscalar_2d(tree.shape, 2)
+    tree_shape = tree.shape
+    cycle_shape = mulscalar_2d(tree_shape, 2)
     cycle = Grid2D(cycle_shape, 2)
     for i in prange(cycle_shape[0]):
         for j in prange(cycle_shape[1]):
@@ -255,7 +256,9 @@ def create_hamiltonian_cycle_grid_from_tree_grid(tree: GridState):
                 bias1 = subscalar_2d(mulscalar_2d(sub_2d(node1, mulscalar_2d(center1, 2)), 2), 1)
                 if eq_2d(center, center1):
                     other_center = add_2d(center, floordivscalar_2d(add_2d(bias, bias1), 2))
-                    if not tree.is_connected(center, other_center):
+                    # Flattening an out-of-bounds coordinate can alias a valid tree node.
+                    other_in_bounds = 0 <= other_center[0] < tree_shape[0] and 0 <= other_center[1] < tree_shape[1]
+                    if not other_in_bounds or not tree.is_connected(center, other_center):
                         cycle.add_connection(node, node1)
                 else:
                     if tree.is_connected(center, center1):

@@ -11,6 +11,9 @@ from vir.systems.grid_trees.cycle_video.cycle import (
     CycleTreeSpec as CycleTreeSpec,
 )
 from vir.systems.grid_trees.cycle_video.cycle import (
+    ImageGuidedCycleSpec as ImageGuidedCycleSpec,
+)
+from vir.systems.grid_trees.cycle_video.cycle import (
     ImageSpec as ImageSpec,
 )
 from vir.systems.grid_trees.cycle_video.cycle import (
