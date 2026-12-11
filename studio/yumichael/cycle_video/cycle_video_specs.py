@@ -215,5 +215,12 @@ atrium_specs = NamedImageSpec(
     path=Path("~/gdrive/archive/art/ai generated/Gemini_Generated_Image_z0dufzz0dufzz0du.2.png"),
 )
 
+handdrawn_squares_image_specs = NamedImageSpec(
+    name="Handdrawn Squares Image",
+    path=Path(
+        "~/gdrive/archive/art/vir output/old rainbow smoke mainly... before fixing growth order bug (set go=-1 to repro)/2026-04-18 new repo migration/2048x2048(p=inf,starts_count=100,previous_count=5,cloudy0=0.67,force_grow=0.001,seed=0000)cycle_moore.png"
+    ),
+)
+
 atrium_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_z0dufzz0dufzz0du.jpeg')
 forest_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_c2rmllc2rmllc2rm.jpeg')
