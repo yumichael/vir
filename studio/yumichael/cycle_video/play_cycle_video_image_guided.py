@@ -61,7 +61,7 @@ guide = np.stack(
     ),
     axis=-1,
 )
-guide = specs.bismuth_specs
+guide = specs.nebula_specs
 # segmentation = np.load('labels.npy')
 segmentation = None
 image = None  # Or a separate RGB image of the output dimensions.
@@ -74,7 +74,7 @@ spec = ImageGuidedCycleSpec(
     orientation_scales=(2, 8, 32),
     segmentation_weight=0.0,
     segmentation=segmentation,
-    noise_weight=0.01,
+    noise_weight=0.0,
     seed=0,
 )
 
@@ -146,12 +146,23 @@ image_label = guide_label if image is None else source_label(image) or 'image'  
 cycle_label = '(guided)' if image is None else f'{guide_label} (guided)'
 
 extension = '.mov' if settings.codec == 'prores4444' else '.mp4'
+
+
+def simplify_number(x):
+    if int(x) == x:
+        return int(x)
+    return x
+
+
 file_name = (
     f'{image_label} | {cycle_label} '
-    f'ease={settings.easing_exponent} fps={settings.fps} fc={settings.frame_count}{extension}'
+    f'ease={settings.easing_exponent} fps={settings.fps} fc={settings.frame_count} '
+    f'w=({simplify_number(spec['color_weight'])},{simplify_number(spec['orientation_weight'])},{simplify_number(spec['segmentation_weight'])},{simplify_number(spec['noise_weight'])}){extension}'
 )
 output = Path('~/gdrive/archive/art/vir output/cycle video/guided') / file_name
 print(output)
 
 # %%
 save_cycle_video(prepared, output, settings, ffmpeg=ffmpeg, show_progress=True)
+
+# %%
