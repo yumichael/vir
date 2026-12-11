@@ -7,7 +7,7 @@ from vir.systems.rainbow_smoke import rainbow_smoke_specs
 
 
 def test_notebook_parameters_convert_to_canonical_values_and_preferred_aliases():
-    # The first rainbow_smoke call in studio/play/play_rainbow_smoke.py.
+    # The first rainbow_smoke call in studio/yumichael/play_rainbow_smoke.py.
     parameters = dict(
         canvas_shape=(512, 512),
         algorithm='grow_by_best_neighborhood_representative_from_ordered_colors',

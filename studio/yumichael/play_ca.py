@@ -6,7 +6,7 @@
 #       extension: .py
 #       format_name: percent
 #       format_version: '1.3'
-#       jupytext_version: 1.19.1
+#       jupytext_version: 1.19.6
 #   kernelspec:
 #     display_name: scratch-python-env (3.14.6.final.0)
 #     language: python
@@ -62,7 +62,7 @@ def run_1d_ca(rule_number, grid_size=201, steps=200, init_mode="single", seed=42
 def plot_ca_rules(rule_list, grid_size=201, steps=200, init_mode="single", seed=42):
     """Renders space-time diagrams for any list of rule numbers side-by-side."""
     num_rules = len(rule_list)
-    fig, axes = plt.subplots(1, num_rules, figsize=(max(6 * num_rules, 40), 100), squeeze=False)
+    _fig, axes = plt.subplots(1, num_rules, figsize=(max(6 * num_rules, 40), 100), squeeze=False)
 
     for i, rule_num in enumerate(rule_list):
         history = run_1d_ca(rule_num, grid_size=grid_size, steps=steps, init_mode=init_mode, seed=seed)

@@ -6,7 +6,7 @@ This file is the single source of truth for agent instructions. `CLAUDE.md` only
 
 ## Project Overview
 
-Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in `studio/play/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, independent research projects live in `research/`, and `archives/` holds legacy reference code.
+Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in personal subdirectories of `studio/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, independent research projects live in `research/`, and `archives/` holds legacy reference code.
 
 Research code follows the [research organization guidelines](research/README.md). Freeze only code directly under study or actively developed dependencies; import stable dependencies from their maintained location. Ideally, each experiment runner explicitly declares which files or packages its project copies. Use the current project environment and record it in research notes; do not freeze external dependencies or proactively repair research after shared interfaces change.
 
@@ -81,6 +81,7 @@ basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/`; new m
 
 ## Notebooks
 
+- Keep studio notebooks in a personal subdirectory of `studio/`. Each developer organizes their own notebooks and chooses the input and output paths they use.
 - `.ipynb` files are gitignored.
 - Commit only Jupytext paired `.py` percent-format files; Jupytext pairs the two formats automatically.
 - After editing or formatting a Jupytext-paired `.py` file under `studio/`, run `uv run jupytext --sync <path.py>` as the final notebook step.

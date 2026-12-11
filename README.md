@@ -90,6 +90,8 @@ In VS Code, install the recommended basedpyright extension and select the projec
 
 ## Notebooks
 
+Keep your working notebooks in your own subdirectory of `studio/`. Organize them to suit your workflow and use input and output paths that work on your machine. The examples below use `studio/yumichael/`.
+
 `.ipynb` files are gitignored. The `.py` percent-format file is the source of truth and the only thing committed. Jupytext pairs them — edits to either file sync to the other automatically.
 
 **VS Code:** Install the recommended extensions (prompted on first open, or via the Extensions panel). The workspace settings select the project's `.venv` for [Jupytext Sync](https://github.com/caenrigen/vscode-jupytext-sync) and enable Ruff formatting on notebook save. Jupytext Sync automatically synchronizes the pair when either file is saved. The `studio/` Ruff rules accommodate notebook conventions in the synchronized `.py` files.
@@ -100,7 +102,7 @@ In VS Code, install the recommended basedpyright extension and select the projec
 2. Run cells, iterate, and save the notebook. Ruff formats it before Jupytext Sync updates the `.py`.
 3. Resolve any remaining Ruff diagnostics and commit the `.py`.
 
-**Creating a new notebook:** create a `.py` file under `studio/` with percent-format cell markers, then open it using the workflow above:
+**Creating a new notebook:** create a `.py` file in your studio subdirectory with percent-format cell markers, then open it using the workflow above:
 
 ```python
 # %% [markdown]
@@ -113,7 +115,7 @@ import numpy as np
 **Starting from an existing `.ipynb`:** save it in VS Code to generate its matching `.py` using the repository's pairing configuration. To create the pair from the command line, run this from the repository root:
 
 ```sh
-uv run jupytext --set-formats ipynb,py:percent studio/play/my_notebook.ipynb
+uv run jupytext --set-formats ipynb,py:percent studio/yumichael/my_notebook.ipynb
 ```
 
 **JupyterLab:**
@@ -127,8 +129,8 @@ Open a `.py` file in `studio/` with **Open With → Notebook**. Jupytext synchro
 **Command-line formatting and sync:** when editing outside the VS Code workflow, format the `.py` and sync it back to the notebook:
 
 ```sh
-uv run ruff format studio/play/my_notebook.py
-uv run jupytext --sync studio/play/my_notebook.py
+uv run ruff format studio/yumichael/my_notebook.py
+uv run jupytext --sync studio/yumichael/my_notebook.py
 ```
 
 **Archiving a notebook:**
@@ -165,7 +167,7 @@ src/vir/         # maintained Python library
   io/            # display and file I/O helpers
   ops/           # curation operations
   studio.py      # convenience imports for notebooks
-studio/          # working notebooks and systematic art runs
+studio/          # personal notebooks and art runs, organized by developer
 scripts/         # environment setup, formatting, type checking, and Git hooks
 tests/           # library and tooling tests
 
