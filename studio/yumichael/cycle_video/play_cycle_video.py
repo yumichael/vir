@@ -7,7 +7,7 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.6
 #   kernelspec:
-#     display_name: vir (3.15.x)
+#     display_name: vir (3.15.2)
 #     language: python
 #     name: python3
 # ---
@@ -47,12 +47,12 @@ from vir.systems.grid_trees.cycle_video import (
 # Arrays can be grayscale, RGB, or RGBA with integer values in `[0, 255]` or floating-point values in `[0, 1]`. Video input uses 8-bit RGB and discards alpha.
 
 # %%
-image = specs.bismuth_specs  # Or specs.dabest_specs
+image = specs.ok_lightness_0_specs  # Or specs.dabest_specs
 # tree_specs = CycleTreeSpec(
 #     **{key: value for key, value in specs.handdrawn_squares_specs.items() if key != 'tree_shape'},
 #     tree_shape=(1080 // 2, 1920 // 2),
 # )  # or Path("reference.png") with image = None
-tree_specs = specs.hairy_stone_blocks_specs
+tree_specs = specs.tile_walk_specs
 use_moore = False
 
 # %%
@@ -140,7 +140,7 @@ file_name = video_filename(
     use_moore=use_moore,
     settings=settings,
 )
-output = Path("~/gdrive/archive/art/vir output/hamiltonian_cycle") / file_name
+output = Path("~/gdrive/archive/art/vir output/cycle video/basic/") / file_name
 print(output)
 
 # %%

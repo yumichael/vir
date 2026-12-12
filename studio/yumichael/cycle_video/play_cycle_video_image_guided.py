@@ -61,7 +61,7 @@ guide = np.stack(
     ),
     axis=-1,
 )
-guide = specs.handdrawn_squares_image_specs
+guide = specs.ok_lightness_0_specs
 # segmentation = np.load('labels.npy')
 segmentation = None
 image = None  # Or a separate RGB image of the output dimensions.

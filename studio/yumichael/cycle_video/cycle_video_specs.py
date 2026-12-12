@@ -222,5 +222,47 @@ handdrawn_squares_image_specs = NamedImageSpec(
     ),
 )
 
+otherworldly_leaf_specs = NamedImageSpec(
+    name="Otherworldly Leaf",
+    path=Path(
+        "~/gdrive/archive/art/grid_trees output/classic growth/great copies/linear dimension growths/(z=(4096,4096),a=0,o='ok_a',q=1,g='f',fcp=inf,ss=[(2048,2048)],x=0)3m2.6s.png"
+    ),
+)
+
+chroma_star_0_specs = NamedImageSpec(
+    name="Chroma Star 0",
+    path=Path(
+        "~/gdrive/archive/art/grid_trees output/classic growth/great copies/saturation stars/(z=(4096,4096),a=0,o='_c~',q=1,g='f',fcp=inf,ss=[(2048,2048)],cj=1e-07,x=1)2m11.2s.png"
+    ),
+)
+
+chroma_star_1_specs = NamedImageSpec(
+    name="Chroma Star 1",
+    path=Path(
+        "~/gdrive/archive/art/grid_trees output/classic growth/great copies/saturation stars/(z=(4096,4096),a=0,o='_`C~',q=1,g='f',fcp=inf,ss=[(2048,2048)],cj=1e-07,x=0)2m39.3s.png"
+    ),
+)
+
+ok_lightness_0_specs = NamedImageSpec(
+    name="OK Lightness 0",
+    path=Path(
+        "~/gdrive/archive/art/grid_trees output/classic growth/2026-01-04 still manual naming/4096x4096(algorithm='minimum_neighbor_ordered_colors',color_order='ok_l~',colorspace='oklab',connectivity='eight',frontier_choice_power=inf,starts=[(2048,2048)],color_jitter=1e-7,seed=0).png"
+    ),
+)
+
+blurry_patches_specs = NamedImageSpec(
+    name="Blurry Patches",
+    path=Path(
+        "~/gdrive/archive/art/grid_trees output/classic growth/2026-01-04 still manual naming/4096x4096(algorithm='minimum_neighbor_ordered_colors',color_order='~',colorspace='oklab',connectivity='knight_5_2',frontier_choice_power=inf,starts_count=25,color_jitter=1e-7,seed=0).png"
+    ),
+)
+
+otherworldly_flower_specs = NamedImageSpec(
+    name="Otherworldly Flower",
+    path=Path(
+        "~/gdrive/archive/art/grid_trees output/classic growth/2026-01-04 still manual naming/4096x4096(algorithm='minimum_neighbor_ordered_colors',color_order='ok_a~',colorspace='oklab',connectivity='knight',frontier_choice_power=inf,starts=[(2048,2048)],color_jitter=1e-7,seed=0).png"
+    ),
+)
+
 atrium_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_z0dufzz0dufzz0du.jpeg')
 forest_image = Path('~/gdrive/archive/art/ai generated/Gemini_Generated_Image_c2rmllc2rmllc2rm.jpeg')
