@@ -12,6 +12,8 @@ Research code follows the [research organization guidelines](research/README.md)
 
 Keep generated research artifacts out of Git by default. Select compact evidence for Git and archive bulky outputs with checksums and original paths. The commit gate and CI enforce the [research storage limits](research/README.md#recorded-evidence) on tracked research files.
 
+Use repository-relative paths for repository files referenced in shared artifacts. Keep machine-specific paths in local configuration and runtime state. Before handing off changes, review added and modified generated artifacts for machine-specific paths.
+
 ## Environment
 
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its subsets defined in [README.md](README.md#setup), including Markdown variants and Python type stubs.
