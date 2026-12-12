@@ -9,7 +9,7 @@
     "numba": "0.61.2",
     "boundscheck": null,
     "checkout": "5fb2a832adc31dfe1b20c9b728a4b7b6007bcf3a",
-    "manifest": "/Users/michaelyu/My Drive (michael.yang2357@gmail.com)/mac/art/vir/docs/research/2026-09-06_rainbow_smoke/results/hue_512_cases.json",
+    "manifest": "research/2026-09-06_rainbow_smoke/results/hue_512_cases.json",
     "manifest_sha256": "c73fcd96877cffb8d32eb83661dc54d6c39c866f2296b6eda7b6c396b3fb533a",
     "source_sha256": {
       "docs/research/2026-09-06_rainbow_smoke/classic/experiments/compare_boundary_lattice.py": "067e22fee5a8807d20901a3283891269af8524277475a12f6d25b15964054a05",

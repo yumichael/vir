@@ -2,7 +2,7 @@
   "state": "attention",
   "supervisor_pid": 52510,
   "deadline": "2026-09-08T14:55:46.707803+00:00",
-  "plan": "/Users/michaelyu/My Drive (michael.yang2357@gmail.com)/mac/art/vir/docs/research/2026-09-06_rainbow_smoke/results/full_resolution_stress_verification_memory_limit.json",
+  "plan": "research/2026-09-06_rainbow_smoke/results/full_resolution_stress_verification_memory_limit.json",
   "completed": 0,
   "attempted": 1,
   "queued_jobs": 1,
