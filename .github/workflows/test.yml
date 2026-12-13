@@ -1,0 +1,60 @@
+name: Test implementation
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        type: string
+        required: true
+      jit-mode:
+        type: string
+        required: true
+      pytest-args:
+        type: string
+        required: false
+        default: ''
+
+jobs:
+  run-tests:
+    runs-on: ${{ inputs.runner }}
+    env:
+      VIR_PYTEST_ARGS: ${{ inputs.pytest-args }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: Validate JIT mode
+        if: inputs.jit-mode != 'both' && inputs.jit-mode != 'enabled' && inputs.jit-mode != 'disabled'
+        run: |
+          echo 'Invalid JIT mode; expected both, enabled, or disabled.' >&2
+          exit 1
+
+      # Parse quoted pytest arguments without evaluating them as shell code.
+      - name: Run fast dev tests
+        if: inputs.jit-mode == 'both' || inputs.jit-mode == 'disabled'
+        shell: uv run --no-sync python {0}
+        run: |
+          import os
+          import shlex
+          import subprocess
+
+          args = shlex.split(os.environ["VIR_PYTEST_ARGS"])
+          raise SystemExit(subprocess.run(["uv", "run", "poe", "test", "-v", *args]).returncode)
+
+      - name: Run JIT compilation tests
+        if: inputs.jit-mode == 'both' || inputs.jit-mode == 'enabled'
+        shell: uv run --no-sync python {0}
+        run: |
+          import os
+          import shlex
+          import subprocess
+
+          args = shlex.split(os.environ["VIR_PYTEST_ARGS"])
+          raise SystemExit(subprocess.run(["uv", "run", "poe", "test-jit-ci", "-v", "--durations=20", *args]).returncode)
