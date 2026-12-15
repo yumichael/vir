@@ -6,8 +6,6 @@ Keep notebook-paired Python files in personal subdirectories of `studio/` to use
 
 Experimental Python uses the project's current environment and ordinary Ruff formatting and linting, but is outside the mandatory basedpyright scope. Experimental implementations may import maintained Vir code; maintained Python must not depend on experimental code. Research and studio code may use experimental implementations. When shared experimental Python modules are introduced, configure their installation in the project environment so notebooks can import them without relying on their working directory or mutating `sys.path`. The initial project is browser-based and does not require additional Python packaging.
 
-The [repository storage policy](../docs/repository_storage.md) applies to experimental projects. Keep bulky generated artwork outside Git, and use Git history for previous versions of actively developed code.
-
 ## Projects
 
 - [Lattice interference](lattice_interference/README.md): discrete phase fields, recursive moiré, and graph-based interference.
