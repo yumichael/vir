@@ -63,9 +63,9 @@ extend-exclude = ["*.md"]
 force-exclude = true
 
 [tool.ruff.per-file-target-version]
-# Preserve the original Python target of frozen research projects.
+# Preserve the original Python targets of historical research projects.
 "research/2026-09-06_rainbow_smoke/**" = "py312"
-"research/2026-10-03_jit_test_scheduling/**" = "py312"
+"research/2026-10-03_jit_test_scheduling/**" = "py314"
 
 [tool.ruff.format]
 quote-style = "preserve"
