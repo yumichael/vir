@@ -43,10 +43,9 @@ jobs:
         run: |
           import os
           import shlex
-          import subprocess
 
           args = shlex.split(os.environ["VIR_PYTEST_ARGS"])
-          raise SystemExit(subprocess.run(["uv", "run", "poe", "test", "-v", *args]).returncode)
+          os.execvp("poe", ["poe", "test", "-v", *args])
 
       - name: Run JIT compilation tests
         if: inputs.jit-mode == 'both' || inputs.jit-mode == 'enabled'
@@ -54,7 +53,6 @@ jobs:
         run: |
           import os
           import shlex
-          import subprocess
 
           args = shlex.split(os.environ["VIR_PYTEST_ARGS"])
-          raise SystemExit(subprocess.run(["uv", "run", "poe", "test-jit-ci", "-v", "--durations=20", *args]).returncode)
+          os.execvp("poe", ["poe", "test-jit-ci", "-v", "--durations=20", *args])
