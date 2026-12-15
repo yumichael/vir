@@ -2,27 +2,51 @@
 
 ## Scalar phase and local comparisons
 
-Let a lattice point have normalized coordinates (x, y), let z = x + iy, and let r be its distance from the selected center. The initial phase is the fractional part of a frequency-scaled field plus a phase offset. The current field choices are log(r), a softened log with squared radius replaced by r² + ε², Re(z³), Re(z⁴), r², and log(r) + arg(z)/(2π). The log singularity is guarded numerically. The shader evaluates the initial phase in single precision unless CPU initialization is selected.
+Let a lattice point have normalized coordinates $(x, y)$, let $z = x + iy$, and let $r$ be its distance from the selected center. The initial phase is the fractional part of a frequency-scaled field plus a phase offset. The current field choices are $\log r$, a softened log with squared radius replaced by $r^2 + \varepsilon^2$, $\operatorname{Re}(z^3)$, $\operatorname{Re}(z^4)$, $r^2$, and $\log r + \arg(z)/(2\pi)$. The log singularity is guarded numerically. The shader evaluates the initial phase in single precision unless CPU initialization is selected.
 
-For phases a and b in [0, 1], define the normalized circular difference as 2 min(|a - b|, 1 - |a - b|). The explorer samples a finite stencil at an integer offset, computes these differences, and combines them by minimum, maximum, mean, product, or range. The product is the product of normalized differences. A gain and optional modular wrapping are applied, and the result is clamped to [0, 1]. A value of exactly one remains available for display and is equivalent to zero for subsequent circular comparisons.
+For phases $a$ and $b$ in $[0, 1]$, define the normalized circular difference as
+
+$
+d(a, b) = 2\min\left(|a-b|, 1-|a-b|\right).
+$
+
+The explorer samples a finite stencil at an integer offset, computes these differences, and combines them by minimum, maximum, mean, product, or range. The product is the product of normalized differences. A gain and optional modular wrapping are applied, and the result is clamped to $[0, 1]$. A value of exactly one remains available for display and is equivalent to zero for subsequent circular comparisons.
 
 ## Recursive construction
 
-Write T(s) for the local comparison and combination operator at lattice offset s, including the chosen boundary handling. Starting from F₀, the recursive field satisfies Fₖ₊₁ = T(sₖ)[Fₖ]. Offsets may follow a geometric progression or an explicit sequence. The browser implementation uses WebGL 2 ping-pong textures with floating-point or packed storage. The initial scalar field and intermediate levels can be displayed separately.
+Write $T(s)$ for the local comparison and combination operator at lattice offset $s$, including the chosen boundary handling. Starting from $F_0$, the recursive field satisfies
+
+$
+F_{k+1} = T(s_k)[F_k].
+$
+
+Offsets may follow a geometric progression or an explicit sequence. The browser implementation uses WebGL 2 ping-pong textures with floating-point or packed storage. The initial scalar field and intermediate levels can be displayed separately.
 
 The recurrence is not the Grid Trees growth algorithm. Grid Trees uses phase differences to rank a changing frontier and generates a spanning tree and visitation order. Recursive interference applies a synchronous local transformation across the lattice. Both share a connection to circular phase differences.
 
 ## Local resonance hypotheses
 
-For a radial field f = A log(r), the gradient away from the origin is A times the radial unit vector divided by r. The Hessian has radial and tangential eigenvalues -A/r² and A/r², and third derivatives have order A/r³. A Taylor expansion around a lattice point therefore suggests studying approximate affine or quadratic phases on a local patch, including rational relationships between the coefficients and lattice sampling. The higher derivatives constrain how far any local approximation can remain coherent.
+For a radial field $f = A\log r$, the gradient away from the origin is $A$ times the radial unit vector divided by $r$. The Hessian has radial and tangential eigenvalues $-A/r^2$ and $A/r^2$, and third derivatives have order $A/r^3$. A Taylor expansion around a lattice point therefore suggests studying approximate affine or quadratic phases on a local patch, including rational relationships between the coefficients and lattice sampling. The higher derivatives constrain how far any local approximation can remain coherent.
 
 A useful research question is whether rational resonances and their coherence lengths explain the observed crystalline motifs, and whether they predict which parameters distribute visually interesting structures across scales. This is a conjectural direction; the current artwork does not establish a resonance theory.
 
 ## Asymmetric fields
 
-A possible extension is a weighted sum of logarithmic sources, f(z) = Σ aⱼ log|z - zⱼ|. Another is a generic mixture of harmonic polynomials, Re(a z³ + b z⁴ + c z⁵), with complex coefficients. Both provide more control over composition and can avoid the global symmetry of a single radial source.
+A possible extension is a weighted sum of logarithmic sources,
 
-Complex dynamics provides a structured way to place sources. For a nonconstant polynomial P and n iterations, log|Pⁿ(z)|, where Pⁿ denotes composition, is the sum of logarithms of distances to the roots of the iterated polynomial, counting multiplicity, plus the logarithm of the magnitude of its leading coefficient. Rational maps extend this to weighted zero and pole contributions. Shallow iterations and appropriate numerical handling are needed to avoid overflow and singularities. These are proposed fields, not current explorer options.
+$
+f(z) = \sum_j a_j \log|z-z_j|.
+$
+
+Another is a generic mixture of harmonic polynomials,
+
+$
+f(z) = \operatorname{Re}(az^3 + bz^4 + cz^5),
+$
+
+with complex coefficients. Both provide more control over composition and can avoid the global symmetry of a single radial source.
+
+Complex dynamics provides a structured way to place sources. For a nonconstant polynomial $P$ and $n$ iterations, $\log|P^{\circ n}(z)|$, where $P^{\circ n}$ denotes repeated composition, is the sum of logarithms of distances to the roots of the iterated polynomial, counting multiplicity, plus the logarithm of the magnitude of its leading coefficient. Rational maps extend this to weighted zero and pole contributions. Shallow iterations and appropriate numerical handling are needed to avoid overflow and singularities. These are proposed fields, not current explorer options.
 
 ## Color observables
 
