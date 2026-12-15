@@ -43,4 +43,4 @@ The explorer already supports stencil-component imbalance, recursion-history sta
 3. Investigate graph-based alternatives and mathematical resonance hypotheses in controlled experiments.
 4. Improve boundary handling and resolution scaling where the current results warrant it.
 
-Record implementation commit, settings schema, numerical precision, storage mode, resolution, and output checksum with selected artwork. Exact reproduction across different GPU implementations is not guaranteed. Store full-resolution outputs externally; keep only compact selected evidence and settings in Git when needed. The repository-wide storage policy applies.
+Record implementation commit, settings schema, numerical precision, storage mode, resolution, and output checksum with selected artwork. Exact reproduction across different GPU implementations is not guaranteed.
