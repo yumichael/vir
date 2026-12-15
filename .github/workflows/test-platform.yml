@@ -1,0 +1,38 @@
+name: Platform Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Test runner
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-26-intel
+          - ubuntu-24.04-arm
+          - ubuntu-24.04
+      jit-mode:
+        description: JIT execution mode
+        type: choice
+        default: both
+        options:
+          - both
+          - enabled
+          - disabled
+      pytest-args:
+        description: Additional pytest arguments (optional)
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  platform-test:
+    uses: ./.github/workflows/test.yml
+    with:
+      runner: ${{ inputs.runner }}
+      jit-mode: ${{ inputs.jit-mode }}
+      pytest-args: ${{ inputs.pytest-args }}

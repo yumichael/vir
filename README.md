@@ -151,7 +151,15 @@ poe test-jit-ci # JIT enabled — up to three workers for the hosted macOS runne
 poe test-large  # adds -m large — runs large-data variants skipped by default
 ```
 
-CI runs `poe test` then `poe test-jit-ci` on every push and pull request.
+Automatic CI runs `poe test` then `poe test-jit-ci` on macOS ARM64 for pushes to `main` and pull requests targeting `main`.
+
+For platform experiments, open **Actions → Platform Test → Run workflow** and select a branch, runner, and JIT mode (`both`, `enabled`, or `disabled`). Leave additional pytest arguments empty to run the standard suite, or supply arguments such as `-k "not golden"`, `--durations=0`, or a test path. Arguments are split using shell-style quoting without shell evaluation and appended to each selected Poe test command. For example, to run the JIT-enabled suite on Linux ARM64:
+
+```sh
+gh workflow run test-platform.yml -f runner=ubuntu-24.04-arm -f jit-mode=enabled -f pytest-args='--durations=0'
+```
+
+Platform Test runs independently of automatic CI and reports a separate check. Both workflows call the same test implementation in `.github/workflows/test.yml`.
 
 `test-jit` groups cases by file and NumPy dtype parameters, retaining compilation reuse while dividing expensive files between workers. Each worker defaults to two Numba execution threads so parallel kernels execute concurrently. The same cases and assertions run as in serial mode; use `poe test-jit -n 0` for serial execution, live output/debugging, or `--golden-record`. Override the worker count with, for example, `poe test-jit -n 2`. The CI profile caps workers at three for GitHub's smaller `macos-26` runner. Compilation is reused in memory during a run, but the current kernels do not enable Numba's disk cache, so a new run compiles them again. See the [scheduling measurements](research/2026-10-03_jit_test_scheduling/README.md) for comparisons and CI validation limits.
 

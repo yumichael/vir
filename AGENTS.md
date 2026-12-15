@@ -46,6 +46,8 @@ uv run poe typecheck-staged
 
 Run tests through the Poe tasks rather than bare `pytest`; they set the intended environment, including `NUMBA_DISABLE_JIT=1` for the fast default test pass.
 
+Use the manually dispatched [Platform Test workflow](README.md#tests) for runner, JIT mode, or pytest argument experiments; keep automatic CI fixed to the standard test suite on macOS ARM64. Both workflows share `.github/workflows/test.yml`.
+
 ## Code Style
 
 - Before defining a basic/shared helper, constant, type alias, or similar foundational definition, review `src/vir/core/base` for an existing definition to import. If none exists, consider whether the new definition belongs there rather than locally.
