@@ -2,13 +2,13 @@
 
 ## Scalar phase and local comparisons
 
-Let a lattice point have normalized coordinates $(x, y)$, let $z = x + iy$, and let $r$ be its distance from the selected center. The initial phase is the fractional part of a frequency-scaled field plus a phase offset. The current field choices are $\log r$, a softened log with squared radius replaced by $r^2 + \varepsilon^2$, $\operatorname{Re}(z^3)$, $\operatorname{Re}(z^4)$, $r^2$, and $\log r + \arg(z)/(2\pi)$. The log singularity is guarded numerically. The shader evaluates the initial phase in single precision unless CPU initialization is selected.
+Let a lattice point have normalized coordinates $(x, y)$, let $z = x + iy$, and let $r$ be its distance from the selected center. The initial phase is the fractional part of a frequency-scaled field plus a phase offset. The current field choices are $\log r$, a softened log with squared radius replaced by $r^2 + \varepsilon^2$, $\mathrm{Re}(z^3)$, $\mathrm{Re}(z^4)$, $r^2$, and $\log r + \arg(z)/(2\pi)$. The log singularity is guarded numerically. The shader evaluates the initial phase in single precision unless CPU initialization is selected.
 
 For phases $a$ and $b$ in $[0, 1]$, define the normalized circular difference as
 
-$
+$$
 d(a, b) = 2\min\left(|a-b|, 1-|a-b|\right).
-$
+$$
 
 The explorer samples a finite stencil at an integer offset, computes these differences, and combines them by minimum, maximum, mean, product, or range. The product is the product of normalized differences. A gain and optional modular wrapping are applied, and the result is clamped to $[0, 1]$. A value of exactly one remains available for display and is equivalent to zero for subsequent circular comparisons.
 
@@ -16,9 +16,9 @@ The explorer samples a finite stencil at an integer offset, computes these diffe
 
 Write $T(s)$ for the local comparison and combination operator at lattice offset $s$, including the chosen boundary handling. Starting from $F_0$, the recursive field satisfies
 
-$
+$$
 F_{k+1} = T(s_k)[F_k].
-$
+$$
 
 Offsets may follow a geometric progression or an explicit sequence. The browser implementation uses WebGL 2 ping-pong textures with floating-point or packed storage. The initial scalar field and intermediate levels can be displayed separately.
 
@@ -34,15 +34,15 @@ A useful research question is whether rational resonances and their coherence le
 
 A possible extension is a weighted sum of logarithmic sources,
 
-$
+$$
 f(z) = \sum_j a_j \log|z-z_j|.
-$
+$$
 
 Another is a generic mixture of harmonic polynomials,
 
-$
-f(z) = \operatorname{Re}(az^3 + bz^4 + cz^5),
-$
+$$
+f(z) = \mathrm{Re}(az^3 + bz^4 + cz^5),
+$$
 
 with complex coefficients. Both provide more control over composition and can avoid the global symmetry of a single radial source.
 
