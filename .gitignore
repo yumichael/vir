@@ -78,13 +78,16 @@ node_modules (1)
 !/assets/**/*.avi
 !/assets/**/*.webm
 
-# Research evidence is selected for Git under evidence/ or staged explicitly.
-/research/**/results/**
-!/research/**/results/**/
-!/research/**/results/**/*.md
-!/research/**/results/**/*.py
-!/research/**/evidence/**/*.png
-!/research/**/evidence/**/*.svg
+# Generated results are ignored by default at any depth; keep code and reports.
+**/results/**
+!**/results/**/
+!**/results/**/*.md
+!**/results/**/*.py
+# Select compact evidence for Git or stage individual ignored files explicitly.
+!**/evidence/**/*.png
+!**/evidence/**/*.svg
+
+# Additional output formats produced by existing research runners.
 /research/**/*.log
 /research/**/*.jsonl
 /research/**/*.gz

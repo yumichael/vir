@@ -19,7 +19,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run --no-sync python scripts/check_research_size.py
+      - run: uv run --no-sync python scripts/check_repository_size.py
       - run: uv run ruff format --check
       - run: uv run ruff check
       - run: scripts/check-markdown
