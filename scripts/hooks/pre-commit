@@ -8,7 +8,7 @@ failed=0
 if ! git --no-pager diff --cached --check; then
   failed=1
 fi
-if ! uv run --no-sync python scripts/check_research_size.py; then
+if ! uv run --no-sync python scripts/check_repository_size.py; then
   failed=1
 fi
 

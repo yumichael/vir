@@ -193,3 +193,4 @@ archives/        # historical and reference code
 - [Rainbow Smoke growth rules and implementations](docs/systems/rainbow_smoke.md)
 - [Implementation plans](docs/plans/README.md)
 - [Research investigations](research/README.md)
+- [Repository storage policy](docs/repository_storage.md)

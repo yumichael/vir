@@ -10,7 +10,7 @@ Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/
 
 Research code follows the [research organization guidelines](research/README.md). Freeze only code directly under study or actively developed dependencies; import stable dependencies from their maintained location. Ideally, each experiment runner explicitly declares which files or packages its project copies. Use the current project environment and record it in research notes; do not freeze external dependencies or proactively repair research after shared interfaces change.
 
-Keep generated research artifacts out of Git by default. Select compact evidence for Git and archive bulky outputs with checksums and original paths. The commit gate and CI enforce the [research storage limits](research/README.md#recorded-evidence) on tracked research files.
+Keep generated artifacts out of Git by default. Select compact evidence for Git and archive bulky outputs with checksums and original paths. The commit gate and CI enforce the [repository storage policy](docs/repository_storage.md) on all tracked files.
 
 Use repository-relative paths for repository files referenced in shared artifacts. Keep machine-specific paths in local configuration and runtime state. Before handing off changes, review added and modified generated artifacts for machine-specific paths.
 

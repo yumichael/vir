@@ -22,7 +22,7 @@ Use `evidence/` for selected figures, compact result summaries, and small data f
 
 Archive raw logs, bulk measurements, generated source bundles, and other bulky evidence outside Git. Preserve original relative paths, record checksums and the run provenance, and link the archive and retrieval instructions from the research report. Keep recorded evidence unchanged when reorganizing code. Historical paths, commit IDs, and source hashes describe the original runs.
 
-The commit gate and CI check the indexed research files against a 512 KiB per-file limit and a 24 MiB repository-wide research budget. The total includes reports and code as well as evidence, so the same limits apply anywhere within a research project.
+Research files follow the [repository storage policy](../docs/repository_storage.md).
 
 ## Projects
 
