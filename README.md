@@ -71,7 +71,7 @@ This repository uses basedpyright with a strict configuration in `pyproject.toml
 
 Runtime correctness, numerical behavior, performance, and clarity take priority over satisfying the typechecker. See [AGENTS.md](AGENTS.md#type-checking) for the detailed contributor guidelines.
 
-Checks cover maintained Python in `src/`, `scripts/`, and `tests/`, including new modules automatically. Vendored code is excluded; notebooks, research projects, and archives are outside the enforced scope. NumPy shape/value validation and Numba compilation tests remain necessary.
+Checks cover maintained Python in `src/`, `scripts/`, and `tests/`, including new modules automatically. Vendored code is excluded; notebooks, experimental projects, research projects, and archives are outside the enforced scope. NumPy shape/value validation and Numba compilation tests remain necessary.
 
 An independent import-boundary check permits maintained Python to import other maintained modules, standard-library modules, and installed packages from the resolved dependencies in `uv.lock`. The repository-code exception is `_vendor/` directories anywhere under `src/`; their imports are checked against the same boundary. Static imports, including relative imports and imports in type stubs, cannot depend on other repository code. This check uses indexed content in the hook and working content locally and in CI. Runtime module loading must also respect this boundary; the static check does not resolve arbitrary runtime paths.
 
@@ -176,6 +176,7 @@ src/vir/         # maintained Python library
   ops/           # curation operations
   studio.py      # convenience imports for notebooks
 studio/          # personal notebooks and art runs, organized by developer
+experimental/    # active experimental algorithms and interactive explorers
 scripts/         # environment setup, formatting, type checking, and Git hooks
 tests/           # library and tooling tests
 
@@ -192,5 +193,6 @@ archives/        # historical and reference code
 - [Iris language, APIs, and implementation](docs/systems/iris/README.md)
 - [Rainbow Smoke growth rules and implementations](docs/systems/rainbow_smoke.md)
 - [Implementation plans](docs/plans/README.md)
+- [Experimental projects](experimental/README.md)
 - [Research investigations](research/README.md)
 - [Repository storage policy](docs/repository_storage.md)
