@@ -8,7 +8,7 @@ This file is the single source of truth for agent instructions. `CLAUDE.md` only
 
 Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in personal subdirectories of `studio/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, active experimental implementations live in `experimental/`, independent research projects live in `research/`, and `archives/` holds legacy reference code.
 
-Experimental work follows the [experimental organization guidelines](experimental/README.md). Keep personal notebooks under `studio/`; experimental code may reuse maintained Vir code but maintained Python must not depend on experimental code. Apply ordinary formatting and linting and the repository storage policy.
+Experimental work follows the [experimental organization guidelines](experimental/README.md).
 
 Research code follows the [research organization guidelines](research/README.md). Freeze only code directly under study or actively developed dependencies; import stable dependencies from their maintained location. Ideally, each experiment runner explicitly declares which files or packages its project copies. Use the current project environment and record it in research notes; do not freeze external dependencies or proactively repair research after shared interfaces change.
 
