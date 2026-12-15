@@ -2,7 +2,7 @@
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
   "jupytextSync.pythonExecutable": "${workspaceFolder}/.venv/bin/python",
 
-  "editor.formatOnSave": true,
+  "editor.formatOnSave": false,
   "notebook.formatOnSave.enabled": true,
 
   "files.insertFinalNewline": true,
@@ -10,16 +10,24 @@
 
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
   },
 
   "[markdown]": {
     "editor.defaultFormatter": "rvben.rumdl",
+    "editor.formatOnSave": true,
   },
 
   "rumdl.server.path": ".venv/bin/rumdl",
 
-  "[json][jsonc][json5][yaml][javascript][javascriptreact][typescript][typescriptreact][css][scss][less][html][vue][handlebars][graphql]": {
+  "[json][jsonc][json5][snippets][yaml][github-actions-workflow][dockercompose][ansible][home-assistant]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+  },
+
+  "files.associations": {
+    ".stylelintrc": "yaml",
+    ".lintstagedrc": "yaml",
   },
 
   "ruff.enable": true,

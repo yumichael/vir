@@ -55,7 +55,7 @@ Use the manually dispatched [Platform Test workflow](README.md#tests) for runner
 - The inactive paths are declared in `[tool.ruff] exclude`, `.prettierignore`, and `.rumdl.toml`; these do not repeat `.gitignore`, which all three tools already read.
 - `archives/` holds legacy/reference code and `_vendor/` holds vendored code; avoid cleanup or edits in either unless the task specifically requires it.
 - rumdl is the source of truth for active Markdown formatting and linting, configured in `.rumdl.toml`; fix with `scripts/format-markdown` and resolve remaining diagnostics manually. Paragraph normalization automatically joins wrapped paragraph lines; use `1.` list markers because rumdl 0.2.66 can merge `1)`/`2)` list items during reflow.
-- Prettier formats Prettier files using `.prettierrc.mjs` and `.prettierignore`; fix with `scripts/run-prettier --write-repo`. Its scope is shared by the bulk commands and hook through `scripts/run-prettier`. Both Markdown and Prettier checks are enforced by the commit hook and CI.
+- Format active [Prettier files](README.md#setup) with `scripts/run-prettier --write-repo`. The commit hook, CI, and bulk commands share the configuration file selection in `scripts/run-prettier`. Pass web source or GraphQL paths explicitly when manual Prettier formatting is requested.
 
 ## Specifications And Design Documents
 

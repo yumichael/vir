@@ -2,15 +2,11 @@
 
 set -e
 
-# This is the shared file-type selection for bulk commands and the Git hook.
+# This is the shared configuration file selection for bulk commands and the Git hook.
 supports_path() {
   case "$1" in
     *.json|*.jsonc|*.json5|*.code-workspace|*.code-snippets|\
     *.yaml|*.yml|\
-    *.js|*.cjs|*.mjs|*.jsx|*.ts|*.cts|*.mts|*.tsx|\
-    *.css|*.scss|*.less|*.pcss|*.postcss|\
-    *.html|*.htm|*.vue|*.hbs|*.handlebars|*.mjml|\
-    *.graphql|*.gql|\
     .prettierrc|*/.prettierrc|.babelrc|*/.babelrc|\
     .stylelintrc|*/.stylelintrc|.lintstagedrc|*/.lintstagedrc)
       return 0 ;;

@@ -76,7 +76,7 @@ The appendix is the important one. Rationale kept there is checked whenever the 
 
 ## Formatting
 
-The specification is active Markdown, so Prettier governs it and the pre-commit hook enforces it:
+The pre-commit hook checks the specification with rumdl. Apply formatting and permitted fixes with the Markdown formatter.
 
 ```sh
 scripts/format-markdown
