@@ -263,6 +263,7 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path: Path):
     ('failure', 'markdown_staged'),
     [
         ('none', True),
+        ('none', False),
         ('whitespace', True),
         ('repository_size', True),
         ('markdown', True),
@@ -284,12 +285,13 @@ def test_hook_routes_indexed_content_and_propagates_failures(tmp_path: Path, fai
         'example.py': 'value = 1\n',
         'example.pyi': 'def example(value: int) -> int: ...\n',
         'settings.json': '{"indexed": true}\n',
+        'index.html': '<main   class = "experiment"><h1>Experiment</h1></main>\n',
         'archives/old.md': 'Excluded\n',
         'src/_vendor/old.pyi': 'Excluded\n',
         'scratch/ignored.json': 'Ignored\n',
         'pyproject.toml': '[project]\n',
     }
-    staged_paths = list(documents) if markdown_staged else ['example.py']
+    staged_paths = list(documents) if markdown_staged else ['example.py', 'index.html']
     for name in documents:
         file = tmp_path / name
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -339,8 +341,10 @@ uv() {
 }
 scripts/run-prettier() {
   case "$1" in
-    --supports-path) [ "$2" = settings.json ] ;;
-    --version) [ "$VIR_TEST_FAILURE" != prettier_missing ] ;;
+    --supports-path) (source "$VIR_TEST_RUNNER" "$@") ;;
+    --version)
+      touch "$VIR_TEST_TRACE/prettier_version"
+      [ "$VIR_TEST_FAILURE" != prettier_missing ] ;;
     --check-stdin)
       printf '%s\0' "$@" >> "$VIR_TEST_TRACE/prettier_args"
       IFS= read -r -d '' content || true
@@ -357,6 +361,7 @@ source "$VIR_TEST_HOOK"
         env={
             **os.environ,
             'VIR_TEST_HOOK': str(ROOT / 'scripts/hooks/pre-commit'),
+            'VIR_TEST_RUNNER': str(ROOT / 'scripts/run-prettier'),
             'VIR_TEST_TRACE': str(trace),
             'VIR_TEST_FAILURE': failure,
         },
@@ -384,6 +389,7 @@ source "$VIR_TEST_HOOK"
     )
     if failure.startswith('ruff_'):
         assert 'Simulated Ruff diagnostic' in result.stderr
+    assert (trace / 'prettier_version').exists() is markdown_staged
     if markdown_staged and failure != 'prettier_missing':
         assert (trace / 'prettier_args').read_bytes() == b'--check-stdin\0settings.json\0'
         assert (trace / 'prettier_stdin').read_bytes() == documents['settings.json'].encode() + b'\0'
@@ -406,13 +412,24 @@ def test_prettier_file_selection():
         'python.code-snippets',
         '.github/workflows/ci.yml',
         'config.yaml',
-        'tool.mjs',
-        'tool.ts',
-        'style.css',
-        'page.html',
         '.prettierrc',
+        'nested/.babelrc',
+        '.stylelintrc',
+        'nested/.lintstagedrc',
     ]
-    unsupported = ['pyproject.toml', 'example.py', 'example.pyi', *[f'guide{s}' for s in gate.MARKDOWN_SUFFIXES]]
+    unsupported = [
+        'index.html',
+        'nested/index.htm',
+        *[f'app.{ext}' for ext in ('js', 'cjs', 'mjs', 'jsx', 'ts', 'cts', 'mts', 'tsx')],
+        *[f'style.{ext}' for ext in ('css', 'scss', 'less', 'pcss', 'postcss')],
+        *[f'page.{ext}' for ext in ('vue', 'hbs', 'handlebars', 'mjml')],
+        'query.graphql',
+        'query.gql',
+        'pyproject.toml',
+        'example.py',
+        'example.pyi',
+        *[f'guide{s}' for s in gate.MARKDOWN_SUFFIXES],
+    ]
     # Source each query in a subshell so the script's early exit does not end
     # the loop. No new interpreter or formatter is launched for each filename.
     result = subprocess.run(
@@ -497,10 +514,14 @@ def test_prettier_reads_large_nonblocking_stdin(prettier_env: dict[str, str], in
         assert 'SyntaxError' in result.stderr
 
 
-def test_prettier_bulk_check_excludes_markdown_and_inactive_files(tmp_path: Path, prettier_env: dict[str, str]):
+@pytest.mark.parametrize('action', ['--check-repo', '--write-repo'])
+def test_prettier_bulk_formatting_scope(tmp_path: Path, prettier_env: dict[str, str], action: str):
     shutil.copyfile(ROOT / '.prettierignore', tmp_path / '.prettierignore')
+    formatted_config = '{ "value": 1 }\n'
     files = {
-        'config.json': '{}\n',
+        'config.json': formatted_config if action == '--check-repo' else '{"value":1}\n',
+        'index.html': '<main   class = "experiment"><h1>Experiment</h1></main>\n',
+        'app.js': 'let x=1\n',
         'README.md': 'This would fail Markdown formatting.\n',
         'archives/config.json': '{broken',
         'src/_vendor/config.json': '{broken',
@@ -520,10 +541,10 @@ git() {
     *) printf 'Unexpected Git operation: %s\n' "$*" >&2; return 99 ;;
   esac
 }
-source "$VIR_TEST_RUNNER" --check-repo
+source "$VIR_TEST_RUNNER" "$1"
 """.replace('INDEX_PATHS', shlex.join(files))
     result = subprocess.run(
-        ['bash', '-c', shell],
+        ['bash', '-c', shell, 'bulk-formatting', action],
         cwd=tmp_path,
         env={**prettier_env, 'VIR_TEST_RUNNER': str(ROOT / 'scripts/run-prettier')},
         capture_output=True,
@@ -533,6 +554,24 @@ source "$VIR_TEST_RUNNER" --check-repo
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'Unexpected Git operation' not in result.stderr
+    for path, original in files.items():
+        assert (tmp_path / path).read_text() == (formatted_config if path == 'config.json' else original)
+
+
+def test_prettier_manual_web_formatting(tmp_path: Path, prettier_env: dict[str, str]):
+    html = tmp_path / 'index.html'
+    html.write_text('<main   class = "experiment"><h1>Experiment</h1></main>\n')
+    result = subprocess.run(
+        [str(ROOT / 'scripts/run-prettier'), '--write', html.name],
+        cwd=tmp_path,
+        env=prettier_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert html.read_text() == '<main class="experiment"><h1>Experiment</h1></main>\n'
 
 
 def test_rumdl_normalizes_paragraphs_and_preserves_dot_numbered_lists(tmp_path: Path):
