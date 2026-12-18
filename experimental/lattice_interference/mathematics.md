@@ -2,7 +2,7 @@
 
 ## Scalar phase and local comparisons
 
-Let a lattice point have normalized coordinates $(x, y)$, let $z = x + iy$, and let $r$ be its distance from the selected center. The initial phase is the fractional part of a frequency-scaled field plus a phase offset. The current field choices are $\log r$, a softened log with squared radius replaced by $r^2 + \varepsilon^2$, $\mathrm{Re}(z^3)$, $\mathrm{Re}(z^4)$, $r^2$, and $\log r + \arg(z)/(2\pi)$. The log singularity is guarded numerically. The shader evaluates the initial phase in single precision unless CPU initialization is selected.
+Let a lattice point have normalized coordinates $(x, y)$, let $z = x + iy$, and let $r$ be its distance from the selected center. The initial phase is the fractional part of a frequency-scaled field plus a phase offset. The current field choices are $\log r$, a softened log with squared radius replaced by $r^2 + \varepsilon^2$, $\mathrm{Re}(z^3)$, $\mathrm{Re}(z^4)$, $r^2$, and $\log r + \arg(z)/(2\pi)$. The log singularity is guarded numerically. By default, CPU initialization evaluates the initial phase in double precision. Disabling double-precision base switches initialization to a single-precision GPU shader.
 
 For phases $a$ and $b$ in $[0, 1]$, define the normalized circular difference as
 
