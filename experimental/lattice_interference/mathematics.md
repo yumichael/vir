@@ -30,9 +30,9 @@ In fixed-in-image mode, the recurrence samples at the spatial displacement $hv$,
 
 Recomputed modes use an extended working lattice with an integer margin of at least
 
-$
+$$
 M = b\sum_{k=0}^{L-1}s_k,
-$
+$$
 
 where $L$ is the displayed level and $b$ is $Z$ for fixed-in-image mode or 1 for fixed-in-pixels mode. Tensor coloring requires an additional $b(r+1)$ cells, where $r$ is the tensor neighborhood spacing. Each pass has a maximum per-axis dependency of $bs_k$ cells, so the finite working-lattice boundaries cannot influence the displayed viewport. The recurrence defines a field beyond the viewport; it does not reflect, wrap, or clamp at the viewport edge. Powers-of-two zoom factors preserve the integer stencil displacements exactly, apart from numerical evaluation and storage precision.
 
