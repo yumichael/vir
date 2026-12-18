@@ -6,7 +6,9 @@ This file is the single source of truth for agent instructions. `CLAUDE.md` only
 
 ## Project Overview
 
-Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in personal subdirectories of `studio/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, independent research projects live in `research/`, and `archives/` holds legacy reference code.
+Vir is a Python 3.15 generative art toolkit. The core library lives in `src/vir/`, exploratory notebook-style scripts live in personal subdirectories of `studio/`, tests mirror the package structure under `tests/`, specifications and contributor documentation live in `docs/`, active experimental implementations live in `experimental/`, independent research projects live in `research/`, and `archives/` holds legacy reference code.
+
+Experimental work follows the [experimental organization guidelines](experimental/README.md).
 
 Research code follows the [research organization guidelines](research/README.md). Freeze only code directly under study or actively developed dependencies; import stable dependencies from their maintained location. Ideally, each experiment runner explicitly declares which files or packages its project copies. Use the current project environment and record it in research notes; do not freeze external dependencies or proactively repair research after shared interfaces change.
 
@@ -68,7 +70,7 @@ Use the manually dispatched [Platform Test workflow](README.md#tests) for runner
 
 ## Type Checking
 
-basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/`; new modules are included automatically. Notebooks, research, archives, and vendored code are outside the enforced scope.
+basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/`; new modules are included automatically. Notebooks, experimental projects, research, archives, and vendored code are outside the enforced scope.
 
 `typeCheckingMode = "all"` is a tentative starting point, not an objective. Require zero diagnostics under the repository's intentionally chosen configuration. Disable individual rules globally when their noise, boilerplate, fragile workarounds, or code distortion outweighs their value; reconsider a rule before accumulating local workarounds. Keep useful correctness diagnostics enabled when a legitimate edge case only needs a narrow suppression.
 
