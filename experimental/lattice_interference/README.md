@@ -6,7 +6,11 @@ The artistic goals are multiscale detail, large-scale compositional variety, les
 
 ## Current explorer
 
-Open [the recursive interference explorer](recursive_interference/index.html) directly in a browser with WebGL 2. No Python or local web server is required. The app implements six scalar fields, four stencils, five combiners, geometric or explicit offset schedules, three boundary modes, and display of intermediate recursion levels. The scalar palette, stencil-component, recursion-history, and structure-tensor coloring modes do not change the scalar recurrence. JSON import and export and full-resolution PNG export are provided; corresponding filenames describe the main parameters and include a settings hash.
+Open [the recursive interference explorer](recursive_interference/index.html) directly in a browser with WebGL 2. No Python or local web server is required. The app implements six scalar fields, four stencils, five combiners, geometric or explicit offset schedules, three boundary modes for pixel inspection, and display of intermediate recursion levels. The scalar palette, stencil-component, recursion-history, and structure-tensor coloring modes do not change the scalar recurrence. JSON import and export and full-resolution PNG export are provided; corresponding filenames describe the main parameters and include a settings hash.
+
+The default zoom recomputes the viewport at the selected resolution while keeping the recursion offsets fixed in image coordinates. This reveals new samples of the same mathematical field, rather than enlarging existing pixels. The alternative recomputed zoom keeps offsets fixed in viewport cells, which changes the field as the zoom changes. Both recomputed modes evaluate a padded working lattice so the viewport boundary cannot affect its contents. Pixel inspection instead magnifies the finite rendered lattice, with the selected reflect, wrap, or clamp boundary condition.
+
+Recomputed zoom uses powers of two and can be limited by the working-texture size, GPU memory, and numerical precision. PNG and version 3 JSON exports describe the last rendered viewport in recomputed mode and the full lattice in inspection mode. Version 2 settings load in inspection mode to preserve their original finite-lattice behavior.
 
 The original scalar-color explorer is preserved in Git history at the same path. See [mathematical notes](mathematics.md) for the model and [prior work](prior_art.md) for provenance and references.
 
