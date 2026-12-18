@@ -14,13 +14,31 @@ The explorer samples a finite stencil at an integer offset, computes these diffe
 
 ## Recursive construction
 
-Write $T(s)$ for the local comparison and combination operator at lattice offset $s$, including the chosen boundary handling. Starting from $F_0$, the recursive field satisfies
+Write $T(s)$ for the local comparison and combination operator at lattice offset $s$, with boundary handling for finite lattices. Starting from $F_0$, the recursive field satisfies
 
 $$
 F_{k+1} = T(s_k)[F_k].
 $$
 
 Offsets may follow a geometric progression or an explicit sequence. The browser implementation uses WebGL 2 ping-pong textures with floating-point or packed storage. The initial scalar field and intermediate levels can be displayed separately.
+
+## Viewport sampling and zoom
+
+Let $N$ be the selected image resolution, $Z$ the zoom factor, and $h = 2/N$ the cell spacing at unit zoom. The base field is evaluated at viewport points with spacing $h/Z$. For each recursion level, let $v$ be one of the integer stencil vectors, including the rounded triangular stencil vectors.
+
+In fixed-in-image mode, the recurrence samples at the spatial displacement $hv$, independent of $Z$. In viewport cell indices, this displacement is $Zv$. In fixed-in-pixels mode, the recurrence samples at the displacement $hv/Z$, or $v$ viewport cells. The tensor coloring's neighborhood and central-difference spacing follow the same convention. Thus, for a fixed resolution and other field parameters, fixed-in-image mode samples a single field at different zoom levels, while fixed-in-pixels mode changes the recurrence itself.
+
+Recomputed modes use an extended working lattice with an integer margin of at least
+
+$
+M = b\sum_{k=0}^{L-1}s_k,
+$
+
+where $L$ is the displayed level and $b$ is $Z$ for fixed-in-image mode or 1 for fixed-in-pixels mode. Tensor coloring requires an additional $b(r+1)$ cells, where $r$ is the tensor neighborhood spacing. Each pass has a maximum per-axis dependency of $bs_k$ cells, so the finite working-lattice boundaries cannot influence the displayed viewport. The recurrence defines a field beyond the viewport; it does not reflect, wrap, or clamp at the viewport edge. Powers-of-two zoom factors preserve the integer stencil displacements exactly, apart from numerical evaluation and storage precision.
+
+Pixel inspection instead displays nearest samples of the original finite lattice with the selected boundary rule, without recomputing the field.
+
+## Relation to Grid Trees
 
 The recurrence is not the Grid Trees growth algorithm. Grid Trees uses phase differences to rank a changing frontier and generates a spanning tree and visitation order. Recursive interference applies a synchronous local transformation across the lattice. Both share a connection to circular phase differences.
 
