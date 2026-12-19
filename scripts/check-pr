@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Check the result of merging a PR into its target with the commit gate.
+
+set -eu
+
+if [[ "${1:-}" == --help ]]; then
+  echo "Usage: scripts/check-pr [base-ref] (default: origin/main; PR: HEAD)"
+  exit 0
+fi
+if [[ $# -gt 1 ]]; then
+  echo "Usage: scripts/check-pr [base-ref]" >&2
+  exit 2
+fi
+
+repo=$(git rev-parse --show-toplevel)
+base=$(git rev-parse --verify --end-of-options "${1:-origin/main}^{commit}")
+pr=$(git rev-parse HEAD)
+objects=$(git rev-parse --path-format=absolute --git-path objects)
+config=$(git rev-parse --path-format=absolute --git-path config)
+
+snapshot=$(mktemp -d)
+trap 'rm -rf -- "$snapshot"' EXIT
+mkdir -p "$snapshot/git/objects/info" "$snapshot/git/refs" "$snapshot/tree"
+printf '%s\n' "$base" > "$snapshot/git/HEAD"
+printf '%s\n' "$objects" > "$snapshot/git/objects/info/alternates"
+git config --file "$snapshot/git/config" include.path "$config"
+
+export GIT_DIR="$snapshot/git"
+export GIT_WORK_TREE="$snapshot/tree"
+export GIT_INDEX_FILE="$snapshot/git/index"
+
+echo "Checking merge of $pr into $base"
+if ! merged=$(git merge-tree --write-tree "$base" "$pr"); then
+  printf '%s\n' "$merged" >&2
+  exit 1
+fi
+
+git read-tree "$merged"
+cd "$GIT_WORK_TREE"
+git checkout-index --all
+
+# Reuse the installed tooling without syncing the temporary project's dependencies.
+export UV_NO_SYNC=1
+if [[ -d "$repo/.venv" ]]; then
+  ln -s "$repo/.venv" .venv
+fi
+if [[ -d "$repo/node_modules" ]]; then
+  ln -s "$repo/node_modules" node_modules
+fi
+
+git diff --cached --stat
+scripts/hooks/pre-commit

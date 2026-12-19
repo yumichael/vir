@@ -65,6 +65,18 @@ The hook always runs `git diff --cached --check`, checks staged active Python th
 
 CI runs the Ruff checks, `scripts/check-markdown`, and `scripts/run-prettier --check-repo`, so formatting and lint violations fail the build even when the hook was skipped. Invalid rumdl configuration also fails the gate.
 
+To validate changes locally, use the command that corresponds to your workflow:
+
+| Command                             | Scope                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `scripts/hooks/pre-commit`          | Preview the commit gate for staged changes.                                               |
+| `scripts/check-pr`                  | Run the commit gate on a simulated merge of the current branch's HEAD into `origin/main`. |
+| `scripts/check-ci`                  | Run the repository-wide CI hygiene checks on the current checkout.                        |
+| `scripts/check-ci --with-tests`     | Include the fast test suite.                                                              |
+| `scripts/check-ci --with-jit-tests` | Include both the fast and local JIT test suites.                                          |
+
+`scripts/check-pr` accepts an optional target ref, uses committed content in a temporary checkout, and preserves the current branch, index, and working tree. Fetch the target branch first when you need its latest remote state. The command reuses the local project's installed dependencies, so set up dependencies for the PR before running it.
+
 ## Python type checking
 
 This repository uses basedpyright with a strict configuration in `pyproject.toml`. The current `typeCheckingMode = "all"` is a starting point rather than a requirement to keep every diagnostic enabled: rules may be disabled when they cause more noise, boilerplate, or code distortion than value.
