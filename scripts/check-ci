@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Run the repository-wide CI hygiene checks locally.
+
+set -u
+
+usage() {
+  echo "Usage: scripts/check-ci [--with-tests | --with-jit-tests]"
+}
+
+if [[ $# -gt 1 ]]; then
+  usage >&2
+  exit 2
+fi
+case "${1:-}" in
+  ""|--with-tests|--with-jit-tests) ;;
+  --help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+failed=0
+check() {
+  printf '\nRunning: %s\n' "$*"
+  if ! "$@"; then
+    failed=1
+  fi
+}
+
+check uv run --no-sync python scripts/check_repository_size.py
+check uv run ruff format --check
+check uv run ruff check
+check scripts/check-markdown
+check scripts/run-prettier --check-repo
+check uv run poe typecheck
+
+if [[ "${1:-}" == --with-tests || "${1:-}" == --with-jit-tests ]]; then
+  check uv run poe test
+fi
+if [[ "${1:-}" == --with-jit-tests ]]; then
+  check uv run poe test-jit
+fi
+exit "$failed"
