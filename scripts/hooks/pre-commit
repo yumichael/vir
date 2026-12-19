@@ -45,7 +45,7 @@ fi
 if [ ${#prettier_files[@]} -gt 0 ]; then
   if ! scripts/run-prettier --version >/dev/null 2>&1; then
     echo "Error: Prettier files are staged, but Prettier is unavailable." >&2
-    echo "Install Node.js and npm, then run 'sh scripts/setup-prettier.sh'." >&2
+    echo "Install Node.js and npm, then run 'scripts/setup-prettier.sh'." >&2
     failed=1
   else
     for f in "${prettier_files[@]}"; do

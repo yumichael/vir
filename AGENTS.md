@@ -21,10 +21,10 @@ Use repository-relative paths for repository files referenced in shared artifact
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its subsets defined in [README.md](README.md#setup), including Markdown variants and Python type stubs.
 
 - Use `uv` for dependency management.
-- Run `sh setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.
+- Run `./setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.
 - Prefer `uv run ...` for project commands; it needs no activated environment and discovers it through `UV_PROJECT_ENVIRONMENT` or `.venv`, which may be a symbolic link.
 - The project environment defaults to `.venv` in the repository and may be activated for interactive sessions; `UV_PROJECT_ENVIRONMENT` set to an absolute path relocates it outside.
-- Node.js and npm are optional unless editing Prettier files as defined in [README.md](README.md#setup); run `sh scripts/setup-prettier.sh` once before the first such edit to install the pinned Prettier dependency.
+- Node.js and npm are optional unless editing Prettier files as defined in [README.md](README.md#setup); run `scripts/setup-prettier.sh` once before the first such edit to install the pinned Prettier dependency.
 - `scripts/setup-prettier.sh` may install Prettier outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
 - Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links. Prettier setup reuses the installation through the existing `node_modules` link.
 

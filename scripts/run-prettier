@@ -50,7 +50,7 @@ fi
 
 if [ -z "$vir_node" ] || [ ! -x "$vir_node" ]; then
   echo "Error: the configured Node.js executable is unavailable." >&2
-  echo "Run 'sh scripts/setup-prettier.sh' after installing Node.js and npm." >&2
+  echo "Run 'scripts/setup-prettier.sh' after installing Node.js and npm." >&2
   exit 1
 fi
 
@@ -69,7 +69,7 @@ fi
 vir_prettier="$vir_node_modules/prettier/bin/prettier.cjs"
 if [ ! -f "$vir_prettier" ]; then
   echo "Error: the configured Prettier installation is unavailable." >&2
-  echo "Run 'sh scripts/setup-prettier.sh' to install Prettier." >&2
+  echo "Run 'scripts/setup-prettier.sh' to install Prettier." >&2
   exit 1
 fi
 

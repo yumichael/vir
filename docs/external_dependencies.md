@@ -16,7 +16,7 @@ These commands assume `.venv` and `node_modules` do not exist. For an existing i
 
 ```sh
 export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/vir"
-sh setup-dev.sh
+./setup-dev.sh
 ln -s "$UV_PROJECT_ENVIRONMENT" .venv
 ```
 
@@ -26,7 +26,7 @@ ln -s "$UV_PROJECT_ENVIRONMENT" .venv
 
 ```sh
 export VIR_NPM_PREFIX="$HOME/.local/share/vir/npm"
-sh scripts/setup-prettier.sh
+scripts/setup-prettier.sh
 ```
 
 The script copies `package.json` and `package-lock.json` to the external prefix, installs the pinned Prettier dependency there with `npm ci`, and creates the `node_modules` link. It also records the Node executable and module directory in local Git configuration so formatter commands and Git hooks can find them from GUI applications. Maintain the package manifests in the repository; the external copies are setup inputs.
@@ -55,7 +55,7 @@ scripts/run-prettier --check-repo
 rumdl uses the Python environment and updates through `uv sync`. The Prettier commands use the saved npm installation. After `package-lock.json` changes, rerun the setup script to install the pinned version:
 
 ```sh
-sh scripts/setup-prettier.sh
+scripts/setup-prettier.sh
 ```
 
 The setup script derives the npm prefix from the existing `node_modules` link. Pass `VIR_NPM_PREFIX` explicitly when creating the link or changing its destination.
