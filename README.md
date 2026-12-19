@@ -11,7 +11,7 @@ The project uses Python 3.15.2, pinned in `.python-version`. `uv sync` installs 
 If the repository is in a cloud-synced folder, follow [Installing dependencies outside the repository](docs/external_dependencies.md) before running setup. It covers external Python and npm installations, local symbolic links, optional direnv configuration, editors and coding agents, and migrating an existing installation.
 
 ```sh
-sh setup-dev.sh
+./setup-dev.sh
 ```
 
 This installs the Python development dependencies, including Ruff, rumdl, and basedpyright, and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/). Run it once after cloning; use `uv sync` for later dependency updates. Python and Markdown development need only the uv environment.
@@ -33,7 +33,7 @@ Prettier files comprise JSON, JSONC, JSON5, YAML, VS Code workspace and snippet 
 Before editing Prettier files for the first time, install [Node.js with npm](https://nodejs.org/) and run:
 
 ```sh
-sh scripts/setup-prettier.sh
+scripts/setup-prettier.sh
 ```
 
 This installs the version in `package-lock.json` and records the Node executable and Prettier installation in local Git configuration. To set up an [external installation](docs/external_dependencies.md#prettier-tooling-optional), pass a dedicated absolute directory as `VIR_NPM_PREFIX`. Setup creates an ignored `node_modules` symbolic link so the VS Code extension discovers the same installation. Later setup runs reuse the installation through that link. Saved paths let the hook find Prettier from Git clients that do not inherit the shell environment.
