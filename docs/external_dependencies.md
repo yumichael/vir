@@ -58,7 +58,7 @@ rumdl uses the Python environment and updates through `uv sync`. The Prettier co
 scripts/setup-prettier.sh
 ```
 
-The setup script derives the npm prefix from the existing `node_modules` link. Pass `VIR_NPM_PREFIX` explicitly when creating the link or changing its destination.
+The setup script derives the npm prefix from the existing `node_modules` link. Pass `VIR_NPM_PREFIX` explicitly when creating the link. An existing local `node_modules` directory or a link to another installation requires you to move or remove it before switching; setup preserves it.
 
 ## Optional automatic environment loading with direnv
 
