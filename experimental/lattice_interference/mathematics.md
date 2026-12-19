@@ -26,17 +26,19 @@ Offsets may follow a geometric progression or an explicit sequence. The browser 
 
 Let $N$ be the selected image resolution, $Z$ the zoom factor, and $h = 2/N$ the cell spacing at unit zoom. The base field is evaluated at viewport points with spacing $h/Z$. For each recursion level, let $v$ be one of the integer stencil vectors, including the rounded triangular stencil vectors.
 
-In fixed-in-image mode, the recurrence samples at the spatial displacement $hv$, independent of $Z$. In viewport cell indices, this displacement is $Zv$. In fixed-in-pixels mode, the recurrence samples at the displacement $hv/Z$, or $v$ viewport cells. The tensor coloring's neighborhood and central-difference spacing follow the same convention. Thus, for a fixed resolution and other field parameters, fixed-in-image mode samples a single field at different zoom levels, while fixed-in-pixels mode changes the recurrence itself.
+In fixed-in-image mode, the recurrence samples at the spatial displacement $hv$, independent of $Z$. In viewport cell indices, this displacement is $Zv$. In fixed-in-pixels mode, the recurrence samples at the displacement $hv/Z$, or $v$ viewport cells. The tensor coloring's neighborhood and central-difference spacing follow the same convention. Thus, for a fixed resolution and other field parameters, fixed-in-image mode with Extend field samples a single field at different zoom levels, while fixed-in-pixels mode changes the recursion's spatial displacement.
 
-Recomputed modes use an extended working lattice with an integer margin of at least
+## Boundary conditions
+
+Extend field is the default boundary condition. It evaluates the recurrence beyond the rendered image using an extended working lattice with an integer margin of at least
 
 $$
 M = b\sum_{k=0}^{L-1}s_k,
 $$
 
-where $L$ is the displayed level and $b$ is $Z$ for fixed-in-image mode or 1 for fixed-in-pixels mode. Tensor coloring requires an additional $b(r+1)$ cells, where $r$ is the tensor neighborhood spacing. Each pass has a maximum per-axis dependency of $bs_k$ cells, so the finite working-lattice boundaries cannot influence the displayed viewport. The recurrence defines a field beyond the viewport; it does not reflect, wrap, or clamp at the viewport edge. Powers-of-two zoom factors preserve the integer stencil displacements exactly, apart from numerical evaluation and storage precision.
+where $L$ is the displayed level and $b$ is $Z$ for recomputed zoom with fixed-in-image offsets, or 1 for fixed-in-pixels offsets or pixel inspection. Tensor coloring requires an additional $b(r+1)$ cells, where $r$ is the tensor neighborhood spacing. Each pass has a maximum per-axis dependency of $bs_k$ cells, so the finite working-lattice boundaries cannot influence the displayed viewport. The recurrence defines a field beyond the viewport. Powers-of-two recomputed zoom factors preserve the integer stencil displacements exactly, apart from numerical evaluation and storage precision.
 
-Pixel inspection instead displays nearest samples of the original finite lattice with the selected boundary rule, without recomputing the field.
+Reflect, Wrap, and Clamp use the finite rendered lattice without a margin. Outside samples are obtained by reflection, periodic wrapping, or clamping to the nearest edge, respectively, at every recursion level and for tensor coloring. In recomputed zoom, the finite lattice is the current viewport; changing its bounds can change values affected by these boundary rules even with fixed-in-image offsets. Pixel inspection instead displays nearest samples of an existing rendered image with any of the four boundary options, without recomputing the field.
 
 ## Relation to Grid Trees
 
