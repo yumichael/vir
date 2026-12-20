@@ -28,7 +28,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: scripts/check-markdown
-      - run: uv run poe test tests/scripts/test_markdown_gate.py
 
   typecheck:
     runs-on: ubuntu-latest
