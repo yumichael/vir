@@ -203,11 +203,14 @@ def test_rejects_reserved_relative_and_file_paths(setup_fixture: SetupFixture) -
         str(setup_fixture.repo),
         f"{setup_fixture.repo}/",
         str(alias_base / "repo"),
+        str(setup_fixture.repo / ".venv/nested"),
+        str(alias_base / "repo/.venv/nested/deeper"),
         f"{setup_fixture.base}/venvs/..",
     ]:
         result = setup_fixture.run({"UV_PROJECT_ENVIRONMENT": bad_path})
         assert result.returncode == 1, f"expected failure for {bad_path}"
         assert "dedicated external directory" in result.stderr
+        assert not (setup_fixture.repo / ".venv").exists()
 
     relative = setup_fixture.run({"UV_PROJECT_ENVIRONMENT": "relative/venv"})
     assert relative.returncode == 1
