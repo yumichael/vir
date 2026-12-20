@@ -526,7 +526,10 @@ def test_prettier_reads_large_nonblocking_stdin(prettier_env: dict[str, str], in
 
 
 @pytest.mark.parametrize('action', ['--check-repo', '--write-repo'])
-def test_prettier_bulk_formatting_scope(tmp_path: Path, prettier_env: dict[str, str], action: str):
+@pytest.mark.parametrize('relative_invocation', [False, True])
+def test_prettier_bulk_formatting_scope(
+    tmp_path: Path, prettier_env: dict[str, str], action: str, relative_invocation: bool
+):
     shutil.copyfile(ROOT / '.prettierignore', tmp_path / '.prettierignore')
     formatted_config = '{ "value": 1 }\n'
     files = {
@@ -545,7 +548,7 @@ def test_prettier_bulk_formatting_scope(tmp_path: Path, prettier_env: dict[str, 
     shell = r"""
 git() {
   case "$*" in
-    'rev-parse --show-toplevel') printf '%s\n' "$PWD" ;;
+    'rev-parse --show-toplevel') printf '%s\n' "$VIR_TEST_ROOT" ;;
     'ls-files --cached --others --exclude-standard -z') printf '%s\0' INDEX_PATHS ;;
     'check-ignore --no-index -q -- scratch/config.json') return 0 ;;
     'check-ignore '*) return 1 ;;
@@ -554,10 +557,17 @@ git() {
 }
 source "$VIR_TEST_RUNNER" "$1"
 """.replace('INDEX_PATHS', shlex.join(files))
+    cwd = tmp_path / 'subdir' if relative_invocation else tmp_path
+    cwd.mkdir(exist_ok=True)
+    runner = ROOT / 'scripts/run-prettier'
+    if relative_invocation:
+        (tmp_path / 'tools').symlink_to(runner.parent, target_is_directory=True)
+        runner = tmp_path / 'tools' / runner.name
+    runner_path = os.path.relpath(runner, cwd) if relative_invocation else str(runner)
     result = subprocess.run(
         ['bash', '-c', shell, 'bulk-formatting', action],
-        cwd=tmp_path,
-        env={**prettier_env, 'VIR_TEST_RUNNER': str(ROOT / 'scripts/run-prettier')},
+        cwd=cwd,
+        env={**prettier_env, 'VIR_TEST_RUNNER': runner_path, 'VIR_TEST_ROOT': str(tmp_path)},
         capture_output=True,
         text=True,
         check=False,

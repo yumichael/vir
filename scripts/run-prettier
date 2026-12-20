@@ -20,6 +20,11 @@ if [ "${1:-}" = "--supports-path" ]; then
   exit $?
 fi
 
+# Resolve this before changing directories or calling shell functions in the
+# bulk path: macOS Bash 3.2 can lose BASH_SOURCE when a sourced script does so.
+vir_script_source=${BASH_SOURCE[0]}
+vir_script_dir=$(CDPATH= cd -P -- "$(dirname -- "$vir_script_source")" && pwd -P)
+
 if [ "${1:-}" = "--check-repo" ] || [ "${1:-}" = "--write-repo" ]; then
   vir_action=${1#--}
   vir_action=${vir_action%-repo}
@@ -38,7 +43,7 @@ if [ "${1:-}" = "--check-repo" ] || [ "${1:-}" = "--write-repo" ]; then
   set -- "--$vir_action" "${vir_files[@]}" "$@"
 fi
 
-. "$(dirname -- "${BASH_SOURCE[0]}")/node-environment.sh"
+. "$vir_script_dir/node-environment.sh"
 
 vir_prettier="$vir_node_modules/prettier/bin/prettier.cjs"
 if [ ! -f "$vir_prettier" ]; then
