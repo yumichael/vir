@@ -17,10 +17,9 @@ These commands assume `.venv` and `node_modules` do not exist. For an existing i
 ```sh
 export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/vir"
 ./setup-dev.sh
-ln -s "$UV_PROJECT_ENVIRONMENT" .venv
 ```
 
-`setup-dev.sh` installs Python dependencies, including the rumdl Markdown formatter and linter, at the path selected by [`UV_PROJECT_ENVIRONMENT`](https://docs.astral.sh/uv/concepts/projects/config/#project-environment-path) and configures the repository's Git hook. It does not create the `.venv` link; the final command adds that link so tools can discover the environment at the usual repository path.
+`setup-dev.sh` installs Python dependencies, including the rumdl Markdown formatter and linter, at the path selected by [`UV_PROJECT_ENVIRONMENT`](https://docs.astral.sh/uv/concepts/projects/config/#project-environment-path), creates an ignored `.venv` symbolic link so tools discover the environment at the usual repository path, and configures the repository's Git hook. Subsequent runs reuse that path from the existing `.venv` link; pass `UV_PROJECT_ENVIRONMENT` when creating the link. An existing local `.venv` directory or a link to another environment requires you to move or remove it before switching; setup preserves it.
 
 ### Prettier tooling (optional)
 
