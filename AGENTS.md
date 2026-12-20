@@ -102,7 +102,7 @@ basedpyright checks maintained Python in `src/`, `scripts/`, and `tests/`; new m
 - Fast default test command: `uv run poe test`.
 - JIT verification: `uv run poe test-jit`; `uv run poe test-jit-ci` uses the smaller hosted-runner worker cap.
 - Large-data variants: `uv run poe test-large`; tests marked `large` are skipped by default.
-- CI runs `poe test` then `poe test-jit-ci` in sequence, both with `-v`.
+- CI runs `poe test` and `poe test-jit-ci` as separate jobs, both with `-v`.
 
 ## Git And Hooks
 

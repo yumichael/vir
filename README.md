@@ -163,7 +163,7 @@ poe test-jit-ci # JIT enabled — up to three workers for the hosted macOS runne
 poe test-large  # adds -m large — runs large-data variants skipped by default
 ```
 
-Automatic CI runs `poe test` then `poe test-jit-ci` on macOS ARM64 for pushes to `main` and pull requests targeting `main`.
+Automatic CI runs `poe test` and `poe test-jit-ci` as separate jobs on macOS ARM64 for pushes to `main` and pull requests targeting `main`.
 
 For platform experiments, open **Actions → Platform Test → Run workflow** and select a branch, runner, and JIT mode (`both`, `enabled`, or `disabled`). Leave additional pytest arguments empty to run the standard suite, or supply arguments such as `-k "not golden"`, `--durations=0`, or a test path. Arguments are split using shell-style quoting without shell evaluation and appended to each selected Poe test command. For example, to run the JIT-enabled suite on Linux ARM64:
 
