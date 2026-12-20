@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Install the pinned Prettier formatter and record it for Git hooks.
+# Install the pinned npm development tools and record them for Git hooks.
 # Requires Node.js and npm.
 
 set -eu
@@ -8,13 +8,13 @@ vir_repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 cd "$vir_repo_root"
 
 command -v node >/dev/null 2>&1 || {
-  echo "Error: Node.js is required for Prettier." >&2
+  echo "Error: Node.js is required for the npm development tools." >&2
   echo "Install from: https://nodejs.org/" >&2
   exit 1
 }
 
 command -v npm >/dev/null 2>&1 || {
-  echo "Error: npm is required for Prettier." >&2
+  echo "Error: npm is required for the npm development tools." >&2
   echo "Install Node.js from: https://nodejs.org/" >&2
   exit 1
 }
@@ -78,20 +78,19 @@ if [ -n "$vir_npm_prefix" ]; then
     fi
   fi
 
-  echo "Installing Prettier..."
+  echo "Installing npm development tools..."
   cp package.json package-lock.json "$vir_resolved_prefix/"
   npm ci --prefix "$vir_resolved_prefix"
   if [ ! -L node_modules ]; then
     ln -s "$vir_node_modules" node_modules
   fi
 else
-  echo "Installing Prettier..."
+  echo "Installing npm development tools..."
   npm ci
   vir_node_modules="$vir_repo_root/node_modules"
 fi
 
 git config --local vir.nodeExecutable "$(command -v node)"
 git config --local vir.nodeModules "$vir_node_modules"
-chmod +x scripts/run-prettier
 
-echo "Done. Prettier installed."
+echo "Done. Prettier and Markdown math checker installed."

@@ -36,16 +36,16 @@ while IFS= read -r -d '' f; do
 done < <(git diff --cached --name-only -z --diff-filter=ACMR)
 
 # A commit can break links in unchanged Markdown even if no Markdown is staged.
-if ! uv run python scripts/lint_staged_markdown.py "${markdown_files[@]}"; then
-  echo "Error: indexed Markdown failed rumdl checks." >&2
-  echo "Fix the reported links; run 'scripts/format-markdown' for formatting issues." >&2
+if ! uv run python scripts/markdown_checks.py --staged "${markdown_files[@]}"; then
+  echo "Error: indexed Markdown failed validation." >&2
+  echo "Fix the reported links and math diagnostics; run 'scripts/format-markdown' for formatting issues." >&2
   failed=1
 fi
 
 if [ ${#prettier_files[@]} -gt 0 ]; then
   if ! scripts/run-prettier --version >/dev/null 2>&1; then
     echo "Error: Prettier files are staged, but Prettier is unavailable." >&2
-    echo "Install Node.js and npm, then run 'scripts/setup-prettier.sh'." >&2
+    echo "Install Node.js and npm, then run 'scripts/setup-npm.sh'." >&2
     failed=1
   else
     for f in "${prettier_files[@]}"; do

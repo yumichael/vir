@@ -6,6 +6,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from types import ModuleType
 from typing import Protocol, cast
@@ -18,12 +19,14 @@ class _MarkdownGate(Protocol):
     subprocess: ModuleType
 
     def lint_staged(self, root: Path, paths: list[str]) -> int: ...
+    def check_math(self, root: Path, documents: dict[str, bytes]) -> int: ...
+    def check_working_math(self, root: Path, paths: list[str]) -> int: ...
 
 
 type IndexedRepo = tuple[Path, dict[str, bytes]]
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location('lint_staged_markdown', ROOT / 'scripts/lint_staged_markdown.py')
+SPEC = importlib.util.spec_from_file_location('markdown_checks', ROOT / 'scripts/markdown_checks.py')
 assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
@@ -32,6 +35,8 @@ gate = cast(_MarkdownGate, cast(object, MODULE))
 
 @pytest.fixture
 def indexed_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    # Keep rumdl's project root independent of any parent Git checkout.
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
     shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
     documents: dict[str, bytes] = {}
 
@@ -46,6 +51,12 @@ def indexed_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         pytest.fail(f'Unexpected Git operation: {args}')
 
     monkeypatch.setattr(gate.subprocess, 'check_output', read_git)
+
+    # These cases exercise rumdl. The actual math CLI is covered by the integration tests below.
+    def skip_math(_root: Path, _documents: dict[str, bytes]) -> int:
+        return 0
+
+    monkeypatch.setattr(gate, 'check_math', skip_math)
     return tmp_path, documents
 
 
@@ -232,6 +243,7 @@ def test_markdown_gate_checks_formatting(indexed_repo: IndexedRepo, capsys: pyte
 
 
 def test_directory_scan_matches_the_active_file_boundary(tmp_path: Path):
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
     shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
     (tmp_path / '.gitignore').write_text('scratch/\n')
     active = {'README.md', '.guides/active.md', 'nested/active.md'}
@@ -291,7 +303,7 @@ def test_hook_routes_indexed_content_and_propagates_failures(tmp_path: Path, fai
         'scratch/ignored.json': 'Ignored\n',
         'pyproject.toml': '[project]\n',
     }
-    staged_paths = list(documents) if markdown_staged else ['example.py', 'index.html']
+    staged_paths = list(documents) if markdown_staged else ['example.py', 'index.html', 'archives/old.md']
     for name in documents:
         file = tmp_path / name
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -374,7 +386,7 @@ source "$VIR_TEST_HOOK"
     assert 'Unexpected Git operation' not in result.stderr
     assert 'All checks passed!' not in result.stdout
     expected_args = ['run', '--no-sync', 'python', 'scripts/check_repository_size.py']
-    expected_args += ['run', 'python', 'scripts/lint_staged_markdown.py']
+    expected_args += ['run', 'python', 'scripts/markdown_checks.py', '--staged']
     if markdown_staged:
         expected_args += [*documents][: len(gate.MARKDOWN_SUFFIXES) + 1]
     python_paths = ['example.py', 'example.pyi'] if markdown_staged else ['example.py']
@@ -515,7 +527,10 @@ def test_prettier_reads_large_nonblocking_stdin(prettier_env: dict[str, str], in
 
 
 @pytest.mark.parametrize('action', ['--check-repo', '--write-repo'])
-def test_prettier_bulk_formatting_scope(tmp_path: Path, prettier_env: dict[str, str], action: str):
+@pytest.mark.parametrize('relative_invocation', [False, True])
+def test_prettier_bulk_formatting_scope(
+    tmp_path: Path, prettier_env: dict[str, str], action: str, relative_invocation: bool
+):
     shutil.copyfile(ROOT / '.prettierignore', tmp_path / '.prettierignore')
     formatted_config = '{ "value": 1 }\n'
     files = {
@@ -534,7 +549,7 @@ def test_prettier_bulk_formatting_scope(tmp_path: Path, prettier_env: dict[str, 
     shell = r"""
 git() {
   case "$*" in
-    'rev-parse --show-toplevel') printf '%s\n' "$PWD" ;;
+    'rev-parse --show-toplevel') printf '%s\n' "$VIR_TEST_ROOT" ;;
     'ls-files --cached --others --exclude-standard -z') printf '%s\0' INDEX_PATHS ;;
     'check-ignore --no-index -q -- scratch/config.json') return 0 ;;
     'check-ignore '*) return 1 ;;
@@ -543,10 +558,17 @@ git() {
 }
 source "$VIR_TEST_RUNNER" "$1"
 """.replace('INDEX_PATHS', shlex.join(files))
+    cwd = tmp_path / 'subdir' if relative_invocation else tmp_path
+    cwd.mkdir(exist_ok=True)
+    runner = ROOT / 'scripts/run-prettier'
+    if relative_invocation:
+        (tmp_path / 'tools').symlink_to(runner.parent, target_is_directory=True)
+        runner = tmp_path / 'tools' / runner.name
+    runner_path = os.path.relpath(runner, cwd) if relative_invocation else str(runner)
     result = subprocess.run(
         ['bash', '-c', shell, 'bulk-formatting', action],
-        cwd=tmp_path,
-        env={**prettier_env, 'VIR_TEST_RUNNER': str(ROOT / 'scripts/run-prettier')},
+        cwd=cwd,
+        env={**prettier_env, 'VIR_TEST_RUNNER': runner_path, 'VIR_TEST_ROOT': str(tmp_path)},
         capture_output=True,
         text=True,
         check=False,
@@ -596,3 +618,176 @@ def test_paragraph_normalization_is_lint_checked(indexed_repo: IndexedRepo, caps
 
     assert gate.lint_staged(root, ['README.md']) == 1
     assert '[MD013]' in capsys.readouterr().out
+
+
+def test_staged_math_reuses_active_indexed_documents(indexed_repo: IndexedRepo, monkeypatch: pytest.MonkeyPatch):
+    root, documents = indexed_repo
+    documents.update(
+        {
+            'README.md': b'# Indexed\n\n$k$\n',
+            'unchanged.md': b'# Unchanged\n',
+            'archives/old.md': b'# Archived\n',
+            'src/_vendor/old.md': b'# Vendored\n',
+            'scratch/ignored.md': b'# Ignored\n',
+        }
+    )
+    (root / 'README.md').write_text('# Different working tree\n')
+    calls: list[dict[str, bytes]] = []
+
+    def check_math(repo: Path, selected: dict[str, bytes]) -> int:
+        assert repo == root
+        calls.append(selected)
+        return 1
+
+    monkeypatch.setattr(gate, 'check_math', check_math)
+    assert gate.lint_staged(root, ['README.md', 'archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md']) == 1
+    assert calls == [{'README.md': documents['README.md']}]
+
+
+@pytest.fixture
+def math_install(monkeypatch: pytest.MonkeyPatch) -> Path:
+    # Like the existing Prettier integration tests, this is optional for Python-only development.
+    modules = ROOT / 'node_modules'
+    saved_node = subprocess.run(
+        ['git', 'config', '--local', '--get', 'vir.nodeExecutable'],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    node = os.environ.get('VIR_NODE') or saved_node or shutil.which('node')
+    if not node or not Path(node).is_file() or not (modules / '.bin/markdown-math').is_file():
+        pytest.skip('Markdown math integration requires the optional npm setup')
+    monkeypatch.setenv('VIR_NODE', node)
+    monkeypatch.setenv('VIR_NODE_MODULES', str(modules))
+    return modules
+
+
+def test_math_cli_index_and_working_tree_scope(tmp_path: Path, math_install: Path, capfd: pytest.CaptureFixture[str]):
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
+    root = tmp_path.resolve()
+    shutil.copyfile(ROOT / '.rumdl.toml', root / '.rumdl.toml')
+    (root / '.gitignore').write_text('scratch/\n')
+    filename = 'docs/with spaces and 雨\nnewline.markdown'
+    valid = '# Title\n\npre- $k$-post.\n'
+    unrenderable = '# Title\n\n$\\unknownVirCommand{x}$\n'
+    incompatible = '# Title\n\nword-$k$\n'
+    files = {
+        filename: unrenderable,
+        'unchanged.md': incompatible,
+        'archives/old.md': unrenderable,
+        'src/_vendor/old.md': unrenderable,
+        'scratch/ignored.md': unrenderable,
+    }
+    for path, content in files.items():
+        file = root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(content)
+    subprocess.run(['git', 'add', '-f', '--', *files, '.gitignore', '.rumdl.toml'], cwd=root, check=True)
+    (root / filename).write_text(valid)
+    assert gate.lint_staged(root, [filename]) == 1
+    assert f'{filename}:3: [MATH008]' in capfd.readouterr().err
+    assert gate.check_working_math(root, ['docs']) == 0
+    assert '1 files' in capfd.readouterr().out
+    assert gate.check_working_math(root, ['.']) == 1
+    output = capfd.readouterr().err
+    assert 'unchanged.md:3: [MATH002]' in output
+    assert 'MATH008' not in output
+    subprocess.run(['git', 'add', '--', filename], cwd=root, check=True)
+    (root / filename).write_text(unrenderable)
+    assert gate.lint_staged(root, [filename]) == 0
+    assert 'MATH' not in capfd.readouterr().err
+    assert gate.check_working_math(root, [filename]) == 1
+    assert 'MATH008' in capfd.readouterr().err
+    (root / 'new.md').write_text(unrenderable)
+    assert gate.check_working_math(root, ['new.md']) == 1
+    assert 'new.md:3: [MATH008]' in capfd.readouterr().err
+
+
+def test_math_cli_reads_large_batch(tmp_path: Path, math_install: Path, capfd: pytest.CaptureFixture[str]):
+    documents = {'large.md': ('# Title\n\n' + '雨' * 100_000 + '\n\n$k$\n').encode()}
+    assert gate.check_math(tmp_path, documents) == 0
+    assert 'including KaTeX rendering' in capfd.readouterr().out
+
+
+def test_math_setup_not_needed_for_empty_batch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+):
+    monkeypatch.setenv('VIR_NODE', str(tmp_path / 'missing-node'))
+    assert gate.check_math(tmp_path, {}) == 0
+    assert capfd.readouterr().err == ''
+
+
+@pytest.mark.parametrize(
+    'paths', [['typo.md'], ['deleted.md'], ['archives/missing.md'], ['archives/old.md', 'typo.md']]
+)
+def test_working_math_rejects_missing_explicit_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, paths: list[str]):
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
+    (tmp_path / 'deleted.md').write_text('# Deleted\n')
+    subprocess.run(['git', 'add', 'deleted.md'], cwd=tmp_path, check=True)
+    (tmp_path / 'deleted.md').unlink()
+    (tmp_path / 'archives').mkdir()
+    (tmp_path / 'archives/old.md').write_text('# Archived\n')
+    monkeypatch.setenv('VIR_NODE', str(tmp_path / 'missing-node'))
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / 'scripts/markdown_checks.py'), '--working-math', *paths],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 1
+    assert f'Path does not exist: {paths[-1]}' in result.stderr
+    assert 'setup-npm.sh' not in result.stderr
+
+
+def test_working_math_skips_existing_inactive_paths_without_node(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
+    (tmp_path / '.gitignore').write_text('scratch/\n')
+    paths = ['archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md', 'notes.txt']
+    for path in paths:
+        file = tmp_path / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text('word-$k$\n')
+    (tmp_path / 'empty').mkdir()
+    monkeypatch.setenv('VIR_NODE', str(tmp_path / 'missing-node'))
+
+    assert gate.check_working_math(tmp_path.resolve(), [*paths, 'empty']) == 0
+
+
+def test_staged_link_checks_do_not_require_node(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+):
+    root = tmp_path.resolve()
+    subprocess.run(['git', 'init', '-q', str(root)], check=True)
+    shutil.copyfile(ROOT / '.rumdl.toml', root / '.rumdl.toml')
+    (root / 'README.md').write_text('# Title\n\n[Broken](missing.md)\n')
+    (root / '.gitignore').write_text('scratch/\n')
+    (root / 'scratch').mkdir()
+    (root / 'scratch/ignored.md').write_text('# Ignored\n\n$\\unknownVirCommand{x}$\n')
+    subprocess.run(['git', 'add', '-f', '--', 'README.md', '.gitignore', 'scratch/ignored.md'], cwd=root, check=True)
+    monkeypatch.setenv('VIR_NODE', str(root / 'missing-node'))
+    assert gate.lint_staged(root, ['scratch/ignored.md']) == 1
+    output = capfd.readouterr()
+    assert 'MD057' in output.out
+    assert 'setup-npm.sh' not in output.err
+
+
+def test_math_missing_node_reports_setup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+):
+    monkeypatch.setenv('VIR_NODE', str(tmp_path / 'missing-node'))
+    assert gate.check_math(tmp_path, {'README.md': b'# Title\n'}) == 1
+    assert 'scripts/setup-npm.sh' in capfd.readouterr().err
+
+
+def test_math_missing_checker_reports_setup(
+    tmp_path: Path, math_install: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+):
+    monkeypatch.setenv('VIR_NODE_MODULES', str(tmp_path / 'missing-node-modules'))
+    assert gate.check_math(ROOT, {'README.md': b'# Title\n'}) == 1
+    output = capfd.readouterr().err
+    assert 'Markdown math checker is unavailable' in output
+    assert 'scripts/setup-npm.sh' in output

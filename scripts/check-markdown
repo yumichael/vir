@@ -1,11 +1,14 @@
 #!/usr/bin/env sh
-# Check formatting and lint for active Markdown. Optional arguments select paths.
+# Check formatting, lint, and math for active Markdown. Optional arguments select paths.
 
-set -e
+set -u
 
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
 
 if [ "$#" -eq 0 ]; then
   set -- .
 fi
-exec uv run rumdl check --deny-config-warnings "$@"
+failed=0
+uv run rumdl check --deny-config-warnings "$@" || failed=1
+scripts/check-markdown-math "$@" || failed=1
+exit "$failed"
