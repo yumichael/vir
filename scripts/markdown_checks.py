@@ -55,9 +55,14 @@ def check_math(root: Path, documents: dict[str, bytes]) -> int:
 
 
 def check_working_math(root: Path, paths: list[str]) -> int:
+    selected: list[Path] = []
+    for path in paths:
+        file = root / path
+        if not file.exists():
+            raise ValueError(f'Path does not exist: {path}')
+        selected.append(file.resolve())
     ignored = ignored_paths(root)
     names = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root)
-    selected = [(root / path).resolve() for path in paths]
     documents: dict[str, bytes] = {}
     for name in names.split(b'\0'):
         if not name:

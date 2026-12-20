@@ -6,6 +6,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from types import ModuleType
 from typing import Protocol, cast
@@ -715,6 +716,45 @@ def test_math_setup_not_needed_for_empty_batch(
     monkeypatch.setenv('VIR_NODE', str(tmp_path / 'missing-node'))
     assert gate.check_math(tmp_path, {}) == 0
     assert capfd.readouterr().err == ''
+
+
+@pytest.mark.parametrize(
+    'paths', [['typo.md'], ['deleted.md'], ['archives/missing.md'], ['archives/old.md', 'typo.md']]
+)
+def test_working_math_rejects_missing_explicit_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, paths: list[str]):
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
+    (tmp_path / 'deleted.md').write_text('# Deleted\n')
+    subprocess.run(['git', 'add', 'deleted.md'], cwd=tmp_path, check=True)
+    (tmp_path / 'deleted.md').unlink()
+    (tmp_path / 'archives').mkdir()
+    (tmp_path / 'archives/old.md').write_text('# Archived\n')
+    monkeypatch.setenv('VIR_NODE', str(tmp_path / 'missing-node'))
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / 'scripts/markdown_checks.py'), '--working-math', *paths],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 1
+    assert f'Path does not exist: {paths[-1]}' in result.stderr
+    assert 'setup-npm.sh' not in result.stderr
+
+
+def test_working_math_skips_existing_inactive_paths_without_node(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
+    (tmp_path / '.gitignore').write_text('scratch/\n')
+    paths = ['archives/old.md', 'src/_vendor/old.md', 'scratch/ignored.md', 'notes.txt']
+    for path in paths:
+        file = tmp_path / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text('word-$k$\n')
+    (tmp_path / 'empty').mkdir()
+    monkeypatch.setenv('VIR_NODE', str(tmp_path / 'missing-node'))
+
+    assert gate.check_working_math(tmp_path.resolve(), [*paths, 'empty']) == 0
 
 
 def test_staged_link_checks_do_not_require_node(
