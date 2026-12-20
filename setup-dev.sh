@@ -180,4 +180,4 @@ chmod +x scripts/hooks/pre-commit
 chmod +x scripts/run-prettier
 
 echo "Done. Git hooks installed."
-echo "For JSON/YAML and other Prettier files, run 'scripts/setup-prettier.sh'."
+echo "For Markdown math checks and Prettier files, run 'scripts/setup-npm.sh'."

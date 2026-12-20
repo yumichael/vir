@@ -122,9 +122,9 @@ Allow rotational offsets and displacements to be specified either as integer pix
 
 **## Mathematical formulation**
 
-Let \(P_k\) be the pixel permutation induced by transition \(k\), and let \(Q_k\) be the cumulative permutation mapping the starting image to canonical frame \(k\), with \(Q_1=\mathrm{Id}\).
+Let $P_k$ be the pixel permutation induced by transition $k$, and let $Q_k$ be the cumulative permutation mapping the starting image to canonical frame $k$, with $Q_1=\mathrm{Id}$.
 
-Given reference images \(I_k\), synthesize a starting image \(X\) such that \(Q_kX\) resembles \(I_k\) for every \(k\).
+Given reference images $I_k$, synthesize a starting image $X$ such that $Q_kX$ resembles $I_k$ for every $k$.
 
 Represent permutations using index arrays rather than explicit matrices.
 

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Check Markdown math compatibility and rendering using the pinned npm package.
+set -e
+
+. "$(dirname -- "${BASH_SOURCE[0]}")/node-environment.sh"
+
+exec "$vir_node" "$(dirname -- "${BASH_SOURCE[0]}")/markdown-math.mjs" "$vir_node_modules" "$@"

@@ -32,6 +32,8 @@ gate = cast(_MarkdownGate, cast(object, MODULE))
 
 @pytest.fixture
 def indexed_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    # Keep rumdl's project root independent of any parent Git checkout.
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
     shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
     documents: dict[str, bytes] = {}
 
@@ -232,6 +234,7 @@ def test_markdown_gate_checks_formatting(indexed_repo: IndexedRepo, capsys: pyte
 
 
 def test_directory_scan_matches_the_active_file_boundary(tmp_path: Path):
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
     shutil.copyfile(ROOT / '.rumdl.toml', tmp_path / '.rumdl.toml')
     (tmp_path / '.gitignore').write_text('scratch/\n')
     active = {'README.md', '.guides/active.md', 'nested/active.md'}
@@ -268,6 +271,8 @@ def test_directory_scan_matches_the_active_file_boundary(tmp_path: Path):
         ('repository_size', True),
         ('markdown', True),
         ('markdown', False),
+        ('math', True),
+        ('math_missing', True),
         ('ruff_format', True),
         ('ruff_check', True),
         ('prettier_check', True),
@@ -287,11 +292,14 @@ def test_hook_routes_indexed_content_and_propagates_failures(tmp_path: Path, fai
         'settings.json': '{"indexed": true}\n',
         'index.html': '<main   class = "experiment"><h1>Experiment</h1></main>\n',
         'archives/old.md': 'Excluded\n',
+        'research/ignored.md': 'Ignored\n',
         'src/_vendor/old.pyi': 'Excluded\n',
         'scratch/ignored.json': 'Ignored\n',
         'pyproject.toml': '[project]\n',
     }
-    staged_paths = list(documents) if markdown_staged else ['example.py', 'index.html']
+    staged_paths = (
+        list(documents) if markdown_staged else ['example.py', 'index.html', 'archives/old.md', 'research/ignored.md']
+    )
     for name in documents:
         file = tmp_path / name
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -306,7 +314,7 @@ git() {
   case "$*" in
     '--no-pager diff --cached --check') [ "$VIR_TEST_FAILURE" != whitespace ] ;;
     'diff --cached --name-only -z --diff-filter=ACMR') printf '%s\0' STAGED_PATHS ;;
-    'check-ignore --no-index -q -- scratch/ignored.json') return 0 ;;
+    'check-ignore --no-index -q -- scratch/ignored.json'|'check-ignore --no-index -q -- research/ignored.md') return 0 ;;
     'check-ignore '*|'-c '*) return 1 ;;
     'show :'*)
       case "$2" in
@@ -338,6 +346,13 @@ uv() {
   else
     return 99
   fi
+}
+scripts/check-markdown-math() {
+  printf '%s\0' "$@" >> "$VIR_TEST_TRACE/math_args"
+  case "$VIR_TEST_FAILURE" in
+    math_missing) printf "Markdown math checker is unavailable. Run 'scripts/setup-npm.sh'.\n" >&2; return 1 ;;
+    math) printf 'Simulated math diagnostic\n' >&2; return 1 ;;
+  esac
 }
 scripts/run-prettier() {
   case "$1" in
@@ -389,6 +404,16 @@ source "$VIR_TEST_HOOK"
     )
     if failure.startswith('ruff_'):
         assert 'Simulated Ruff diagnostic' in result.stderr
+    assert (trace / 'math_args').exists() is markdown_staged
+    if markdown_staged:
+        assert (trace / 'math_args').read_bytes().split(b'\0')[:-1] == [
+            b'--staged',
+            *[name.encode() for name in list(documents)[: len(gate.MARKDOWN_SUFFIXES) + 1]],
+        ]
+    if failure == 'math_missing':
+        assert "scripts/setup-npm.sh" in result.stderr
+    if failure.startswith('math'):
+        assert 'staged Markdown failed math compatibility or KaTeX rendering checks' in result.stderr
     assert (trace / 'prettier_version').exists() is markdown_staged
     if markdown_staged and failure != 'prettier_missing':
         assert (trace / 'prettier_args').read_bytes() == b'--check-stdin\0settings.json\0'

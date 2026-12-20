@@ -4,7 +4,7 @@ Generative art toolkit — a monorepo for `rainbow_smoke`, `grid_trees`, and rel
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/). Node.js and npm are needed to use Prettier.
+Requires [uv](https://docs.astral.sh/uv/). Node.js (22.12 or newer) and npm are needed for the Markdown math checker and Prettier.
 
 The project uses Python 3.15.2, pinned in `.python-version`. `uv sync` installs the matching interpreter and locked dependencies.
 
@@ -14,29 +14,29 @@ If the repository is in a cloud-synced folder, follow [Installing dependencies o
 ./setup-dev.sh
 ```
 
-This installs the Python development dependencies, including Ruff, rumdl, and basedpyright, and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/). Run it once after cloning; use `uv sync` for later dependency updates. Python and Markdown development need only the uv environment.
+This installs the Python development dependencies, including Ruff, rumdl, and basedpyright, and points Git at the repo's versioned hook in [scripts/hooks/](scripts/hooks/). Run it once after cloning; use `uv sync` for later dependency updates. Python-only development needs only the uv environment.
 
 Use `tmp/` for disposable local files. Directories named `tmp` or `throwaway` at any depth are ignored by Git and excluded from repository formatting, linting, and type checks; maintained Python cannot depend on their code.
 
 Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Each checker selects its file types from that set:
 
-| Files                  | Formatter and checker     |
-| ---------------------- | ------------------------- |
-| Python (`.py`, `.pyi`) | Ruff formatting and lint  |
-| Markdown files         | rumdl formatting and lint |
-| Prettier files         | Prettier formatting       |
+| Files                  | Formatter and checker                                                    |
+| ---------------------- | ------------------------------------------------------------------------ |
+| Python (`.py`, `.pyi`) | Ruff formatting and lint                                                 |
+| Markdown files         | rumdl formatting and lint, math compatibility and KaTeX rendering checks |
+| Prettier files         | Prettier formatting                                                      |
 
 Markdown files use rumdl's native extensions: `.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd`, `.mkdn`, `.mdx`, `.qmd`, and `.rmd`. The hook, indexed link-target loading, and bulk checks cover this same set. rumdl automatically selects the MDX or Quarto flavor for the relevant extensions; embedded-language checking remains disabled.
 
 Prettier files comprise JSON, JSONC, JSON5, YAML, VS Code workspace and snippet files, and the configuration filenames `.prettierrc`, `.babelrc`, `.stylelintrc`, and `.lintstagedrc`. The commit hook, CI, and repository-wide commands share the file-type selection in [scripts/run-prettier](scripts/run-prettier). Formatting web source and GraphQL with Prettier is opt-in.
 
-Before editing Prettier files for the first time, install [Node.js with npm](https://nodejs.org/) and run:
+Before editing active Markdown or Prettier files for the first time, install [Node.js with npm](https://nodejs.org/) and run:
 
 ```sh
-scripts/setup-prettier.sh
+scripts/setup-npm.sh
 ```
 
-This installs the version in `package-lock.json` and records the Node executable and Prettier installation in local Git configuration. To set up an [external installation](docs/external_dependencies.md#prettier-tooling-optional), pass a dedicated absolute directory as `VIR_NPM_PREFIX`. Setup creates an ignored `node_modules` symbolic link so the VS Code extension discovers the same installation. Later setup runs reuse the installation through that link. Saved paths let the hook find Prettier from Git clients that do not inherit the shell environment.
+This installs the pinned Prettier and [markdown-math](https://github.com/yumichael/markdown-math) packages from `package-lock.json` and records the Node executable and npm installation in local Git configuration. The root npm override keeps the checker and the VS Code math plugin on the same KaTeX version. Rerun setup after dependency updates. To set up an [external installation](docs/external_dependencies.md#npm-tooling-optional), pass a dedicated absolute directory as `VIR_NPM_PREFIX`. Setup creates an ignored `node_modules` symbolic link so the VS Code extension discovers the same installation. Later setup runs reuse the installation through that link. Saved paths let the hook find both tools from Git clients that do not inherit the shell environment.
 
 `uv run ...` needs no activated environment. It uses `UV_PROJECT_ENVIRONMENT` when set, otherwise `.venv`, which can be a symbolic link to an external environment. Activating is a convenience for interactive sessions:
 
@@ -59,11 +59,11 @@ scripts/run-prettier --write-repo
 scripts/run-prettier --check-repo
 ```
 
-The Markdown commands accept specific paths, such as `scripts/format-markdown README.md`. `scripts/format-markdown` applies permitted fixes and exits with an error if any lint issues remain. To format a specific file with Prettier, pass its path explicitly, for example `scripts/run-prettier --write .vscode/settings.json` or `scripts/run-prettier --write path/to/index.html`. Use `--check` to check formatting.
+Follow the shared [Markdown math compatibility guide](https://github.com/yumichael/markdown-math/blob/main/GUIDE.md) when writing math. Both Markdown commands validate math compatibility and perform KaTeX rendering checks; fix math diagnostics manually. The Markdown commands accept specific paths, such as `scripts/format-markdown README.md`. `scripts/format-markdown` applies permitted fixes and exits with an error if any lint issues remain. To format a specific file with Prettier, pass its path explicitly, for example `scripts/run-prettier --write .vscode/settings.json` or `scripts/run-prettier --write path/to/index.html`. Use `--check` to check formatting.
 
-The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, staged active Markdown through rumdl, and staged Prettier files through Prettier. Every commit also checks relative file links and heading anchors throughout indexed active Markdown, including unchanged documents and commits that only rename or delete a link target. Other Markdown diagnostics block commits only in staged active files. The checkers receive indexed content through `git show`, so unstaged edits are never stashed or modified. rumdl receives indexed link targets and Markdown headings; an untracked file or unstaged heading change cannot make a broken link pass. Inactive files remain available as link targets, but their own diagnostics do not block commits.
+The hook always runs `git diff --cached --check`, checks staged active Python through Ruff, staged active Markdown through rumdl and the math checker, and staged Prettier files through Prettier. Every commit also checks relative file links and heading anchors throughout indexed active Markdown, including unchanged documents and commits that only rename or delete a link target. Other Markdown diagnostics block commits only in staged active files. The hook requires the optional npm setup only when active Markdown or Prettier files are staged. The checkers receive indexed content through `git show`, so unstaged edits are never stashed or modified. rumdl receives indexed link targets and Markdown headings; an untracked file or unstaged heading change cannot make a broken link pass. Inactive files remain available as link targets, but their own diagnostics do not block commits.
 
-CI runs the Ruff checks, `scripts/check-markdown`, and `scripts/run-prettier --check-repo`, so formatting and lint violations fail the build even when the hook was skipped. Invalid rumdl configuration also fails the gate.
+CI runs the Ruff checks, `scripts/check-markdown`, and `scripts/run-prettier --check-repo`, so formatting, lint, and math violations fail the build even when the hook was skipped. Invalid rumdl configuration also fails the gate.
 
 To validate changes locally, use the command that corresponds to your workflow:
 

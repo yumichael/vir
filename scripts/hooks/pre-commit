@@ -24,6 +24,10 @@ while IFS= read -r -d '' f; do
   fi
   case "$f" in
     *.md|*.markdown|*.mdown|*.mdwn|*.mkd|*.mkdn|*.mdx|*.qmd|*.rmd)
+      # Match indexed Markdown diagnostics, including ignored research files.
+      if [[ "$f" == research/* ]] && git check-ignore --no-index -q -- "$f"; then
+        continue
+      fi
       markdown_files+=("$f") ;;
     *.py|*.pyi) python_files+=("$f") ;;
     *)
@@ -42,10 +46,17 @@ if ! uv run python scripts/lint_staged_markdown.py "${markdown_files[@]}"; then
   failed=1
 fi
 
+if [ ${#markdown_files[@]} -gt 0 ]; then
+  if ! scripts/check-markdown-math --staged "${markdown_files[@]}"; then
+    echo "Error: staged Markdown failed math compatibility or KaTeX rendering checks." >&2
+    failed=1
+  fi
+fi
+
 if [ ${#prettier_files[@]} -gt 0 ]; then
   if ! scripts/run-prettier --version >/dev/null 2>&1; then
     echo "Error: Prettier files are staged, but Prettier is unavailable." >&2
-    echo "Install Node.js and npm, then run 'scripts/setup-prettier.sh'." >&2
+    echo "Install Node.js and npm, then run 'scripts/setup-npm.sh'." >&2
     failed=1
   else
     for f in "${prettier_files[@]}"; do
