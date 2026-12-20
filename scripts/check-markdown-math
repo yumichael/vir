@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Check math compatibility and rendering in active working-tree Markdown.
+set -e
+
+cd "$(git rev-parse --show-toplevel)"
+exec uv run python scripts/markdown_checks.py --working-math "$@"

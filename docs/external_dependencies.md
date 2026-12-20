@@ -1,6 +1,6 @@
 # Installing dependencies outside the repository
 
-Keep Python packages and optional Prettier tooling in directories outside your cloud sync service's folders. The repository can then contain the source and lockfiles while each machine has its own dependency installations. Git ignore rules do not control cloud syncing.
+Keep Python packages and optional npm tooling in directories outside your cloud sync service's folders. The repository can then contain the source and lockfiles while each machine has its own dependency installations. Git ignore rules do not control cloud syncing.
 
 The commands below are for macOS and Linux shells, run from the repository root. They use `$HOME/.venvs/vir` for Python and `$HOME/.local/share/vir/npm` for npm. Choose absolute paths outside every synced folder, with a separate pair of directories for each checkout so dependency updates stay independent.
 
@@ -8,7 +8,7 @@ This setup leaves `.venv` and `node_modules` symbolic links in the repository. C
 
 ## Initial setup
 
-Install [uv](https://docs.astral.sh/uv/). Install [Node.js with npm](https://nodejs.org/) if you edit Prettier files, as defined in the [README](../README.md#setup).
+Install [uv](https://docs.astral.sh/uv/). Install [Node.js with npm](https://nodejs.org/) if you edit active Markdown or Prettier files, as defined in the [README](../README.md#setup).
 
 These commands assume `.venv` and `node_modules` do not exist. For an existing installation, follow [Migrating an existing checkout](#migrating-an-existing-checkout) first. If the links already point to your intended installations, go to [Verify the setup](#verify-the-setup).
 
@@ -21,14 +21,14 @@ export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/vir"
 
 `setup-dev.sh` installs Python dependencies, including the rumdl Markdown formatter and linter, at the path selected by [`UV_PROJECT_ENVIRONMENT`](https://docs.astral.sh/uv/concepts/projects/config/#project-environment-path), creates an ignored `.venv` symbolic link so tools discover the environment at the usual repository path, and configures the repository's Git hook. Subsequent runs reuse that path from the existing `.venv` link; pass `UV_PROJECT_ENVIRONMENT` when creating the link. An existing local `.venv` directory or a link to another environment requires you to move or remove it before switching; setup preserves it.
 
-### Prettier tooling (optional)
+### npm tooling (optional)
 
 ```sh
 export VIR_NPM_PREFIX="$HOME/.local/share/vir/npm"
-scripts/setup-prettier.sh
+scripts/setup-npm.sh
 ```
 
-The script copies `package.json` and `package-lock.json` to the external prefix, installs the pinned Prettier dependency there with `npm ci`, and creates the `node_modules` link. It also records the Node executable and module directory in local Git configuration so formatter commands and Git hooks can find them from GUI applications. Maintain the package manifests in the repository; the external copies are setup inputs.
+The script copies `package.json` and `package-lock.json` to the external prefix, installs the pinned Prettier and Markdown math checker dependencies there with `npm ci`, and creates the `node_modules` link. It also records the Node executable and module directory in local Git configuration so checker and formatter commands and Git hooks can find them from GUI applications. Maintain the package manifests in the repository; the external copies are setup inputs.
 
 The resulting links look like this on macOS:
 
@@ -51,10 +51,10 @@ scripts/check-markdown
 scripts/run-prettier --check-repo
 ```
 
-rumdl uses the Python environment and updates through `uv sync`. The Prettier commands use the saved npm installation. After `package-lock.json` changes, rerun the setup script to install the pinned version:
+rumdl uses the Python environment and updates through `uv sync`. The math checker and Prettier commands use the saved npm installation. After `package-lock.json` changes, rerun the setup script to install the pinned versions:
 
 ```sh
-scripts/setup-prettier.sh
+scripts/setup-npm.sh
 ```
 
 The setup script derives the npm prefix from the existing `node_modules` link. Pass `VIR_NPM_PREFIX` explicitly when creating the link. An existing local `node_modules` directory or a link to another installation requires you to move or remove it before switching; setup preserves it.
@@ -126,13 +126,14 @@ env -u UV_PROJECT_ENVIRONMENT -u VIRTUAL_ENV uv run --no-sync python -c 'from pa
 
 The resolved path should be your external environment directory. If you intentionally omitted `.venv`, run the Python command with `UV_PROJECT_ENVIRONMENT` set instead of clearing it.
 
-If you installed Prettier, check the link, saved paths, and formatter:
+If you installed the npm tooling, check the link, saved paths, math checker, and formatter:
 
 ```sh
 ls -ld node_modules
 git config --local --get vir.nodeExecutable
 git config --local --get vir.nodeModules
 env -u VIR_NPM_PREFIX -u VIR_NODE_MODULES -u VIR_NODE scripts/run-prettier --version
+scripts/check-markdown-math
 scripts/run-prettier --check-repo
 ```
 

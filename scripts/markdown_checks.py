@@ -1,4 +1,4 @@
-"""Check staged Markdown formatting and lint, plus links throughout the index."""
+"""Check Markdown math and indexed Markdown formatting, lint, and links."""
 
 import json
 import subprocess
@@ -22,6 +22,58 @@ MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdown', '.mdwn', '.mkd', '.mkdn', '.m
 LINK_RULES = {'MD051', 'MD057'}
 
 
+def active_markdown(path: str, ignored: set[str]) -> bool:
+    return (
+        path.endswith(MARKDOWN_SUFFIXES)
+        and not path.startswith('archives/')
+        and '_vendor' not in PurePosixPath(path).parts
+        and path not in ignored
+    )
+
+
+def ignored_paths(root: Path) -> set[str]:
+    names = subprocess.check_output(['git', 'ls-files', '--cached', '--ignored', '--exclude-standard', '-z'], cwd=root)
+    return {name.decode('utf-8') for name in names.split(b'\0') if name}
+
+
+def check_math(root: Path, documents: dict[str, bytes]) -> int:
+    """Send selected documents to the shared CLI once, with rendering enabled."""
+    if not documents:
+        return 0
+    payload = json.dumps([{'path': path, 'source': content.decode('utf-8')} for path, content in documents.items()])
+    result = subprocess.run(
+        [str(Path(__file__).with_name('run-markdown-math').resolve())],
+        input=payload.encode('utf-8'),
+        cwd=root,
+        check=False,
+    )
+    if result.returncode:
+        print('Error: Markdown failed math compatibility or KaTeX rendering checks.', file=sys.stderr)
+        return 1
+    print(f'Markdown math checks passed ({len(documents)} files, including KaTeX rendering).', flush=True)
+    return 0
+
+
+def check_working_math(root: Path, paths: list[str]) -> int:
+    ignored = ignored_paths(root)
+    names = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root)
+    selected = [(root / path).resolve() for path in paths]
+    documents: dict[str, bytes] = {}
+    for name in names.split(b'\0'):
+        if not name:
+            continue
+        path = name.decode('utf-8')
+        file = root / path
+        if (
+            active_markdown(path, ignored)
+            and (not selected or any(file.is_relative_to(prefix) for prefix in selected))
+            and not file.is_symlink()
+            and file.is_file()
+        ):
+            documents[path] = file.read_bytes()
+    return check_math(root, documents)
+
+
 def index_documents(root: Path) -> tuple[dict[str, bytes], list[bytes]]:
     """Read indexed Markdown and collect the other indexed link targets."""
     names = subprocess.check_output(['git', 'ls-files', '--cached', '-z'], cwd=root)
@@ -43,15 +95,8 @@ def lint_staged(root: Path, paths: list[str]) -> int:
     missing = set(paths) - documents.keys()
     if missing:
         raise ValueError(f'Staged Markdown missing from index: {", ".join(sorted(missing))}')
-    ignored_names = subprocess.check_output(
-        ['git', 'ls-files', '--cached', '--ignored', '--exclude-standard', '-z'], cwd=root
-    )
-    ignored = {name.decode('utf-8') for name in ignored_names.split(b'\0') if name}
-    active = {
-        path
-        for path in documents
-        if not path.startswith('archives/') and '_vendor' not in PurePosixPath(path).parts and path not in ignored
-    }
+    ignored = ignored_paths(root)
+    active = {path for path in documents if active_markdown(path, ignored)}
     if not active:
         return 0
     staged = set(paths)
@@ -59,6 +104,7 @@ def lint_staged(root: Path, paths: list[str]) -> int:
         print(f'Checking staged Markdown formatting and lint (rumdl): {path}', flush=True)
     if active - staged:
         print('Checking Markdown links in unchanged files (rumdl)', flush=True)
+    math_failed = check_math(root, {path: documents[path] for path in sorted(active & staged)})
     payload = bytearray()
     for path, content in documents.items():
         if b'\0' in content:
@@ -95,7 +141,7 @@ def lint_staged(root: Path, paths: list[str]) -> int:
         return 1
     # Inactive files supply link targets only. Check links in unchanged active
     # Markdown too, since editing or deleting a target can break those documents.
-    failed = False
+    failed = bool(math_failed)
     for diagnostic in cast(list[_Diagnostic], json.loads(result.stdout)):
         if diagnostic['file'] in active and (diagnostic['file'] in staged or diagnostic['rule'] in LINK_RULES):
             print(
@@ -108,7 +154,11 @@ def lint_staged(root: Path, paths: list[str]) -> int:
 
 if __name__ == '__main__':
     try:
-        sys.exit(lint_staged(Path.cwd(), sys.argv[1:]))
+        if sys.argv[1:2] == ['--working-math']:
+            sys.exit(check_working_math(Path.cwd(), sys.argv[2:]))
+        if sys.argv[1:2] == ['--staged']:
+            sys.exit(lint_staged(Path.cwd(), sys.argv[2:]))
+        raise ValueError('Expected --staged or --working-math followed by paths')
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        print(f'Error checking staged Markdown: {error}', file=sys.stderr)
+        print(f'Error checking Markdown: {error}', file=sys.stderr)
         sys.exit(1)

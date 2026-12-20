@@ -18,15 +18,15 @@ Use repository-relative paths for repository files referenced in shared artifact
 
 ## Environment
 
-Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its subsets defined in [README.md](README.md#setup), including Markdown variants and Python type stubs.
+Active files are the files that Git does not ignore and that are not under `archives/` or `_vendor/`. Ruff, rumdl, the math checker, and Prettier select their supported file types from this set for the commit gate and CI. Active Markdown and active Python are its subsets defined in [README.md](README.md#setup), including Markdown variants and Python type stubs.
 
 - Use `uv` for dependency management.
 - Run `./setup-dev.sh` once after cloning to install dependencies and configure the repo-managed git hook.
 - Prefer `uv run ...` for project commands; it needs no activated environment and discovers it through `UV_PROJECT_ENVIRONMENT` or `.venv`, which may be a symbolic link.
 - The project environment defaults to `.venv` in the repository and may be activated for interactive sessions; `UV_PROJECT_ENVIRONMENT` set to an absolute path relocates it outside.
-- Node.js and npm are optional unless editing Prettier files as defined in [README.md](README.md#setup); run `scripts/setup-prettier.sh` once before the first such edit to install the pinned Prettier dependency.
-- `scripts/setup-prettier.sh` may install Prettier outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
-- Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links. Prettier setup reuses the installation through the existing `node_modules` link.
+- Node.js and npm are optional unless editing active Markdown or Prettier files as defined in [README.md](README.md#setup); run `scripts/setup-npm.sh` to install the pinned math checker and Prettier dependencies.
+- `scripts/setup-npm.sh` may install the npm dependencies outside the repository when `VIR_NPM_PREFIX` is set; it creates an ignored `node_modules` symbolic link so editor integrations discover the pinned version, and it records the interpreter and that install in local git config as `vir.nodeExecutable` and `vir.nodeModules`.
+- Follow [external dependency setup](docs/external_dependencies.md), including its optional direnv workflow, for cloud-synced checkouts. Preserve existing external installation paths and links. The npm setup reuses the installation through the existing `node_modules` link.
 
 ## Common Commands
 
@@ -57,6 +57,7 @@ Use the manually dispatched [Platform Test workflow](README.md#tests) for runner
 - The inactive paths are declared in `[tool.ruff] exclude`, `.prettierignore`, and `.rumdl.toml`; these do not repeat `.gitignore`, which all three tools already read.
 - `archives/` holds legacy/reference code and `_vendor/` holds vendored code; avoid cleanup or edits in either unless the task specifically requires it.
 - rumdl is the source of truth for active Markdown formatting and linting, configured in `.rumdl.toml`; fix with `scripts/format-markdown` and resolve remaining diagnostics manually. Paragraph normalization automatically joins wrapped paragraph lines; use `1.` list markers because rumdl 0.2.66 can merge `1)`/`2)` list items during reflow.
+- Before writing or modifying mathematical Markdown, read and follow the [Markdown math compatibility guide](https://github.com/yumichael/markdown-math/blob/main/GUIDE.md).
 - Format active [Prettier files](README.md#setup) with `scripts/run-prettier --write-repo`. The commit hook, CI, and bulk commands share the configuration file selection in `scripts/run-prettier`. Pass web source or GraphQL paths explicitly when manual Prettier formatting is requested.
 
 ## Specifications And Design Documents
@@ -113,6 +114,6 @@ git config core.hooksPath scripts/hooks
 
 Because the hook is versioned in the repository, updates to it propagate on `git pull` without anyone re-running setup.
 
-The hook runs `git diff --cached --check`, checks staged active Python with `ruff format --check` and `ruff check`, checks staged active Markdown with rumdl, and checks staged Prettier files with Prettier. Prettier uses the installation recorded by `scripts/setup-prettier.sh`; rumdl is installed through uv development dependencies, with its exact version recorded in `uv.lock`. The checkers receive indexed content through `git show :<path>`; Ruff and Prettier also receive an stdin filename. `scripts/lint_staged_markdown.py` supplies rumdl with indexed Markdown content and file paths so relative links and heading anchors resolve against the index, including newly staged targets. Every commit checks those links throughout indexed active Markdown, even in unchanged documents or when only a link target is renamed or deleted. Other Markdown diagnostics block commits only in staged active files. Inactive files supply link targets without contributing diagnostics. Unstaged edits are never stashed or modified.
+The hook runs `git diff --cached --check`, checks staged active Python with `ruff format --check` and `ruff check`, checks staged active Markdown with rumdl and the shared math checker (including KaTeX rendering), and checks staged Prettier files with Prettier. The math checker and Prettier use the installation recorded by `scripts/setup-npm.sh`; rumdl is installed through uv development dependencies, with its exact version recorded in `uv.lock`. The checkers receive indexed content through `git show :<path>`; Ruff and Prettier also receive an stdin filename. `scripts/markdown_checks.py` supplies rumdl with indexed Markdown content and file paths so relative links and heading anchors resolve against the index, including newly staged targets. The same Python runner sends staged active Markdown to the shared math CLI in a single batch, using the already loaded indexed content. Every commit checks those links throughout indexed active Markdown, even in unchanged documents or when only a link target is renamed or deleted. Other Markdown diagnostics block commits only in staged active files. Inactive files supply link targets without contributing diagnostics. Unstaged edits are never stashed or modified.
 
 **Why we don't use the pre-commit framework:** the framework stashes unstaged changes before running hooks (so hooks see only staged content), then restores them afterward. For a check-only hook like ours, the stash-restore round-trip adds risk with no benefit — if the process is killed mid-restore, edits are stranded in a patch file. The `git show` approach achieves the same accuracy without any working-tree involvement.

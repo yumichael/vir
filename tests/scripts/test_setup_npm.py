@@ -1,4 +1,4 @@
-"""Exercise scripts/setup-prettier.sh against temporary Git checkouts."""
+"""Exercise scripts/setup-npm.sh against temporary Git checkouts."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SETUP_SCRIPT = ROOT / "scripts/setup-prettier.sh"
+SETUP_SCRIPT = ROOT / "scripts/setup-npm.sh"
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell setup script")
 
@@ -31,7 +31,7 @@ class SetupFixture:
         if extra_env:
             env.update(extra_env)
         return subprocess.run(
-            [str(self.repo / "scripts/setup-prettier.sh")],
+            [str(self.repo / "scripts/setup-npm.sh")],
             cwd=self.repo,
             capture_output=True,
             text=True,
@@ -60,7 +60,7 @@ def setup_fixture(tmp_path: Path) -> SetupFixture:
     log = base / "npm.log"
     (repo / "scripts").mkdir(parents=True)
     bin_dir.mkdir()
-    shutil.copy2(SETUP_SCRIPT, repo / "scripts/setup-prettier.sh")
+    shutil.copy2(SETUP_SCRIPT, repo / "scripts/setup-npm.sh")
     (repo / "scripts/run-prettier").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     (repo / "package.json").write_text('{"name":"fixture"}\n', encoding="utf-8")
     (repo / "package-lock.json").write_text('{"lockfileVersion":3}\n', encoding="utf-8")

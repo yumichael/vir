@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Run the pinned shared checker CLI on a JSON batch from stdin.
+set -e
+
+. "$(dirname -- "${BASH_SOURCE[0]}")/node-environment.sh"
+
+vir_math="$vir_node_modules/.bin/markdown-math"
+if [ ! -f "$vir_math" ]; then
+  echo "Error: the configured Markdown math checker is unavailable." >&2
+  echo "Run 'scripts/setup-npm.sh' to install the npm dependencies." >&2
+  exit 1
+fi
+
+exec "$vir_node" "$vir_math" --render --stdin-batch
