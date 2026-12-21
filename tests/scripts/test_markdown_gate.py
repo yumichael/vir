@@ -686,22 +686,22 @@ def test_math_cli_index_and_working_tree_scope(tmp_path: Path, math_install: Pat
     subprocess.run(['git', 'add', '-f', '--', *files, '.gitignore', '.rumdl.toml'], cwd=root, check=True)
     (root / filename).write_text(valid)
     assert gate.lint_staged(root, [filename]) == 1
-    assert f'{filename}:3: [MATH008]' in capfd.readouterr().err
+    assert f'{filename}:3: [katex-render]' in capfd.readouterr().err
     assert gate.check_working_math(root, ['docs']) == 0
     assert '1 files' in capfd.readouterr().out
     assert gate.check_working_math(root, ['.']) == 1
     output = capfd.readouterr().err
-    assert 'unchanged.md:3: [MATH002]' in output
-    assert 'MATH008' not in output
+    assert 'unchanged.md:3: [delimiter-adjacency]' in output
+    assert '[katex-render]' not in output
     subprocess.run(['git', 'add', '--', filename], cwd=root, check=True)
     (root / filename).write_text(unrenderable)
     assert gate.lint_staged(root, [filename]) == 0
-    assert 'MATH' not in capfd.readouterr().err
+    assert capfd.readouterr().err == ''
     assert gate.check_working_math(root, [filename]) == 1
-    assert 'MATH008' in capfd.readouterr().err
+    assert '[katex-render]' in capfd.readouterr().err
     (root / 'new.md').write_text(unrenderable)
     assert gate.check_working_math(root, ['new.md']) == 1
-    assert 'new.md:3: [MATH008]' in capfd.readouterr().err
+    assert 'new.md:3: [katex-render]' in capfd.readouterr().err
 
 
 def test_math_cli_reads_large_batch(tmp_path: Path, math_install: Path, capfd: pytest.CaptureFixture[str]):
