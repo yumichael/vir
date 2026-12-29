@@ -1,0 +1,148 @@
+// Dependency-free checks for the standalone explorer's settings and mathematical planning.
+// Run with: node test_explorer.cjs
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const script = html.split('<script>')[1].split('</script>')[0];
+const elements = new Map(), labels = new Map();
+class Element {
+  constructor(tag, attrs = {}, rest = '') {
+    this.tagName = tag.toUpperCase();
+    Object.assign(this, attrs);
+    this._value = attrs.value ?? '';
+    this.checked = /\bchecked\b/.test(rest);
+    this.disabled = false;
+    this.hidden = false;
+    this.children = [];
+    this.style = {};
+  }
+  get value() { return this._value; }
+  set value(v) { this._value = String(v); }
+  get options() { return this.children.flatMap(el => el.tagName === 'OPTION' ? [el] : el.options); }
+  append(el) { this.children.push(el); }
+  addEventListener() {}
+  setPointerCapture() {}
+  focus() {}
+  closest(tag) {
+    return tag === 'label' && html.includes('<label class="check"><input id="' + this.id + '"')
+      ? labelFor(this.id) : null;
+  }
+}
+function labelFor(id) {
+  if (!labels.has(id)) labels.set(id, new Element('label'));
+  return labels.get(id);
+}
+for (const m of html.matchAll(/<(input|select|canvas|button|div|span|output|p|summary|details)\b([^>]*?\bid="([^"]+)"[^>]*?)>/g)) {
+  const [, tag, rest, id] = m;
+  const attrs = Object.fromEntries(Array.from(rest.matchAll(/([\w-]+)="([^"]*)"/g), x => [x[1], x[2]]));
+  const el = new Element(tag, attrs, rest);
+  if (tag === 'select') {
+    const options = html.slice(m.index + m[0].length).split('</select>')[0];
+    for (const [, flags, label] of options.matchAll(/<option([^>]*)>([^<]*)/g)) {
+      const option = new Element('option', {value: flags.match(/value="([^"]+)"/)?.[1] ?? label});
+      option.textContent = label;
+      el.append(option);
+      if (flags.includes('selected') || el.options.length === 1) el.value = option.value;
+    }
+  }
+  elements.set(id, el);
+}
+const document = {
+  getElementById: id => elements.get(id),
+  querySelector(sel) {
+    const id = sel.match(/^label\[for="(.*)"\]$/)?.[1];
+    return html.includes('<label for="' + id + '">') ? labelFor(id) : null;
+  },
+  createElement: tag => new Element(tag)
+};
+const context = {
+  console, document, assert, Buffer, TextEncoder, TextDecoder,
+  performance: {now: () => 0}, setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame() {},
+};
+const boot = script.lastIndexOf('populateCatalogs();markRandomSettings();');
+assert.ok(boot >= 0, 'Explorer boot sequence found');
+vm.runInNewContext(script.slice(0, boot) + `
+gl={deleteProgram(){},getParameter(p){return p===1?[8192,8192]:8192},MAX_VIEWPORT_DIMS:1,MAX_TEXTURE_SIZE:2};
+populateCatalogs();markRandomSettings();updatePresetHint();load({});
+assert.equal(fields.length,$('field').options.length);
+assert.equal(fields.length,$('companion').options.length);
+assert.equal(scenes.length+1,$('preset').options.length);
+assert.equal(randomMarkers.size,ids.length);
+const minimal={...defaults,zoom:1,panX:0,panY:0,resolution:256};
+for(const form of scenes){
+  const s={...minimal,...form[4],resolution:256};
+  load(s);
+  const snapshot=settings(),p=passPlan(snapshot);
+  assert.equal(p.length,s.depth);assert.equal(snapshot.layer,s.layer);
+  assert.equal(JSON.stringify(parseSettings(JSON.stringify(envelope(snapshot)))),JSON.stringify(snapshot),form[0]);
+  checkLayout(snapshot,layout(snapshot));
+}
+assert.deepEqual(Array.from(offsets({...minimal,depth:6,scheduleKind:3,offset:2})),[2,2,4,6,10,16]);
+assert.deepEqual(Array.from(offsets({...minimal,depth:5,scheduleKind:4,offset:1})),[2,3,5,7,11]);
+assert.deepEqual(Array.from(offsets({...minimal,depth:4,scheduleKind:3,schedule:'3,7'})),[3,7,7,7]);
+const sequence=passPlan({...minimal,depth:4,stencilPattern:1,combinePattern:1});
+assert.deepEqual(Array.from(sequence,p=>p.stencil),[0,3,0,3]);
+assert.deepEqual(Array.from(sequence,p=>p.combine),[0,1,0,1]);
+for(let f=0;f<fields.length;f++)for(let warp=0;warp<=5;warp++)for(let shape=0;shape<=4;shape++){
+  const evaluate=fieldEvaluator({...minimal,field:f,warp,shape,rotation:30});
+  for(const [x,y] of [[0,0],[.1,-.7],[-.4,.8],[2,-1.25]])assert.ok(Number.isFinite(evaluate(x,y)),[f,warp,shape]);
+}
+for(const v of [2,3,4]){
+  const raw={...minimal,boundary:1,zoomMode:0};
+  if(v===2){delete raw.zoomMode;delete raw.offsetMode;delete raw.zoom;delete raw.panX;delete raw.panY;}
+  const s=parseSettings(JSON.stringify({format:'recursive-moire-settings',version:v,settings:raw}));
+  assert.equal(s.boundary,v===3?3:1);assert.equal(s.coupling,0);assert.equal(s.metric,0);assert.equal(s.scheduleKind,0);
+  assert.equal(s.zoomMode,v===2?1:0);
+}
+const smooth={...minimal,offsetMode:1,zoom:1.5};
+load(smooth);assert.equal(settings().zoom,1.5);assert.equal(layout(settings()).stride,1);
+assert.equal(parseSettings(JSON.stringify(envelope(smooth))).zoom,1.5);
+assert.throws(()=>parseSettings(JSON.stringify(envelope({...smooth,offsetMode:0}))),/Invalid zoom/);
+load({...minimal,zoom:4,panX:.1,panY:-.15,field:8,colorMode:3,warp:1,coupling:2,companion:4});
+const initial=settings();
+for(const scope of ['scene','field','recursion','color']){
+  $('randomScope').value=scope;updateRandomMarkers();
+  const declared=Object.keys(randomPatch(initial,scope,()=>.5)).sort();
+  for(let seed=1;seed<=50;seed++){
+    let state=seed;const rng=()=>((state=Math.imul(1664525,state)+1013904223|0)>>>0)/2**32;
+    const patch=randomPatch(initial,scope,rng);
+    assert.deepEqual(Object.keys(patch).sort(),declared);
+    const merged={...initial,...patch};
+    for(const id of Object.keys(initial))if(!declared.includes(id))assert.equal(merged[id],initial[id]);
+  }
+  for(const [id,marker] of randomMarkers)assert.equal(marker.hidden,scope==='scene'?declared.includes(id):!declared.includes(id));
+}
+$('randomScope').value='field';exploreRandom();assert.equal(backStack.length,1);
+const after=settings();assert.equal(after.zoom,initial.zoom);assert.equal(after.colorMode,initial.colorMode);assert.equal(after.coupling,initial.coupling);
+travelHistory(backStack,forwardStack);assert.equal(JSON.stringify(settings()),JSON.stringify(initial));
+travelHistory(forwardStack,backStack);assert.equal(JSON.stringify(settings()),JSON.stringify(after));
+const tiny=new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8uoAAAAASUVORK5CYII=','base64'));
+const png=embedSettings(tiny,smooth);
+assert.equal(JSON.stringify(parseSettings(extractPngSettings(png))),JSON.stringify(smooth));
+const bad=png.slice();const chunk=pngChunks(bad).find(c=>c.type==='iTXt');bad[chunk.end-5]^=1;
+assert.throws(()=>extractPngSettings(bad),/checksum/);
+assert.throws(()=>extractPngSettings(tiny),/does not contain/);
+// Small graphs expose diagonal, circular-wrap, disconnected and fully-connected cases.
+function graphOf(phases,n,threshold,neighbors){
+  const bytes=new Uint8Array(phases.length*4);
+  phases.forEach((v,i)=>{const p=Math.round(v*16777215);bytes[i*4]=p>>>16;bytes[i*4+1]=(p>>>8)&255;bytes[i*4+2]=p&255;});
+  const result=componentColors(bytes,n,threshold,neighbors);
+  return [result,bytes];
+}
+let [stats,colors]=graphOf([.01,.5,.5,.99],2,.1,4);assert.equal(stats.components,4);
+[stats,colors]=graphOf([.01,.5,.5,.99],2,.1,8);assert.equal(stats.components,2);assert.equal(stats.largest,2);
+assert.deepEqual(Array.from(colors.slice(0,4)),Array.from(colors.slice(12,16)));
+assert.notDeepEqual(Array.from(colors.slice(0,4)),Array.from(colors.slice(4,8)));
+[stats,colors]=graphOf([0,1,0,1],2,0,4);assert.equal(stats.components,1);assert.equal(stats.largest,4);
+assert.ok(colors.every((v,i)=>i%4!==2||v===255));
+assert.throws(()=>checkLayout({...minimal,resolution:4096,colorMode:9},layout({...minimal,resolution:4096,colorMode:9})),/2048/);
+const key=renderKey(minimal,layout(minimal),passPlan(minimal));
+for(const patch of [{field:7},{rotation:30},{shape:1},{warp:2},{metric:1},{response:2},{feedback:1},{coupling:1},{stencilPattern:1},{scheduleKind:3},{gainPattern:1}]){
+  const s={...minimal,...patch};assert.notEqual(key,renderKey(s,layout(s),passPlan(s)));
+}
+assert.equal(key,renderKey({...minimal,palette:7},layout(minimal),passPlan(minimal)));
+assert.equal(key,renderKey({...minimal,colorMode:9,graphThreshold:.2},layout(minimal),passPlan(minimal)));
+console.log('Explorer checks passed: scenes, field transforms, schedules, settings migration, random scopes, history, PNG metadata and render cache.');
+`,context);
