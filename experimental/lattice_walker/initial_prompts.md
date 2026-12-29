@@ -1,6 +1,6 @@
-# Sigullum app
+# Prompts
 
-## Prompts
+## Sigullum app
 
 Implementation by Gemini 4 Helium, High.
 
