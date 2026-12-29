@@ -6,33 +6,74 @@ The artistic goals are multiscale detail, large-scale compositional variety, les
 
 ## Current explorer
 
-Open [the recursive interference explorer](recursive_interference/index.html) directly in a browser with WebGL 2. No Python or local web server is required. The app implements six scalar fields, four stencils, five combiners, geometric or explicit offset schedules, four boundary modes, and display of intermediate recursion levels. The scalar palette, stencil-component, recursion-history, and structure-tensor coloring modes do not change the scalar recurrence. JSON import and export and full-resolution PNG export are provided; corresponding filenames describe the main parameters and include a settings hash.
+Open [the recursive interference explorer](recursive_interference/index.html) directly in a browser with WebGL 2. No Python, dependencies, or local web server are required. The default scene is Recursive log, with fixed-in-image offsets, the Extend field boundary, and the Arctic palette.
 
-Explore random preserves the settings marked Kept in the interface, randomizes selected field, recursion, and palette parameters, resets the other settings to defaults, and returns the view to Fit.
+### Exploring scenes
 
-The default zoom recomputes the viewport at the selected resolution while keeping the recursion offsets fixed in image coordinates. This reveals new samples of the same mathematical field, rather than enlarging existing pixels. The alternative recomputed zoom keeps offsets fixed in viewport cells, which changes the field as the zoom changes. The default boundary option, Extend field, evaluates a padded working lattice so the rendered image's edges cannot affect its contents. Reflect, Wrap, and Clamp instead apply at the edges of the rendered lattice, which move with the viewport in recomputed zoom. Pixel inspection magnifies the rendered image without recomputing it. All four boundary options are available in either zoom mode.
+The scene menu contains 25 complete recipes grouped by classic patterns, asymmetric fields, wave fields, recursive dynamics, and coupled channels. Try Archipelago, Fault lines, Complex garden, Liquid filigree, Folded lattice, or Connected islands for different starting points. Loading a recipe resets the view and replaces experiment parameters while retaining boundary, zoom and offset modes, auto-render, base precision, and resolution (unless the recipe specifies a resolution).
 
-Recomputed zoom uses powers of two and can be limited by the working-texture size, GPU memory, and numerical precision. PNG and version 4 JSON exports describe the last rendered viewport in recomputed mode and the full image in inspection mode. Version 2 settings load in inspection mode with their original boundary rule. Version 3 settings preserve the former effective rule: Extend field in recomputed mode and the saved boundary condition in inspection mode. Unwrapped legacy settings with viewport parameters follow version 3 semantics; use the versioned envelope for new settings.
+Explore random offers four scopes:
 
-The original scalar-color explorer is preserved in Git history at the same path. See [mathematical notes](mathematics.md) for the model and [prior work](prior_art.md) for provenance and references.
+- **New scene:** vary field, recurrence, and coloring, and return to Fit. Settings marked Kept remain unchanged.
+- **Field only:** vary the base field, frequency, phase, center, and coordinate transforms.
+- **Recursion only:** vary offsets, comparisons, response, feedback, and coupling.
+- **Color only:** vary color observables and mappings without changing the recurrence.
+
+The last three scopes retain the viewport and all settings not marked Varied. Random proposals exceeding the working-lattice budget are rejected rather than silently altering kept settings. Previous and Next navigate up to 80 exploration states, including loaded recipes and imported settings; individual manual control changes do not create separate entries. Each state includes the viewport.
+
+### Phase fields and recursion
+
+The 19 base fields include radial and spiral phases, harmonic polynomials, irregular logarithmic source constellations, iterated complex maps, rational zero/pole fields, local derivative fields, and quasi-periodic and nested sine waves. Every field has a recommended frequency; optional rotation, stretching, shear, and five domain warps are choices, not user-authored formulas.
+
+Eight stencils provide opposite, center-neighbor, triangular, diagonal, skew, and ring comparisons. Nine combiners include minimum, maximum, mean, product, range, RMS, median, agreement, and close-bond count. The offset pattern chooser includes geometric, constant, ascending, Fibonacci, prime, alternating, reverse-geometric, and breathing schedules. Explicit numeric offsets remain available as an override.
+
+Variation across recursion levels provides named stencil, combiner, and gain sequences, five comparison metrics, six response curves, and optional blending with the preceding level. Interacting phase channels optionally introduce a second field with three coupling rules. The displayed layer can be changed independently of the total depth. Actual offsets and pass plans are shown in the interface.
+
+### Coloring
+
+Ten coloring modes include scalar palette, stencil components, recursion history, structure tensor, cross-level change, barycentric stencil, close-bond density, contour bands, coupled phases, and connected components. Choose among 12 scalar palettes, five tone mappings, and mode-specific options. The multidimensional observables use Oklab with gamut-limited chroma; these observables do not feed back into the scalar recurrence.
+
+Close-bond density colors local stencil comparisons. Connected components instead builds a finite graph of the displayed viewport, bonding adjacent pixels whose normalized circular phase difference is at most the selected threshold. It uses four or eight neighbors and colors entire components by identity or logarithmic size. This analysis is limited to a resolution of 2048 and can be more expensive than GPU-only coloring; the status reports component count and largest-component share. Graph connectivity depends on the finite viewport, even when the underlying scalar field is invariant under zoom.
+
+### Zoom, boundaries, and reproduction
+
+The default zoom recomputes the viewport at the selected resolution while keeping recursion offsets fixed in image coordinates. This reveals new samples of the same mathematical field rather than enlarging existing pixels. Fixed-in-pixels recomputed zoom keeps offsets fixed in viewport cells, so the recurrence changes with zoom. Fixed-in-image recomputation uses powers of two for exact integer-grid offsets; fixed-in-pixels recomputation and pixel inspection support continuous zoom.
+
+Extend field evaluates a padded working lattice so the rendered image's edges cannot affect its scalar recurrence. Reflect, Wrap, and Clamp instead apply at the edges of the rendered lattice, which move with the viewport in recomputed zoom. Pixel inspection magnifies the rendered image without recomputing it. All four boundary options are available in either zoom mode. Zoom and resolution may be limited by working-texture dimensions, GPU memory, and numerical precision.
+
+JSON export and full-resolution PNG export preserve version 5 settings; PNGs embed the same versioned JSON in a PNG international text chunk. Load settings / PNG restores either format. Corresponding filenames describe the main parameters and include a settings hash. Exports describe the last rendered viewport in recomputed mode and the full image in inspection mode.
+
+Version 2 settings load in inspection mode with their original boundary rule. Version 3 settings preserve the former effective rule: Extend field in recomputed mode and the saved boundary condition in inspection mode. Version 4 settings retain their boundary and zoom options. Unwrapped legacy settings with viewport parameters follow version 3 semantics; use the versioned envelope for new settings. Exact cross-GPU reproduction is not guaranteed.
+
+See [mathematical notes](mathematics.md) for the model and [prior work](prior_art.md) for provenance and references. Earlier explorer versions are preserved in Git history at the same path.
+
+### Checks
+
+Run the dependency-free settings and mathematical planning checks with Node:
+
+```sh
+node experimental/lattice_interference/recursive_interference/test_explorer.cjs
+```
+
+The checks cover recipe loading, field transforms, offsets and sequences, settings migration, random scope preservation, exploration history, PNG metadata, connected components, and render-cache keys. WebGL rendering requires a browser.
 
 ## Directions
 
 ### Scalar fields and composition
 
-The current fields are logarithmic radial, softened logarithmic, harmonic cubic, harmonic quartic, radial quadratic, and logarithmic spiral. Explore unequal logarithmic sources at arbitrary positions, mixtures of harmonic polynomials with complex coefficients, iterated complex polynomial or rational maps, recursive coordinate warping, and fields designed through their local derivatives. Use generic coefficients and source placement to reduce global symmetries.
+Compare asymmetric fields, different source configurations, harmonics, nonlinear coordinate maps, and local derivatives. Develop ways to obtain a range of compositional structures rather than depending on global symmetry.
 
 ### Discrete interference and lattice resonances
 
-Study wrapped finite differences, local edge correlations, rational resonances, coherence lengths, Hessian and higher-derivative effects, and alternative lattice geometries. Compare direct sampling with square, triangular, diagonal, and center-to-neighbor stencils. Develop predictive hypotheses for the transition between coherent motifs, intricate repeating structures, and noise. These questions are open, not established mechanisms for any particular image.
+Study wrapped finite differences, local edge correlations, rational resonances, coherence lengths, Hessian and higher-derivative effects, and alternative lattice geometries. Develop predictive hypotheses for the transition between coherent motifs, intricate repeating structures, and noise. These questions are open, not established mechanisms for any particular image.
 
 ### Recursive interference
 
-Explore per-iteration stencils, combiners, gains, and offset schedules; multiple interacting phase channels; coupled recursion and complex dynamics; and stable, periodic, or irregular recurrence behavior. The present explorer supports scalar recursion with fixed stencil and combiner and variable integer offsets. Preserve a stable settings schema as the implementation evolves.
+Investigate stable, periodic, or irregular recurrence behavior across the operator sequences, response curves, feedback, and interacting channels. Characterize how their parameters distribute detail across scales.
 
 ### Graph-based interference
 
-Interpret circular phase differences as edge weights and investigate bond percolation, threshold-component hierarchies, weighted shortest-path wavefronts, competing growth fronts, cellular automata, and reaction-diffusion with phase-dependent interactions. Compare these to the ranked-frontier Grid Trees construction. These alternatives are proposed investigations, not implemented in this project.
+Explore threshold-component hierarchies, weighted shortest-path wavefronts, competing growth fronts, cellular automata, and reaction-diffusion with phase-dependent interactions. Compare these to the ranked-frontier Grid Trees construction. The current connected-component coloring is a static threshold graph; these other dynamics remain proposed investigations.
 
 ### Multiscale structure
 
@@ -40,13 +81,8 @@ Separate logical lattice resolution from output rendering where useful, explore 
 
 ### Multidimensional coloring
 
-The explorer already supports stencil-component imbalance, recursion-history statistics, and tensor orientation/coherence mapped through Oklab. Explore barycentric palettes, cross-level coloring, orbit-trap-like history statistics, spatially varying palette families, quantile remapping, contour overlays, and independently selectable two- or three-dimensional observables and color mappings.
+Explore additional independent observables, orbit-trap-like histories, spatially varying palette families, quantile remapping, and alternative color-space mappings.
 
-## Reproducibility and next steps
+## Reproducibility
 
-1. Embed complete versioned settings in PNG exports and support loading them from PNG or JSON. Current PNGs do not embed the settings.
-2. Explore asymmetric scalar fields and characterize multiscale detail before generalizing the recursive operator.
-3. Investigate graph-based alternatives and mathematical resonance hypotheses in controlled experiments.
-4. Improve boundary handling and resolution scaling where the current results warrant it.
-
-Record implementation commit, settings schema, numerical precision, storage mode, resolution, and output checksum with selected artwork. Exact reproduction across different GPU implementations is not guaranteed.
+Record implementation commit, settings schema, numerical precision, storage mode, resolution, and output checksum with selected artwork.
