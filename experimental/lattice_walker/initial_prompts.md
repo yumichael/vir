@@ -60,3 +60,7 @@ Don't change anything else.
 ---
 
 Can you swap places between the Centered on Start button and the Centered on Origin button and make Centered on Origin the default? Also you have the informative text "Origin-centered subset: starts capped at M = ... (subset R/M)". Can you add similar informative text for Centered on Start?
+
+---
+
+Great. Can you now allow the user to switch between Eisenstein integers mode and Gaussian integers mode? Make Gaussian integers the default. You're basically making a second version of the app, for Gaussian integers.

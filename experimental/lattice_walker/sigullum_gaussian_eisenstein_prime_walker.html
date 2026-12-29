@@ -1,0 +1,4182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIGULLUM — Gaussian &amp; Eisenstein Prime Walker</title>
+  <style>
+    /* =====================================================================
+       THEME TOKENS — Vermilion Stamp (default), Charcoal Litho, Obsidian Lab
+       ===================================================================== */
+    :root {
+      --bg-stage: #f4eee2;
+      --bg-panel: #f9f5ec;
+      --bg-card: #fdfbf6;
+      --bg-input: #ffffff;
+      --bg-subtle: #eee6d6;
+      --border: #ddd3bf;
+      --border-strong: #c6b89e;
+      --text: #2a211c;
+      --text-muted: #6c5d50;
+      --text-faint: #8f7f70;
+      --accent: #b52b20;
+      --accent-hover: #962118;
+      --accent-soft: rgba(181, 43, 32, 0.11);
+      --accent-contrast: #fffaf5;
+      --gold: #b87c16;
+      --inert: #4c6478;
+      --split: #6a584c;
+      --ok: #2f6f4e;
+      --oob: #a8281c;
+      --shadow-sm: 0 1px 2px rgba(42, 33, 28, 0.06);
+      --shadow-md: 0 6px 20px rgba(42, 33, 28, 0.10);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 7px;
+      --radius-md: 11px;
+      --radius-lg: 14px;
+      --sidebar-w: 344px;
+    }
+
+    body[data-theme="litho"] {
+      --bg-stage: #e9e8e3;
+      --bg-panel: #f2f1ed;
+      --bg-card: #faf9f6;
+      --bg-input: #ffffff;
+      --bg-subtle: #e0dfd8;
+      --border: #cfd0c9;
+      --border-strong: #b2b4aa;
+      --text: #1c2023;
+      --text-muted: #555c61;
+      --text-faint: #788086;
+      --accent: #22292f;
+      --accent-hover: #101417;
+      --accent-soft: rgba(34, 41, 47, 0.10);
+      --accent-contrast: #f8f9fa;
+      --gold: #a96d1e;
+      --inert: #3c5a74;
+      --split: #4c565f;
+      --ok: #266047;
+      --oob: #a32c22;
+    }
+
+    body[data-theme="obsidian"] {
+      --bg-stage: #101318;
+      --bg-panel: #161b22;
+      --bg-card: #1d232c;
+      --bg-input: #11161d;
+      --bg-subtle: #252d38;
+      --border: #2e3745;
+      --border-strong: #414d60;
+      --text: #ebe6dd;
+      --text-muted: #a6a29a;
+      --text-faint: #777982;
+      --accent: #d94b3d;
+      --accent-hover: #eb5d4f;
+      --accent-soft: rgba(217, 75, 61, 0.18);
+      --accent-contrast: #fff7f4;
+      --gold: #e0a53c;
+      --inert: #6ea1c9;
+      --split: #9ba3b0;
+      --ok: #4cb07c;
+      --oob: #f06558;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* =====================================================================
+       BASE RESET & FULL-VIEWPORT SHELL
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg-stage);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      background: var(--bg-subtle);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* =====================================================================
+       CANVAS STAGE & FLOATING HUDS
+       ===================================================================== */
+    .canvas-stage {
+      flex: 1 1 0%;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-stage);
+    }
+
+    #mainCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #mainCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      pointer-events: none;
+      max-width: calc(100% - 280px);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: auto;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      flex-shrink: 0;
+    }
+    .status-dot.loop { background: var(--ok); }
+    .status-dot.oob { background: var(--oob); }
+    .status-dot.cap { background: var(--gold); }
+    .status-dot.timecap { background: var(--gold); }
+
+    .status-label {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      font-size: 10.5px;
+    }
+
+    .status-sep {
+      color: var(--border-strong);
+    }
+
+    .status-mono {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .icon-pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .icon-pill-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .icon-pill-btn.active:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Playback bar */
+    .playback-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      max-width: calc(100% - 32px);
+    }
+
+    .play-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.14s;
+    }
+    .play-btn:hover { background: var(--accent-hover); }
+
+    .pb-mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pb-mini-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    #stepScrubber {
+      width: clamp(80px, 18vw, 175px);
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .pb-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .pb-speed {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      border-radius: 6px;
+      padding: 2px 5px;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+
+    /* Hover Tooltip */
+    .hover-tooltip {
+      position: absolute;
+      display: none;
+      z-index: 25;
+      pointer-events: none;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      font-size: 11px;
+      line-height: 1.35;
+      max-width: 240px;
+    }
+
+    .tt-coord {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .tt-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tt-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .tt-badge.ramified { background: rgba(184, 124, 22, 0.18); color: var(--gold); }
+    .tt-badge.split { background: var(--accent-soft); color: var(--accent); }
+    .tt-badge.inert { background: rgba(76, 100, 120, 0.18); color: var(--inert); }
+    .tt-badge.comp { background: var(--bg-subtle); color: var(--text-muted); }
+
+    /* Non-blocking Toast Stack anchored bottom-right of canvas stage */
+    .toast-stack {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      max-width: min(330px, calc(100% - 32px));
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      box-shadow: var(--shadow-md);
+      font-size: 11px;
+      line-height: 1.38;
+      color: var(--text);
+      pointer-events: auto;
+      animation: toastIn 0.18s ease-out;
+    }
+    .toast.ok { border-left-color: var(--ok); }
+    .toast.oob { border-left-color: var(--oob); }
+
+    .toast-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .toast-close {
+      border: none;
+      background: transparent;
+      color: var(--text-faint);
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+    .toast-close:hover { color: var(--text); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       SIDEBAR / STUDIO PANEL
+       ===================================================================== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      height: 100%;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+      transition: width 0.2s ease, min-width 0.2s ease, transform 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      border-left: none;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Browser-style History Controls with Dropdown Stacks */
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+    }
+
+    .hist-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hist-btn, .hist-caret {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 4px 6px;
+      line-height: 1.2;
+      transition: background 0.12s;
+    }
+    .hist-btn:hover:not(:disabled),
+    .hist-caret:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+    .hist-caret {
+      border-left: 1px solid var(--border);
+      padding: 4px 4px;
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .hist-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      right: 0;
+      width: 288px;
+      max-height: 310px;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      padding: 4px;
+    }
+    .hist-dropdown.open {
+      display: block;
+    }
+
+    .hist-dd-head {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      padding: 4px 7px 5px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3px;
+    }
+
+    .hist-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      padding: 6px 7px;
+      border-radius: 5px;
+      text-align: left;
+      transition: background 0.1s;
+    }
+    .hist-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .hist-item .hi-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .hist-item .hi-coord {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-item .hi-turns {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-item .hi-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hist-more-btn {
+      width: 100%;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 5px;
+      font-size: 10.5px;
+      margin-top: 3px;
+    }
+    .hist-more-btn:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+
+    .hist-empty {
+      padding: 10px 8px;
+      font-size: 11px;
+      color: var(--text-faint);
+      text-align: center;
+    }
+
+    /* Scrollable Controls Body */
+    .sidebar-scroll {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .seg-group {
+      display: flex;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .seg-group button {
+      flex: 1 1 0%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 6px;
+      transition: background 0.14s, color 0.14s;
+      white-space: nowrap;
+    }
+
+    .seg-group button + button {
+      border-left: 1px solid var(--border);
+    }
+
+    .seg-group button:hover:not(.active) {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    .seg-group button.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary, .btn-secondary {
+      flex: 1 1 0%;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .chip:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Section Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .fixed-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-faint);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ctrl-actions {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .mini-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .mini-btn.locked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      min-width: 0;
+    }
+
+    .field {
+      flex: 1 1 0%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Custom Number Stepper (strictly bounded inside flex parents) */
+    .num-stepper {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      overflow: hidden;
+      transition: border-color 0.12s;
+    }
+
+    .num-stepper:focus-within {
+      border-color: var(--accent);
+    }
+
+    .num-stepper input[type="text"] {
+      flex: 1 1 0%;
+      width: 100%;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 5px 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .num-stepper-btns {
+      display: flex;
+      flex-direction: column;
+      width: 22px;
+      flex: 0 0 22px;
+      border-left: 1px solid var(--border);
+      background: var(--bg-panel);
+    }
+
+    .step-btn {
+      flex: 1 1 0%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      line-height: 1;
+      transition: background 0.1s, color 0.1s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .step-btn + .step-btn {
+      border-top: 1px solid var(--border);
+    }
+    .step-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .step-btn:active:not(:disabled) {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .readout-bar {
+      margin-top: 8px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    /* Direction Compass */
+    .dir-layout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    #hexCompass {
+      width: 82px;
+      height: 82px;
+      flex: 0 0 82px;
+      overflow: visible;
+    }
+
+    .compass-btn {
+      cursor: pointer;
+    }
+    .compass-btn circle {
+      fill: var(--bg-panel);
+      stroke: var(--border-strong);
+      stroke-width: 1;
+      transition: fill 0.12s, stroke 0.12s;
+    }
+    .compass-btn:hover circle {
+      fill: var(--bg-subtle);
+      stroke: var(--text-muted);
+    }
+    .compass-btn.active circle {
+      fill: var(--accent);
+      stroke: var(--accent);
+    }
+    .compass-btn text {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 700;
+      fill: var(--text-muted);
+      pointer-events: none;
+    }
+    .compass-btn.active text {
+      fill: var(--accent-contrast);
+    }
+
+    .dir-right {
+      flex: 1 1 0%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 11.5px;
+      color: var(--text);
+      outline: none;
+    }
+    select:focus { border-color: var(--accent); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-row input {
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Turn Rules */
+    .turn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .turn-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .turn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .math-note {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      line-height: 1.42;
+      color: var(--text-muted);
+    }
+
+    /* Sliders & Bound Controls */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      min-width: 0;
+    }
+
+    input[type="range"].full-slider {
+      flex: 1 1 0%;
+      min-width: 0;
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-num {
+      flex: 0 0 108px;
+      min-width: 0;
+    }
+
+    .sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 11px;
+    }
+
+    .sub-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cap-readout {
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--gold);
+      line-height: 1.38;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 8px;
+      margin-top: 2px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .leg-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .canvas-stage {
+        height: 58%;
+        flex: 1 1 58%;
+      }
+
+      .hud-top-left {
+        max-width: calc(100% - 24px);
+      }
+
+      .hud-top-right {
+        top: auto;
+        bottom: 62px;
+        right: 12px;
+      }
+
+      .playback-bar {
+        bottom: 10px;
+      }
+
+      .toast-stack {
+        bottom: 108px;
+        right: 10px;
+        max-width: calc(100% - 20px);
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        height: 42%;
+        flex: 0 0 42%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .sidebar.collapsed {
+        width: 100%;
+        min-width: 0;
+        height: 0;
+        flex: 0 0 0;
+        border-top: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="vermilion">
+  <div class="app">
+    <!-- Main Interactive Canvas Stage -->
+    <main class="canvas-stage" id="canvasStage">
+      <canvas id="mainCanvas"></canvas>
+
+      <!-- Top-Left Brand + Live Status Badge -->
+      <div class="hud-top-left">
+        <div class="brand-mark">
+          <span class="brand-title" id="brandTitle">SIGULLUM-G</span>
+          <span class="brand-sub" id="brandSub">Gaussian Prime Walker</span>
+        </div>
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot loop" id="statusDot"></span>
+          <span class="status-label" id="statusLabel">PURE LOOP</span>
+          <span class="status-sep">·</span>
+          <span class="status-mono" id="statusSteps">0 steps</span>
+          <span class="status-sep">·</span>
+          <span class="status-mono" id="statusHits">N≡2: 0 · N≡1: 0</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Quick Viewport Controls -->
+      <div class="hud-top-right">
+        <button type="button" class="icon-pill-btn" id="fitPathBtn" title="Fit Walk Path (sticky)" aria-pressed="false">Fit Path</button>
+        <button type="button" class="icon-pill-btn active" id="fitHexBtn" title="Fit Bounding Square (sticky)" aria-pressed="true">Fit Square</button>
+        <button type="button" class="icon-pill-btn" id="resetOriginBtn" title="Center view on origin (0) — sticky" aria-pressed="false">Origin</button>
+        <button type="button" class="icon-pill-btn" id="toggleSidebarBtn" title="Toggle Studio Panel (H)">Panel</button>
+      </div>
+
+      <!-- Playback Scrubber Bar -->
+      <div class="playback-bar">
+        <button type="button" class="play-btn" id="playBtn" title="Play / Pause walk animation">▶</button>
+        <button type="button" class="pb-mini-btn" id="resetStepBtn" title="Restart from step 0">↺</button>
+        <input type="range" id="stepScrubber" min="0" max="1" value="1" />
+        <span class="pb-count" id="stepCount">0 / 0</span>
+        <select class="pb-speed" id="speedSelect" title="Animation speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="3">3×</option>
+          <option value="10">10×</option>
+          <option value="40">40×</option>
+        </select>
+        <button type="button" class="pb-mini-btn" id="jumpEndBtn" title="Jump to final step">⇥</button>
+      </div>
+
+      <!-- Hover Node Tooltip -->
+      <div class="hover-tooltip" id="hoverTooltip"></div>
+
+      <!-- Non-Blocking Toast Stack (Bottom-Right Corner) -->
+      <div class="toast-stack" id="toastStack"></div>
+    </main>
+
+    <!-- Studio Controls & History Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Controls &amp; History</span>
+        <div class="history-bar">
+          <!-- Back History Group -->
+          <div class="hist-group">
+            <button type="button" class="hist-btn" id="histBackBtn" title="Previous randomized pattern (Alt+Left)" disabled>← 0</button>
+            <button type="button" class="hist-caret" id="histBackCaret" title="Back history stack" disabled>▾</button>
+            <div class="hist-dropdown" id="histBackDropdown"></div>
+          </div>
+          <!-- Forward History Group -->
+          <div class="hist-group">
+            <button type="button" class="hist-btn" id="histFwdBtn" title="Next randomized pattern (Alt+Right)" disabled>→ 0</button>
+            <button type="button" class="hist-caret" id="histFwdCaret" title="Forward history stack" disabled>▾</button>
+            <div class="hist-dropdown" id="histFwdDropdown"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Lattice Mode Switcher -->
+        <div class="seg-group" id="latticeSeg">
+          <button type="button" data-lattice="gaussian" class="active">Gaussian ℤ[i]</button>
+          <button type="button" data-lattice="eisenstein">Eisenstein ℤ[ω]</button>
+        </div>
+
+        <!-- Multi-Randomize Actions -->
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="randAllBtn" title="Randomize all unlocked settings (Space)">↻ Randomize</button>
+          <button type="button" class="btn-secondary" id="findLoopBtn" title="Search up to 400 random unlocked seeds for a closed loop">◎ Find Loop</button>
+        </div>
+
+        <!-- Preset Chips -->
+        <div class="preset-chips" id="presetChips"></div>
+
+        <!-- 1. Starting Point -->
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title" id="startCardTitle">1. Starting Point (a + bi)</span>
+            <div class="ctrl-actions">
+              <button type="button" class="mini-btn" id="randStartBtn" title="Randomize Starting Point">↻</button>
+              <button type="button" class="mini-btn" id="lockStartBtn" title="Lock/Unlock Starting Point">🔓</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="inputA">a (real basis 1)</label>
+              <div class="num-stepper">
+                <input type="text" id="inputA" size="1" inputmode="text" value="0" aria-label="Starting coordinate a" />
+                <div class="num-stepper-btns">
+                  <button type="button" class="step-btn" id="inputAUpBtn" title="Increment a (+1, Shift +10)" aria-label="Increment a">▲</button>
+                  <button type="button" class="step-btn" id="inputADownBtn" title="Decrement a (−1, Shift −10)" aria-label="Decrement a">▼</button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inputB" id="labelB">b (imaginary i)</label>
+              <div class="num-stepper">
+                <input type="text" id="inputB" size="1" inputmode="text" value="0" aria-label="Starting coordinate b" />
+                <div class="num-stepper-btns">
+                  <button type="button" class="step-btn" id="inputBUpBtn" title="Increment b (+1, Shift +10)" aria-label="Increment b">▲</button>
+                  <button type="button" class="step-btn" id="inputBDownBtn" title="Decrement b (−1, Shift −10)" aria-label="Decrement b">▼</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="readout-bar" id="startReadout"></div>
+        </section>
+
+        <!-- Starting Direction -->
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Starting Direction</span>
+            <div class="ctrl-actions">
+              <button type="button" class="mini-btn" id="randDirBtn" title="Randomize Starting Direction">↻</button>
+              <button type="button" class="mini-btn" id="lockDirBtn" title="Lock/Unlock Starting Direction">🔓</button>
+            </div>
+          </div>
+          <div class="dir-layout">
+            <svg id="hexCompass" viewBox="-50 -50 100 100" aria-label="Starting direction compass"></svg>
+            <div class="dir-right">
+              <label for="dirSelect" style="font-size:10px; font-weight:600; color:var(--text-faint);">Angle &amp; unit vector</label>
+              <select id="dirSelect"></select>
+              <label class="check-row" for="turnOnStartChk">
+                <span>Turn on start if prime</span>
+                <input type="checkbox" id="turnOnStartChk" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Turning Directions (Prime Norm Residue) -->
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title" id="turnCardTitle">2. Turn Rules (Norm mod 4)</span>
+          </div>
+          <div class="turn-row">
+            <div class="turn-item">
+              <div class="turn-header">
+                <span id="turn0Label">On N ≡ 2 (mod 4) <span style="color:var(--gold)">◆</span> <span style="color:var(--text-faint); font-weight:400; font-size:10px;">(only 4 exist)</span></span>
+                <div class="ctrl-actions">
+                  <button type="button" class="mini-btn" id="randTurn0Btn" title="Randomize Turn on N ≡ 2">↻</button>
+                  <button type="button" class="mini-btn" id="lockTurn0Btn" title="Lock/Unlock Turn on N ≡ 2">🔓</button>
+                </div>
+              </div>
+              <select id="turn0Select"></select>
+            </div>
+
+            <div class="turn-item">
+              <div class="turn-header">
+                <span id="turn1Label">On N ≡ 1 (mod 4) <span style="color:var(--text-muted)">●</span></span>
+                <div class="ctrl-actions">
+                  <button type="button" class="mini-btn" id="randTurn1Btn" title="Randomize Turn on N ≡ 1 (excludes 0° and 180°)">↻</button>
+                  <button type="button" class="mini-btn" id="lockTurn1Btn" title="Lock/Unlock Turn on N ≡ 1">🔓</button>
+                </div>
+              </div>
+              <select id="turn1Select"></select>
+            </div>
+          </div>
+          <div class="math-note" id="mathNote"></div>
+        </section>
+
+        <!-- 3. Bounding Radius & Max Origin Distance -->
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title" id="radiusCardTitle">3. Bounding Square Radius</span>
+            <span class="fixed-tag" id="boundModeTag">Around origin</span>
+          </div>
+
+          <div class="seg-group" id="boundModeSeg">
+            <button type="button" data-bound="origin" class="active">Centered on Origin</button>
+            <button type="button" data-bound="start">Centered on Start</button>
+          </div>
+
+          <div class="slider-row">
+            <input type="range" class="full-slider" id="radiusSlider" min="0.602" max="9" step="0.001" value="1.301" aria-label="Bounding radius slider" />
+            <div class="num-stepper slider-num">
+              <input type="text" id="radiusInput" size="1" inputmode="text" value="20" aria-label="Bounding radius exact input" />
+              <div class="num-stepper-btns">
+                <button type="button" class="step-btn" id="radiusUpBtn" title="Increment radius (+1, Shift +10)" aria-label="Increment radius">▲</button>
+                <button type="button" class="step-btn" id="radiusDownBtn" title="Decrement radius (−1, Shift −10)" aria-label="Decrement radius">▼</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-head">
+            <span class="sub-title">Max Origin Distance</span>
+            <span class="fixed-tag" id="primalityTierBadge">Sieve</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" class="full-slider" id="maxOriginSlider" min="0" max="50" step="0.01" value="1.40" aria-label="Max origin distance slider" />
+            <div class="num-stepper slider-num">
+              <input type="text" id="maxOriginInput" size="1" inputmode="text" value="25" aria-label="Max origin distance exact input" />
+              <div class="num-stepper-btns">
+                <button type="button" class="step-btn" id="maxOriginUpBtn" title="Increment max origin distance (+1, Shift +10)" aria-label="Increment max origin distance">▲</button>
+                <button type="button" class="step-btn" id="maxOriginDownBtn" title="Decrement max origin distance (−1, Shift −10)" aria-label="Decrement max origin distance">▼</button>
+              </div>
+            </div>
+          </div>
+          <div id="maxOriginHint" style="margin-top:5px; font-size:10px; color:var(--text-faint); line-height:1.35;">
+            Caps <code>d_□(z₀, 0) ≤ M</code> (0 to 10⁵⁰). Uses Sieve → Det. MR → Baillie–PSW in BigInt.
+          </div>
+          <div class="cap-readout" id="effectiveCapReadout"></div>
+        </section>
+
+        <!-- Display, Export & Legend -->
+        <section class="card">
+          <div class="card-head">
+            <span class="card-title">Paper, Ink &amp; Export</span>
+          </div>
+          <div class="seg-group" id="themeSeg" style="margin-bottom:8px;">
+            <button type="button" data-theme="vermilion" class="active">Vermilion</button>
+            <button type="button" data-theme="litho">Litho</button>
+            <button type="button" data-theme="obsidian">Obsidian</button>
+          </div>
+          <div class="seg-group" id="inkSeg" style="margin-bottom:8px;">
+            <button type="button" data-ink="stamp" class="active">Stamp Ink</button>
+            <button type="button" data-ink="crisp">Crisp Vector</button>
+          </div>
+          <label class="check-row" for="exportFrameChk" style="margin-bottom:8px;">
+            <span>Include print caption frame</span>
+            <input type="checkbox" id="exportFrameChk" checked />
+          </label>
+          <button type="button" class="btn-secondary" id="exportPngBtn" style="width:100%;">Export 2× PNG</button>
+
+          <div class="legend-grid" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
+            <div class="legend-item">
+              <span class="leg-swatch" style="background:var(--gold); transform:rotate(45deg); border-radius:1px;"></span>
+              <span id="legendRamifiedLabel">N ≡ 2 (norm 2)</span>
+            </div>
+            <div class="legend-item">
+              <span class="leg-swatch" style="background:var(--split);"></span>
+              <span>Split prime (N≡1)</span>
+            </div>
+            <div class="legend-item">
+              <span class="leg-swatch" style="background:var(--inert);"></span>
+              <span>Inert prime (N≡1)</span>
+            </div>
+            <div class="legend-item">
+              <span class="leg-swatch" style="background:var(--accent);"></span>
+              <span>Walker path</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         1. DOM REFERENCES, CONSTANTS & EXACT BIGINT LATTICE HELPERS
+         --------------------------------------------------------------- */
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("mainCanvas");
+      const ctx = canvas.getContext("2d");
+      const canvasStage = $("canvasStage");
+      const hoverTooltip = $("hoverTooltip");
+      const toastStack = $("toastStack");
+
+      const SQRT3_2 = Math.sqrt(3) / 2;
+      const MIN_RADIUS = 4;
+      const MAX_RADIUS = 1_000_000_000;
+      const MAX_ORIGIN_LIMIT = 10n ** 50n;
+      const MAX_STEPS = 50_000;
+      const TIME_GUARD_MS = 450;
+      const HISTORY_CAP = 100_000;
+      const HIST_BATCH_SIZE = 200;
+
+      // 4 Gaussian unit step vectors: 1, i, -1, -i
+      const DIRS_GAUSS = [
+        { da: 1, db: 0, angle: 0, short: "0°", label: "0° · 1 (1, 0)" },
+        { da: 0, db: 1, angle: 90, short: "90°", label: "90° · i (0, 1)" },
+        { da: -1, db: 0, angle: 180, short: "180°", label: "180° · −1 (−1, 0)" },
+        { da: 0, db: -1, angle: 270, short: "270°", label: "270° · −i (0, −1)" }
+      ];
+
+      // 6 Eisenstein unit step vectors: 1, 1+ω, ω, -1, -1-ω, -ω
+      const DIRS_EIS = [
+        { da: 1, db: 0, angle: 0, short: "0°", label: "0° · 1 (1, 0)" },
+        { da: 1, db: 1, angle: 60, short: "60°", label: "60° · 1+ω (1, 1)" },
+        { da: 0, db: 1, angle: 120, short: "120°", label: "120° · ω (0, 1)" },
+        { da: -1, db: 0, angle: 180, short: "180°", label: "180° · −1 (−1, 0)" },
+        { da: -1, db: -1, angle: 240, short: "240°", label: "240° · −1−ω (−1, −1)" },
+        { da: 0, db: -1, angle: 300, short: "300°", label: "300° · −ω (0, −1)" }
+      ];
+
+      const TURN_OPTIONS_GAUSS = [
+        { value: -1, label: "−90° (−1 step, right)" },
+        { value: 0, label: "0° (straight)" },
+        { value: 1, label: "+90° (+1 step, left)" },
+        { value: 2, label: "180° (+2 steps, reverse)" }
+      ];
+
+      const TURN_OPTIONS_EIS = [
+        { value: -2, label: "−120° (−2 steps, CCW−)" },
+        { value: -1, label: "−60° (−1 step, right)" },
+        { value: 0, label: "0° (straight)" },
+        { value: 1, label: "+60° (+1 step, left)" },
+        { value: 2, label: "+120° (+2 steps, sharp left)" },
+        { value: 3, label: "180° (+3 steps, reverse)" }
+      ];
+
+      const isGaussian = (lattice = state.lattice) => lattice === "gaussian";
+      const getDirs = (lattice = state.lattice) => (isGaussian(lattice) ? DIRS_GAUSS : DIRS_EIS);
+      const boundShapeName = (cap = false, lattice = state.lattice) =>
+        isGaussian(lattice) ? (cap ? "Square" : "square") : (cap ? "Hexagon" : "hexagon");
+      const ramifiedModLabel = (lattice = state.lattice) => (isGaussian(lattice) ? "N≡2" : "N≡0");
+
+      const absBig = (x) => (x < 0n ? -x : x);
+      const hexDist = (a, b) => Math.max(Math.abs(a), Math.abs(b), Math.abs(a - b));
+      const sqDist = (a, b) => Math.max(Math.abs(a), Math.abs(b));
+      const distNum = (a, b, lattice = state.lattice) => (isGaussian(lattice) ? sqDist(a, b) : hexDist(a, b));
+
+      function hexDistBig(a, b) {
+        const aa = absBig(a);
+        const ab = absBig(b);
+        const ac = absBig(a - b);
+        return aa >= ab ? (aa >= ac ? aa : ac) : (ab >= ac ? ab : ac);
+      }
+
+      function sqDistBig(a, b) {
+        const aa = absBig(a);
+        const ab = absBig(b);
+        return aa >= ab ? aa : ab;
+      }
+
+      function distBig(a, b, lattice = state.lattice) {
+        return isGaussian(lattice) ? sqDistBig(a, b) : hexDistBig(a, b);
+      }
+
+      function eisensteinNormBig(a, b) {
+        return a * a - a * b + b * b;
+      }
+
+      function gaussianNormBig(a, b) {
+        return a * a + b * b;
+      }
+
+      function normBig(a, b, lattice = state.lattice) {
+        return isGaussian(lattice) ? gaussianNormBig(a, b) : eisensteinNormBig(a, b);
+      }
+
+      function toCartesian(a, b, lattice = state.lattice) {
+        return isGaussian(lattice) ? { x: a, y: b } : { x: a - 0.5 * b, y: SQRT3_2 * b };
+      }
+
+      function formatBigCompact(n, maxDigits = 6) {
+        const neg = n < 0n;
+        const s = (neg ? -n : n).toString();
+        if (s.length <= maxDigits) return (neg ? "−" : "") + s;
+        const exp = s.length - 1;
+        const frac = s.slice(1, 3).replace(/0+$/, "");
+        return `${neg ? "−" : ""}${s[0]}${frac ? "." + frac : ""}e${exp}`;
+      }
+
+      function formatMaxOriginDisplay(m) {
+        return m <= 999999999n ? m.toString() : formatBigCompact(m, 6);
+      }
+
+      function formatLatticeBig(a, b, maxDigits = 8, lattice = state.lattice) {
+        const sym = isGaussian(lattice) ? "i" : "ω";
+        if (a === 0n && b === 0n) return "0";
+        if (b === 0n) return formatBigCompact(a, maxDigits);
+        const absB = absBig(b);
+        const bPart = absB === 1n ? sym : `${formatBigCompact(absB, maxDigits)}${sym}`;
+        if (a === 0n) return b < 0n ? `−${bPart}` : bPart;
+        return `${formatBigCompact(a, maxDigits)} ${b < 0n ? "−" : "+"} ${bPart}`;
+      }
+
+      function parseFlexibleBigInt(raw) {
+        if (raw == null) return null;
+        let s = String(raw).trim().replace(/\u2212/g, "-").replace(/[,_\s]/g, "");
+        if (!s) return null;
+        if (/^[+-]?\d+$/.test(s)) {
+          try { return BigInt(s); } catch { return null; }
+        }
+        const m = s.match(/^([+-]?)(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/);
+        if (!m) return null;
+        const sign = m[1] === "-" ? -1n : 1n;
+        const intPart = m[2];
+        const fracPart = m[3] || "";
+        const exp = parseInt(m[4], 10);
+        if (!Number.isFinite(exp) || exp < -100 || exp > 200) return null;
+        const digits = intPart + fracPart;
+        const shift = exp - fracPart.length;
+        if (shift >= 0) {
+          return sign * BigInt(digits + "0".repeat(shift));
+        }
+        const cut = digits.length + shift;
+        if (cut <= 0) return 0n;
+        return sign * BigInt(digits.slice(0, cut));
+      }
+
+      function clampToBoundBig(a, b, maxR, lattice = state.lattice) {
+        const cap = maxR < 0n ? 0n : maxR;
+        const d = distBig(a, b, lattice);
+        if (d <= cap) return { a, b, clamped: false };
+        if (cap === 0n) return { a: 0n, b: 0n, clamped: true };
+        return { a: (a * cap) / d, b: (b * cap) / d, clamped: true };
+      }
+
+      function randomBigIntInclusive(max) {
+        if (max <= 0n) return 0n;
+        const bits = max.toString(2).length;
+        const byteLen = Math.ceil(bits / 8);
+        const topMask = (1 << (bits % 8 || 8)) - 1;
+        const buf = new Uint8Array(byteLen);
+        const useCrypto = typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function";
+        while (true) {
+          if (useCrypto) {
+            crypto.getRandomValues(buf);
+          } else {
+            for (let i = 0; i < byteLen; i++) buf[i] = Math.floor(Math.random() * 256);
+          }
+          buf[0] &= topMask;
+          let val = 0n;
+          for (let i = 0; i < byteLen; i++) {
+            val = (val << 8n) | BigInt(buf[i]);
+          }
+          if (val <= max) return val;
+        }
+      }
+
+      function randomPointInOriginBound(R, lattice = state.lattice) {
+        if (R <= 0n) return { a: 0n, b: 0n };
+        const span = R * 2n;
+        if (isGaussian(lattice)) {
+          return {
+            a: randomBigIntInclusive(span) - R,
+            b: randomBigIntInclusive(span) - R
+          };
+        }
+        while (true) {
+          const a = randomBigIntInclusive(span) - R;
+          const b = randomBigIntInclusive(span) - R;
+          if (hexDistBig(a, b) <= R) return { a, b };
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         2. MULTI-TIER PRIMALITY ENGINE (SIEVE -> DET MR -> BAILLIE-PSW)
+         --------------------------------------------------------------- */
+      const SIEVE_MAX = 1_000_000;
+      const SIEVE_BIG = BigInt(SIEVE_MAX);
+      const sieveComposite = new Uint8Array(SIEVE_MAX + 1);
+      sieveComposite[0] = 1;
+      sieveComposite[1] = 1;
+      for (let i = 2; i * i <= SIEVE_MAX; i++) {
+        if (!sieveComposite[i]) {
+          for (let j = i * i; j <= SIEVE_MAX; j += i) sieveComposite[j] = 1;
+        }
+      }
+
+      const SMALL_PRIMES = [];
+      for (let p = 2; p <= 257; p++) {
+        if (!sieveComposite[p]) SMALL_PRIMES.push(BigInt(p));
+      }
+
+      // Provably deterministic Miller–Rabin upper bound for the 12 bases below
+      const MR_LIMIT_4 = 3317044064679887385961981n;
+      const MR_BASES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+      const intPrimeCache = new Map();
+      const INT_CACHE_MAX = 40000;
+
+      function modPow(base, exp, mod) {
+        let result = 1n;
+        let b = ((base % mod) + mod) % mod;
+        let e = exp;
+        while (e > 0n) {
+          if ((e & 1n) === 1n) result = (result * b) % mod;
+          b = (b * b) % mod;
+          e >>= 1n;
+        }
+        return result;
+      }
+
+      function gcdBig(a, b) {
+        let x = absBig(a);
+        let y = absBig(b);
+        while (y !== 0n) {
+          const t = x % y;
+          x = y;
+          y = t;
+        }
+        return x;
+      }
+
+      function isqrtBig(n) {
+        if (n < 2n) return n;
+        let x0 = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+        while (true) {
+          const x1 = (x0 + n / x0) >> 1n;
+          if (x1 >= x0) return x0;
+          x0 = x1;
+        }
+      }
+
+      function jacobiSymbol(a, n) {
+        let x = ((a % n) + n) % n;
+        let m = n;
+        let result = 1;
+        while (x !== 0n) {
+          while ((x & 1n) === 0n) {
+            x >>= 1n;
+            const r = m & 7n;
+            if (r === 3n || r === 5n) result = -result;
+          }
+          const tmp = x;
+          x = m;
+          m = tmp;
+          if ((x & 3n) === 3n && (m & 3n) === 3n) result = -result;
+          x %= m;
+        }
+        return m === 1n ? result : 0;
+      }
+
+      function millerRabinPass(n, d, s, a) {
+        let x = modPow(a, d, n);
+        if (x === 1n || x === n - 1n) return true;
+        for (let r = 1; r < s; r++) {
+          x = (x * x) % n;
+          if (x === n - 1n) return true;
+          if (x === 1n) return false;
+        }
+        return false;
+      }
+
+      function strongLucasPRP(n) {
+        // Check perfect square first so Selfridge D search always terminates
+        const sr = isqrtBig(n);
+        if (sr * sr === n) return false;
+
+        let D = 5n;
+        let sign = 1n;
+        for (let i = 0; i < 128; i++) {
+          const g = gcdBig(D, n);
+          if (g > 1n && g < n) return false;
+          if (jacobiSymbol(D, n) === -1) break;
+          sign = -sign;
+          D = sign * (absBig(D) + 2n);
+        }
+
+        const P = 1n;
+        const Q = (1n - D) / 4n;
+        const halfMod = (v) => {
+          let r = ((v % n) + n) % n;
+          return (r & 1n) === 1n ? (r + n) >> 1n : r >> 1n;
+        };
+
+        let d = n + 1n;
+        let s = 0;
+        while ((d & 1n) === 0n) {
+          d >>= 1n;
+          s++;
+        }
+
+        let U = 1n;
+        let V = P;
+        let Qk = ((Q % n) + n) % n;
+        const bits = d.toString(2);
+
+        for (let i = 1; i < bits.length; i++) {
+          // Double step: k -> 2k
+          U = (U * V) % n;
+          V = ((V * V - 2n * Qk) % n + n) % n;
+          Qk = (Qk * Qk) % n;
+          // Add step: 2k -> 2k + 1
+          if (bits[i] === "1") {
+            const nextU = halfMod(U * P + V);
+            const nextV = halfMod(D * U + P * V);
+            U = nextU;
+            V = nextV;
+            Qk = (((Qk * Q) % n) + n) % n;
+          }
+        }
+
+        if (U === 0n || V === 0n) return true;
+        for (let r = 1; r < s; r++) {
+          V = ((V * V - 2n * Qk) % n + n) % n;
+          Qk = (Qk * Qk) % n;
+          if (V === 0n) return true;
+        }
+        return false;
+      }
+
+      function isPrimeBig(n) {
+        if (n < 2n) return false;
+        if (n <= SIEVE_BIG) return sieveComposite[Number(n)] === 0;
+        if ((n & 1n) === 0n) return false;
+
+        for (let i = 1; i < SMALL_PRIMES.length; i++) {
+          const p = SMALL_PRIMES[i];
+          if (n === p) return true;
+          if (n % p === 0n) return false;
+        }
+
+        const key = n.toString();
+        const cached = intPrimeCache.get(key);
+        if (cached !== undefined) return cached;
+
+        let d = n - 1n;
+        let s = 0;
+        while ((d & 1n) === 0n) {
+          d >>= 1n;
+          s++;
+        }
+
+        let res = true;
+        if (n < MR_LIMIT_4) {
+          for (let i = 0; i < MR_BASES.length; i++) {
+            const a = MR_BASES[i];
+            if (a >= n) break;
+            if (!millerRabinPass(n, d, s, a)) {
+              res = false;
+              break;
+            }
+          }
+        } else {
+          // Baillie–PSW: strong base-2 PRP + strong Lucas PRP (+ extra quick MR witness 3)
+          res = millerRabinPass(n, d, s, 2n) && millerRabinPass(n, d, s, 3n) && strongLucasPRP(n);
+        }
+
+        if (intPrimeCache.size >= INT_CACHE_MAX) intPrimeCache.clear();
+        intPrimeCache.set(key, res);
+        return res;
+      }
+
+      const primeClassCache = new Map();
+      const gaussianPrimeCache = new Map();
+      const PRIME_CACHE_MAX = 60000;
+
+      function classifyGaussianBig(a, b) {
+        const key = `${a},${b}`;
+        const cached = gaussianPrimeCache.get(key);
+        if (cached) return cached;
+
+        const norm = gaussianNormBig(a, b);
+        let res;
+        if (norm === 0n) {
+          res = { prime: false, kind: "zero", residue: null, norm };
+        } else if (norm === 1n) {
+          res = { prime: false, kind: "unit", residue: null, norm };
+        } else if (norm === 2n) {
+          // Only 4 ramified Gaussian primes (associates of 1 + i); mapped to turn0 slot
+          res = { prime: true, kind: "ramified", residue: 0, norm };
+        } else if (a === 0n || b === 0n) {
+          const k = absBig(a === 0n ? b : a);
+          if (k % 4n === 3n && isPrimeBig(k)) {
+            res = { prime: true, kind: "inert", residue: 1, norm };
+          } else {
+            res = { prime: false, kind: "comp", residue: null, norm };
+          }
+        } else if ((norm & 1n) === 0n) {
+          res = { prime: false, kind: "comp", residue: null, norm };
+        } else if (isPrimeBig(norm)) {
+          res = { prime: true, kind: "split", residue: 1, norm };
+        } else {
+          res = { prime: false, kind: "comp", residue: null, norm };
+        }
+
+        if (gaussianPrimeCache.size >= PRIME_CACHE_MAX) gaussianPrimeCache.clear();
+        gaussianPrimeCache.set(key, res);
+        return res;
+      }
+
+      function classifyEisensteinBig(a, b) {
+        const key = `${a},${b}`;
+        const cached = primeClassCache.get(key);
+        if (cached) return cached;
+
+        const norm = eisensteinNormBig(a, b);
+        let res;
+        if (norm === 0n) {
+          res = { prime: false, kind: "zero", residue: null, norm };
+        } else if (norm === 1n) {
+          res = { prime: false, kind: "unit", residue: null, norm };
+        } else if (norm === 3n) {
+          // Only 6 ramified Eisenstein primes (associates of 1 − ω); N ≡ 0 (mod 3)
+          res = { prime: true, kind: "ramified", residue: 0, norm };
+        } else if (a === 0n || b === 0n || a === b) {
+          // Associates of rational integers lie on the 6 unit rays; inert primes satisfy k ≡ 2 (mod 3)
+          const k = absBig(a === 0n ? b : a);
+          if (k % 3n === 2n && isPrimeBig(k)) {
+            res = { prime: true, kind: "inert", residue: 1, norm };
+          } else {
+            res = { prime: false, kind: "comp", residue: null, norm };
+          }
+        } else if (norm % 3n === 0n) {
+          res = { prime: false, kind: "comp", residue: null, norm };
+        } else if (isPrimeBig(norm)) {
+          res = { prime: true, kind: "split", residue: 1, norm };
+        } else {
+          res = { prime: false, kind: "comp", residue: null, norm };
+        }
+
+        if (primeClassCache.size >= PRIME_CACHE_MAX) primeClassCache.clear();
+        primeClassCache.set(key, res);
+        return res;
+      }
+
+      function classifyLatticeBig(a, b, lattice = state.lattice) {
+        return isGaussian(lattice) ? classifyGaussianBig(a, b) : classifyEisensteinBig(a, b);
+      }
+
+      /* ---------------------------------------------------------------
+         3. APPLICATION STATE, PRESETS & PALETTES
+         --------------------------------------------------------------- */
+      const state = {
+        lattice: "gaussian",
+        a: 0n,
+        b: 0n,
+        d: 0,
+        turn0: 1,
+        turn1: 1,
+        turnOnStart: false,
+        R: 20,
+        boundMode: "origin",
+        maxOriginDist: 25n,
+        locks: { start: false, dir: false, turn0: false, turn1: false },
+        history: [],
+        histIndex: -1,
+        walk: null,
+        playing: false,
+        animStep: 0,
+        speed: 1,
+        camX: 0,
+        camY: 0,
+        zoom: 16,
+        viewMode: "hex",
+        theme: "vermilion",
+        inkMode: "stamp",
+        exportFrame: true,
+        hoverNode: null
+      };
+
+      const modeMemory = {
+        gaussian: { a: 0n, b: 0n, d: 0, turn0: 1, turn1: 1, turnOnStart: false, R: 20, boundMode: "origin", maxOriginDist: 25n },
+        eisenstein: { a: 0n, b: 0n, d: 0, turn0: 1, turn1: -1, turnOnStart: false, R: 20, boundMode: "origin", maxOriginDist: 25n }
+      };
+
+      const PRESETS_GAUSS = [
+        { key: "cross", label: "Origin Cross", a: 0n, b: 0n, d: 0, turn0: 1, turn1: 1, R: 20 },
+        { key: "bow", label: "Ramified Bow", a: 0n, b: 0n, d: 0, turn0: -1, turn1: 1, R: 20 },
+        { key: "lobe", label: "Twin Lobe", a: 0n, b: 0n, d: 0, turn0: 0, turn1: 1, R: 20 },
+        { key: "lantern", label: "Outer Lantern", a: 4n, b: 0n, d: 0, turn0: 1, turn1: 1, R: 20 }
+      ];
+
+      const PRESETS_EIS = [
+        { key: "trefoil", label: "Origin Trefoil", a: 0n, b: 0n, d: 0, turn0: 1, turn1: -1, R: 20 },
+        { key: "sigil", label: "Crimson Sigil", a: 2n, b: 1n, d: 1, turn0: 2, turn1: 1, R: 20 },
+        { key: "crown", label: "Hex Crown", a: 0n, b: 0n, d: 0, turn0: 3, turn1: 2, R: 20 },
+        { key: "orbit", label: "Ramified Orbit", a: 1n, b: -1n, d: 2, turn0: -1, turn1: 1, R: 20 }
+      ];
+
+      function getBoundCenter() {
+        return state.boundMode === "origin" ? { a: 0n, b: 0n } : { a: state.a, b: state.b };
+      }
+
+      function effectiveMaxStartDist() {
+        if (state.boundMode === "origin") {
+          const bigR = BigInt(state.R);
+          return bigR < state.maxOriginDist ? bigR : state.maxOriginDist;
+        }
+        return state.maxOriginDist;
+      }
+
+      function updatePrimalityTierBadge() {
+        const badge = $("primalityTierBadge");
+        if (!badge) return;
+        const distA = distBig(state.a, state.b);
+        const refD = state.maxOriginDist > distA ? state.maxOriginDist : distA;
+        const refNorm = isGaussian() ? 2n * refD * refD : refD * refD;
+        if (refNorm <= SIEVE_BIG) badge.textContent = "Sieve";
+        else if (refNorm < MR_LIMIT_4) badge.textContent = "Det. MR";
+        else badge.textContent = "Baillie–PSW";
+      }
+
+      function getPalette() {
+        if (state.theme === "litho") {
+          return {
+            bg: "#e9e8e3",
+            hexFill: "rgba(255, 255, 255, 0.42)",
+            hexBorder: "rgba(34, 41, 47, 0.34)",
+            grid: "rgba(34, 41, 47, 0.08)",
+            origin: "rgba(34, 41, 47, 0.48)",
+            ramified: "#a96d1e",
+            split: "rgba(76, 86, 95, 0.38)",
+            inert: "rgba(60, 90, 116, 0.56)",
+            ink: "#1c2023",
+            inkSoft: "rgba(28, 32, 35, 0.22)",
+            inkLead: "rgba(28, 32, 35, 0.36)",
+            exit: "#a32c22",
+            text: "#1c2023",
+            muted: "#555c61",
+            grainDark: "rgba(20, 24, 28, 0.03)",
+            grainLight: "rgba(255, 255, 255, 0.04)"
+          };
+        }
+        if (state.theme === "obsidian") {
+          return {
+            bg: "#101318",
+            hexFill: "rgba(28, 35, 46, 0.58)",
+            hexBorder: "rgba(235, 230, 221, 0.24)",
+            grid: "rgba(235, 230, 221, 0.06)",
+            origin: "rgba(235, 230, 221, 0.46)",
+            ramified: "#e0a53c",
+            split: "rgba(180, 188, 200, 0.30)",
+            inert: "rgba(110, 161, 201, 0.56)",
+            ink: "#e65a4c",
+            inkSoft: "rgba(230, 90, 76, 0.24)",
+            inkLead: "rgba(230, 90, 76, 0.36)",
+            exit: "#ff7266",
+            text: "#ebe6dd",
+            muted: "#a6a29a",
+            grainDark: "rgba(0, 0, 0, 0.14)",
+            grainLight: "rgba(255, 255, 255, 0.025)"
+          };
+        }
+        // Vermilion Stamp (default)
+        return {
+          bg: "#f4eee2",
+          hexFill: "rgba(255, 252, 245, 0.54)",
+          hexBorder: "rgba(42, 33, 28, 0.26)",
+          grid: "rgba(74, 57, 43, 0.075)",
+          origin: "rgba(42, 33, 28, 0.44)",
+          ramified: "#b87c16",
+          split: "rgba(106, 88, 76, 0.36)",
+          inert: "rgba(76, 100, 120, 0.54)",
+          ink: "#b52b20",
+          inkSoft: "rgba(181, 43, 32, 0.18)",
+          inkLead: "rgba(181, 43, 32, 0.34)",
+          exit: "#8e1c14",
+          text: "#2a211c",
+          muted: "#6c5d50",
+          grainDark: "rgba(92, 68, 45, 0.035)",
+          grainLight: "rgba(255, 255, 255, 0.05)"
+        };
+      }
+
+      const paperPatterns = {};
+      function getPaperPattern(targetCtx, themeKey, pal) {
+        if (paperPatterns[themeKey]) return paperPatterns[themeKey];
+        const tile = document.createElement("canvas");
+        tile.width = 128;
+        tile.height = 128;
+        const tctx = tile.getContext("2d");
+        let seed = themeKey === "obsidian" ? 42 : themeKey === "litho" ? 1337 : 2026;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        for (let i = 0; i < 650; i++) {
+          const x = rand() * 128;
+          const y = rand() * 128;
+          const s = rand() < 0.8 ? 1 : 2;
+          tctx.fillStyle = rand() < 0.5 ? pal.grainDark : pal.grainLight;
+          tctx.fillRect(x, y, s, s);
+        }
+        const pat = targetCtx.createPattern(tile, "repeat");
+        paperPatterns[themeKey] = pat;
+        return pat;
+      }
+
+      /* ---------------------------------------------------------------
+         4. TOAST NOTIFICATIONS (DEDUPLICATED, NON-BLOCKING)
+         --------------------------------------------------------------- */
+      const activeToasts = new Map();
+
+      function dismissToast(key) {
+        const entry = activeToasts.get(key);
+        if (!entry) return;
+        if (entry.timer) clearTimeout(entry.timer);
+        if (entry.el.parentNode) entry.el.parentNode.removeChild(entry.el);
+        activeToasts.delete(key);
+      }
+
+      function showToast(html, kind = "ok", autoMs = 0, explicitKey = null) {
+        const key = explicitKey || (kind === "oob" ? "oob" : `msg_${Date.now()}_${Math.random()}`);
+        if (activeToasts.has(key)) {
+          const entry = activeToasts.get(key);
+          entry.el.className = `toast ${kind}`;
+          entry.el.querySelector(".toast-body").innerHTML = html;
+          if (entry.timer) clearTimeout(entry.timer);
+          entry.timer = autoMs > 0 ? setTimeout(() => dismissToast(key), autoMs) : null;
+          return;
+        }
+        const el = document.createElement("div");
+        el.className = `toast ${kind}`;
+        el.innerHTML = `<div class="toast-body">${html}</div><button type="button" class="toast-close" aria-label="Dismiss">×</button>`;
+        el.querySelector(".toast-close").addEventListener("click", () => dismissToast(key));
+        toastStack.appendChild(el);
+        const timer = autoMs > 0 ? setTimeout(() => dismissToast(key), autoMs) : null;
+        activeToasts.set(key, { el, timer });
+      }
+
+      /* ---------------------------------------------------------------
+         5. GAUSSIAN / EISENSTEIN PRIME WALK SIMULATION
+         --------------------------------------------------------------- */
+      function simulateWalk(startA, startB, startD, turn0, turn1, R, turnOnStart, boundMode, lattice = state.lattice) {
+        const dirs = getDirs(lattice);
+        const nDirs = dirs.length;
+        const center = boundMode === "origin" ? { a: 0n, b: 0n } : { a: startA, b: startB };
+        let da = Number(startA - center.a);
+        let db = Number(startB - center.b);
+        let d = ((startD % nDirs) + nDirs) % nDirs;
+        const hits = { r0: 0, r1: 0 };
+        let startPrimeHit = null;
+
+        if (turnOnStart) {
+          const cls0 = classifyLatticeBig(startA, startB, lattice);
+          if (cls0.prime) {
+            startPrimeHit = { residue: cls0.residue, kind: cls0.kind };
+            if (cls0.residue === 0) hits.r0++;
+            else hits.r1++;
+            const delta = cls0.residue === 0 ? turn0 : turn1;
+            d = (((d + delta) % nDirs) + nDirs) % nDirs;
+          }
+        }
+
+        const points = [{ da, db, d, primeHit: startPrimeHit }];
+        const visited = new Map();
+        visited.set(`${da},${db},${d}`, 0);
+
+        let status = "cap";
+        let steps = 0;
+        let loopStart = -1;
+        let period = 0;
+        let exitPoint = null;
+        const t0 = performance.now();
+
+        for (let step = 1; step <= MAX_STEPS; step++) {
+          if ((step & 255) === 0 && performance.now() - t0 > TIME_GUARD_MS) {
+            status = "timecap";
+            steps = step - 1;
+            break;
+          }
+          da += dirs[d].da;
+          db += dirs[d].db;
+          const absA = center.a + BigInt(da);
+          const absB = center.b + BigInt(db);
+
+          if (distNum(da, db, lattice) > R) {
+            points.push({ da, db, d, primeHit: null });
+            exitPoint = { da, db, absA, absB };
+            steps = step;
+            status = "oob";
+            break;
+          }
+
+          let primeHit = null;
+          const cls = classifyLatticeBig(absA, absB, lattice);
+          if (cls.prime) {
+            primeHit = { residue: cls.residue, kind: cls.kind };
+            if (cls.residue === 0) hits.r0++;
+            else hits.r1++;
+            const delta = cls.residue === 0 ? turn0 : turn1;
+            d = (((d + delta) % nDirs) + nDirs) % nDirs;
+          }
+
+          points.push({ da, db, d, primeHit });
+          steps = step;
+
+          const key = `${da},${db},${d}`;
+          const prev = visited.get(key);
+          if (prev !== undefined) {
+            loopStart = prev;
+            period = step - prev;
+            status = "loop";
+            break;
+          }
+          visited.set(key, step);
+        }
+
+        return { points, status, steps, loopStart, period, hits, exitPoint };
+      }
+
+      /* ---------------------------------------------------------------
+         6. APPEND-ONLY FULL-SNAPSHOT HISTORY STACK
+         --------------------------------------------------------------- */
+      let backLimit = HIST_BATCH_SIZE;
+      let fwdLimit = HIST_BATCH_SIZE;
+
+      function formatTurnShort(t, lattice = state.lattice) {
+        const gauss = isGaussian(lattice);
+        const rev = gauss ? 2 : 3;
+        const stepDeg = gauss ? 90 : 60;
+        if (t === rev) return "180°";
+        if (t === 0) return "0°";
+        return `${t > 0 ? "+" : "−"}${Math.abs(t) * stepDeg}°`;
+      }
+
+      function formatHistTag(e) {
+        if (e.status === "loop") return e.loopStart === 0 ? `L ${e.steps}` : `O ${e.period}`;
+        if (e.status === "oob") return `OOB ${e.steps}`;
+        if (e.status === "timecap") return `TIME`;
+        return `CAP`;
+      }
+
+      function buildHistorySnapshot(walk) {
+        return {
+          lattice: state.lattice,
+          a: state.a.toString(),
+          b: state.b.toString(),
+          d: state.d,
+          turn0: state.turn0,
+          turn1: state.turn1,
+          turnOnStart: state.turnOnStart,
+          R: state.R,
+          boundMode: state.boundMode,
+          maxOriginDist: state.maxOriginDist.toString(),
+          status: walk.status,
+          steps: walk.steps,
+          loopStart: walk.loopStart,
+          period: walk.period
+        };
+      }
+
+      function snapshotsEqual(x, y) {
+        return (
+          x.lattice === y.lattice &&
+          x.a === y.a &&
+          x.b === y.b &&
+          x.d === y.d &&
+          x.turn0 === y.turn0 &&
+          x.turn1 === y.turn1 &&
+          x.turnOnStart === y.turnOnStart &&
+          x.R === y.R &&
+          x.boundMode === y.boundMode &&
+          x.maxOriginDist === y.maxOriginDist
+        );
+      }
+
+      function pushHistorySnapshot(walk) {
+        const snap = buildHistorySnapshot(walk);
+        if (state.history.length > 0 && snapshotsEqual(state.history[state.history.length - 1], snap)) {
+          state.histIndex = state.history.length - 1;
+          updateHistoryUI();
+          return;
+        }
+        state.history.push(snap);
+        if (state.history.length > HISTORY_CAP) {
+          const drop = state.history.length - HISTORY_CAP;
+          state.history.splice(0, drop);
+        }
+        state.histIndex = state.history.length - 1;
+        updateHistoryUI();
+      }
+
+      function jumpHistory(idx) {
+        if (idx < 0 || idx >= state.history.length) return;
+        const entry = state.history[idx];
+        const entryLattice = entry.lattice === "eisenstein" ? "eisenstein" : "gaussian";
+        const latticeChanged = entryLattice !== state.lattice;
+        state.histIndex = idx;
+        state.lattice = entryLattice;
+        state.a = BigInt(entry.a);
+        state.b = BigInt(entry.b);
+        state.d = entry.d;
+        state.turn0 = entry.turn0;
+        state.turn1 = entry.turn1;
+        state.turnOnStart = Boolean(entry.turnOnStart);
+        state.R = entry.R;
+        state.boundMode = entry.boundMode;
+        state.maxOriginDist = BigInt(entry.maxOriginDist);
+        closeHistoryDropdowns();
+        if (latticeChanged) applyLatticeUI();
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: false, instant: true });
+      }
+
+      function closeHistoryDropdowns() {
+        $("histBackDropdown").classList.remove("open");
+        $("histFwdDropdown").classList.remove("open");
+      }
+
+      function createHistItemEl(e, idx) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hist-item";
+        const lat = e.lattice === "eisenstein" ? "eisenstein" : "gaussian";
+        const gauss = isGaussian(lat);
+        const dirs = getDirs(lat);
+        const t0 = formatTurnShort(e.turn0, lat);
+        const t1 = formatTurnShort(e.turn1, lat);
+        const bSym = e.boundMode === "origin" ? "◎" : "⌖";
+        const sFlag = e.turnOnStart ? " · S*" : "";
+        const latTag = gauss ? "ℤ[i]" : "ℤ[ω]";
+        const r0Name = gauss ? "2" : "0";
+        const sym = gauss ? "i" : "ω";
+        btn.title = `[${gauss ? "Gaussian" : "Eisenstein"}] z₀ = ${e.a} + ${e.b}${sym} · θ₀ = ${dirs[e.d].short} · ${ramifiedModLabel(lat)}: ${t0} · N≡1: ${t1} · R = ${e.R} (${e.boundMode}) · M = ${e.maxOriginDist}${e.turnOnStart ? " · Turn on start" : ""}`;
+        btn.innerHTML = `<span class="hi-main">
+            <span class="hi-coord">${latTag} · ${formatLatticeBig(BigInt(e.a), BigInt(e.b), 6, lat)} · ${dirs[e.d].short}</span>
+            <span class="hi-turns">${r0Name}:${t0} 1:${t1} · R${formatBigCompact(BigInt(e.R), 4)}${bSym}${sFlag}</span>
+          </span>
+          <span class="hi-tag">${formatHistTag(e)}</span>`;
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          jumpHistory(idx);
+        });
+        return btn;
+      }
+
+      function renderHistoryDropdown(dir) {
+        const el = dir === "back" ? $("histBackDropdown") : $("histFwdDropdown");
+        el.innerHTML = "";
+        const total = state.history.length;
+        const head = document.createElement("div");
+        head.className = "hist-dd-head";
+
+        if (dir === "back") {
+          const count = state.histIndex > 0 ? state.histIndex : 0;
+          head.textContent = `Back Stack (${count})`;
+          el.appendChild(head);
+          if (count === 0) {
+            el.innerHTML += `<div class="hist-empty">No earlier randomized entries.</div>`;
+            return;
+          }
+          const shown = Math.min(count, backLimit);
+          for (let i = state.histIndex - 1; i >= state.histIndex - shown; i--) {
+            el.appendChild(createHistItemEl(state.history[i], i));
+          }
+          if (count > shown) {
+            const more = document.createElement("button");
+            more.type = "button";
+            more.className = "hist-more-btn";
+            more.textContent = `Show more (${count - shown} older)`;
+            more.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              backLimit += HIST_BATCH_SIZE;
+              renderHistoryDropdown("back");
+            });
+            el.appendChild(more);
+          }
+        } else {
+          const count = state.histIndex >= 0 ? Math.max(0, total - 1 - state.histIndex) : 0;
+          head.textContent = `Forward Stack (${count})`;
+          el.appendChild(head);
+          if (count === 0) {
+            el.innerHTML += `<div class="hist-empty">At latest randomized entry.</div>`;
+            return;
+          }
+          const shown = Math.min(count, fwdLimit);
+          for (let i = state.histIndex + 1; i <= state.histIndex + shown; i++) {
+            el.appendChild(createHistItemEl(state.history[i], i));
+          }
+          if (count > shown) {
+            const more = document.createElement("button");
+            more.type = "button";
+            more.className = "hist-more-btn";
+            more.textContent = `Show more (${count - shown} newer)`;
+            more.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              fwdLimit += HIST_BATCH_SIZE;
+              renderHistoryDropdown("fwd");
+            });
+            el.appendChild(more);
+          }
+        }
+      }
+
+      function updateHistoryUI() {
+        const backCount = state.histIndex > 0 ? state.histIndex : 0;
+        const fwdCount = state.histIndex >= 0 ? Math.max(0, state.history.length - 1 - state.histIndex) : 0;
+        $("histBackBtn").textContent = `← ${backCount}`;
+        $("histBackBtn").disabled = backCount === 0;
+        $("histBackCaret").disabled = backCount === 0;
+        $("histFwdBtn").textContent = `→ ${fwdCount}`;
+        $("histFwdBtn").disabled = fwdCount === 0;
+        $("histFwdCaret").disabled = fwdCount === 0;
+      }
+
+      /* ---------------------------------------------------------------
+         7. UI SYNCHRONIZATION, STEPPERS & READOUTS
+         --------------------------------------------------------------- */
+      function updateLockButtons() {
+        const pairs = [
+          ["lockStartBtn", state.locks.start],
+          ["lockDirBtn", state.locks.dir],
+          ["lockTurn0Btn", state.locks.turn0],
+          ["lockTurn1Btn", state.locks.turn1]
+        ];
+        pairs.forEach(([id, locked]) => {
+          const btn = $(id);
+          btn.textContent = locked ? "🔒" : "🔓";
+          btn.classList.toggle("locked", locked);
+        });
+      }
+
+      function updateEffectiveCapUI() {
+        const el = $("effectiveCapReadout");
+        if (!el) return;
+        const bigR = BigInt(state.R);
+        const rStr = formatBigCompact(bigR, 7);
+        const mStr = formatBigCompact(state.maxOriginDist, 7);
+        if (state.boundMode === "origin") {
+          if (bigR < state.maxOriginDist) {
+            el.innerHTML = `Origin-centered subset: starts capped at <strong>R = ${rStr}</strong> (⊂ M = ${mStr}).`;
+          } else if (state.maxOriginDist < bigR) {
+            el.innerHTML = `Origin-centered subset: starts capped at <strong>M = ${mStr}</strong> (⊂ R = ${rStr}, dashed inner bound).`;
+          } else {
+            el.innerHTML = `Origin-centered: starts and bounds match at <strong>R = M = ${rStr}</strong>.`;
+          }
+        } else {
+          if (bigR < state.maxOriginDist) {
+            el.innerHTML = `Start-centered: starts capped at <strong>M = ${mStr}</strong>; bound R = ${rStr} moves with z₀ (origin may lie outside).`;
+          } else {
+            el.innerHTML = `Start-centered: starts capped at <strong>M = ${mStr}</strong>; bound R = ${rStr} moves with z₀ (origin always stays inside).`;
+          }
+        }
+      }
+
+      function updateStepperButtons() {
+        const cap = effectiveMaxStartDist();
+        $("inputAUpBtn").disabled = distBig(state.a + 1n, state.b) > cap;
+        $("inputADownBtn").disabled = distBig(state.a - 1n, state.b) > cap;
+        $("inputBUpBtn").disabled = distBig(state.a, state.b + 1n) > cap;
+        $("inputBDownBtn").disabled = distBig(state.a, state.b - 1n) > cap;
+        $("radiusUpBtn").disabled = state.R >= MAX_RADIUS;
+        $("radiusDownBtn").disabled = state.R <= MIN_RADIUS;
+        $("maxOriginUpBtn").disabled = state.maxOriginDist >= MAX_ORIGIN_LIMIT;
+        $("maxOriginDownBtn").disabled = state.maxOriginDist <= 0n;
+      }
+
+      function updateViewModeUI() {
+        const isHex = state.viewMode === "hex";
+        const isPath = state.viewMode === "path";
+        const isOrigin = state.viewMode === "origin";
+
+        const fitHexBtn = $("fitHexBtn");
+        const fitPathBtn = $("fitPathBtn");
+        const resetOriginBtn = $("resetOriginBtn");
+
+        fitHexBtn.classList.toggle("active", isHex);
+        fitHexBtn.setAttribute("aria-pressed", String(isHex));
+        fitHexBtn.textContent = isGaussian() ? "Fit Square" : "Fit Hex";
+        fitHexBtn.title = `Fit Bounding ${boundShapeName(true)} (sticky)`;
+
+        fitPathBtn.classList.toggle("active", isPath);
+        fitPathBtn.setAttribute("aria-pressed", String(isPath));
+
+        resetOriginBtn.classList.toggle("active", isOrigin);
+        resetOriginBtn.setAttribute("aria-pressed", String(isOrigin));
+        if (state.boundMode === "origin") {
+          resetOriginBtn.textContent = "Origin";
+          resetOriginBtn.title = "Center view on origin (0) — sticky";
+        } else {
+          resetOriginBtn.textContent = "Start";
+          resetOriginBtn.title = "Center view on starting point (z₀) — sticky";
+        }
+      }
+
+      function syncControlsFromState() {
+        $("inputA").value = state.a.toString();
+        $("inputB").value = state.b.toString();
+        $("dirSelect").value = String(state.d);
+        $("turn0Select").value = String(state.turn0);
+        $("turn1Select").value = String(state.turn1);
+        $("radiusSlider").value = Math.log10(Math.max(MIN_RADIUS, state.R)).toFixed(3);
+        $("radiusInput").value = state.R.toString();
+        $("boundModeTag").textContent = state.boundMode === "origin" ? "Around origin" : "Around start";
+        document.querySelectorAll("#boundModeSeg button").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-bound") === state.boundMode);
+        });
+        document.querySelectorAll("#latticeSeg button").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-lattice") === state.lattice);
+        });
+        $("maxOriginInput").value = formatMaxOriginDisplay(state.maxOriginDist);
+        $("maxOriginInput").title = `Exact: ${state.maxOriginDist.toString()} (or scientific notation, e.g. 1e24, 1e50)`;
+        const logVal = state.maxOriginDist <= 1n ? 0 : Math.min(50, Math.log10(Number(state.maxOriginDist.toString())));
+        $("maxOriginSlider").value = logVal.toFixed(2);
+        $("turnOnStartChk").checked = state.turnOnStart;
+        updateCompassActive();
+        updateLockButtons();
+        updatePrimalityTierBadge();
+        updateEffectiveCapUI();
+        updateViewModeUI();
+        updateStepperButtons();
+        updateHistoryUI();
+      }
+
+      function clampStartWithToast(rawA, rawB) {
+        const cap = effectiveMaxStartDist();
+        const cl = clampToBoundBig(rawA, rawB, cap);
+        if (cl.clamped) {
+          const reason = state.boundMode === "origin" && BigInt(state.R) < state.maxOriginDist
+            ? `Bounding ${boundShapeName(true)} Radius (<code>${formatBigCompact(cap, 6)}</code>)`
+            : `Max Origin Distance (<code>${formatBigCompact(cap, 6)}</code>)`;
+          showToast(`Start clamped to ${reason}.`, "ok", 2800, "clamp");
+        }
+        return cl;
+      }
+
+      function updateStatusPill() {
+        const w = state.walk;
+        if (!w) return;
+        const dot = $("statusDot");
+        const label = $("statusLabel");
+        const steps = $("statusSteps");
+        const hits = $("statusHits");
+        dot.className = `status-dot ${w.status}`;
+        if (w.status === "loop") {
+          label.textContent = w.loopStart === 0 ? "PURE LOOP" : `LASSO (${w.period})`;
+        } else if (w.status === "oob") {
+          label.textContent = "OUT OF BOUNDS";
+        } else if (w.status === "timecap") {
+          label.textContent = "TIME GUARD";
+        } else {
+          label.textContent = "STEP CAP";
+        }
+        steps.textContent = `${w.steps} steps`;
+        hits.textContent = `${ramifiedModLabel()}: ${w.hits.r0} · N≡1: ${w.hits.r1}`;
+      }
+
+      function updateStartReadout() {
+        const cls = classifyLatticeBig(state.a, state.b);
+        const sym = isGaussian() ? "i" : "ω";
+        let badge = `<span class="tt-badge comp">Composite</span>`;
+        if (cls.kind === "zero") badge = `<span class="tt-badge comp">Origin</span>`;
+        else if (cls.kind === "unit") badge = `<span class="tt-badge comp">Unit</span>`;
+        else if (cls.kind === "ramified") badge = `<span class="tt-badge ramified">Prime · ${ramifiedModLabel()}</span>`;
+        else if (cls.kind === "split") badge = `<span class="tt-badge split">Split · N≡1</span>`;
+        else if (cls.kind === "inert") badge = `<span class="tt-badge inert">Inert · N≡1</span>`;
+
+        const fullCoord = `${state.a} + (${state.b})${sym}`;
+        const d0 = distBig(state.a, state.b);
+        $("startReadout").innerHTML = `
+          <span title="${fullCoord}">z₀ = <strong>${formatLatticeBig(state.a, state.b, 8)}</strong></span>
+          <span title="d from origin = ${d0}">d₀ = <strong>${formatBigCompact(d0, 6)}</strong></span>
+          <span title="Norm = ${cls.norm}">N = <strong>${formatBigCompact(cls.norm, 6)}</strong></span>
+          ${badge}
+        `;
+      }
+
+      function updatePlaybackUI() {
+        const total = state.walk ? state.walk.steps : 0;
+        const cur = Math.round(Math.min(total, Math.max(0, state.animStep)));
+        $("stepScrubber").max = String(Math.max(1, total));
+        $("stepScrubber").value = String(total === 0 ? 0 : cur);
+        $("stepCount").textContent = `${cur} / ${total}`;
+        $("playBtn").textContent = state.playing ? "❚❚" : "▶";
+      }
+
+      /* ---------------------------------------------------------------
+         8. LATTICE-SPECIFIC UI & DIRECTION COMPASS
+         --------------------------------------------------------------- */
+      function buildDirectionSelect() {
+        const sel = $("dirSelect");
+        sel.innerHTML = "";
+        getDirs().forEach((dir, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = dir.label;
+          sel.appendChild(opt);
+        });
+      }
+
+      function buildTurnSelects() {
+        const opts = isGaussian() ? TURN_OPTIONS_GAUSS : TURN_OPTIONS_EIS;
+        ["turn0Select", "turn1Select"].forEach((id) => {
+          const sel = $(id);
+          sel.innerHTML = "";
+          opts.forEach((o) => {
+            const el = document.createElement("option");
+            el.value = String(o.value);
+            el.textContent = o.label;
+            sel.appendChild(el);
+          });
+        });
+      }
+
+      function buildPresetChips() {
+        const container = $("presetChips");
+        container.innerHTML = "";
+        const list = isGaussian() ? PRESETS_GAUSS : PRESETS_EIS;
+        list.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = p.label;
+          btn.addEventListener("click", () => {
+            state.a = p.a;
+            state.b = p.b;
+            state.d = p.d;
+            state.turn0 = p.turn0;
+            state.turn1 = p.turn1;
+            state.R = p.R;
+            const cl = clampStartWithToast(state.a, state.b);
+            state.a = cl.a;
+            state.b = cl.b;
+            syncControlsFromState();
+            recomputeWalk({ pushToHistory: false, instant: true, autoFit: state.viewMode === null });
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function updateLatticeLabels() {
+        const gauss = isGaussian();
+        $("brandTitle").textContent = gauss ? "SIGULLUM-G" : "SIGULLUM-E";
+        $("brandSub").textContent = gauss ? "Gaussian Prime Walker" : "Eisenstein Prime Walker";
+        $("startCardTitle").textContent = gauss ? "1. Starting Point (a + bi)" : "1. Starting Point (a + bω)";
+        $("labelB").textContent = gauss ? "b (imaginary i)" : "b (ω basis)";
+        $("turnCardTitle").textContent = gauss ? "2. Turn Rules (Norm mod 4)" : "2. Turn Rules (Norm mod 3)";
+        $("turn0Label").innerHTML = gauss
+          ? `On N ≡ 2 (mod 4) <span style="color:var(--gold)">◆</span> <span style="color:var(--text-faint); font-weight:400; font-size:10px;">(only 4 exist)</span>`
+          : `On N ≡ 0 (mod 3) <span style="color:var(--gold)">◆</span> <span style="color:var(--text-faint); font-weight:400; font-size:10px;">(only 6 exist)</span>`;
+        $("turn1Label").innerHTML = gauss
+          ? `On N ≡ 1 (mod 4) <span style="color:var(--text-muted)">●</span>`
+          : `On N ≡ 1 (mod 3) <span style="color:var(--text-muted)">●</span>`;
+        $("randTurn0Btn").title = `Randomize Turn on ${gauss ? "N ≡ 2" : "N ≡ 0"}`;
+        $("lockTurn0Btn").title = `Lock/Unlock Turn on ${gauss ? "N ≡ 2" : "N ≡ 0"}`;
+        $("mathNote").innerHTML = gauss
+          ? `No Gaussian integer can have <code>N ≡ 3 (mod 4)</code> because <code>a² + b² (mod 4) ∈ {0, 1, 2}</code>. Moreover, <code>N ≡ 2 (mod 4)</code> holds only for the <strong>4 ramified primes</strong> of norm 2 (associates of <code>1 + i</code>). Both split primes (<code>p ≡ 1</code>) and inert primes (<code>p²</code> with <code>p ≡ 3</code>) satisfy <code>N ≡ 1 (mod 4)</code>.`
+          : `No Eisenstein integer can have <code>N ≡ 2 (mod 3)</code> because <code>a² − ab + b² ≡ (a + b)² (mod 3) ∈ {0, 1}</code>. Moreover, <code>N ≡ 0 (mod 3)</code> holds only for the <strong>6 ramified primes</strong> of norm 3 (associates of <code>1 − ω</code> at hex ring 2).`;
+        $("radiusCardTitle").textContent = gauss ? "3. Bounding Square Radius" : "3. Bounding Hexagon Radius";
+        $("maxOriginHint").innerHTML = `Caps <code>${gauss ? "d_□" : "d_hex"}(z₀, 0) ≤ M</code> (0 to 10⁵⁰). Uses Sieve → Det. MR → Baillie–PSW in BigInt.`;
+        $("legendRamifiedLabel").textContent = gauss ? "N ≡ 2 (norm 2)" : "N ≡ 0 (norm 3)";
+        document.querySelectorAll("#latticeSeg button").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-lattice") === state.lattice);
+        });
+        updateViewModeUI();
+      }
+
+      function updateCompassActive() {
+        document.querySelectorAll(".compass-btn").forEach((n) => {
+          n.classList.toggle("active", Number(n.getAttribute("data-dir")) === state.d);
+        });
+      }
+
+      function buildHexCompass() {
+        const svg = $("hexCompass");
+        svg.innerHTML = "";
+        const ns = "http://www.w3.org/2000/svg";
+        const dirs = getDirs();
+
+        const poly = document.createElementNS(ns, "polygon");
+        const pts = isGaussian()
+          ? ["-30,-30", "30,-30", "30,30", "-30,30"]
+          : dirs.map((dir) => {
+              const rad = (dir.angle * Math.PI) / 180;
+              return `${(Math.cos(rad) * 32).toFixed(1)},${(-Math.sin(rad) * 32).toFixed(1)}`;
+            });
+        poly.setAttribute("points", pts.join(" "));
+        poly.setAttribute("fill", "none");
+        poly.setAttribute("stroke", "var(--border-strong)");
+        poly.setAttribute("stroke-width", "1");
+        svg.appendChild(poly);
+
+        const center = document.createElementNS(ns, "circle");
+        center.setAttribute("cx", "0");
+        center.setAttribute("cy", "0");
+        center.setAttribute("r", "3");
+        center.setAttribute("fill", "var(--text-muted)");
+        svg.appendChild(center);
+
+        dirs.forEach((dir, i) => {
+          const rad = (dir.angle * Math.PI) / 180;
+          const x = Math.cos(rad) * 32;
+          const y = -Math.sin(rad) * 32;
+          const g = document.createElementNS(ns, "g");
+          g.setAttribute("class", "compass-btn");
+          g.setAttribute("data-dir", String(i));
+          g.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" />
+                         <text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle">${dir.short}</text>`;
+          g.addEventListener("click", () => {
+            state.d = i;
+            $("dirSelect").value = String(i);
+            updateCompassActive();
+            recomputeWalk({ pushToHistory: false, instant: true });
+          });
+          svg.appendChild(g);
+        });
+        updateCompassActive();
+      }
+
+      function applyLatticeUI() {
+        buildDirectionSelect();
+        buildTurnSelects();
+        buildHexCompass();
+        buildPresetChips();
+        updateLatticeLabels();
+      }
+
+      function switchLattice(nextLattice) {
+        if (nextLattice !== "gaussian" && nextLattice !== "eisenstein") return;
+        if (nextLattice === state.lattice) return;
+        modeMemory[state.lattice] = {
+          a: state.a,
+          b: state.b,
+          d: state.d,
+          turn0: state.turn0,
+          turn1: state.turn1,
+          turnOnStart: state.turnOnStart,
+          R: state.R,
+          boundMode: state.boundMode,
+          maxOriginDist: state.maxOriginDist
+        };
+        state.lattice = nextLattice;
+        const mem = modeMemory[nextLattice];
+        state.a = mem.a;
+        state.b = mem.b;
+        state.d = mem.d;
+        state.turn0 = mem.turn0;
+        state.turn1 = mem.turn1;
+        state.turnOnStart = mem.turnOnStart;
+        state.R = mem.R;
+        state.boundMode = mem.boundMode;
+        state.maxOriginDist = mem.maxOriginDist;
+        state.hoverNode = null;
+        hoverTooltip.style.display = "none";
+        applyLatticeUI();
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: false, instant: true });
+      }
+
+      /* ---------------------------------------------------------------
+         9. RANDOMIZATION & FIND LOOP
+         --------------------------------------------------------------- */
+      const TURN_GAUSS = [-1, 0, 1, 2];
+      const TURN1_GAUSS = [-1, 1];
+      const TURN_EIS = [-2, -1, 0, 1, 2, 3];
+      const TURN1_EIS = [-2, -1, 1, 2];
+
+      function randomTurn(lattice = state.lattice) {
+        const vals = isGaussian(lattice) ? TURN_GAUSS : TURN_EIS;
+        return vals[Math.floor(Math.random() * vals.length)];
+      }
+
+      function randomTurn1(lattice = state.lattice) {
+        // Exclude 0° and 180° when randomly sampling N ≡ 1 turn rules
+        const vals = isGaussian(lattice) ? TURN1_GAUSS : TURN1_EIS;
+        return vals[Math.floor(Math.random() * vals.length)];
+      }
+
+      function randomizeUnlocked() {
+        const anyUnlocked = !state.locks.start || !state.locks.dir || !state.locks.turn0 || !state.locks.turn1;
+        if (!anyUnlocked) {
+          showToast("All randomizable settings are locked.", "ok", 2200, "alllocked");
+          return;
+        }
+        const cap = effectiveMaxStartDist();
+        const nDirs = getDirs().length;
+        if (!state.locks.start) {
+          const pt = randomPointInOriginBound(cap);
+          state.a = pt.a;
+          state.b = pt.b;
+        }
+        if (!state.locks.dir) {
+          state.d = Math.floor(Math.random() * nDirs);
+        }
+        if (!state.locks.turn0) {
+          state.turn0 = randomTurn();
+        }
+        if (!state.locks.turn1) {
+          state.turn1 = randomTurn1();
+        }
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: true, instant: true });
+      }
+
+      function findLoop() {
+        const MAX_TRIALS = 400;
+        const cap = effectiveMaxStartDist();
+        const nDirs = getDirs().length;
+        const tStart = performance.now();
+        let found = null;
+        for (let i = 0; i < MAX_TRIALS; i++) {
+          if (i > 0 && performance.now() - tStart > 650) break;
+          const pt = state.locks.start ? { a: state.a, b: state.b } : randomPointInOriginBound(cap);
+          const d = state.locks.dir ? state.d : Math.floor(Math.random() * nDirs);
+          const t0 = state.locks.turn0 ? state.turn0 : randomTurn();
+          const t1 = state.locks.turn1 ? state.turn1 : randomTurn1();
+          const w = simulateWalk(pt.a, pt.b, d, t0, t1, state.R, state.turnOnStart, state.boundMode, state.lattice);
+          if (w.status === "loop" && w.steps >= 6) {
+            found = { a: pt.a, b: pt.b, d, t0, t1, w };
+            break;
+          }
+        }
+        if (found) {
+          state.a = found.a;
+          state.b = found.b;
+          state.d = found.d;
+          state.turn0 = found.t0;
+          state.turn1 = found.t1;
+          syncControlsFromState();
+          recomputeWalk({ pushToHistory: true, instant: true });
+          showToast(`Loop found (${found.w.steps} steps, period ${found.w.period}).`, "ok", 2600, "loopfound");
+        } else {
+          showToast("No loop found within 400 trials. Try unlocking more settings or increasing R.", "ok", 3200, "loopfound");
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         10. VIEWPORT, PROJECTION, CLIPPING & PROGRESSIVE PRIME RENDERER
+         --------------------------------------------------------------- */
+      let width = 800;
+      let height = 600;
+      let dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      let primeNodesCache = [];
+      let primeCacheMeta = null;
+      let primeRenderQueue = null;
+      let primeRenderGen = 0;
+      let primeDebounceTimer = null;
+
+      function resizeCanvas() {
+        const rect = canvasStage.getBoundingClientRect();
+        width = Math.max(120, Math.round(rect.width || window.innerWidth));
+        height = Math.max(120, Math.round(rect.height || window.innerHeight));
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function worldToScreen(wx, wy, w = width, h = height, camX = state.camX, camY = state.camY, zoom = state.zoom) {
+        return {
+          x: w * 0.5 + (wx - camX) * zoom,
+          y: h * 0.5 - (wy - camY) * zoom
+        };
+      }
+
+      function screenToWorld(sx, sy, w = width, h = height, camX = state.camX, camY = state.camY, zoom = state.zoom) {
+        return {
+          x: camX + (sx - w * 0.5) / zoom,
+          y: camY - (sy - h * 0.5) / zoom
+        };
+      }
+
+      function screenToEisensteinRel(sx, sy) {
+        const w = screenToWorld(sx, sy);
+        if (isGaussian()) {
+          return { da: Math.round(w.x), db: Math.round(w.y) };
+        }
+        const bf = w.y / SQRT3_2;
+        const af = w.x + bf * 0.5;
+        const cf = bf - af;
+
+        let ra = Math.round(af);
+        let rb = Math.round(bf);
+        let rc = Math.round(cf);
+
+        const da = Math.abs(ra - af);
+        const db = Math.abs(rb - bf);
+        const dc = Math.abs(rc - cf);
+
+        if (da > db && da > dc) ra = rb - rc;
+        else if (db > dc) rb = ra + rc;
+        return { da: ra, db: rb };
+      }
+
+      function getVisibleLatticeBounds(w, h, camX, camY, zoom, padPx = 24, lattice = state.lattice) {
+        const wLeft = camX + (-padPx - w * 0.5) / zoom;
+        const wRight = camX + (w + padPx - w * 0.5) / zoom;
+        const wBottom = camY - (h + padPx - h * 0.5) / zoom;
+        const wTop = camY - (-padPx - h * 0.5) / zoom;
+
+        if (isGaussian(lattice)) {
+          return {
+            daMin: Math.floor(wLeft) - 1,
+            daMax: Math.ceil(wRight) + 1,
+            dbMin: Math.floor(wBottom) - 1,
+            dbMax: Math.ceil(wTop) + 1,
+            diffMin: 0,
+            diffMax: 0
+          };
+        }
+
+        const dbMin = Math.floor(wBottom / SQRT3_2) - 1;
+        const dbMax = Math.ceil(wTop / SQRT3_2) + 1;
+        const daMin = Math.floor(wLeft + dbMin * 0.5) - 1;
+        const daMax = Math.ceil(wRight + dbMax * 0.5) + 1;
+        const diffMin = Math.floor(wLeft - dbMax * 0.5) - 1;
+        const diffMax = Math.ceil(wRight - dbMin * 0.5) + 1;
+        return { daMin, daMax, dbMin, dbMax, diffMin, diffMax };
+      }
+
+      function fitHex(skipDraw = false) {
+        const pad = 0.80;
+        const boundW = 2 * state.R;
+        const boundH = isGaussian() ? 2 * state.R : 2 * state.R * SQRT3_2;
+        state.camX = 0;
+        state.camY = 0;
+        state.zoom = Math.max(1e-10, Math.min((width * pad) / boundW, (height * pad) / boundH));
+        if (!skipDraw) {
+          maybeScheduleVisiblePrimes();
+          draw();
+        }
+      }
+
+      function fitPath(skipDraw = false) {
+        if (!state.walk || state.walk.points.length === 0) {
+          fitHex(skipDraw);
+          return;
+        }
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        const pts = state.walk.points;
+        for (let i = 0; i < pts.length; i++) {
+          const c = toCartesian(pts[i].da, pts[i].db);
+          if (c.x < minX) minX = c.x;
+          if (c.x > maxX) maxX = c.x;
+          if (c.y < minY) minY = c.y;
+          if (c.y > maxY) maxY = c.y;
+        }
+        const spanX = Math.max(2, maxX - minX);
+        const spanY = Math.max(2, maxY - minY);
+        state.camX = (minX + maxX) * 0.5;
+        state.camY = (minY + maxY) * 0.5;
+        state.zoom = Math.max(1e-10, Math.min(80, (width * 0.72) / spanX, (height * 0.72) / spanY));
+        if (!skipDraw) {
+          maybeScheduleVisiblePrimes();
+          draw();
+        }
+      }
+
+      function applyStickyViewMode(skipDraw = false) {
+        if (state.viewMode === "hex") fitHex(skipDraw);
+        else if (state.viewMode === "path") fitPath(skipDraw);
+        else if (state.viewMode === "origin") {
+          state.camX = 0;
+          state.camY = 0;
+          if (!skipDraw) {
+            maybeScheduleVisiblePrimes();
+            draw();
+          }
+        }
+      }
+
+      // Liang–Barsky line segment clipper against viewport rectangle
+      function clipSegmentToRect(x1, y1, x2, y2, xmin, ymin, xmax, ymax) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        let t0 = 0;
+        let t1 = 1;
+        const clip = (p, q) => {
+          if (Math.abs(p) < 1e-12) return q >= 0;
+          const r = q / p;
+          if (p < 0) {
+            if (r > t1) return false;
+            if (r > t0) t0 = r;
+          } else {
+            if (r < t0) return false;
+            if (r < t1) t1 = r;
+          }
+          return true;
+        };
+        if (
+          clip(-dx, x1 - xmin) &&
+          clip(dx, xmax - x1) &&
+          clip(-dy, y1 - ymin) &&
+          clip(dy, ymax - y1)
+        ) {
+          return {
+            x1: x1 + t0 * dx,
+            y1: y1 + t0 * dy,
+            x2: x1 + t1 * dx,
+            y2: y1 + t1 * dy
+          };
+        }
+        return null;
+      }
+
+      // Sutherland–Hodgman polygon clipper for huge bounding polygons
+      function clipPolyToRect(poly, xmin, ymin, xmax, ymax) {
+        const clipEdge = (pts, inside, intersect) => {
+          const out = [];
+          for (let i = 0; i < pts.length; i++) {
+            const cur = pts[i];
+            const prev = pts[(i + pts.length - 1) % pts.length];
+            const curIn = inside(cur);
+            const prevIn = inside(prev);
+            if (curIn) {
+              if (!prevIn) out.push(intersect(prev, cur));
+              out.push(cur);
+            } else if (prevIn) {
+              out.push(intersect(prev, cur));
+            }
+          }
+          return out;
+        };
+        let pts = poly;
+        pts = clipEdge(pts, (p) => p.x >= xmin, (a, b) => ({ x: xmin, y: a.y + (b.y - a.y) * ((xmin - a.x) / (b.x - a.x)) }));
+        pts = clipEdge(pts, (p) => p.x <= xmax, (a, b) => ({ x: xmax, y: a.y + (b.y - a.y) * ((xmax - a.x) / (b.x - a.x)) }));
+        pts = clipEdge(pts, (p) => p.y >= ymin, (a, b) => ({ x: a.x + (b.x - a.x) * ((ymin - a.y) / (b.y - a.y)), y: ymin }));
+        pts = clipEdge(pts, (p) => p.y <= ymax, (a, b) => ({ x: a.x + (b.x - a.x) * ((ymax - a.y) / (b.y - a.y)), y: ymax }));
+        return pts;
+      }
+
+      function scheduleProgressivePrimes() {
+        primeRenderGen++;
+        const myGen = primeRenderGen;
+        primeRenderQueue = null;
+
+        if (state.zoom < 5.0) {
+          primeNodesCache = [];
+          primeCacheMeta = null;
+          return;
+        }
+
+        const R = state.R;
+        const lat = state.lattice;
+        const gauss = isGaussian(lat);
+        const center = getBoundCenter();
+        const vis = getVisibleLatticeBounds(width, height, state.camX, state.camY, state.zoom, 60, lat);
+        const bStart = Math.max(-R, vis.dbMin);
+        const bEnd = Math.min(R, vis.dbMax);
+        const daMin = Math.max(-R, vis.daMin);
+        const daMax = Math.min(R, vis.daMax);
+
+        if (bStart > bEnd || daMin > daMax) {
+          primeNodesCache = [];
+          primeCacheMeta = { lattice: lat, centerA: center.a, centerB: center.b, R, daMin, daMax, dbMin: bStart, dbMax: bEnd };
+          return;
+        }
+
+        primeNodesCache = [];
+        primeCacheMeta = { lattice: lat, centerA: center.a, centerB: center.b, R, daMin, daMax, dbMin: bStart, dbMax: bEnd };
+
+        const approxCount = (bEnd - bStart + 1) * (daMax - daMin + 1);
+        const maxVisD = BigInt(Math.max(Math.abs(daMin), Math.abs(daMax), Math.abs(bStart), Math.abs(bEnd)));
+        const approxNorm = normBig(center.a, center.b, lat) + (gauss ? 2n : 1n) * maxVisD * maxVisD;
+
+        if (approxNorm < 10_000_000_000n && approxCount <= 22_000) {
+          for (let db = bStart; db <= bEnd; db++) {
+            const aStart = gauss ? daMin : Math.max(-R, db - R, daMin);
+            const aEnd = gauss ? daMax : Math.min(R, db + R, daMax);
+            for (let da = aStart; da <= aEnd; da++) {
+              const cls = classifyLatticeBig(center.a + BigInt(da), center.b + BigInt(db), lat);
+              if (cls.prime) primeNodesCache.push({ da, db, kind: cls.kind });
+            }
+          }
+          return;
+        }
+
+        primeRenderQueue = { gen: myGen, lattice: lat, gauss, b: bStart, bEnd, a: daMin, daMin, daMax, R, sa: center.a, sb: center.b };
+
+        const step = () => {
+          if (!primeRenderQueue || primeRenderQueue.gen !== primeRenderGen) return;
+          const t0 = performance.now();
+          const q = primeRenderQueue;
+          while (q.b <= q.bEnd) {
+            const aStart = q.gauss ? q.daMin : Math.max(-q.R, q.b - q.R, q.daMin);
+            const aEnd = q.gauss ? q.daMax : Math.min(q.R, q.b + q.R, q.daMax);
+            if (q.a < aStart) q.a = aStart;
+            while (q.a <= aEnd) {
+              const cls = classifyLatticeBig(q.sa + BigInt(q.a), q.sb + BigInt(q.b), q.lattice);
+              if (cls.prime) primeNodesCache.push({ da: q.a, db: q.b, kind: cls.kind });
+              q.a++;
+              if ((q.a & 15) === 0 && performance.now() - t0 > 8) {
+                draw();
+                requestAnimationFrame(step);
+                return;
+              }
+            }
+            q.b++;
+            q.a = q.daMin;
+          }
+          primeRenderQueue = null;
+          draw();
+        };
+        requestAnimationFrame(step);
+      }
+
+      function maybeScheduleVisiblePrimes(force = false) {
+        if (primeDebounceTimer !== null) {
+          clearTimeout(primeDebounceTimer);
+          primeDebounceTimer = null;
+        }
+        if (state.zoom < 5.0) {
+          if (primeNodesCache.length > 0 || primeRenderQueue) {
+            primeRenderGen++;
+            primeRenderQueue = null;
+            primeNodesCache = [];
+            primeCacheMeta = null;
+          }
+          return;
+        }
+        if (!force && primeCacheMeta) {
+          const center = getBoundCenter();
+          const vis = getVisibleLatticeBounds(width, height, state.camX, state.camY, state.zoom, 16);
+          const cbStart = Math.max(-state.R, vis.dbMin);
+          const cbEnd = Math.min(state.R, vis.dbMax);
+          const caMin = Math.max(-state.R, vis.daMin);
+          const caMax = Math.min(state.R, vis.daMax);
+          if (
+            primeCacheMeta.lattice === state.lattice &&
+            primeCacheMeta.centerA === center.a &&
+            primeCacheMeta.centerB === center.b &&
+            primeCacheMeta.R === state.R &&
+            primeCacheMeta.dbMin <= cbStart &&
+            primeCacheMeta.dbMax >= cbEnd &&
+            primeCacheMeta.daMin <= caMin &&
+            primeCacheMeta.daMax >= caMax
+          ) {
+            return;
+          }
+        }
+        if (force) {
+          scheduleProgressivePrimes();
+        } else {
+          primeDebounceTimer = setTimeout(() => {
+            primeDebounceTimer = null;
+            scheduleProgressivePrimes();
+            draw();
+          }, 45);
+        }
+      }
+
+      function recomputeWalk({ pushToHistory = false, instant = true, autoFit = false } = {}) {
+        const w = simulateWalk(state.a, state.b, state.d, state.turn0, state.turn1, state.R, state.turnOnStart, state.boundMode, state.lattice);
+        state.walk = w;
+        state.animStep = instant ? w.steps : 0;
+        state.playing = !instant;
+
+        if (w.status === "oob" && w.exitPoint) {
+          showToast(
+            `<strong>Out of bounds!</strong> Walker exited the radius-${formatBigCompact(BigInt(state.R), 7)} ${boundShapeName()} at <code>${formatLatticeBig(w.exitPoint.absA, w.exitPoint.absB, 8)}</code> after <strong>${w.steps}</strong> steps.`,
+            "oob",
+            0,
+            "oob"
+          );
+        } else {
+          dismissToast("oob");
+          if (w.status === "timecap") {
+            showToast(`Simulation paused at the ${TIME_GUARD_MS}ms time guard (${w.steps} steps).`, "ok", 3000, "timecap");
+          }
+        }
+
+        if (pushToHistory) {
+          pushHistorySnapshot(w);
+        }
+
+        updateStatusPill();
+        updateStartReadout();
+        updatePlaybackUI();
+        if (state.viewMode !== null) {
+          applyStickyViewMode(true);
+        } else if (autoFit) {
+          fitPath(true);
+        }
+        maybeScheduleVisiblePrimes(true);
+        draw();
+      }
+
+      /* ---------------------------------------------------------------
+         11. RENDERING (SCENE, OFF-BOUNDS ORIGIN ARROW & 2x PNG EXPORT)
+         --------------------------------------------------------------- */
+      function getOriginDirectionVector(camX, camY, zoom) {
+        const center = getBoundCenter();
+        const negA = -center.a;
+        const negB = -center.b;
+        const dOrig = distBig(center.a, center.b);
+        if (dOrig === 0n) {
+          const vx = -camX * zoom;
+          const vy = camY * zoom;
+          const len = Math.hypot(vx, vy);
+          if (len < 1e-6) return null;
+          return { ux: vx / len, uy: vy / len, dist: dOrig };
+        }
+        if (dOrig < 1_000_000_000_000n) {
+          const c = toCartesian(Number(negA), Number(negB));
+          const wx = c.x - camX;
+          const wy = c.y - camY;
+          const len = Math.hypot(wx, wy);
+          if (len < 1e-6) return null;
+          return { ux: wx / len, uy: -wy / len, dist: dOrig };
+        }
+        const bits = dOrig.toString(2).length;
+        const shift = BigInt(Math.max(0, bits - 50));
+        const c = toCartesian(Number(negA >> shift), Number(negB >> shift));
+        const len = Math.hypot(c.x, c.y);
+        if (len < 1e-6) return null;
+        return { ux: c.x / len, uy: -c.y / len, dist: dOrig };
+      }
+
+      function drawOriginArrow(targetCtx, w, h, zoom, camX, camY, pal) {
+        const dir = getOriginDirectionVector(camX, camY, zoom);
+        if (!dir) return;
+        const { ux, uy, dist } = dir;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const pad = 32;
+
+        let tCanvas = Infinity;
+        if (ux > 1e-6) tCanvas = Math.min(tCanvas, (w - pad - cx) / ux);
+        else if (ux < -1e-6) tCanvas = Math.min(tCanvas, (pad - cx) / ux);
+        if (uy > 1e-6) tCanvas = Math.min(tCanvas, (h - pad - cy) / uy);
+        else if (uy < -1e-6) tCanvas = Math.min(tCanvas, (pad - cy) / uy);
+
+        const gauss = isGaussian();
+        const inradius = gauss ? state.R * zoom : state.R * zoom * SQRT3_2;
+        const hx = cx - camX * zoom;
+        const hy = cy + camY * zoom;
+        const dx0 = cx - hx;
+        const dy0 = cy - hy;
+        let tBoundExit = Infinity;
+        const edgeCount = gauss ? 4 : 6;
+        for (let i = 0; i < edgeCount; i++) {
+          const ang = gauss ? (i * 90 * Math.PI) / 180 : ((i * 60 + 30) * Math.PI) / 180;
+          const nx = Math.cos(ang);
+          const ny = Math.sin(ang);
+          const denom = nx * ux + ny * uy;
+          if (denom > 1e-6) {
+            const t = (inradius - (nx * dx0 + ny * dy0)) / denom;
+            if (t >= 0 && t < tBoundExit) tBoundExit = t;
+          }
+        }
+
+        const t = Math.max(24, Math.min(tCanvas, Number.isFinite(tBoundExit) ? tBoundExit + 30 : tCanvas));
+        const ax = cx + ux * t;
+        const ay = cy + uy * t;
+        const ang = Math.atan2(uy, ux);
+
+        targetCtx.save();
+        targetCtx.strokeStyle = pal.origin;
+        targetCtx.fillStyle = pal.origin;
+        targetCtx.lineWidth = 1.4;
+        targetCtx.lineCap = "round";
+        targetCtx.lineJoin = "round";
+
+        // Subtle arrow shaft + chevron head pointing directly toward origin
+        targetCtx.beginPath();
+        targetCtx.moveTo(ax - ux * 11, ay - uy * 11);
+        targetCtx.lineTo(ax, ay);
+        targetCtx.stroke();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(ax, ay);
+        targetCtx.lineTo(ax - Math.cos(ang - 0.55) * 6, ay - Math.sin(ang - 0.55) * 6);
+        targetCtx.moveTo(ax, ay);
+        targetCtx.lineTo(ax - Math.cos(ang + 0.55) * 6, ay - Math.sin(ang + 0.55) * 6);
+        targetCtx.stroke();
+
+        const label = dist === 0n ? "O" : `O · ${formatBigCompact(dist, 4)}`;
+        targetCtx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const lx = ax - ux * 20;
+        const ly = ay - uy * 20;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText(label, lx, ly);
+        targetCtx.restore();
+      }
+
+      function getHexVertices(R) {
+        if (isGaussian()) {
+          return [[R, R], [-R, R], [-R, -R], [R, -R]].map(([a, b]) => toCartesian(a, b));
+        }
+        return [[R, 0], [R, R], [0, R], [-R, 0], [-R, -R], [0, -R]].map(([a, b]) => toCartesian(a, b));
+      }
+
+      function drawScene(targetCtx, w, h, camX, camY, zoom, maxStepOverride = null) {
+        const pal = getPalette();
+        const toScr = (wx, wy) => worldToScreen(wx, wy, w, h, camX, camY, zoom);
+
+        // 1. Paper Background + Subtle Grain Pattern
+        targetCtx.fillStyle = pal.bg;
+        targetCtx.fillRect(0, 0, w, h);
+        const pat = getPaperPattern(targetCtx, state.theme, pal);
+        if (pat) {
+          targetCtx.fillStyle = pat;
+          targetCtx.fillRect(0, 0, w, h);
+        }
+
+        // 2. Bounding Square / Hexagon (viewport-clipped so R = 10^9 stays exact)
+        const R = state.R;
+        const gauss = isGaussian();
+        const vertsScr = getHexVertices(R).map((v) => toScr(v.x, v.y));
+        const clippedFill = clipPolyToRect(vertsScr, -20, -20, w + 20, h + 20);
+        if (clippedFill.length >= 3) {
+          targetCtx.beginPath();
+          clippedFill.forEach((p, i) => {
+            if (i === 0) targetCtx.moveTo(p.x, p.y);
+            else targetCtx.lineTo(p.x, p.y);
+          });
+          targetCtx.closePath();
+          targetCtx.fillStyle = pal.hexFill;
+          targetCtx.fill();
+        }
+
+        targetCtx.beginPath();
+        for (let i = 0; i < vertsScr.length; i++) {
+          const p1 = vertsScr[i];
+          const p2 = vertsScr[(i + 1) % vertsScr.length];
+          const seg = clipSegmentToRect(p1.x, p1.y, p2.x, p2.y, -20, -20, w + 20, h + 20);
+          if (seg) {
+            targetCtx.moveTo(seg.x1, seg.y1);
+            targetCtx.lineTo(seg.x2, seg.y2);
+          }
+        }
+        targetCtx.strokeStyle = pal.hexBorder;
+        targetCtx.lineWidth = Math.max(1.2, zoom > 16 ? 1.8 : 1.3);
+        targetCtx.stroke();
+
+        // Inner dashed subset cap when M < R in origin-centered mode
+        if (state.boundMode === "origin" && state.maxOriginDist < BigInt(R)) {
+          const subR = Number(state.maxOriginDist);
+          targetCtx.save();
+          if (subR === 0) {
+            const p0 = toScr(0, 0);
+            if (p0.x >= -12 && p0.x <= w + 12 && p0.y >= -12 && p0.y <= h + 12) {
+              targetCtx.strokeStyle = pal.origin;
+              targetCtx.lineWidth = 1.1;
+              targetCtx.setLineDash([2, 2]);
+              targetCtx.beginPath();
+              targetCtx.arc(p0.x, p0.y, Math.max(4, zoom * 0.25), 0, Math.PI * 2);
+              targetCtx.stroke();
+            }
+          } else {
+            const subVerts = getHexVertices(subR).map((v) => toScr(v.x, v.y));
+            targetCtx.strokeStyle = pal.origin;
+            targetCtx.lineWidth = 1.1;
+            targetCtx.setLineDash([4, 4]);
+            targetCtx.beginPath();
+            for (let i = 0; i < subVerts.length; i++) {
+              const p1 = subVerts[i];
+              const p2 = subVerts[(i + 1) % subVerts.length];
+              const seg = clipSegmentToRect(p1.x, p1.y, p2.x, p2.y, -20, -20, w + 20, h + 20);
+              if (seg) {
+                targetCtx.moveTo(seg.x1, seg.y1);
+                targetCtx.lineTo(seg.x2, seg.y2);
+              }
+            }
+            targetCtx.stroke();
+          }
+          targetCtx.restore();
+        }
+
+        // 3. Subtle Lattice Grid Lines (clamped to viewport ∩ bound)
+        if (zoom >= 6.5) {
+          const vis = getVisibleLatticeBounds(w, h, camX, camY, zoom, 24);
+          targetCtx.strokeStyle = pal.grid;
+          targetCtx.lineWidth = 1;
+          targetCtx.beginPath();
+
+          if (gauss) {
+            const bK1 = Math.max(-R, vis.dbMin);
+            const bK2 = Math.min(R, vis.dbMax);
+            const aK1 = Math.max(-R, vis.daMin);
+            const aK2 = Math.min(R, vis.daMax);
+            if (aK1 < aK2) {
+              for (let k = bK1; k <= bK2; k++) {
+                const p1 = toScr(aK1, k);
+                const p2 = toScr(aK2, k);
+                targetCtx.moveTo(p1.x, p1.y);
+                targetCtx.lineTo(p2.x, p2.y);
+              }
+            }
+            if (bK1 < bK2) {
+              for (let k = aK1; k <= aK2; k++) {
+                const p1 = toScr(k, bK1);
+                const p2 = toScr(k, bK2);
+                targetCtx.moveTo(p1.x, p1.y);
+                targetCtx.lineTo(p2.x, p2.y);
+              }
+            }
+          } else {
+            const bK1 = Math.max(-R, vis.dbMin);
+            const bK2 = Math.min(R, vis.dbMax);
+            for (let k = bK1; k <= bK2; k++) {
+              const a1 = Math.max(-R, k - R, vis.daMin);
+              const a2 = Math.min(R, k + R, vis.daMax);
+              if (a1 < a2) {
+                const c1 = toCartesian(a1, k);
+                const c2 = toCartesian(a2, k);
+                const p1 = toScr(c1.x, c1.y);
+                const p2 = toScr(c2.x, c2.y);
+                targetCtx.moveTo(p1.x, p1.y);
+                targetCtx.lineTo(p2.x, p2.y);
+              }
+            }
+
+            const aK1 = Math.max(-R, vis.daMin);
+            const aK2 = Math.min(R, vis.daMax);
+            for (let k = aK1; k <= aK2; k++) {
+              const b1 = Math.max(-R, k - R, vis.dbMin);
+              const b2 = Math.min(R, k + R, vis.dbMax);
+              if (b1 < b2) {
+                const c1 = toCartesian(k, b1);
+                const c2 = toCartesian(k, b2);
+                const p1 = toScr(c1.x, c1.y);
+                const p2 = toScr(c2.x, c2.y);
+                targetCtx.moveTo(p1.x, p1.y);
+                targetCtx.lineTo(p2.x, p2.y);
+              }
+            }
+
+            const dK1 = Math.max(-R, vis.diffMin);
+            const dK2 = Math.min(R, vis.diffMax);
+            for (let k = dK1; k <= dK2; k++) {
+              const b1 = Math.max(-R, -R - k, vis.dbMin, vis.daMin - k);
+              const b2 = Math.min(R, R - k, vis.dbMax, vis.daMax - k);
+              if (b1 < b2) {
+                const c1 = toCartesian(b1 + k, b1);
+                const c2 = toCartesian(b2 + k, b2);
+                const p1 = toScr(c1.x, c1.y);
+                const p2 = toScr(c2.x, c2.y);
+                targetCtx.moveTo(p1.x, p1.y);
+                targetCtx.lineTo(p2.x, p2.y);
+              }
+            }
+          }
+          targetCtx.stroke();
+        }
+
+        // 4. Origin Crosshair (if in bound & visible) or Edge Arrow
+        const center = getBoundCenter();
+        const originRelDist = distBig(center.a, center.b);
+        const originInBound = originRelDist <= BigInt(R);
+        let originVisibleOnScreen = false;
+        if (originInBound) {
+          const oc = toCartesian(Number(-center.a), Number(-center.b));
+          const op = toScr(oc.x, oc.y);
+          if (op.x >= -10 && op.x <= w + 10 && op.y >= -10 && op.y <= h + 10) {
+            originVisibleOnScreen = true;
+            const arm = Math.max(4, Math.min(9, zoom * 0.34));
+            targetCtx.save();
+            targetCtx.strokeStyle = pal.origin;
+            targetCtx.lineWidth = 1.25;
+            targetCtx.beginPath();
+            targetCtx.moveTo(op.x - arm, op.y);
+            targetCtx.lineTo(op.x + arm, op.y);
+            targetCtx.moveTo(op.x, op.y - arm);
+            targetCtx.lineTo(op.x, op.y + arm);
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+        }
+        if (!originVisibleOnScreen) {
+          drawOriginArrow(targetCtx, w, h, zoom, camX, camY, pal);
+        }
+
+        // 5. Prime Lattice Markers (viewport-cached)
+        if (zoom >= 5.0 && primeNodesCache.length > 0) {
+          const rSplit = Math.max(1.2, Math.min(2.7, zoom * 0.11));
+          const rInert = Math.max(1.5, Math.min(3.1, zoom * 0.135));
+          const rRam = Math.max(3.2, Math.min(5.2, zoom * 0.22));
+
+          targetCtx.fillStyle = pal.split;
+          targetCtx.beginPath();
+          for (let i = 0; i < primeNodesCache.length; i++) {
+            const n = primeNodesCache[i];
+            if (n.kind !== "split") continue;
+            const c = toCartesian(n.da, n.db);
+            const p = toScr(c.x, c.y);
+            if (p.x < -6 || p.x > w + 6 || p.y < -6 || p.y > h + 6) continue;
+            targetCtx.moveTo(p.x + rSplit, p.y);
+            targetCtx.arc(p.x, p.y, rSplit, 0, Math.PI * 2);
+          }
+          targetCtx.fill();
+
+          targetCtx.fillStyle = pal.inert;
+          targetCtx.beginPath();
+          for (let i = 0; i < primeNodesCache.length; i++) {
+            const n = primeNodesCache[i];
+            if (n.kind !== "inert") continue;
+            const c = toCartesian(n.da, n.db);
+            const p = toScr(c.x, c.y);
+            if (p.x < -6 || p.x > w + 6 || p.y < -6 || p.y > h + 6) continue;
+            targetCtx.moveTo(p.x + rInert, p.y);
+            targetCtx.arc(p.x, p.y, rInert, 0, Math.PI * 2);
+          }
+          targetCtx.fill();
+
+          targetCtx.fillStyle = pal.ramified;
+          for (let i = 0; i < primeNodesCache.length; i++) {
+            const n = primeNodesCache[i];
+            if (n.kind !== "ramified") continue;
+            const c = toCartesian(n.da, n.db);
+            const p = toScr(c.x, c.y);
+            if (p.x < -10 || p.x > w + 10 || p.y < -10 || p.y > h + 10) continue;
+            targetCtx.beginPath();
+            targetCtx.moveTo(p.x, p.y - rRam);
+            targetCtx.lineTo(p.x + rRam, p.y);
+            targetCtx.lineTo(p.x, p.y + rRam);
+            targetCtx.lineTo(p.x - rRam, p.y);
+            targetCtx.closePath();
+            targetCtx.fill();
+          }
+        }
+
+        // 6. Walk Path & Markers
+        const walk = state.walk;
+        if (walk && walk.points.length > 0) {
+          const pts = walk.points;
+          const endIdx = maxStepOverride !== null
+            ? Math.min(pts.length - 1, Math.max(0, Math.floor(maxStepOverride)))
+            : Math.min(pts.length - 1, Math.max(0, Math.floor(state.animStep)));
+          const baseW = Math.max(1.15, Math.min(3.0, zoom * 0.145));
+          const isLasso = walk.status === "loop" && walk.loopStart > 0 && endIdx > walk.loopStart;
+
+          const strokeRange = (iStart, iEnd, color, lineWidth) => {
+            if (iEnd <= iStart) return;
+            targetCtx.strokeStyle = color;
+            targetCtx.lineWidth = lineWidth;
+            targetCtx.lineCap = "round";
+            targetCtx.lineJoin = "round";
+            targetCtx.beginPath();
+            for (let i = iStart; i < iEnd; i++) {
+              const c1 = toCartesian(pts[i].da, pts[i].db);
+              const c2 = toCartesian(pts[i + 1].da, pts[i + 1].db);
+              const p1 = toScr(c1.x, c1.y);
+              const p2 = toScr(c2.x, c2.y);
+              const seg = clipSegmentToRect(p1.x, p1.y, p2.x, p2.y, -24, -24, w + 24, h + 24);
+              if (seg) {
+                targetCtx.moveTo(seg.x1, seg.y1);
+                targetCtx.lineTo(seg.x2, seg.y2);
+              }
+            }
+            targetCtx.stroke();
+          };
+
+          if (endIdx > 0) {
+            if (state.inkMode === "stamp") {
+              strokeRange(0, endIdx, pal.inkSoft, baseW * 2.15);
+            }
+            if (isLasso) {
+              strokeRange(0, Math.min(endIdx, walk.loopStart), pal.inkLead, baseW * 0.85);
+              strokeRange(walk.loopStart, endIdx, pal.ink, baseW);
+            } else {
+              strokeRange(0, endIdx, pal.ink, baseW);
+            }
+          }
+
+          // Ramified-turn highlight halos along visited path
+          const haloR = Math.max(4.5, Math.min(8.5, baseW * 2.8));
+          targetCtx.strokeStyle = pal.ramified;
+          targetCtx.lineWidth = 1.4;
+          for (let i = 0; i <= endIdx; i++) {
+            const ph = pts[i].primeHit;
+            if (!ph || ph.residue !== 0) continue;
+            const c = toCartesian(pts[i].da, pts[i].db);
+            const p = toScr(c.x, c.y);
+            if (p.x < -12 || p.x > w + 12 || p.y < -12 || p.y > h + 12) continue;
+            targetCtx.beginPath();
+            targetCtx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+            targetCtx.stroke();
+          }
+
+          // Starting point ring
+          const c0 = toCartesian(pts[0].da, pts[0].db);
+          const p0 = toScr(c0.x, c0.y);
+          if (p0.x >= -16 && p0.x <= w + 16 && p0.y >= -16 && p0.y <= h + 16) {
+            const sr = Math.max(4.2, Math.min(7.5, baseW * 2.2));
+            targetCtx.save();
+            targetCtx.fillStyle = pal.bg;
+            targetCtx.strokeStyle = pal.ink;
+            targetCtx.lineWidth = 1.8;
+            targetCtx.beginPath();
+            targetCtx.arc(p0.x, p0.y, sr, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+
+          // Out-of-bounds exit X marker
+          if (walk.status === "oob" && walk.exitPoint && endIdx >= pts.length - 1) {
+            const ce = toCartesian(walk.exitPoint.da, walk.exitPoint.db);
+            const pe = toScr(ce.x, ce.y);
+            if (pe.x >= -16 && pe.x <= w + 16 && pe.y >= -16 && pe.y <= h + 16) {
+              const xr = Math.max(5.5, Math.min(9.5, baseW * 2.6));
+              targetCtx.save();
+              targetCtx.strokeStyle = pal.exit;
+              targetCtx.lineWidth = 2.0;
+              targetCtx.beginPath();
+              targetCtx.moveTo(pe.x - xr, pe.y - xr);
+              targetCtx.lineTo(pe.x + xr, pe.y + xr);
+              targetCtx.moveTo(pe.x + xr, pe.y - xr);
+              targetCtx.lineTo(pe.x - xr, pe.y + xr);
+              targetCtx.stroke();
+              targetCtx.restore();
+            }
+          }
+
+          // Current head directional marker (while animating/scrubbing or capped)
+          if (endIdx < pts.length - 1 || walk.status === "cap" || walk.status === "timecap") {
+            const headPt = pts[endIdx];
+            const cHead = toCartesian(headPt.da, headPt.db);
+            const pHead = toScr(cHead.x, cHead.y);
+            if (pHead.x >= -16 && pHead.x <= w + 16 && pHead.y >= -16 && pHead.y <= h + 16) {
+              const dirs = getDirs();
+              const ang = (-dirs[headPt.d].angle * Math.PI) / 180;
+              const hr = Math.max(6, Math.min(10, baseW * 2.5));
+              targetCtx.save();
+              targetCtx.translate(pHead.x, pHead.y);
+              targetCtx.rotate(ang);
+              targetCtx.fillStyle = pal.ink;
+              targetCtx.beginPath();
+              targetCtx.moveTo(hr, 0);
+              targetCtx.lineTo(-hr * 0.65, -hr * 0.58);
+              targetCtx.lineTo(-hr * 0.35, 0);
+              targetCtx.lineTo(-hr * 0.65, hr * 0.58);
+              targetCtx.closePath();
+              targetCtx.fill();
+              targetCtx.restore();
+            }
+          }
+        }
+
+        // 7. Hover Highlight Ring
+        if (state.hoverNode && maxStepOverride === null) {
+          const ch = toCartesian(state.hoverNode.da, state.hoverNode.db);
+          const ph = toScr(ch.x, ch.y);
+          if (ph.x >= -16 && ph.x <= w + 16 && ph.y >= -16 && ph.y <= h + 16) {
+            targetCtx.save();
+            targetCtx.strokeStyle = pal.text;
+            targetCtx.globalAlpha = 0.55;
+            targetCtx.lineWidth = 1.4;
+            targetCtx.beginPath();
+            targetCtx.arc(ph.x, ph.y, Math.max(5.5, Math.min(11, zoom * 0.36)), 0, Math.PI * 2);
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
+        }
+      }
+
+      function draw() {
+        if (width <= 0 || height <= 0) return;
+        drawScene(ctx, width, height, state.camX, state.camY, state.zoom, null);
+      }
+
+      function exportPng() {
+        const pal = getPalette();
+        const scale = 2;
+        const captionH = state.exportFrame ? 78 : 0;
+        const out = document.createElement("canvas");
+        out.width = width * scale;
+        out.height = (height + captionH) * scale;
+        const octx = out.getContext("2d");
+        octx.setTransform(scale, 0, 0, scale, 0, 0);
+
+        drawScene(octx, width, height, state.camX, state.camY, state.zoom, state.walk ? state.walk.steps : 0);
+
+        if (state.exportFrame && state.walk) {
+          octx.fillStyle = pal.bg;
+          octx.fillRect(0, height, width, captionH);
+          octx.strokeStyle = pal.hexBorder;
+          octx.lineWidth = 1;
+          octx.beginPath();
+          octx.moveTo(24, height + 0.5);
+          octx.lineTo(width - 24, height + 0.5);
+          octx.stroke();
+
+          octx.fillStyle = pal.text;
+          octx.font = 'bold 20px "Iowan Old Style", Georgia, serif';
+          const titleStr = isGaussian() ? "SIGULLUM-G" : "SIGULLUM-E";
+          octx.fillText(titleStr, 32, height + 36);
+
+          octx.fillStyle = pal.muted;
+          octx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          const stepDeg = isGaussian() ? 90 : 60;
+          const dirs = getDirs();
+          const ruleText = `z₀ = ${formatLatticeBig(state.a, state.b, 8)}   θ₀ = ${dirs[state.d].short}   turn(${ramifiedModLabel()}) = ${state.turn0 * stepDeg}°   turn(N≡1) = ${state.turn1 * stepDeg}°   R = ${formatBigCompact(BigInt(state.R), 7)} (${state.boundMode})`;
+          octx.fillText(ruleText, 32, height + 60);
+
+          const stText = state.walk.status === "loop"
+            ? `${state.walk.loopStart === 0 ? "PURE LOOP" : "LASSO LOOP"} · ${state.walk.steps} STEPS`
+            : `${state.walk.status.toUpperCase()} · ${state.walk.steps} STEPS`;
+          const tw = octx.measureText(stText).width;
+          octx.fillStyle = pal.ink;
+          octx.fillText(stText, width - 32 - tw, height + 36);
+        }
+
+        const link = document.createElement("a");
+        const prefix = isGaussian() ? "sigullum-g" : "sigullum-e";
+        link.download = `${prefix}_${state.a}_${state.b}_d${state.d}_R${state.R}.png`;
+        link.href = out.toDataURL("image/png");
+        link.click();
+        showToast("Exported high-resolution 2× PNG.", "ok", 2600, "export");
+      }
+
+      /* ---------------------------------------------------------------
+         12. ANIMATION LOOP
+         --------------------------------------------------------------- */
+      let lastFrameTime = 0;
+      function tick(ts) {
+        if (!lastFrameTime) lastFrameTime = ts;
+        const dt = Math.min(0.08, (ts - lastFrameTime) / 1000);
+        lastFrameTime = ts;
+        if (state.playing && state.walk) {
+          const total = state.walk.steps;
+          const rate = Math.max(8, total / 8) * state.speed;
+          state.animStep += dt * rate;
+          if (state.animStep >= total) {
+            state.animStep = total;
+            state.playing = false;
+          }
+          updatePlaybackUI();
+          draw();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* ---------------------------------------------------------------
+         13. CANVAS POINTER, TOUCH & ZOOM INTERACTIONS
+         --------------------------------------------------------------- */
+      let isDragging = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragCamX = 0;
+      let dragCamY = 0;
+
+      function updateHoverAt(sx, sy) {
+        const node = screenToEisensteinRel(sx, sy);
+        if (state.zoom >= 3.5 && distNum(node.da, node.db) <= state.R + 2) {
+          state.hoverNode = node;
+          const center = getBoundCenter();
+          const absA = center.a + BigInt(node.da);
+          const absB = center.b + BigInt(node.db);
+          const cls = classifyLatticeBig(absA, absB);
+          const sym = isGaussian() ? "i" : "ω";
+          let badge = `<span class="tt-badge comp">Composite</span>`;
+          if (cls.kind === "zero") badge = `<span class="tt-badge comp">Origin</span>`;
+          else if (cls.kind === "unit") badge = `<span class="tt-badge comp">Unit</span>`;
+          else if (cls.kind === "ramified") badge = `<span class="tt-badge ramified">Ramified Prime · ${ramifiedModLabel()}</span>`;
+          else if (cls.kind === "split") badge = `<span class="tt-badge split">Split Prime · N≡1</span>`;
+          else if (cls.kind === "inert") badge = `<span class="tt-badge inert">Inert Prime · N≡1</span>`;
+
+          hoverTooltip.innerHTML = `
+            <div class="tt-coord" title="${absA} + (${absB})${sym}">${formatLatticeBig(absA, absB, 8)}</div>
+            <div class="tt-meta" title="Exact norm: ${cls.norm}">(${formatBigCompact(absA, 6)}, ${formatBigCompact(absB, 6)}) · d_O=${formatBigCompact(distBig(absA, absB), 5)} · N=${formatBigCompact(cls.norm, 6)}</div>
+            ${badge}
+          `;
+          hoverTooltip.style.display = "block";
+          const tx = Math.min(width - 210, Math.max(10, sx + 14));
+          const ty = Math.min(height - 90, Math.max(10, sy + 14));
+          hoverTooltip.style.left = `${tx}px`;
+          hoverTooltip.style.top = `${ty}px`;
+        } else {
+          state.hoverNode = null;
+          hoverTooltip.style.display = "none";
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        isDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragCamX = state.camX;
+        dragCamY = state.camY;
+        canvas.classList.add("dragging");
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        if (isDragging) {
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (!dragMoved && Math.hypot(dx, dy) > 4) {
+            dragMoved = true;
+            if (state.viewMode !== null) {
+              state.viewMode = null;
+              updateViewModeUI();
+            }
+          }
+          if (dragMoved) {
+            state.camX = dragCamX - dx / state.zoom;
+            state.camY = dragCamY + dy / state.zoom;
+            hoverTooltip.style.display = "none";
+            maybeScheduleVisiblePrimes();
+            draw();
+          }
+        } else if (e.pointerType === "mouse") {
+          updateHoverAt(sx, sy);
+          draw();
+        }
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        canvas.classList.remove("dragging");
+        try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        if (!dragMoved) {
+          const rect = canvas.getBoundingClientRect();
+          const node = screenToEisensteinRel(e.clientX - rect.left, e.clientY - rect.top);
+          if (distNum(node.da, node.db) <= state.R) {
+            const center = getBoundCenter();
+            const cl = clampStartWithToast(center.a + BigInt(node.da), center.b + BigInt(node.db));
+            state.a = cl.a;
+            state.b = cl.b;
+            syncControlsFromState();
+            recomputeWalk({ pushToHistory: false, instant: true });
+          }
+        } else {
+          maybeScheduleVisiblePrimes();
+        }
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        if (!isDragging) {
+          state.hoverNode = null;
+          hoverTooltip.style.display = "none";
+          draw();
+        }
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        if (state.viewMode !== null) {
+          state.viewMode = null;
+          updateViewModeUI();
+        }
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const before = screenToWorld(sx, sy);
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+        const minZoom = Math.min(0.05, 0.25 / Math.max(4, state.R));
+        state.zoom = Math.max(minZoom, Math.min(110, state.zoom * factor));
+        const after = screenToWorld(sx, sy);
+        state.camX += before.x - after.x;
+        state.camY += before.y - after.y;
+        maybeScheduleVisiblePrimes();
+        draw();
+      }, { passive: false });
+
+      /* ---------------------------------------------------------------
+         14. STEPPER HELPER & CONTROL LISTENERS
+         --------------------------------------------------------------- */
+      function bindStepper(inputId, upBtnId, downBtnId, onStep) {
+        const input = $(inputId);
+        const bindBtn = (btnId, dir) => {
+          const btn = $(btnId);
+          let holdTimeout = null;
+          let holdInterval = null;
+          const stop = () => {
+            if (holdTimeout) { clearTimeout(holdTimeout); holdTimeout = null; }
+            if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+          };
+          btn.addEventListener("pointerdown", (e) => {
+            if (btn.disabled) return;
+            e.preventDefault();
+            const delta = dir * (e.shiftKey ? 10n : 1n);
+            onStep(delta);
+            holdTimeout = setTimeout(() => {
+              holdInterval = setInterval(() => {
+                if (btn.disabled) stop();
+                else onStep(delta);
+              }, 70);
+            }, 340);
+          });
+          ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, stop));
+          window.addEventListener("blur", stop);
+        };
+        bindBtn(upBtnId, 1n);
+        bindBtn(downBtnId, -1n);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            const dir = e.key === "ArrowUp" ? 1n : -1n;
+            onStep(dir * (e.shiftKey ? 10n : 1n));
+          }
+        });
+      }
+
+      function applyStartCoord(newA, newB) {
+        const cl = clampStartWithToast(newA, newB);
+        state.a = cl.a;
+        state.b = cl.b;
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: false, instant: true });
+      }
+
+      function applyRadius(val, liveOnly = false) {
+        const clamped = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, Math.round(val)));
+        state.R = clamped;
+        if (state.boundMode === "origin") {
+          const cl = clampToBoundBig(state.a, state.b, effectiveMaxStartDist());
+          state.a = cl.a;
+          state.b = cl.b;
+        }
+        syncControlsFromState();
+        if (liveOnly && normBig(getBoundCenter().a, getBoundCenter().b) >= 10_000_000_000n) {
+          if (state.viewMode === "hex") fitHex(true);
+          draw();
+          return;
+        }
+        recomputeWalk({ pushToHistory: false, instant: true });
+      }
+
+      function applyMaxOrigin(valBig) {
+        const clamped = valBig < 0n ? 0n : valBig > MAX_ORIGIN_LIMIT ? MAX_ORIGIN_LIMIT : valBig;
+        state.maxOriginDist = clamped;
+        const cl = clampToBoundBig(state.a, state.b, effectiveMaxStartDist());
+        state.a = cl.a;
+        state.b = cl.b;
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: false, instant: true });
+      }
+
+      // Free-integer input commit handlers
+      const commitInputA = () => {
+        const parsed = parseFlexibleBigInt($("inputA").value);
+        if (parsed !== null) applyStartCoord(parsed, state.b);
+        else $("inputA").value = state.a.toString();
+      };
+      const commitInputB = () => {
+        const parsed = parseFlexibleBigInt($("inputB").value);
+        if (parsed !== null) applyStartCoord(state.a, parsed);
+        else $("inputB").value = state.b.toString();
+      };
+      $("inputA").addEventListener("change", commitInputA);
+      $("inputB").addEventListener("change", commitInputB);
+
+      bindStepper("inputA", "inputAUpBtn", "inputADownBtn", (delta) => applyStartCoord(state.a + delta, state.b));
+      bindStepper("inputB", "inputBUpBtn", "inputBDownBtn", (delta) => applyStartCoord(state.a, state.b + delta));
+
+      $("radiusSlider").addEventListener("input", () => {
+        const v = Math.pow(10, Number($("radiusSlider").value));
+        applyRadius(v, true);
+      });
+      $("radiusSlider").addEventListener("change", () => {
+        const v = Math.pow(10, Number($("radiusSlider").value));
+        applyRadius(v, false);
+      });
+      $("radiusInput").addEventListener("change", () => {
+        const parsed = parseFlexibleBigInt($("radiusInput").value);
+        if (parsed !== null) {
+          const bounded = parsed < BigInt(MIN_RADIUS) ? BigInt(MIN_RADIUS) : parsed > BigInt(MAX_RADIUS) ? BigInt(MAX_RADIUS) : parsed;
+          applyRadius(Number(bounded), false);
+        } else {
+          $("radiusInput").value = state.R.toString();
+        }
+      });
+      bindStepper("radiusInput", "radiusUpBtn", "radiusDownBtn", (delta) => {
+        applyRadius(state.R + Number(delta), false);
+      });
+
+      $("maxOriginSlider").addEventListener("input", () => {
+        const e = Number($("maxOriginSlider").value);
+        if (e <= 0.01) {
+          applyMaxOrigin(0n);
+          return;
+        }
+        const whole = Math.floor(e);
+        const frac = e - whole;
+        const mant = Math.round(Math.pow(10, frac) * 100);
+        const val = whole >= 2 ? BigInt(mant) * 10n ** BigInt(whole - 2) : BigInt(Math.round(Math.pow(10, e)));
+        applyMaxOrigin(val);
+      });
+      $("maxOriginInput").addEventListener("change", () => {
+        const parsed = parseFlexibleBigInt($("maxOriginInput").value);
+        if (parsed !== null) applyMaxOrigin(parsed);
+        else $("maxOriginInput").value = formatMaxOriginDisplay(state.maxOriginDist);
+      });
+      bindStepper("maxOriginInput", "maxOriginUpBtn", "maxOriginDownBtn", (delta) => {
+        applyMaxOrigin(state.maxOriginDist + delta);
+      });
+
+      // Direction & Turn controls
+      $("dirSelect").addEventListener("change", () => {
+        state.d = Number($("dirSelect").value);
+        updateCompassActive();
+        recomputeWalk({ pushToHistory: false, instant: true });
+      });
+      $("turnOnStartChk").addEventListener("change", () => {
+        state.turnOnStart = $("turnOnStartChk").checked;
+        recomputeWalk({ pushToHistory: false, instant: true });
+      });
+      $("turn0Select").addEventListener("change", () => {
+        state.turn0 = Number($("turn0Select").value);
+        recomputeWalk({ pushToHistory: false, instant: true });
+      });
+      $("turn1Select").addEventListener("change", () => {
+        state.turn1 = Number($("turn1Select").value);
+        recomputeWalk({ pushToHistory: false, instant: true });
+      });
+
+      // Lock toggles
+      const bindLock = (btnId, key) => {
+        $(btnId).addEventListener("click", () => {
+          state.locks[key] = !state.locks[key];
+          updateLockButtons();
+        });
+      };
+      bindLock("lockStartBtn", "start");
+      bindLock("lockDirBtn", "dir");
+      bindLock("lockTurn0Btn", "turn0");
+      bindLock("lockTurn1Btn", "turn1");
+
+      // Individual randomizers (save to append-only randomized history)
+      $("randStartBtn").addEventListener("click", () => {
+        const pt = randomPointInOriginBound(effectiveMaxStartDist());
+        state.a = pt.a;
+        state.b = pt.b;
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: true, instant: true });
+      });
+      $("randDirBtn").addEventListener("click", () => {
+        state.d = Math.floor(Math.random() * getDirs().length);
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: true, instant: true });
+      });
+      $("randTurn0Btn").addEventListener("click", () => {
+        state.turn0 = randomTurn();
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: true, instant: true });
+      });
+      $("randTurn1Btn").addEventListener("click", () => {
+        state.turn1 = randomTurn1();
+        syncControlsFromState();
+        recomputeWalk({ pushToHistory: true, instant: true });
+      });
+
+      $("randAllBtn").addEventListener("click", randomizeUnlocked);
+      $("findLoopBtn").addEventListener("click", findLoop);
+
+      // Bound Mode toggle
+      document.querySelectorAll("#boundModeSeg button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextMode = btn.getAttribute("data-bound");
+          if (nextMode === state.boundMode) return;
+          state.boundMode = nextMode;
+          const cl = clampStartWithToast(state.a, state.b);
+          state.a = cl.a;
+          state.b = cl.b;
+          syncControlsFromState();
+          recomputeWalk({ pushToHistory: false, instant: true });
+        });
+      });
+
+      // Lattice Mode switcher
+      document.querySelectorAll("#latticeSeg button").forEach((btn) => {
+        btn.addEventListener("click", () => switchLattice(btn.getAttribute("data-lattice")));
+      });
+
+      // Theme, Ink & Export
+      document.querySelectorAll("#themeSeg button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.getAttribute("data-theme");
+          document.body.setAttribute("data-theme", state.theme);
+          document.querySelectorAll("#themeSeg button").forEach((b) => b.classList.toggle("active", b === btn));
+          draw();
+        });
+      });
+      document.querySelectorAll("#inkSeg button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.inkMode = btn.getAttribute("data-ink");
+          document.querySelectorAll("#inkSeg button").forEach((b) => b.classList.toggle("active", b === btn));
+          draw();
+        });
+      });
+      $("exportFrameChk").addEventListener("change", () => {
+        state.exportFrame = $("exportFrameChk").checked;
+      });
+      $("exportPngBtn").addEventListener("click", exportPng);
+
+      // Sticky Viewport Buttons
+      $("fitHexBtn").addEventListener("click", () => {
+        state.viewMode = "hex";
+        updateViewModeUI();
+        fitHex(false);
+      });
+      $("fitPathBtn").addEventListener("click", () => {
+        state.viewMode = "path";
+        updateViewModeUI();
+        fitPath(false);
+      });
+      $("resetOriginBtn").addEventListener("click", () => {
+        state.viewMode = "origin";
+        updateViewModeUI();
+        state.camX = 0;
+        state.camY = 0;
+        maybeScheduleVisiblePrimes();
+        draw();
+      });
+      $("toggleSidebarBtn").addEventListener("click", () => {
+        $("sidebar").classList.toggle("collapsed");
+        setTimeout(() => {
+          resizeCanvas();
+          if (state.viewMode !== null) applyStickyViewMode(false);
+          else { maybeScheduleVisiblePrimes(); draw(); }
+        }, 210);
+      });
+
+      // Playback Controls
+      $("playBtn").addEventListener("click", () => {
+        if (!state.walk || state.walk.steps === 0) return;
+        if (state.playing) {
+          state.playing = false;
+        } else {
+          if (state.animStep >= state.walk.steps) state.animStep = 0;
+          state.playing = true;
+        }
+        updatePlaybackUI();
+      });
+      $("resetStepBtn").addEventListener("click", () => {
+        state.playing = false;
+        state.animStep = 0;
+        updatePlaybackUI();
+        draw();
+      });
+      $("jumpEndBtn").addEventListener("click", () => {
+        state.playing = false;
+        state.animStep = state.walk ? state.walk.steps : 0;
+        updatePlaybackUI();
+        draw();
+      });
+      $("stepScrubber").addEventListener("input", () => {
+        state.playing = false;
+        state.animStep = Number($("stepScrubber").value);
+        updatePlaybackUI();
+        draw();
+      });
+      $("speedSelect").addEventListener("change", () => {
+        state.speed = Number($("speedSelect").value);
+      });
+
+      // History Controls & Dropdowns
+      $("histBackBtn").addEventListener("click", () => {
+        if (state.histIndex > 0) jumpHistory(state.histIndex - 1);
+      });
+      $("histFwdBtn").addEventListener("click", () => {
+        if (state.histIndex >= 0 && state.histIndex < state.history.length - 1) jumpHistory(state.histIndex + 1);
+      });
+      $("histBackCaret").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const dd = $("histBackDropdown");
+        const willOpen = !dd.classList.contains("open");
+        closeHistoryDropdowns();
+        if (willOpen) {
+          backLimit = HIST_BATCH_SIZE;
+          renderHistoryDropdown("back");
+          dd.classList.add("open");
+        }
+      });
+      $("histFwdCaret").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const dd = $("histFwdDropdown");
+        const willOpen = !dd.classList.contains("open");
+        closeHistoryDropdowns();
+        if (willOpen) {
+          fwdLimit = HIST_BATCH_SIZE;
+          renderHistoryDropdown("fwd");
+          dd.classList.add("open");
+        }
+      });
+      $("histBackDropdown").addEventListener("click", (e) => e.stopPropagation());
+      $("histFwdDropdown").addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("click", closeHistoryDropdowns);
+
+      // Keyboard Shortcuts
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        const editing = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+        if (e.altKey && e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (state.histIndex > 0) jumpHistory(state.histIndex - 1);
+          return;
+        }
+        if (e.altKey && e.key === "ArrowRight") {
+          e.preventDefault();
+          if (state.histIndex >= 0 && state.histIndex < state.history.length - 1) jumpHistory(state.histIndex + 1);
+          return;
+        }
+        if (editing) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          randomizeUnlocked();
+        } else if (e.key === "h" || e.key === "H") {
+          $("toggleSidebarBtn").click();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (state.viewMode !== null) applyStickyViewMode(false);
+        else { maybeScheduleVisiblePrimes(); draw(); }
+      });
+
+      /* ---------------------------------------------------------------
+         15. INITIALIZATION (WITH SAFETY ERROR GUARD)
+         --------------------------------------------------------------- */
+      window.onload = function () {
+        try {
+          applyLatticeUI();
+          state.viewMode = "hex";
+          syncControlsFromState();
+          resizeCanvas();
+          recomputeWalk({ pushToHistory: false, instant: true, autoFit: false });
+          fitHex(false);
+          requestAnimationFrame(tick);
+        } catch (err) {
+          console.error("SIGULLUM init error:", err);
+          showToast(`Startup error: ${err && err.message ? err.message : err}`, "oob", 0, "initerr");
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
