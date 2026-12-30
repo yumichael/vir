@@ -86,6 +86,26 @@ for(const form of scenes){
 assert.deepEqual(Array.from(offsets({...minimal,depth:6,scheduleKind:3,offset:2})),[2,2,4,6,10,16]);
 assert.deepEqual(Array.from(offsets({...minimal,depth:5,scheduleKind:4,offset:1})),[2,3,5,7,11]);
 assert.deepEqual(Array.from(offsets({...minimal,depth:4,scheduleKind:3,schedule:'3,7'})),[3,7,7,7]);
+// Fractional base offsets scale the schedule before per-pass rounding.
+const fractional={...minimal,offset:4.4,ratio:.83,depth:7,layer:7,scheduleKind:0};
+const fractionalOffsets=[4,4,3,3,2,2,1];
+assert.deepEqual(Array.from(offsets(fractional)),fractionalOffsets);
+assert.notDeepEqual(Array.from(offsets({...fractional,offset:4})),fractionalOffsets);
+assert.equal(Number($('offset').step),.1);
+for(const version of [2,3,4,5,6,7]){
+  const loaded=parseSettings(JSON.stringify({format:'recursive-moire-settings',version,settings:fractional}));
+  assert.equal(loaded.offset,4.4);
+  assert.deepEqual(Array.from(offsets(loaded)),fractionalOffsets);
+  load(loaded);
+  assert.equal(settings().offset,4.4);
+  assert.equal(JSON.stringify(settings()),JSON.stringify(loaded));
+  assert.equal(JSON.stringify(parseSettings(JSON.stringify(envelope(settings())))),JSON.stringify(loaded));
+}
+assert.equal(parseSettings(JSON.stringify(fractional)).offset,4.4);
+for(const offset of [.9,4096.1,'4.4',null]){
+  assert.throws(()=>parseSettings(JSON.stringify(envelope({...fractional,offset}))),/Out of range|Invalid offset/);
+}
+load(minimal);
 const sequence=passPlan({...minimal,depth:4,stencilPattern:1,combinePattern:1});
 assert.deepEqual(Array.from(sequence,p=>p.stencil),[0,3,0,3]);
 assert.deepEqual(Array.from(sequence,p=>p.combine),[0,1,0,1]);
@@ -176,7 +196,7 @@ for(const version of [2,3,4,5,6])for(const feedback of [0,1,2,3]){
 assert.equal(parseSettings(JSON.stringify({...minimal,feedback:3})).feedback,.75);
 assert.throws(()=>parseSettings(JSON.stringify({format:'recursive-moire-settings',version:6,settings:{...minimal,feedback:.25}})),/Unsupported feedback/);
 assert.equal(presets.bonds.feedback,.25);assert.equal(presets.memory.feedback,.5);
-const smooth={...fine,offsetMode:1,zoom:1.5,paletteReverse:true,toneInvert:true};
+const smooth={...fine,offset:4.4,offsetMode:1,zoom:1.5,paletteReverse:true,toneInvert:true};
 load(smooth);assert.equal(settings().zoom,1.5);assert.equal(layout(settings()).stride,1);
 assert.equal(parseSettings(JSON.stringify(envelope(smooth))).zoom,1.5);
 assert.throws(()=>parseSettings(JSON.stringify(envelope({...smooth,offsetMode:0}))),/Invalid zoom/);
