@@ -44,7 +44,7 @@ If the comparison values are $d_1,\dots,d_m$, the combiner produces a scalar $q\
 
 ## Recursive construction
 
-Each pass has its own integer offset, stencil, combiner, and gain, given by the chosen schedules and cycling operator presets. The offset schedules include geometric progressions, scaled Fibonacci and prime sequences, constant and ascending offsets, alternating and breathing sequences, and reverse geometric order. Explicit offsets override those schedules. Offsets are rounded and bounded to between 1 and four times the selected resolution.
+Each pass has its own integer offset, stencil, combiner, and gain, given by the chosen schedules and cycling operator presets. The offset schedules include geometric progressions, scaled Fibonacci and prime sequences, constant and ascending offsets, alternating and breathing sequences, and reverse geometric order. A real-valued base offset scales the chosen schedule. Explicit offsets override those schedules. Each resulting offset is rounded independently and bounded to between 1 and four times the selected resolution.
 
 Let $q_k(p)$ be the combined comparisons of $F_k$ at point $p$ using the pass's stencil and offset. The response curve $R$ can be the identity, inversion, triangular fold, smoothstep, raised cosine, or central window. Optional feedback blends the response with the same point of the previous level:
 
