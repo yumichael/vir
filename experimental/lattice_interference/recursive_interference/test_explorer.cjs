@@ -137,7 +137,16 @@ assert.deepEqual(Array.from(colors.slice(0,4)),Array.from(colors.slice(12,16)));
 assert.notDeepEqual(Array.from(colors.slice(0,4)),Array.from(colors.slice(4,8)));
 [stats,colors]=graphOf([0,1,0,1],2,0,4);assert.equal(stats.components,1);assert.equal(stats.largest,4);
 assert.ok(colors.every((v,i)=>i%4!==2||v===255));
-assert.throws(()=>checkLayout({...minimal,resolution:4096,colorMode:9},layout({...minimal,resolution:4096,colorMode:9})),/2048/);
+const largeGraph={...minimal,resolution:4096,colorMode:9};
+checkLayout(largeGraph,layout(largeGraph));
+const coupledGraph={...largeGraph,coupling:1};
+checkLayout(coupledGraph,layout(coupledGraph));
+assert.equal(parseSettings(JSON.stringify(envelope(largeGraph))).resolution,4096);
+assert.equal(randomColor(largeGraph,()=>.999).colorMode,9);
+const oversizedGraph={...largeGraph,resolution:8192};
+assert.throws(()=>checkLayout(oversizedGraph,layout(oversizedGraph)),/4096/);
+const paddedGraph={...largeGraph,zoom:128};
+assert.throws(()=>checkLayout(paddedGraph,layout(paddedGraph)),/working lattice/);
 const key=renderKey(minimal,layout(minimal),passPlan(minimal));
 for(const patch of [{field:7},{rotation:30},{shape:1},{warp:2},{metric:1},{response:2},{feedback:1},{coupling:1},{stencilPattern:1},{scheduleKind:3},{gainPattern:1}]){
   const s={...minimal,...patch};assert.notEqual(key,renderKey(s,layout(s),passPlan(s)));
