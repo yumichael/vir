@@ -23,11 +23,11 @@ The last three scopes retain the viewport and all settings not marked Varied. Ra
 
 ### Phase fields and recursion
 
-The 19 base fields include radial and spiral phases, harmonic polynomials, irregular logarithmic source constellations, iterated complex maps, rational zero/pole fields, local derivative fields, and quasi-periodic and nested sine waves. Every field has a recommended frequency; optional rotation, stretching, shear, and five domain warps are choices, not user-authored formulas.
+The 19 base fields include radial and spiral phases, harmonic polynomials, irregular logarithmic source constellations, iterated complex maps, rational zero/pole fields, local derivative fields, and quasi-periodic and nested sine waves. Every field has a recommended frequency; rotation is continuously adjustable, while stretching, shear, and five domain warps are named choices.
 
 Eight stencils provide opposite, center-neighbor, triangular, diagonal, skew, and ring comparisons. Nine combiners include minimum, maximum, mean, product, range, RMS, median, agreement, and close-bond count. The offset pattern chooser includes geometric, constant, ascending, Fibonacci, prime, alternating, reverse-geometric, and breathing schedules. Explicit numeric offsets remain available as an override.
 
-Variation across recursion levels provides named stencil, combiner, and gain sequences, five comparison metrics, six response curves, and optional blending with the preceding level. Interacting phase channels optionally introduce a second field with three coupling rules. The displayed layer can be changed independently of the total depth. Actual offsets and pass plans are shown in the interface.
+Variation across recursion levels provides named stencil, combiner, and gain sequences, five comparison metrics, six response curves, and optional blending with the preceding level. Interacting phase channels optionally introduce a second field with three coupling rules. The displayed layer can be changed independently of the total depth. Actual offsets and pass plans are shown in the interface. Previous-level blend, coupling strength, and close-bond threshold have sliders with exact numerical entry across the full normalized range.
 
 ### Coloring
 
@@ -35,15 +35,17 @@ Ten coloring modes include scalar palette, stencil components, recursion history
 
 Close-bond density colors local stencil comparisons. Connected components instead builds a finite graph of the displayed viewport, bonding adjacent pixels whose normalized circular phase difference is at most the selected threshold. It uses four or eight neighbors and colors entire components by identity or logarithmic size. This analysis supports resolutions up to 4096, subject to the usual working-lattice limits. It runs on the CPU and can briefly pause the interface at large resolutions; the status reports component count and largest-component share. Graph connectivity depends on the finite viewport, even when the underlying scalar field is invariant under zoom.
 
+Rotation, gamma, hue rotation, color strength, connection threshold, contour band count, and lattice resolution also have sliders with exact numerical entry. Contour bands accept any integer from 2 to 128, and lattice resolution any integer from 256 to 4096 subject to hardware and working-lattice limits. The standard power-of-two resolutions are indicated on the slider.
+
 ### Zoom, boundaries, and reproduction
 
 The default zoom recomputes the viewport at the selected resolution while keeping recursion offsets fixed in image coordinates. This reveals new samples of the same mathematical field rather than enlarging existing pixels. Fixed-in-pixels recomputed zoom keeps offsets fixed in viewport cells, so the recurrence changes with zoom. Fixed-in-image recomputation uses powers of two for exact integer-grid offsets; fixed-in-pixels recomputation and pixel inspection support continuous zoom.
 
 Extend field evaluates a padded working lattice so the rendered image's edges cannot affect its scalar recurrence. Reflect, Wrap, and Clamp instead apply at the edges of the rendered lattice, which move with the viewport in recomputed zoom. Pixel inspection magnifies the rendered image without recomputing it. All four boundary options are available in either zoom mode. Zoom and resolution may be limited by working-texture dimensions, GPU memory, and numerical precision.
 
-JSON export and full-resolution PNG export preserve version 6 settings; PNGs embed the same versioned JSON in a PNG international text chunk. Load settings / PNG restores either format. Corresponding filenames describe the main parameters and include a settings hash. Exports describe the last rendered viewport in recomputed mode and the full image in inspection mode.
+JSON export and full-resolution PNG export preserve version 7 settings; PNGs embed the same versioned JSON in a PNG international text chunk. Load settings / PNG restores either format. Corresponding filenames describe the main parameters and include a settings hash. Exports describe the last rendered viewport in recomputed mode and the full image in inspection mode.
 
-Version 2 settings load in inspection mode with their original boundary rule. Version 3 settings preserve the former effective rule: Extend field in recomputed mode and the saved boundary condition in inspection mode. Version 4 and 5 settings retain their boundary and zoom options. Older Inverse ink and Invert tone choices load as Ink with palette reversal and Standard with tone inversion, respectively. Unwrapped legacy settings with viewport parameters follow version 3 semantics; use the versioned envelope for new settings. Exact cross-GPU reproduction is not guaranteed.
+Version 2 settings load in inspection mode with their original boundary rule. Version 3 settings preserve the former effective rule: Extend field in recomputed mode and the saved boundary condition in inspection mode. Version 4 through 6 settings retain their boundary and zoom options. Legacy previous-level blend choices are converted to their equivalent normalized blend fractions. Older Inverse ink and Invert tone choices load as Ink with palette reversal and Standard with tone inversion, respectively. Unwrapped legacy settings with viewport parameters follow version 3 semantics; use the versioned envelope for new settings. Exact cross-GPU reproduction is not guaranteed.
 
 See [mathematical notes](mathematics.md) for the model and [prior work](prior_art.md) for provenance and references. Earlier explorer versions are preserved in Git history at the same path.
 

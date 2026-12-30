@@ -52,7 +52,7 @@ $$
 u_k(p)=(1-\beta)R(q_k(p))+\beta F_k(p),
 $$
 
-where $\beta$ is 0, 0.25, or 0.5. The scheduled gain is then applied. With modular wrapping enabled, values greater than 1 are reduced modulo 1; the result is clamped to $[0,1]$. A value of exactly 1 remains available for display and is equivalent to 0 in subsequent circular comparisons.
+where the previous-level blend $\beta\in[0,1]$ is continuously adjustable. The scheduled gain is then applied. With modular wrapping enabled, values greater than 1 are reduced modulo 1; the result is clamped to $[0,1]$. A value of exactly 1 remains available for display and is equivalent to 0 in subsequent circular comparisons.
 
 ### Interacting channels
 
