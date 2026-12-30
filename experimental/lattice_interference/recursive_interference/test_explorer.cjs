@@ -89,14 +89,48 @@ for(let f=0;f<fields.length;f++)for(let warp=0;warp<=5;warp++)for(let shape=0;sh
   const evaluate=fieldEvaluator({...minimal,field:f,warp,shape,rotation:30});
   for(const [x,y] of [[0,0],[.1,-.7],[-.4,.8],[2,-1.25]])assert.ok(Number.isFinite(evaluate(x,y)),[f,warp,shape]);
 }
-for(const v of [2,3,4]){
+for(const v of [2,3,4,5]){
   const raw={...minimal,boundary:1,zoomMode:0};
   if(v===2){delete raw.zoomMode;delete raw.offsetMode;delete raw.zoom;delete raw.panX;delete raw.panY;}
   const s=parseSettings(JSON.stringify({format:'recursive-moire-settings',version:v,settings:raw}));
   assert.equal(s.boundary,v===3?3:1);assert.equal(s.coupling,0);assert.equal(s.metric,0);assert.equal(s.scheduleKind,0);
   assert.equal(s.zoomMode,v===2?1:0);
 }
-const smooth={...minimal,offsetMode:1,zoom:1.5};
+// Old inverted choices migrate to independent switches without renumbering other palettes.
+assert.equal(envelope(minimal).version,6);
+assert.deepEqual(Array.from($('palette').options,o=>Number(o.value)),[0,1,2,3,4,6,7,8,9,10,11]);
+assert.deepEqual(Array.from($('tone').options,o=>Number(o.value)),[0,1,2,3]);
+for(const version of [2,3,4,5]){
+  for(const palette of [1,5,11])for(const tone of [0,3,4]){
+    const old={...minimal,palette,tone};
+    delete old.paletteReverse;delete old.toneInvert;
+    const loaded=parseSettings(JSON.stringify({format:'recursive-moire-settings',version,settings:old}));
+    assert.equal(loaded.palette,palette===5?1:palette);
+    assert.equal(loaded.paletteReverse,palette===5);
+    assert.equal(loaded.tone,tone===4?0:tone);
+    assert.equal(loaded.toneInvert,tone===4);
+  }
+}
+const legacyInverted={...minimal,palette:5,tone:4};
+delete legacyInverted.paletteReverse;delete legacyInverted.toneInvert;
+const unwrapped=parseSettings(JSON.stringify(legacyInverted));
+assert.equal(unwrapped.palette,1);assert.equal(unwrapped.paletteReverse,true);
+assert.equal(unwrapped.tone,0);assert.equal(unwrapped.toneInvert,true);
+for(const patch of [{palette:5},{tone:4},{paletteReverse:1},{toneInvert:'true'}]){
+  assert.throws(()=>parseSettings(JSON.stringify(envelope({...minimal,...patch}))),/Unsupported|Invalid/);
+}
+for(const paletteReverse of [false,true])for(const toneInvert of [false,true]){
+  const chosen={...minimal,palette:7,tone:3,paletteReverse,toneInvert};
+  load(chosen);assert.equal(JSON.stringify(settings()),JSON.stringify(chosen));
+  assert.equal(JSON.stringify(parseSettings(JSON.stringify(envelope(chosen)))),JSON.stringify(chosen));
+  assert.equal($('paletteReverse').disabled,false);
+  load({...chosen,colorMode:3});
+  assert.equal($('paletteReverse').disabled,true);assert.equal($('toneInvert').disabled,false);
+  assert.equal(settings().paletteReverse,paletteReverse);
+  load({...chosen,colorMode:9,graphStyle:1});
+  assert.equal($('paletteReverse').disabled,false);
+}
+const smooth={...minimal,offsetMode:1,zoom:1.5,paletteReverse:true,toneInvert:true};
 load(smooth);assert.equal(settings().zoom,1.5);assert.equal(layout(settings()).stride,1);
 assert.equal(parseSettings(JSON.stringify(envelope(smooth))).zoom,1.5);
 assert.throws(()=>parseSettings(JSON.stringify(envelope({...smooth,offsetMode:0}))),/Invalid zoom/);
@@ -109,6 +143,7 @@ for(const scope of ['scene','field','recursion','color']){
     let state=seed;const rng=()=>((state=Math.imul(1664525,state)+1013904223|0)>>>0)/2**32;
     const patch=randomPatch(initial,scope,rng);
     assert.deepEqual(Object.keys(patch).sort(),declared);
+    if('palette' in patch){assert.notEqual(patch.palette,5);assert.notEqual(patch.tone,4);assert.equal(typeof patch.paletteReverse,'boolean');assert.equal(typeof patch.toneInvert,'boolean');}
     const merged={...initial,...patch};
     for(const id of Object.keys(initial))if(!declared.includes(id))assert.equal(merged[id],initial[id]);
   }
@@ -151,7 +186,7 @@ const key=renderKey(minimal,layout(minimal),passPlan(minimal));
 for(const patch of [{field:7},{rotation:30},{shape:1},{warp:2},{metric:1},{response:2},{feedback:1},{coupling:1},{stencilPattern:1},{scheduleKind:3},{gainPattern:1}]){
   const s={...minimal,...patch};assert.notEqual(key,renderKey(s,layout(s),passPlan(s)));
 }
-assert.equal(key,renderKey({...minimal,palette:7},layout(minimal),passPlan(minimal)));
+assert.equal(key,renderKey({...minimal,palette:7,paletteReverse:true,tone:3,toneInvert:true},layout(minimal),passPlan(minimal)));
 assert.equal(key,renderKey({...minimal,colorMode:9,graphThreshold:.2},layout(minimal),passPlan(minimal)));
 console.log('Explorer checks passed: scenes, field transforms, schedules, settings migration, random scopes, history, PNG metadata and render cache.');
 `,context);
