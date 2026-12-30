@@ -90,7 +90,7 @@ History coloring accumulates per-pixel mean, variance, maximum, and normalized p
 
 Cross-level change uses the sign and magnitude of the difference between the two most recent levels as hue and chroma. Barycentric stencil coloring maps component $j$ to a unit vector at angle $2\pi j/m$ and sums them with comparison magnitudes as weights; its normalized length is the chroma input and its angle is the hue. Balanced components approach neutral. Coupled-phase coloring uses the companion's phase as hue, the normalized circular difference between channels as chroma, and the primary phase as default lightness. The multidimensional modes convert Oklab to sRGB with chroma reduction to stay in gamut.
 
-Close-bond density uses a weighted combination of the fraction of stencil comparisons at or below a threshold and one minus their mean. Contour bands quantize the tone- and gamma-mapped scalar and darken the band boundaries. Tone mapping, gamma, and color mapping do not affect the recurrence.
+Close-bond density uses a weighted combination of the fraction of stencil comparisons at or below a threshold and one minus their mean. Contour bands quantize the tone- and gamma-mapped scalar and darken the band boundaries. For a normalized color observable $t$, the tone curve $T$ is applied first, optionally complemented as $1-T(t)$, and then raised to the selected gamma. Palette reversal samples the palette at one minus its resulting input, after any contour quantization. The two inversions can cancel for continuous palette coloring at unit gamma but generally differ. Multidimensional coloring uses the tone-mapped value for Oklab lightness without reversing hue. Tone mapping, gamma, and color mapping do not affect the recurrence.
 
 ### Connected components
 
