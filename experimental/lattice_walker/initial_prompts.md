@@ -64,3 +64,11 @@ Can you swap places between the Centered on Start button and the Centered on Ori
 ---
 
 Great. Can you now allow the user to switch between Eisenstein integers mode and Gaussian integers mode? Make Gaussian integers the default. You're basically making a second version of the app, for Gaussian integers.
+
+## Global pattern exploration
+
+Look at the experiment under `experimental/lattice_walker`. It draws local walks; cycles are the most interest results. I want to make some interesting visuals by combining the data in multiple or all walks. For example, using Gaussian integers, I am thinking of assigning each pixel to either a lattice point or to the middle of the square bound by adjacent lattice points, and calculating some value from these walks to color in the pixel so that the picture looks interesting. Help me brainstorm.
+
+---
+
+Yes. Make all the behind-the-scenes code needed so that I can easily play around with every single one of your proposed ideas. Set up the Jupytext-paired Jupyter notebook for me as well so I can have a running-start in experimenting. Actually I think you can do more than just the core algorithms and data structures; also define enough high-level functions and possibly helper custom math functions that can be used as parameters to some other bigger procedural functions so that I can visually experiment in the notebook as easily as possible, by just putting together high-level abstractions, as much as possible.
