@@ -43,11 +43,21 @@ The default zoom recomputes the viewport at the selected resolution while keepin
 
 Extend field evaluates a padded working lattice so the rendered image's edges cannot affect its scalar recurrence. Reflect, Wrap, and Clamp instead apply at the edges of the rendered lattice, which move with the viewport in recomputed zoom. Pixel inspection magnifies the rendered image without recomputing it. All four boundary options are available in either zoom mode. Zoom and resolution may be limited by working-texture dimensions, GPU memory, and numerical precision.
 
-JSON export and full-resolution PNG export preserve version 7 settings; PNGs embed the same versioned JSON in a PNG international text chunk. Load settings / PNG restores either format. Corresponding filenames describe the main parameters and include a settings hash. Exports describe the last rendered viewport in recomputed mode and the full image in inspection mode.
+Settings and PNG exports preserve version 7 reference settings; PNGs embed the same versioned JSON in a PNG international text chunk. Load settings / PNG restores either format. Exports describe the last rendered viewport in recomputed mode and the full image in inspection mode. Corresponding filenames describe the main parameters and include a settings hash.
 
 Version 2 settings load in inspection mode with their original boundary rule. Version 3 settings preserve the former effective rule: Extend field in recomputed mode and the saved boundary condition in inspection mode. Version 4 through 6 settings retain their boundary and zoom options. Legacy previous-level blend choices are converted to their equivalent normalized blend fractions. Older Inverse ink and Invert tone choices load as Ink with palette reversal and Standard with tone inversion, respectively. Unwrapped legacy settings with viewport parameters follow version 3 semantics; use the versioned envelope for new settings. Exact cross-GPU reproduction is not guaranteed.
 
 See [mathematical notes](mathematics.md) for the model and [prior work](prior_art.md) for provenance and references. Earlier explorer versions are preserved in Git history at the same path.
+
+### High-resolution export
+
+Set **Export multiplier** to any positive integer that keeps both output dimensions at or below 32768 pixels. At 4096 lattice resolution, multipliers 2, 3, 4, and 8 export 8192, 12288, 16384, and 32768 pixels per side, respectively. The preview resolution and all experiment settings remain unchanged. The exporter samples the same spatial recurrence at a finer pixel spacing, preserving the already rounded stencil vectors, displayed layer, tensor distances, zoom, and framing. It does not resize or interpolate the original raster.
+
+All four boundary rules operate on the entire reference image rather than individual tiles. Clamp retains the original edge-pixel centers, including at even multiples. The output pixel centers use the ordinary centered sampling grid; odd multiples share the original sample locations. Connected-component coloring is defined on the discrete reference graph, so its export multiplier is locked to 1.
+
+The exporter processes overlapping GPU working tiles in bounded scanline bands and streams lossless RGB PNG compression without allocating a full-size canvas. Large exports may take substantial time and compressed-output memory; use Cancel export to stop between tiles. Excessive stencil reach can exceed the working-texture budget even when the output dimensions are valid. Higher-resolution export requires browser support for WebGL 2 and streaming compression.
+
+Higher-resolution PNGs and matching settings exports record the reference lattice resolution and a separate export multiplier; filenames include both the actual output dimensions and a reference-resolution suffix. Loading them restores the original experiment and selected multiplier. Multipliers do not participate in scene randomization or render history.
 
 ### Checks
 
@@ -57,7 +67,7 @@ Run the dependency-free settings and mathematical planning checks with Node:
 node experimental/lattice_interference/recursive_interference/test_explorer.cjs
 ```
 
-The checks cover recipe loading, field transforms, offsets and sequences, settings migration, random scope preservation, exploration history, PNG metadata, connected components, and render-cache keys. WebGL rendering requires a browser.
+The checks cover recipe loading, field transforms, offsets and sequences, settings migration, random scope preservation, exploration history, PNG metadata, connected components, render-cache keys, export planning, lossless tiled PNG assembly, and cancellation. Optional browser regression checks exercise actual WebGL rendering and the download flow with Playwright and Chromium installed: `node experimental/lattice_interference/recursive_interference/test_export_browser.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable.
 
 ## Directions
 

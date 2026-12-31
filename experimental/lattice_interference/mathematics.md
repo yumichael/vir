@@ -82,6 +82,16 @@ where $L$ is the displayed level and $b$ is $Z$ for recomputed zoom with fixed-i
 
 Reflect, Wrap, and Clamp use the finite rendered lattice without a margin. Outside samples are obtained by reflection, periodic wrapping, or clamping to the nearest edge, respectively, at every recursion level and for tensor coloring. In recomputed zoom, the finite lattice is the current viewport; changing its bounds can change values affected by these boundary rules even with fixed-in-image offsets. Pixel inspection instead displays nearest samples of an existing rendered image with any of the four boundary options, without recomputing the field.
 
+## Integer-multiple export
+
+An export multiplier $m$ keeps the reference image resolution $N$, phase field, viewport, and pass plan fixed while sampling the same field on an output lattice of side length $mN$. A reference stencil displacement $bv$ in viewport cell indices becomes $mbv$ in output cell indices, with the vector $v$ rounded on the reference lattice before any scaling. Tensor and crossed-neighbor displacements use the same scale. The output uses centered samples of the original viewport, so odd multipliers include the original sample centers exactly.
+
+For finite boundary conditions, the continuous-coordinate extension uses the original viewport edges as the wrap period and reflection planes. Clamp bounds are the first and last reference pixel centers. For even export multipliers those centers lie between output samples, so Clamp uses a computational grid with half the output cell spacing and selects the requested output samples without interpolation.
+
+Each tile evaluates a sufficiently padded local chart of the global boundary extension. For Wrap, translating a dependency through the original period preserves its value. For Reflect, each pass reverses a stencil displacement along reflected axes so the canonical stencil orientation is retained, including for asymmetric comparisons and crossed-neighbor coupling. For Clamp, each pass centers its lookups at the clamped reference-domain position. Dependencies are therefore resolved according to the reference domain, never at the edges of individual tiles. The tile margin includes the scaled recurrence reach, any tensor reach, and the additional reference half-cell reach for Clamp. A tile is cropped only after the local color observable has been computed.
+
+Connected-component coloring is defined on the reference lattice graph and is exported only at its original resolution. The local observables admit integer-multiple resampling of the underlying field without redefining the recurrence.
+
 ## Color observables
 
 The scalar palette maps the displayed scalar directly. Stencil-component color uses the individual comparison components from the preceding level rather than their combined value. Hue represents component imbalance, chroma its magnitude, and mean comparison is the default lightness input.

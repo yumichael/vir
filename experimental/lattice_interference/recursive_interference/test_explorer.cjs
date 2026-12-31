@@ -62,7 +62,8 @@ const document = {
   createElement: tag => new Element(tag)
 };
 const context = {
-  console, document, assert, Buffer, TextEncoder, TextDecoder,
+  console, document, assert, Buffer, TextEncoder, TextDecoder, Blob, CompressionStream,
+  inflateSync: require('node:zlib').inflateSync, realSetTimeout: setTimeout,
   performance: {now: () => 0}, setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame() {},
 };
 const boot = script.lastIndexOf('populateCatalogs();markRandomSettings();');
@@ -259,5 +260,110 @@ for(const patch of [{field:7},{rotation:30},{shape:1},{warp:2},{metric:1},{respo
 }
 assert.equal(key,renderKey({...minimal,palette:7,paletteReverse:true,tone:3,toneInvert:true},layout(minimal),passPlan(minimal)));
 assert.equal(key,renderKey({...minimal,colorMode:9,graphThreshold:.2},layout(minimal),passPlan(minimal)));
-console.log('Explorer checks passed: scenes, field transforms, schedules, settings migration, random scopes, history, PNG metadata and render cache.');
-`,context);
+// Export planning does not reinterpret the reference offsets, settings, or viewport.
+const exportScene={...minimal,resolution:4096,offset:9,ratio:2,depth:2,layer:2,stencil:1,colorMode:3,zoom:2,panX:.1,panY:-.2};
+for(const boundary of [0,1,2,3])for(const m of [1,2,3,4]){
+  const s={...exportScene,boundary},p=exportPlan(s,m);
+  assert.equal(p.size,4096*m);
+  assert.equal(p.grid,p.size*p.sampleStep);
+  assert.equal(p.sampleStep,boundary===2&&m%2===0?2:1);
+  assert.equal(p.stride,layout(s).stride*m*p.sampleStep);
+  assert.equal(JSON.stringify(p.steps),JSON.stringify(passPlan(s)));
+  assert.equal(p.zoom,2);assert.deepEqual(Array.from(p.position),[.1,-.2]);
+  assert.equal(p.halo,p.stride*(9+18+s.tensorRadius+1)+p.low);
+  if(boundary===2){
+    assert.equal((p.low+p.center)/p.grid,.5/4096);
+    assert.equal((p.high+p.center)/p.grid,1-.5/4096);
+    assert.equal(mapExportAxis(-100,p,boundary),p.low);
+    assert.equal(mapExportAxis(p.grid+100,p,boundary),p.high);
+  }
+  if(boundary===0||boundary===1){
+    // A lifted stencil at an extended sample maps each displacement to the
+    // same canonical point as sampling the original finite-domain recurrence.
+    for(const q of [-3*p.grid-5,-p.grid,-1,0,17,p.grid-1,p.grid,3*p.grid+4]){
+      const mod=((q%(2*p.grid))+2*p.grid)%(2*p.grid),sign=boundary===0&&mod>=p.grid?-1:1;
+      for(const d of [-2*p.grid-3,-p.stride,0,p.stride,4*p.grid+5])
+        assert.equal(mapExportAxis(q+sign*d,p,boundary),mapExportAxis(mapExportAxis(q,p,boundary)+d,p,boundary));
+    }
+  }
+  const t=exportTile(p,23,37,17,19);
+  assert.equal(t.workWidth,17*p.sampleStep+2*p.halo);
+  assert.equal(t.workHeight,19*p.sampleStep+2*p.halo);
+  assert.deepEqual(Array.from(t.origin),[23*p.sampleStep-p.halo,37*p.sampleStep-p.halo]);
+  const first=t.origin[0]+p.halo+p.sampleStep-1;
+  assert.equal((first+p.center)/p.grid,23.5/p.size);
+}
+const inspection={...exportScene,zoomMode:1,zoom:8,panX:.2,panY:-.1};
+const inspectionPlan=exportPlan(inspection,3);
+assert.equal(inspectionPlan.zoom,1);assert.equal(inspectionPlan.stride,3);
+assert.deepEqual(Array.from(inspectionPlan.position),[0,0]);
+assert.throws(()=>exportPlan({...exportScene,colorMode:9},2),/Connected components/);
+assert.throws(()=>exportPlan(exportScene,1.5),/integer/);
+assert.throws(()=>exportPlan(exportScene,9),/integer/);
+assert.throws(()=>exportPlan({...exportScene,zoom:128},8),/halo/);
+assert.equal(exportMaxMultiplier(exportScene),8);
+assert.equal(exportName(exportScene,1),nameFor(exportScene));
+assert.ok(exportName(exportScene,3).startsWith('moire_12288x12288_'));
+assert.ok(exportName(exportScene,3).endsWith('_ref4096'));
+assert.equal(JSON.stringify(parseSettings(JSON.stringify(envelope(exportScene,3)))),JSON.stringify(exportScene));
+assert.equal(readExportMultiplier(JSON.stringify(envelope(exportScene,3)),exportScene),3);
+assert.equal(readExportMultiplier(JSON.stringify(envelope(exportScene,9)),exportScene),1);
+assert.equal(readExportMultiplier(JSON.stringify(envelope({...exportScene,colorMode:9},3)),{...exportScene,colorMode:9}),1);
+load(exportScene);$('exportMultiplier').value='3';$('exportMultiplier').dispatch('input');
+assert.equal($('exportMultiplier').disabled,false);
+assert.equal(Number($('exportMultiplier').value),3);
+assert.equal(settings().resolution,4096);
+assert.equal('exportMultiplier' in settings(),false);
+$('exportMultiplier').value='2.5';$('exportMultiplier').dispatch('input');
+assert.equal(exportMultiplier(exportScene),3);assert.equal($('exportMultiplier')['aria-invalid'],'true');
+$('exportMultiplier').dispatch('blur');assert.equal(Number($('exportMultiplier').value),3);
+load({...exportScene,colorMode:9});
+assert.equal($('exportMultiplier').disabled,true);
+assert.equal(Number($('exportMultiplier').value),1);
+load(exportScene);assert.equal($('exportMultiplier').disabled,false);
+load(minimal);
+// Compare actual CPU base values at shared centers for all four boundary rules.
+for(const boundary of [0,1,2,3]){
+  const s={...minimal,resolution:16,field:12,freqNum:51,boundary,rotation:90,zoom:1,depth:1,layer:1,offset:3};
+  const p1=exportPlan(s,1),p3=exportPlan(s,3),t1=exportTile(p1,0,0,16,16),t3=exportTile(p3,0,0,48,48);
+  const a=exportBaseData(s,p1,t1,true),b=exportBaseData(s,p3,t3,true);
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++)
+    assert.equal(a[(y+p1.halo)*t1.workWidth+x+p1.halo],b[(3*y+1+p3.halo)*t3.workWidth+3*x+1+p3.halo]);
+}
+
+// Exercise the real streaming PNG encoder with uneven tiles and uneven bands,
+// bottom-up readPixels orientation, filters, chunk CRCs and exact settings.
+(async()=>{
+  setTimeout=realSetTimeout;
+  const s={...minimal,colorMode:7},m=2,p={...exportPlan(s,m),core:173,bandHeight:193};
+  const renderer={plan:p,renderTile(x,y,w,h){
+    const rgba=new Uint8Array(w*h*4);
+    for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+      const i=4*(row*w+col);rgba[i]=(x+col)%256;rgba[i+1]=(y+row)%256;rgba[i+2]=(x+col+2*(y+row))%256;rgba[i+3]=255;
+    }
+    return rgba;
+  }};
+  const progress=[];
+  const blob=await encodeExportPng(s,m,renderer,v=>progress.push(v));
+  const bytes=new Uint8Array(await blob.arrayBuffer()),chunks=pngChunks(bytes);
+  const header=new DataView(chunks[0].data.buffer,chunks[0].data.byteOffset,13);
+  assert.equal(header.getUint32(0),512);assert.equal(header.getUint32(4),512);assert.equal(header.getUint8(9),2);assert.equal(chunks.find(c=>c.type==='sRGB').data[0],0);
+  for(const c of chunks)assert.equal(c.crc,crc32(bytes.subarray(c.pos+4,c.end-4)));
+  assert.equal(JSON.stringify(parseSettings(extractPngSettings(bytes))),JSON.stringify(s));
+  assert.equal(JSON.parse(extractPngSettings(bytes)).exportMultiplier,2);
+  const raw=inflateSync(Buffer.concat(chunks.filter(c=>c.type==='IDAT').map(c=>Buffer.from(c.data))));
+  const rowBytes=1+3*p.size;
+  assert.equal(raw.length,p.size*rowBytes);
+  for(let top=0;top<p.size;top++){
+    const at=top*rowBytes,y=p.size-1-top;assert.equal(raw[at],1);
+    for(let i=at+4;i<at+rowBytes;i++)raw[i]+=raw[i-3];
+    for(let x=0;x<p.size;x++){const i=at+1+3*x;assert.equal(raw[i],x%256);assert.equal(raw[i+1],y%256);assert.equal(raw[i+2],(x+2*y)%256);}
+  }
+  assert.equal(progress.at(-1),1);
+  assert.ok(progress.every((v,i)=>i===0||v>=progress[i-1]));
+  let cancelled=false;
+  await assert.rejects(encodeExportPng(s,m,renderer,()=>{cancelled=true;},()=>cancelled),/canceled/);
+  console.log('Explorer checks passed: settings, schedules, export planning, lossless tiled PNG assembly, metadata, cancellation and existing regression checks.');
+})();
+
+`,context).catch(error=>{console.error(error);process.exitCode=1;});
