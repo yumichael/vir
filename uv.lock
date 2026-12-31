@@ -1836,6 +1836,7 @@ dev = [
     { name = "pytest-xdist" },
     { name = "ruff" },
     { name = "rumdl" },
+    { name = "vir-experimental" },
 ]
 
 [package.metadata]
@@ -1860,7 +1861,13 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.8.0" },
     { name = "ruff", specifier = ">=0.17.4" },
     { name = "rumdl", specifier = ">=0.3.2" },
+    { name = "vir-experimental", editable = "experimental" },
 ]
+
+[[package]]
+name = "vir-experimental"
+version = "0.1.0"
+source = { editable = "experimental" }
 
 [[package]]
 name = "wcwidth"
