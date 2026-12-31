@@ -546,7 +546,7 @@ def _vertex_direction_mask(field: LatticeField, *, cycles_only: bool, escaping_o
     if cycles_only:
         mask = field.stats.is_cycle[oid]
     elif escaping_only:
-        mask = ~field.stats.is_cycle[oid]
+        mask = (~field.stats.is_cycle[oid]) & (~field.stats.is_unresolved[oid])
     else:
         mask = np.ones(oid.shape, dtype=np.bool_)
 
@@ -598,16 +598,18 @@ def vertex_distinct_orbits(field: LatticeField, *, cycles_only: bool = False) ->
 
 
 def vertex_escape_steps(field: LatticeField, *, reduce: ReducerSpec = "min") -> np.ndarray:
-    """Steps remaining to exit the padded boundary across escaping directions at each vertex."""
+    """Steps remaining to exit the padded boundary across confirmed escaping directions at each vertex."""
     steps = field.edge_step.astype(np.float64)
-    mask = ~field.stats.is_cycle[field.orbit_id]
+    oid = field.orbit_id
+    mask = (~field.stats.is_cycle[oid]) & (~field.stats.is_unresolved[oid]) & (field.edge_step > 0)
     return _flip_y(_reduce_masked(steps, mask, reduce))
 
 
 def vertex_exit_angle(field: LatticeField) -> tuple[np.ndarray, np.ndarray]:
     """Circular mean exit angle ``[-tau/2, tau/2)`` and directional coherence ``[0, 1]`` of escaping walks."""
-    angles = field.stats.exit_angle[field.orbit_id]
-    mask = (~field.stats.is_cycle[field.orbit_id]) & np.isfinite(angles)
+    oid = field.orbit_id
+    angles = field.stats.exit_angle[oid]
+    mask = (~field.stats.is_cycle[oid]) & (~field.stats.is_unresolved[oid]) & np.isfinite(angles)
     counts = np.sum(mask, axis=-1)
     cx = np.sum(np.where(mask, np.cos(angles), 0.0), axis=-1)
     cy = np.sum(np.where(mask, np.sin(angles), 0.0), axis=-1)
@@ -677,6 +679,7 @@ def diff_orbit_changed(field_a: LatticeField, field_b: LatticeField) -> np.ndarr
     oa, ob = field_a.orbit_id, field_b.orbit_id
     changed = (
         (sa.is_cycle[oa] != sb.is_cycle[ob])
+        | (sa.is_unresolved[oa] != sb.is_unresolved[ob])
         | (sa.period[oa] != sb.period[ob])
         | (sa.prime_hits[oa] != sb.prime_hits[ob])
         | (np.abs(sa.signed_area[oa] - sb.signed_area[ob]) > 1e-6)

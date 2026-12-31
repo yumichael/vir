@@ -26,7 +26,8 @@ class OrbitStats:
     """Vectorized per-orbit statistics indexed by ``orbit_id`` (``0 .. n_orbits - 1``)."""
 
     is_cycle: np.ndarray  # bool
-    period: np.ndarray  # int32 (cycle length, or traced length for escaping orbits)
+    is_unresolved: np.ndarray  # bool (True only when an explicit max_steps cap truncated the orbit)
+    period: np.ndarray  # int32 (cycle length, or traced length for escaping/unresolved orbits)
     prime_hits: np.ndarray  # int32
     ramified_hits: np.ndarray  # int32
     inert_hits: np.ndarray  # int32
@@ -75,7 +76,7 @@ class LatticeField:
     turn0: int
     turn1: int
     pad: int
-    max_steps: int
+    max_steps: int | None
     n_dirs: int
     slots_per_row: int  # 1 for Gaussian unit squares, 2 for Eisenstein dual triangles
     pad_h: int
@@ -121,8 +122,10 @@ class LatticeField:
 
     def summary(self) -> str:
         cycles = self.stats.is_cycle
+        unresolved = self.stats.is_unresolved
         n_cyc = int(np.count_nonzero(cycles))
-        n_esc = self.n_orbits - n_cyc
+        n_unres = int(np.count_nonzero(unresolved))
+        n_esc = self.n_orbits - n_cyc - n_unres
         cyc_frac = float(np.mean(cycles[self.orbit_id])) if self.n_orbits > 0 else 0.0
         if n_cyc > 0:
             p = self.stats.period[cycles]
@@ -133,10 +136,11 @@ class LatticeField:
         if self.lattice == "gaussian" and n_cyc > 0:
             bridged = int(np.count_nonzero(self.stats.universe_mask[cycles] == 3))
             extra = f" | portal-bridged cycles={bridged}"
+        unres_str = f", unresolved={n_unres:,}" if n_unres > 0 else ""
         return (
             f"LatticeField({self.lattice}, a=[{self.a_min}, {self.a_max}], b=[{self.b_min}, {self.b_max}], "
             f"turns=({self.turn0}, {self.turn1}), pad={self.pad})\n"
-            f"  orbits={self.n_orbits:,} (cycles={n_cyc:,}, escaping={n_esc:,}) | "
+            f"  orbits={self.n_orbits:,} (cycles={n_cyc:,}, escaping={n_esc:,}{unres_str}) | "
             f"cyclic edge fraction={cyc_frac:.1%}{extra}\n"
             f"  {period_desc}"
         )
@@ -228,10 +232,10 @@ def _decompose_orbits_numba(
     pad_h, pad_w = prime_pad.shape
     n_dirs = len(da_arr)
     orbit_pad = np.full((pad_h, pad_w, n_dirs), -1, dtype=np.int32)
-    edge_step_view = np.zeros((view_h, view_w, n_dirs), dtype=np.int32)
+    edge_step_view = np.full((view_h, view_w, n_dirs), -1, dtype=np.int32)
 
-    # Scratch buffers for forward & backward traces of a single orbit.
-    buf_cap = max_steps + 2
+    # Dynamically grown scratch buffers for forward & backward traces of a single orbit.
+    buf_cap = min(max_steps + 2, 65_536)
     fwd_y = np.empty(buf_cap, dtype=np.int32)
     fwd_x = np.empty(buf_cap, dtype=np.int32)
     fwd_d = np.empty(buf_cap, dtype=np.int8)
@@ -242,6 +246,7 @@ def _decompose_orbits_numba(
     # Dynamic per-orbit arrays.
     cap_orbits = max(1024, (view_w * view_h) // 8)
     is_cycle = np.empty(cap_orbits, dtype=np.uint8)
+    is_unresolved = np.empty(cap_orbits, dtype=np.uint8)
     period = np.empty(cap_orbits, dtype=np.int32)
     prime_hits = np.empty(cap_orbits, dtype=np.int32)
     ramified_hits = np.empty(cap_orbits, dtype=np.int32)
@@ -296,6 +301,7 @@ def _decompose_orbits_numba(
                 if oid >= cap_orbits:
                     needed = oid + 1
                     is_cycle = _grow_u8(is_cycle, needed)
+                    is_unresolved = _grow_u8(is_unresolved, needed)
                     period = _grow_i32(period, needed)
                     prime_hits = _grow_i32(prime_hits, needed)
                     ramified_hits = _grow_i32(ramified_hits, needed)
@@ -314,12 +320,12 @@ def _decompose_orbits_numba(
                     exit_angle = _grow_f64(exit_angle, needed)
                     back_exit_angle = _grow_f64(back_exit_angle, needed)
                     universe_mask = _grow_u8(universe_mask, needed)
-                    scan_offsets = _grow_i64(scan_offsets, needed + 1)
                     scan_xmin = _grow_i32(scan_xmin, needed)
                     scan_xmax = _grow_i32(scan_xmax, needed)
                     scan_slot_min = _grow_i32(scan_slot_min, needed)
                     scan_slot_max = _grow_i32(scan_slot_max, needed)
                     cap_orbits = len(period)
+                    scan_offsets = _grow_i64(scan_offsets, cap_orbits + 1)
 
                 # --- Forward trace ---
                 cy = sy0
@@ -327,10 +333,16 @@ def _decompose_orbits_numba(
                 cd = sd0
                 fwd_len = 0
                 closed = False
+                fwd_exited = False
                 fwd_exit_x = cx
                 fwd_exit_y = cy
 
                 for _ in range(max_steps):
+                    if fwd_len >= len(fwd_y):
+                        needed_f = fwd_len + 1
+                        fwd_y = _grow_i32(fwd_y, needed_f)
+                        fwd_x = _grow_i32(fwd_x, needed_f)
+                        fwd_d = _grow_i8(fwd_d, needed_f)
                     orbit_pad[cy, cx, cd] = oid
                     fwd_y[fwd_len] = cy
                     fwd_x[fwd_len] = cx
@@ -340,6 +352,7 @@ def _decompose_orbits_numba(
                     nx = cx + int(da_arr[cd])
                     ny = cy + int(db_arr[cd])
                     if nx < 0 or nx >= pad_w or ny < 0 or ny >= pad_h:
+                        fwd_exited = True
                         fwd_exit_x = nx
                         fwd_exit_y = ny
                         break
@@ -350,9 +363,7 @@ def _decompose_orbits_numba(
                         closed = True
                         break
                     if orbit_pad[ny, nx, nd] != -1:
-                        # Only possible if a prior walk stopped at max_steps.
-                        fwd_exit_x = nx
-                        fwd_exit_y = ny
+                        # Collided with an earlier unresolved fragment; leave fwd_exited=False.
                         break
                     cx = nx
                     cy = ny
@@ -360,6 +371,7 @@ def _decompose_orbits_numba(
 
                 # --- Backward trace (only if not closed) ---
                 bwd_len = 0
+                bwd_exited = False
                 bwd_exit_x = sx0
                 bwd_exit_y = sy0
                 if not closed:
@@ -372,20 +384,21 @@ def _decompose_orbits_numba(
                         px = cx - int(da_arr[prev_d])
                         py = cy - int(db_arr[prev_d])
                         if px < 0 or px >= pad_w or py < 0 or py >= pad_h:
+                            bwd_exited = True
                             bwd_exit_x = px
                             bwd_exit_y = py
                             break
                         if orbit_pad[py, px, prev_d] != -1:
                             if orbit_pad[py, px, prev_d] == oid:
                                 closed = True
-                            else:
-                                bwd_exit_x = px
-                                bwd_exit_y = py
                             break
                         if bwd_len >= max_steps:
-                            bwd_exit_x = px
-                            bwd_exit_y = py
                             break
+                        if bwd_len >= len(bwd_y):
+                            needed_b = bwd_len + 1
+                            bwd_y = _grow_i32(bwd_y, needed_b)
+                            bwd_x = _grow_i32(bwd_x, needed_b)
+                            bwd_d = _grow_i8(bwd_d, needed_b)
                         orbit_pad[py, px, prev_d] = oid
                         bwd_y[bwd_len] = py
                         bwd_x[bwd_len] = px
@@ -395,8 +408,10 @@ def _decompose_orbits_numba(
                         cy = py
                         cd = prev_d
 
+                unresolved = (not closed) and ((not fwd_exited) or (not bwd_exited))
                 total_len = bwd_len + fwd_len
                 is_cycle[oid] = np.uint8(1 if closed else 0)
+                is_unresolved[oid] = np.uint8(1 if unresolved else 0)
                 period[oid] = total_len
 
                 # --- Compute statistics over the full ordered trace ---
@@ -448,7 +463,7 @@ def _decompose_orbits_numba(
                     if view_x0 <= xx < view_x1 and view_y0 <= yy < view_y1:
                         if closed:
                             edge_step_view[yy - view_y0, xx - view_x0, dd] = idx
-                        else:
+                        elif not unresolved:
                             edge_step_view[yy - view_y0, xx - view_x0, dd] = total_len - idx
 
                     aa = a_pad_min + xx
@@ -578,7 +593,7 @@ def _decompose_orbits_numba(
                 bbox_max_b[oid] = max_b
                 universe_mask[oid] = umask
 
-                if closed:
+                if closed or unresolved:
                     exit_angle[oid] = np.nan
                     back_exit_angle[oid] = np.nan
                 else:
@@ -604,6 +619,7 @@ def _decompose_orbits_numba(
         orbit_view,
         edge_step_view,
         is_cycle[:n_orbits],
+        is_unresolved[:n_orbits],
         period[:n_orbits],
         prime_hits[:n_orbits],
         ramified_hits[:n_orbits],
@@ -642,7 +658,7 @@ def solve_lattice(
     turn0: int = 1,
     turn1: int = 1,
     pad: int | None = None,
-    max_steps: int = 200_000,
+    max_steps: int | None = None,
 ) -> LatticeField:
     """Decompose all Gaussian or Eisenstein prime walks over a lattice viewport.
 
@@ -668,7 +684,11 @@ def solve_lattice(
         Extra lattice margin around the viewport used to let cycles close without
         clipping the frame. Defaults to ``max(radius // 2, 64)`` (capped at 512).
     max_steps:
-        Maximum steps traced in each direction for a single orbit.
+        Optional maximum steps traced in each direction for a single orbit.
+        Defaults to ``None`` (unbounded within the finite padded box, guaranteeing
+        every orbit resolves completely as either a closed cycle or a confirmed
+        boundary escape). When set to a finite cap, traces that exhaust it are
+        flagged via ``stats.is_unresolved``.
     """
     if lattice not in ("gaussian", "eisenstein"):
         raise ValueError(f"Unsupported lattice {lattice!r}; expected 'gaussian' or 'eisenstein'")
@@ -705,11 +725,18 @@ def solve_lattice(
 
     t0 = int(turn0) % n_dirs
     t1 = int(turn1) % n_dirs
+    if max_steps is None:
+        step_limit = int(prime_pad.shape[0] * prime_pad.shape[1] * n_dirs)
+    else:
+        step_limit = int(max_steps)
+        if step_limit < 1:
+            raise ValueError("max_steps must be >= 1 or None")
 
     (
         orbit_view,
         edge_step_view,
         is_cycle_u8,
+        is_unresolved_u8,
         period,
         prime_hits,
         ramified_hits,
@@ -748,11 +775,12 @@ def solve_lattice(
         view_h,
         t0,
         t1,
-        int(max_steps),
+        step_limit,
         is_gaussian,
     )
 
     is_cycle = is_cycle_u8.astype(np.bool_)
+    is_unresolved = is_unresolved_u8.astype(np.bool_)
     abs_area = np.abs(signed_area)
     period_f = np.maximum(period.astype(np.float64), 1.0)
     compactness = np.where(is_cycle, (2.0 * tau * abs_area) / (period_f * period_f), 0.0)
@@ -768,6 +796,7 @@ def solve_lattice(
 
     stats = OrbitStats(
         is_cycle=is_cycle,
+        is_unresolved=is_unresolved,
         period=period,
         prime_hits=prime_hits,
         ramified_hits=ramified_hits,
@@ -805,7 +834,7 @@ def solve_lattice(
         turn0=int(turn0),
         turn1=int(turn1),
         pad=pad,
-        max_steps=int(max_steps),
+        max_steps=None if max_steps is None else int(max_steps),
         n_dirs=n_dirs,
         slots_per_row=1 if is_gaussian else 2,
         pad_h=prime_pad.shape[0],

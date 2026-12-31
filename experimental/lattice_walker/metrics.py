@@ -43,6 +43,7 @@ def _hash_ids(n: int, seed: int = 0) -> np.ndarray:
 ORBIT_METRICS: dict[str, OrbitMetricFn] = {
     "ones": lambda s: np.ones(len(s), dtype=np.float64),
     "is_cycle": lambda s: s.is_cycle.astype(np.float64),
+    "is_unresolved": lambda s: s.is_unresolved.astype(np.float64),
     "period": lambda s: s.period.astype(np.float64),
     "log_period": lambda s: np.log1p(s.period.astype(np.float64)),
     "sqrt_period": lambda s: np.sqrt(s.period.astype(np.float64)),
@@ -107,22 +108,36 @@ def orbit_hash_metric(seed: int = 0) -> OrbitMetricFn:
 
 
 def power_weight(metric: OrbitMetricSpec = "period", power: float = -1.0, offset: float = 0.0) -> OrbitMetricFn:
-    """Return ``(metric + offset) ** power`` per orbit."""
+    """Return ``(metric + offset) ** power`` per orbit.
+
+    Preserves negative bases for negative integer powers (mapping near-zero bases
+    with ``|base| < 1e-12`` to ``0.0``), and clamps to non-negative bases only for
+    fractional powers.
+    """
+    p = float(power)
+    is_int_power = p.is_integer()
 
     def _fn(stats: OrbitStats) -> np.ndarray:
-        vals = resolve_orbit_metric(metric, stats)
-        base = np.maximum(vals + offset, 1e-12) if power < 0 or (power % 1 != 0) else (vals + offset)
-        return np.power(base, power)
+        shifted = resolve_orbit_metric(metric, stats) + float(offset)
+        if not is_int_power:
+            min_base = 1e-12 if p < 0.0 else 0.0
+            return np.power(np.maximum(shifted, min_base), p)
+        if p < 0.0:
+            nonzero = np.abs(shifted) >= 1e-12
+            safe = np.where(nonzero, shifted, 1.0)
+            return np.where(nonzero, np.power(safe, p), 0.0)
+        return np.power(shifted, p)
 
     return _fn
 
 
 def log_weight(metric: OrbitMetricSpec = "period", *, scale: float = 1.0, offset: float = 1.0) -> OrbitMetricFn:
-    """Return ``np.log(offset + scale * metric)`` per orbit."""
+    """Return ``np.log(offset + scale * metric)`` per orbit (``NaN`` where non-positive)."""
 
     def _fn(stats: OrbitStats) -> np.ndarray:
-        vals = np.maximum(resolve_orbit_metric(metric, stats), 0.0)
-        return np.log(offset + scale * vals)
+        arg = float(offset) + float(scale) * resolve_orbit_metric(metric, stats)
+        positive = arg > 0.0
+        return np.where(positive, np.log(np.where(positive, arg, 1.0)), np.nan)
 
     return _fn
 
@@ -246,16 +261,22 @@ def _reduce_masked(values: np.ndarray, mask: np.ndarray, reduce: ReducerSpec) ->
         return np.where(has_any, np.sqrt(s2 / np.maximum(counts, 1)), np.nan)
 
     if reduce == "geom_mean":
-        pos_valid = valid & (values > 0.0)
-        p_counts = np.sum(pos_valid, axis=-1)
+        nonneg = valid & (values >= 0.0)
+        n_counts = np.sum(nonneg, axis=-1)
+        has_zero = np.any(nonneg & (values == 0.0), axis=-1)
+        pos_valid = nonneg & (values > 0.0)
         log_s = np.sum(np.where(pos_valid, np.log(np.where(pos_valid, values, 1.0)), 0.0), axis=-1)
-        return np.where(p_counts > 0, np.exp(log_s / np.maximum(p_counts, 1)), np.nan)
+        gm = np.exp(log_s / np.maximum(n_counts, 1))
+        return np.where(n_counts == 0, np.nan, np.where(has_zero, 0.0, gm))
 
     if reduce == "harmonic_mean":
-        pos_valid = valid & (values > 0.0)
-        p_counts = np.sum(pos_valid, axis=-1)
+        nonneg = valid & (values >= 0.0)
+        n_counts = np.sum(nonneg, axis=-1)
+        has_zero = np.any(nonneg & (values == 0.0), axis=-1)
+        pos_valid = nonneg & (values > 0.0)
         inv_s = np.sum(np.where(pos_valid, 1.0 / np.where(pos_valid, values, 1.0), 0.0), axis=-1)
-        return np.where(p_counts > 0, p_counts / np.maximum(inv_s, 1e-12), np.nan)
+        hm = n_counts / np.maximum(inv_s, 1e-12)
+        return np.where(n_counts == 0, np.nan, np.where(has_zero, 0.0, hm))
 
     if reduce == "median":
         out = np.full(values.shape[:-1], np.nan, dtype=np.float64)
