@@ -871,6 +871,8 @@ def trace_walk(
     """
     from .primes import is_prime_u64
 
+    if lattice not in ("gaussian", "eisenstein"):
+        raise ValueError(f"Unsupported lattice {lattice!r}; expected 'gaussian' or 'eisenstein'")
     is_gaussian = lattice == "gaussian"
     da_arr = DIRS_GAUSS_DA if is_gaussian else DIRS_EIS_DA
     db_arr = DIRS_GAUSS_DB if is_gaussian else DIRS_EIS_DB
@@ -889,8 +891,12 @@ def trace_walk(
         a += int(da_arr[d])
         b += int(db_arr[d])
         pts.append((a, b))
-        if bound_radius is not None and max(abs(a - a0), abs(b - b0)) > bound_radius:
-            break
+        if bound_radius is not None:
+            da_r = a - a0
+            db_r = b - b0
+            dist = max(abs(da_r), abs(db_r)) if is_gaussian else max(abs(da_r), abs(db_r), abs(da_r - db_r))
+            if dist > bound_radius:
+                break
         if is_gaussian:
             norm = a * a + b * b
             if norm == 2:

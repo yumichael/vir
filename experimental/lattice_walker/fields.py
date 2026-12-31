@@ -615,8 +615,10 @@ def vertex_exit_angle(field: LatticeField) -> tuple[np.ndarray, np.ndarray]:
     cx = np.sum(np.where(mask, np.cos(angles), 0.0), axis=-1)
     cy = np.sum(np.where(mask, np.sin(angles), 0.0), axis=-1)
     has_any = counts > 0
-    mean_angle = np.where(has_any, np.arctan2(cy, cx), np.nan)
-    coherence = np.where(has_any, np.hypot(cx, cy) / np.maximum(counts, 1), 0.0)
+    mag = np.hypot(cx, cy)
+    defined = has_any & (mag > 1e-12)
+    mean_angle = np.where(defined, np.arctan2(cy, cx), np.nan)
+    coherence = np.where(has_any, mag / np.maximum(counts, 1), 0.0)
     return _flip_y(mean_angle), _flip_y(coherence)
 
 

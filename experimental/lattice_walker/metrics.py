@@ -302,7 +302,8 @@ def _reduce_masked(values: np.ndarray, mask: np.ndarray, reduce: ReducerSpec) ->
     if reduce == "circular_mean":
         cx = np.sum(np.where(valid, np.cos(values), 0.0), axis=-1)
         cy = np.sum(np.where(valid, np.sin(values), 0.0), axis=-1)
-        return np.where(has_any, np.arctan2(cy, cx), np.nan)
+        defined = has_any & (np.hypot(cx, cy) > 1e-12)
+        return np.where(defined, np.arctan2(cy, cx), np.nan)
 
     raise ValueError(
         f"Unknown reducer {reduce!r}. Choose from: min, max, mean, sum, std, rms, ptp, "

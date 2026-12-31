@@ -252,11 +252,13 @@ def render_escape_basin(
         angle, coherence = vertex_exit_angle(field)
         steps = vertex_escape_steps(field, reduce="min")
         step_val = np.nan_to_num(_apply_transform(steps, escape_transform), nan=0.0)
-        hue = np.where(np.isfinite(angle), (angle % tau) / tau, 0.0)
-        sat = np.clip(0.35 + 0.65 * coherence, 0.0, 1.0)
+        has_esc = esc_count > 0
+        has_dir = np.isfinite(angle)
+        hue = np.where(has_dir, (angle % tau) / tau, 0.0)
+        sat = np.where(has_dir, np.clip(0.35 + 0.65 * coherence, 0.0, 1.0), 0.0)
         val = np.clip(0.28 + 0.72 * step_val, 0.0, 1.0)
         esc_rgb = _hsv_to_rgb(hue, sat, val)
-        esc_rgb[~np.isfinite(angle)] = (0.04, 0.04, 0.06)
+        esc_rgb[~has_esc] = (0.04, 0.04, 0.06)
     elif escape_mode == "steps":
         steps = vertex_escape_steps(field, reduce="min")
         esc_rgb = colorize_scalar(steps, cmap=escape_cmap, transform=escape_transform, background=(0.04, 0.04, 0.06))
@@ -410,6 +412,9 @@ def render_subpixel_tiles(
     """
     if field.lattice != "gaussian":
         raise ValueError("render_subpixel_tiles requires a Gaussian lattice field")
+    tile_px = int(tile_px)
+    if tile_px < 2:
+        raise ValueError("tile_px must be >= 2")
     vals_1d = resolve_orbit_metric(metric, field)
     if cycles_only:
         vals_1d = np.where(field.stats.is_cycle, vals_1d, np.nan)
@@ -437,11 +442,13 @@ def render_subpixel_tiles(
             np.ascontiguousarray(east),
             np.ascontiguousarray(north),
             np.ascontiguousarray(west),
-            max(int(tile_px), 2),
+            tile_px,
         )
         return colorize_scalar(canvas, cmap=cmap, transform=transform, background=background)
 
     if style == "quads":
+        if tile_px % 2 != 0:
+            raise ValueError("style='quads' requires an even tile_px >= 2")
         # Outgoing directions: 0=East, 1=North, 2=West, 3=South
         v = vals_1d[field.orbit_id][::-1]  # [H, W, 4]
         h, w, _ = v.shape
@@ -451,7 +458,7 @@ def render_subpixel_tiles(
         out[1::2, 0::2] = v[..., 3]  # bottom-left: South
         out[1::2, 1::2] = v[..., 0]  # bottom-right: East
         if tile_px > 2:
-            rep = max(tile_px // 2, 1)
+            rep = tile_px // 2
             out = np.repeat(np.repeat(out, rep, axis=0), rep, axis=1)
         return colorize_scalar(out, cmap=cmap, transform=transform, background=background)
 
