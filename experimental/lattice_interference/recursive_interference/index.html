@@ -7,7 +7,7 @@
 <aside><section><h2>01 / Experiments</h2><div class="row"><select id="preset" aria-label="Scene preset"></select><button id="apply">Load</button></div><p class="hint" id="presetHint"></p><div class="field"><label for="randomScope">Explore random</label><div class="row"><select id="randomScope"><option value="scene">New scene</option><option value="field">Field only</option><option value="recursion">Recursion only</option><option value="color">Color only</option></select><button id="random" class="primary">Explore random</button></div><p class="hint" id="randomHint"></p></div><div class="row"><button id="historyBack" disabled>← Previous</button><button id="historyForward" disabled>Next →</button><button id="reset">Reset</button></div></section>
 <section><h2>02 / Phase field</h2><div class="field"><label for="field">Base field</label><select id="field"></select><p class="hint" id="fieldHint"></p></div><div class="field"><div class="label"><label for="frequency">Frequency (cycles)</label><output id="frequencyLabel"></output></div><input id="frequency" type="range" min="0" max="7" step="0.005" value="4"><div class="row"><input id="freqNum" type="number" min="1" max="100000000" step="any" value="10000" aria-label="Exact frequency"><button id="tuneFreq" title="Restore the recommended frequency for this field">Suggested</button></div></div><div class="two"><div class="field"><label for="softness">Softening</label><input id="softness" type="number" min="0.0001" max="10" step="0.01" value="0.2"></div><div class="field"><label for="phase">Phase offset</label><input id="phase" type="number" step="0.05" value="0"></div></div><div class="two"><div class="field"><label for="centerX">Center X</label><input id="centerX" type="number" step="0.05" value="0"></div><div class="field"><label for="centerY">Center Y</label><input id="centerY" type="number" step="0.05" value="0"></div></div><details class="experiment-options" id="domainOptions"><summary id="domainSummary">Shape and coordinate warping</summary><div class="field"><label for="rotation">Rotate (degrees)</label><div class="numeric-control"><input id="rotation" type="range" min="0" max="360" step="any" value="0"><input id="rotationValue" type="number" step="0.1" value="0" aria-label="Exact Rotate (degrees)"></div></div><div class="field"><label for="shape">Stretch / shear</label><select id="shape"><option value="0">None</option><option value="1">Wide</option><option value="2">Tall</option><option value="3">Shear right</option><option value="4">Shear left</option></select></div><div class="field"><label for="warp">Domain warp</label><select id="warp"><option value="0">None</option><option value="1">Gentle waves</option><option value="2">Crossed waves</option><option value="3">Twist</option><option value="4">Ripple</option><option value="5">Soft folds</option></select><p class="hint">Warps change the underlying field, not the viewport.</p></div></details><label class="check"><input id="accurate" type="checkbox" checked> Double-precision base (CPU initialization)</label><p class="hint">Double precision improves base-field accuracy, especially at high frequencies. Every recursive pass still runs on GPU.</p></section>
 <section><h2>03 / Recursion</h2><div class="field"><div class="label"><label for="depth">Depth</label><output id="depthLabel"></output></div><input type="range" id="depth" min="0" max="24" step="1" value="5"></div><div class="two"><div class="field"><label for="offset">Base offset (cells)</label><input id="offset" type="number" min="1" max="4096" step="0.1" value="1" title="Scale for the offset pattern; each pass offset is rounded independently."></div><div class="field"><label for="ratio">Offset ratio</label><input id="ratio" type="number" min="0.1" max="10" step="0.1" value="2"></div></div><div class="field"><label for="scheduleKind">Offset pattern</label><select id="scheduleKind"><option value="0">Geometric</option><option value="1">Constant</option><option value="2">Ascending integers</option><option value="3">Fibonacci</option><option value="4">Primes</option><option value="5">Alternating short / long</option><option value="6">Reverse geometric</option><option value="7">Breathing waves</option></select></div><details class="experiment-options"><summary>Custom offset sequence</summary><div class="field"><label for="schedule">Explicit offsets (optional)</label><input id="schedule" type="text" placeholder="e.g. 1, 2, 4, 8, 16"><p class="hint">Overrides the offset pattern. Repeats the last value if shorter than depth.</p></div></details><div class="mono muted" id="actualOffsets"></div><div class="two"><div class="field"><label for="stencil">Stencil</label><select id="stencil"><option value="0">Square / opposite</option><option value="1">Triangle</option><option value="2">Square / center</option><option value="3">Square / diagonal</option><option value="4">Eight-way opposite</option><option value="5">Diagonal / center</option><option value="6">Skewed opposite</option><option value="7">Ring edges</option></select></div><div class="field"><label for="combine">Combine distances</label><select id="combine"><option value="0">Minimum</option><option value="1">Maximum</option><option value="2">Mean</option><option value="3">Product (normalized)</option><option value="4">Range</option><option value="5">RMS</option><option value="6">Median</option><option value="7">Agreement</option><option value="8">Close-bond fraction</option></select></div></div><div class="two"><div class="field"><label for="gain">Recursion gain</label><input id="gain" type="number" min="0.01" max="20" step="0.1" value="1"></div><div class="field"><label for="boundary">Boundary</label><select id="boundary"><option value="3" selected>Extend field</option><option value="0">Reflect</option><option value="1">Wrap</option><option value="2">Clamp</option></select></div></div><p class="hint">Extend field evaluates outside the rendered image; the other modes apply at its edges.</p><details class="experiment-options" id="recursionOptions"><summary id="recursionSummary">Variation across recursion levels</summary><div class="two"><div class="field"><label for="stencilPattern">Stencil sequence</label><select id="stencilPattern"><option value="0">Fixed</option><option value="1">Axes ↔ diagonals</option><option value="2">Triangle ↔ square</option><option value="3">Four-way cycle</option><option value="4">Skew / ring cycle</option></select></div><div class="field"><label for="combinePattern">Combiner sequence</label><select id="combinePattern"><option value="0">Fixed</option><option value="1">Min ↔ max</option><option value="2">Mean ↔ range</option><option value="3">Product ↔ RMS</option><option value="4">Min / mean / max</option></select></div></div><div class="two"><div class="field"><label for="metric">Comparison</label><select id="metric"><option value="0">Circular distance</option><option value="1">Linear distance</option><option value="2">Circular chord</option><option value="3">Squared circular</option><option value="4">Raised cosine distance</option></select></div><div class="field"><label for="response">Response curve</label><select id="response"><option value="0">Direct</option><option value="1">Invert</option><option value="2">Fold</option><option value="3">Smoothstep</option><option value="4">Cosine fold</option><option value="5">Band pass</option></select></div></div><div class="field"><label for="gainPattern">Gain sequence</label><select id="gainPattern"><option value="0">Fixed</option><option value="1">Rising</option><option value="2">Falling</option><option value="3">Alternating</option><option value="4">Pulse every third</option></select></div><div class="field"><label for="feedback">Previous level blend (0–1)</label><div class="numeric-control"><input id="feedback" type="range" min="0" max="1" step="any" value="0"><input id="feedbackValue" type="number" step="0.001" value="0" aria-label="Exact Previous level blend (0–1)"></div></div><div class="field"><label for="bondThreshold">Close-bond threshold</label><div class="numeric-control"><input id="bondThreshold" type="range" min="0" max="1" step="any" value="0.4"><input id="bondThresholdValue" type="number" step="0.001" value="0.4" aria-label="Exact Close-bond threshold"></div><p class="hint">Used by the close-bond combiner and bond-density coloring.</p></div><p class="hint mono" id="sequenceHint"></p></details><details class="experiment-options" id="couplingOptions"><summary id="couplingSummary">Interacting phase channels</summary><div class="field"><label for="coupling">Channel coupling</label><select id="coupling"><option value="0">Off — single field</option><option value="1">Mutual resonance</option><option value="2">Crossed neighbors</option><option value="3">Interaction gate</option></select></div><div id="partnerControls"><div class="field"><label for="companion">Companion field</label><select id="companion"></select></div><div class="field"><label for="couplingAmount">Coupling strength (0–1)</label><div class="numeric-control"><input id="couplingAmount" type="range" min="0" max="1" step="any" value="0.35"><input id="couplingAmountValue" type="number" step="0.001" value="0.35" aria-label="Exact Coupling strength (0–1)"></div></div><p class="hint">Both fields evolve synchronously; the companion starts shifted and shares the recursion controls. Uses additional GPU memory.</p></div></details><label class="check"><input id="wrap" type="checkbox" checked> Wrap output modulo 1 (if gain exceeds 1)</label><p class="hint">Gain 1 gives the proposed 2 × circular distance. Exact output 1 is retained for display; it is equivalent to 0 for the next circular comparison. Triangle positions are rounded to lattice cells.</p></section>
-<section><h2>04 / Rendering</h2><div class="field"><label for="resolution">Lattice resolution</label><div class="numeric-control"><input id="resolution" type="range" min="256" max="4096" step="1" value="1024" list="resolutionStops"><input id="resolutionValue" type="number" step="1" value="1024" aria-label="Exact Lattice resolution"></div><datalist id="resolutionStops"><option value="256"></option><option value="512"></option><option value="1024"></option><option value="2048"></option><option value="4096"></option></datalist></div><div class="field"><label for="palette">Palette</label><select id="palette"><option value="0">Arctic</option><option value="1">Ink</option><option value="2">Copper</option><option value="3">Aurora</option><option value="4">Cyclic</option><option value="6">Midnight gold</option><option value="7">Ember / ice</option><option value="8">Jade porcelain</option><option value="9">Lilac dusk</option><option value="10">Indigo / coral</option><option value="11">Silver / teal</option></select><label class="check"><input id="paletteReverse" type="checkbox"> Reverse palette</label></div><div class="field"><label for="colorMode">Coloring mode</label><select id="colorMode"><option value="0">Scalar palette</option><option value="1">Stencil components</option><option value="2">Recursion history</option><option value="3">Structure tensor</option><option value="4">Cross-level change</option><option value="5">Barycentric stencil</option><option value="6">Close-bond density</option><option value="7">Contour bands</option><option value="8">Coupled phases</option><option value="9">Connected components</option></select><p id="colorHint" class="hint"></p><button id="showBondThreshold" type="button" hidden>Adjust close-bond threshold</button></div><div class="field"><label for="tone">Tone mapping</label><select id="tone"><option value="0">Standard</option><option value="1">Soft contrast</option><option value="2">S-curve</option><option value="3">Folded</option></select><label class="check"><input id="toneInvert" type="checkbox"> Invert tone</label><p class="hint">Invert tone before gamma; reverse the palette after gamma using Reverse palette.</p></div><div id="bandControls"><div class="field"><label for="bandCount">Contour bands</label><div class="numeric-control"><input id="bandCount" type="range" min="2" max="128" step="1" value="16"><input id="bandCountValue" type="number" step="1" value="16" aria-label="Exact Contour bands"></div></div></div><div id="graphControls" hidden><div class="field"><label for="graphThreshold">Connection threshold</label><div class="numeric-control"><input id="graphThreshold" type="range" min="0" max="1" step="any" value="0.5"><input id="graphThresholdValue" type="number" step="0.001" value="0.5" aria-label="Exact Connection threshold"></div></div><div class="two"><div class="field"><label for="graphNeighbors">Graph neighbors</label><select id="graphNeighbors"><option value="4">4 (edges)</option><option value="8">8 (edges + diagonals)</option></select></div><div class="field"><label for="graphStyle">Component colors</label><select id="graphStyle"><option value="0">Distinct islands</option><option value="1">Component size</option></select></div></div><p class="hint">Finite viewport graph; up to 4096². Large lattices can pause the interface. Zooming by recomputation may change the components.</p></div><div id="colorControls"><div class="field"><label for="hueShift">Hue rotation (degrees)</label><div class="numeric-control"><input id="hueShift" type="range" min="0" max="360" step="any" value="25"><input id="hueShiftValue" type="number" step="0.1" value="25" aria-label="Exact Hue rotation (degrees)"></div></div><div class="field"><label for="chroma">Color strength</label><div class="numeric-control"><input id="chroma" type="range" min="0" max="2" step="any" value="1"><input id="chromaValue" type="number" step="0.001" value="1" aria-label="Exact Color strength"></div></div><div class="field"><label for="lightSource">Lightness source</label><select id="lightSource"><option value="0">Mode default</option><option value="1">Displayed scalar</option><option value="2">Mean response</option><option value="3">Peak response</option></select></div><div class="field" id="tensorControls"><label for="tensorRadius">Tensor neighborhood spacing (cells)</label><input id="tensorRadius" type="number" min="1" max="64" step="1" value="2"></div></div><div class="field"><div class="label"><label for="layer">Display iteration</label><output id="layerLabel"></output></div><input id="layer" type="range" min="0" max="5" step="1" value="5"></div><div class="field"><label for="gamma">Contrast / gamma</label><div class="numeric-control"><input id="gamma" type="range" min="0.15" max="3" step="any" value="0.7"><input id="gammaValue" type="number" step="0.001" value="0.7" aria-label="Exact Contrast / gamma"></div></div><label class="check"><input id="live" type="checkbox" checked> Auto render when parameters change</label><button id="render" class="primary" style="margin-top:10px;width:100%">Render</button></section>
+<section><h2>04 / Rendering</h2><div class="field"><label for="resolution">Lattice resolution</label><div class="numeric-control"><input id="resolution" type="range" min="256" max="4096" step="1" value="1024" list="resolutionStops"><input id="resolutionValue" type="number" step="1" value="1024" aria-label="Exact Lattice resolution"></div><datalist id="resolutionStops"><option value="256"></option><option value="512"></option><option value="1024"></option><option value="2048"></option><option value="4096"></option></datalist></div><div class="field"><div class="label"><label for="exportMultiplier">Export multiplier</label><output id="exportDimensions"></output></div><input id="exportMultiplier" type="number" min="1" max="32" step="1" value="1"><p id="exportHint" class="hint"></p><button id="cancelExport" type="button" hidden>Cancel export</button><p id="exportProgress" class="hint" role="status"></p></div><div class="field"><label for="palette">Palette</label><select id="palette"><option value="0">Arctic</option><option value="1">Ink</option><option value="2">Copper</option><option value="3">Aurora</option><option value="4">Cyclic</option><option value="6">Midnight gold</option><option value="7">Ember / ice</option><option value="8">Jade porcelain</option><option value="9">Lilac dusk</option><option value="10">Indigo / coral</option><option value="11">Silver / teal</option></select><label class="check"><input id="paletteReverse" type="checkbox"> Reverse palette</label></div><div class="field"><label for="colorMode">Coloring mode</label><select id="colorMode"><option value="0">Scalar palette</option><option value="1">Stencil components</option><option value="2">Recursion history</option><option value="3">Structure tensor</option><option value="4">Cross-level change</option><option value="5">Barycentric stencil</option><option value="6">Close-bond density</option><option value="7">Contour bands</option><option value="8">Coupled phases</option><option value="9">Connected components</option></select><p id="colorHint" class="hint"></p><button id="showBondThreshold" type="button" hidden>Adjust close-bond threshold</button></div><div class="field"><label for="tone">Tone mapping</label><select id="tone"><option value="0">Standard</option><option value="1">Soft contrast</option><option value="2">S-curve</option><option value="3">Folded</option></select><label class="check"><input id="toneInvert" type="checkbox"> Invert tone</label><p class="hint">Invert tone before gamma; reverse the palette after gamma using Reverse palette.</p></div><div id="bandControls"><div class="field"><label for="bandCount">Contour bands</label><div class="numeric-control"><input id="bandCount" type="range" min="2" max="128" step="1" value="16"><input id="bandCountValue" type="number" step="1" value="16" aria-label="Exact Contour bands"></div></div></div><div id="graphControls" hidden><div class="field"><label for="graphThreshold">Connection threshold</label><div class="numeric-control"><input id="graphThreshold" type="range" min="0" max="1" step="any" value="0.5"><input id="graphThresholdValue" type="number" step="0.001" value="0.5" aria-label="Exact Connection threshold"></div></div><div class="two"><div class="field"><label for="graphNeighbors">Graph neighbors</label><select id="graphNeighbors"><option value="4">4 (edges)</option><option value="8">8 (edges + diagonals)</option></select></div><div class="field"><label for="graphStyle">Component colors</label><select id="graphStyle"><option value="0">Distinct islands</option><option value="1">Component size</option></select></div></div><p class="hint">Finite viewport graph; up to 4096². Large lattices can pause the interface. Zooming by recomputation may change the components.</p></div><div id="colorControls"><div class="field"><label for="hueShift">Hue rotation (degrees)</label><div class="numeric-control"><input id="hueShift" type="range" min="0" max="360" step="any" value="25"><input id="hueShiftValue" type="number" step="0.1" value="25" aria-label="Exact Hue rotation (degrees)"></div></div><div class="field"><label for="chroma">Color strength</label><div class="numeric-control"><input id="chroma" type="range" min="0" max="2" step="any" value="1"><input id="chromaValue" type="number" step="0.001" value="1" aria-label="Exact Color strength"></div></div><div class="field"><label for="lightSource">Lightness source</label><select id="lightSource"><option value="0">Mode default</option><option value="1">Displayed scalar</option><option value="2">Mean response</option><option value="3">Peak response</option></select></div><div class="field" id="tensorControls"><label for="tensorRadius">Tensor neighborhood spacing (cells)</label><input id="tensorRadius" type="number" min="1" max="64" step="1" value="2"></div></div><div class="field"><div class="label"><label for="layer">Display iteration</label><output id="layerLabel"></output></div><input id="layer" type="range" min="0" max="5" step="1" value="5"></div><div class="field"><label for="gamma">Contrast / gamma</label><div class="numeric-control"><input id="gamma" type="range" min="0.15" max="3" step="any" value="0.7"><input id="gammaValue" type="number" step="0.001" value="0.7" aria-label="Exact Contrast / gamma"></div></div><label class="check"><input id="live" type="checkbox" checked> Auto render when parameters change</label><button id="render" class="primary" style="margin-top:10px;width:100%">Render</button></section>
 <section><details><summary>Mathematical notes</summary><p>F₀ = fract(φ). For the default square stencil, Fₖ₊₁(p) = 2 min(d(Fₖ(p+s eₓ), Fₖ(p−s eₓ)), d(Fₖ(p+s eᵧ), Fₖ(p−s eᵧ))), with d(a,b) = min(fract(a−b), fract(b−a)).</p><p>At 1×, coordinates span [−1,1] across the lattice. Recomputed zoom evaluates a smaller viewport at the selected resolution. Fixed-in-image offsets use the 1× cell spacing (including triangular rounding and tensor neighborhoods), while fixed-in-pixels offsets use the viewport cell spacing. Fixed-in-image zoom uses powers of two to keep spatial offsets exact on the sampling grid; fixed-in-pixels and inspection support smooth zoom. Working-texture and precision limits still apply. Extend field evaluates the recursion beyond the rendered image. Reflect, Wrap, and Clamp instead use its edges; in recomputed zoom these edges move with the viewport. Named field recipes, stencil and combiner sequences, and optional mutually coupled channels can be combined without entering formulas. A logarithmic field's phase coefficient is expressed in cycles, not radians. The base's phase offset cancels in the first circular difference, except numerical effects.</p><p>The textures use nearest-neighbor sampling and ping-pong framebuffers; no CPU recursion or exponential resampling. Float32 render targets are preferred; 24-bit fixed-point storage is used if float targets are unavailable. Arctic is an original approximation, not the CMasher palette. Multivariate modes use gamut-mapped Oklab. History uses two additional RGBA16F textures (RGBA8 fallback), tracking mean, variance, peak and first peak index. The tensor averages nine central-difference gradient outer products with Gaussian-like weights; orientation is axial, so opposite directions share a hue.</p></details></section></aside></main>
 <script>
 'use strict';
@@ -208,6 +208,7 @@ function checkLayout(s,l){
 }
 function updateLabels(){
   const s=settings(),plan=passPlan(s);
+  updateExportControls();
   $('offsetMode').disabled=s.zoomMode===1;
   $('zoomHint').textContent=s.zoomMode===1?'Scroll or use + / − to inspect pixels; drag to pan. Exports contain the full rendered lattice.':s.offsetMode===0?(s.boundary===3?'Scroll or use + / − to zoom; drag to pan. The same field is sampled at full resolution, with fixed spatial offsets. Exports contain the rendered viewport.':'Scroll or use + / − to zoom; drag to pan. Spatial offsets stay fixed, but boundaries move with the viewport. Exports contain the rendered viewport.'):'Scroll or use + / − to zoom; drag to pan. Offsets stay fixed in pixels, so zoom changes the recursive field. Exports contain the rendered viewport.';
   $('fieldHint').textContent=fields[s.field][4];
@@ -245,8 +246,8 @@ void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 const common=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;out vec4 outColor;
 `;
-function codec(){return floatMode?`float unpackV(vec4 c){return c.r;} vec4 packV(float v){return vec4(v,0.,0.,1.);}`:`float unpackV(vec4 c){vec3 b=floor(c.rgb*255.+.5);return dot(b,vec3(65536.,256.,1.))/16777215.;} vec4 packV(float v){float n=min(16777215.,floor(clamp(v,0.,1.)*16777215.+.5));float h=floor(n/65536.);float m=floor(mod(n,65536.)/256.);float l=mod(n,256.);return vec4(vec3(h,m,l)/255.,1.);}`;}
-function program(src){function compile(type,s){let sh=gl.createShader(type);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}let a=compile(gl.VERTEX_SHADER,vert),b=compile(gl.FRAGMENT_SHADER,src),p=gl.createProgram();gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}
+function codec(fm=floatMode){return fm?`float unpackV(vec4 c){return c.r;} vec4 packV(float v){return vec4(v,0.,0.,1.);}`:`float unpackV(vec4 c){vec3 b=floor(c.rgb*255.+.5);return dot(b,vec3(65536.,256.,1.))/16777215.;} vec4 packV(float v){float n=min(16777215.,floor(clamp(v,0.,1.)*16777215.+.5));float h=floor(n/65536.);float m=floor(mod(n,65536.)/256.);float l=mod(n,256.);return vec4(vec3(h,m,l)/255.,1.);}`;}
+function program(src,g=gl){function compile(type,s){let sh=g.createShader(type);g.shaderSource(sh,s);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));return sh;}let a=compile(g.VERTEX_SHADER,vert),b=compile(g.FRAGMENT_SHADER,src),p=g.createProgram();g.attachShader(p,a);g.attachShader(p,b);g.linkProgram(p);g.deleteShader(a);g.deleteShader(b);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));return p;}
 function init(){gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,depth:false,stencil:false});if(!gl)throw Error('WebGL 2 is not available. Open this file in a recent Safari, Chrome, or Firefox browser with hardware acceleration enabled.');floatMode=!!gl.getExtension('EXT_color_buffer_float');gl.disable(gl.DITHER);vao=gl.createVertexArray();gl.bindVertexArray(vao);$('gpuTag').textContent=floatMode?'GPU · R32F':'GPU · packed 24-bit';buildPrograms();setResolutionLimit(Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS)));}
 // Base fields are evaluated in world coordinates. Default transforms are an exact identity.
 function logR(a,b){return .5*Math.log(Math.max(a*a+b*b,1e-20));}
@@ -341,10 +342,39 @@ float rawField(vec2 p){
 }
 `;
 // Extend field uses a sufficient halo; clamping its unused outer edge cannot affect the image.
-const stencilGLSL=`
-int imod(int a,int m){return (a%m+m)%m;}
+// Tiled exports evaluate a boundary-extended value at every working texel.
+// Reflection needs to reverse the displacement along each reflected axis,
+// not just reflect the base field: asymmetric stencils need this each pass.
+// GLSL ES does not define signed remainder for negative operands.
+const positiveModuloGLSL=`int imod(int a,int m){return a>=0?a%m:m-1-((-1-a)%m);}`;
+const exportBoundaryGLSL=`uniform int exportGrid,exportLow,exportHigh;uniform ivec2 exportOrigin;
+${positiveModuloGLSL}
+int mapExportAxis(int x){
+  if(boundary==3)return x;
+  if(boundary==2)return clamp(x,exportLow,exportHigh);
+  if(boundary==1)return imod(x,exportGrid);
+  int v=imod(x,2*exportGrid);return v<exportGrid?v:2*exportGrid-1-v;
+}
+ivec2 mapExportPoint(ivec2 p){return ivec2(mapExportAxis(p.x),mapExportAxis(p.y));}
+`;
+const liveAddressGLSL=`${positiveModuloGLSL}
 int fix(int x){if(boundary==1)return imod(x,n);if(boundary==2||boundary==3)return clamp(x,0,n-1);int v=imod(x,2*n);return v<n?v:2*n-1-v;}
-float v(ivec2 p){return unpackV(texelFetch(prev,ivec2(fix(p.x),fix(p.y)),0));}
+void beginSample(ivec2 p){}
+ivec2 address(ivec2 p){return ivec2(fix(p.x),fix(p.y));}
+`;
+const exportAddressGLSL=exportBoundaryGLSL+`uniform ivec2 exportTileSize;
+ivec2 sampleAnchor,sampleCenter,sampleSign;
+void beginSample(ivec2 p){
+  ivec2 q=p+exportOrigin;sampleAnchor=p;sampleCenter=p;sampleSign=ivec2(1);
+  if(boundary==2)sampleCenter=mapExportPoint(q)-exportOrigin;
+  else if(boundary==0)sampleSign=ivec2(imod(q.x,2*exportGrid)<exportGrid?1:-1,imod(q.y,2*exportGrid)<exportGrid?1:-1);
+}
+ivec2 address(ivec2 p){
+  return clamp(sampleCenter+(p-sampleAnchor)*sampleSign,ivec2(0),exportTileSize-1);
+}
+`;
+const stencilGLSL=`
+float v(ivec2 p){return unpackV(texelFetch(prev,address(p),0));}
 float d(float a,float b){
   float q=fract(a-b),t=2.*min(q,1.-q);
   if(metric==1)return abs(a-b);
@@ -369,18 +399,24 @@ vec4 distances(ivec2 p,out int k){
   return ds;
 }
 `;
-function buildPrograms(){for(const p of Object.values(progs))gl.deleteProgram(p);progs={};const c=common+codec();progs.base=program(c+`
+function shaderSources(fm,tiled=false){const c=common+codec(fm),sources={};sources.base=c+`
 uniform int outputN,halo,kind,shape,warpMode;uniform float freq,softness,phase,viewScale;uniform vec2 origin,rotationVec;
 ${fieldGLSL}
-void main(){vec2 p=((gl_FragCoord.xy-float(halo))/float(outputN)-.5)*(2./viewScale)+origin;float f=freq*rawField(domain(p))+phase;outColor=packV(isnan(f)||isinf(f)?0.:fract(f));}`);
-progs.step=program(c+`
+${tiled?`uniform int boundary;uniform float exportCenter;
+${exportBoundaryGLSL}`:` `}
+void main(){
+  vec2 p=${tiled?`((vec2(mapExportPoint(ivec2(gl_FragCoord.xy)+exportOrigin))+exportCenter)/float(exportGrid)-.5)`:`((gl_FragCoord.xy-float(halo))/float(outputN)-.5)`}*(2./viewScale)+origin;
+  float f=freq*rawField(domain(p))+phase;outColor=packV(isnan(f)||isinf(f)?0.:fract(f));
+}`;
+sources.step=c+`
 uniform sampler2D prev,other;
 uniform int n,s,stride,stencil,comb,boundary,wr,metric,response,couplingMode,channel;
 uniform float gain,bondThreshold,couplingAmount,feedback;
+${tiled?exportAddressGLSL:liveAddressGLSL}
 ${stencilGLSL}
-float partnerAt(ivec2 p){return unpackV(texelFetch(other,ivec2(fix(p.x),fix(p.y)),0));}
+float partnerAt(ivec2 p){return unpackV(texelFetch(other,address(p),0));}
 void main(){
-  ivec2 p=ivec2(gl_FragCoord.xy);int k;vec4 ds=distances(p,k);
+  ivec2 p=ivec2(gl_FragCoord.xy);beginSample(p);int k;vec4 ds=distances(p,k);
   float mn=1.,mx=0.,sum=0.,prod=1.,sq=0.,bonds=0.;
   for(int i=0;i<4;i++){if(i>=k)break;float q=ds[i];mn=min(mn,q);mx=max(mx,q);sum+=q;prod*=q;sq+=q*q;bonds+=q<=bondThreshold?1.:0.;}
   float f=mn;
@@ -398,11 +434,12 @@ void main(){
     else f=mix(f,crossPhase,couplingAmount);
   }
   f*=gain;if(wr==1&&f>1.)f=fract(f);outColor=packV(clamp(f,0.,1.));
-}`);
-progs.display=program(c+`
+}`;
+sources.display=c+`
 uniform sampler2D src,prev,hist,other,graph;uniform int n,outputN,halo,stride,palette,colorMode,layer,s,stencil,boundary,lightSource,tensorRadius,metric,tone,toneInvert,paletteReverse,bandCount,couplingMode,graphStyle;uniform float gamma,zoom,hueShift,chroma,bondThreshold;uniform vec2 pan;
+${tiled?exportAddressGLSL:liveAddressGLSL}
 ${stencilGLSL}
-float scalarAt(ivec2 p){return unpackV(texelFetch(src,ivec2(fix(p.x),fix(p.y)),0));}
+float scalarAt(ivec2 p){return unpackV(texelFetch(src,address(p),0));}
 vec3 tensor(ivec2 p){vec3 j=vec3(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ivec2 q=p+ivec2(x,y)*tensorRadius*stride;float gx=scalarAt(q+ivec2(stride,0))-scalarAt(q-ivec2(stride,0));float gy=scalarAt(q+ivec2(0,stride))-scalarAt(q-ivec2(0,stride));float w=float((2-abs(x))*(2-abs(y)));j+=w*vec3(gx*gx,gy*gy,gx*gy);}return j/16.;}
 vec3 linearRGB(float L,vec2 ab){float l=L+.3963377774*ab.x+.2158037573*ab.y;float m=L-.1055613458*ab.x-.0638541728*ab.y;float q=L-.0894841775*ab.x-1.2914855480*ab.y;vec3 v=vec3(l*l*l,m*m*m,q*q*q);return vec3(dot(v,vec3(4.0767416621,-3.3077115913,.2309699292)),dot(v,vec3(-1.2684380046,2.6097574011,-.3413193965)),dot(v,vec3(-.0041960863,-.7034186147,1.7076147010)));}
 float toneMap(float t){
@@ -421,7 +458,10 @@ else if(palette==9){a=vec3(.07,.045,.12);b=vec3(.27,.19,.42);c=vec3(.62,.46,.69)
 else if(palette==10){a=vec3(.025,.04,.14);b=vec3(.16,.27,.59);c=vec3(.88,.38,.39);d=vec3(1.,.89,.73);}
 else if(palette==11){a=vec3(.03,.065,.07);b=vec3(.10,.34,.39);c=vec3(.56,.70,.71);d=vec3(.98,.99,.97);}
 else{a=vec3(.025,.07,.14);b=vec3(.12,.30,.48);c=vec3(.45,.73,.82);d=vec3(.97,.99,.97);}return t<.34?mix(a,b,t/.34):t<.70?mix(b,c,(t-.34)/.36):mix(c,d,(t-.70)/.30);}
-void main(){vec2 uv=(gl_FragCoord.xy/float(outputN)-.5)/zoom+.5+pan;ivec2 p=clamp(ivec2(floor(uv*float(outputN))),ivec2(0),ivec2(outputN-1))+ivec2(halo);float t=scalarAt(p);if(colorMode==0||((colorMode==1||colorMode==4||colorMode==5)&&layer==0)||(colorMode==8&&couplingMode==0)){outColor=vec4(pal(pow(toneMap(t),gamma)),1.);return;}
+ ${tiled?'uniform int exportSampleStep;':''}
+void main(){
+  ${tiled?`ivec2 p=ivec2(gl_FragCoord.xy)*exportSampleStep+ivec2(halo+exportSampleStep-1);`:`vec2 uv=(gl_FragCoord.xy/float(outputN)-.5)/zoom+.5+pan;ivec2 p=clamp(ivec2(floor(uv*float(outputN))),ivec2(0),ivec2(outputN-1))+ivec2(halo);`}
+  beginSample(p);float t=scalarAt(p);if(colorMode==0||((colorMode==1||colorMode==4||colorMode==5)&&layer==0)||(colorMode==8&&couplingMode==0)){outColor=vec4(pal(pow(toneMap(t),gamma)),1.);return;}
 if(colorMode==6){
   if(layer==0){outColor=vec4(pal(pow(toneMap(t),gamma)),1.);return;}
   int k;vec4 ds=distances(p,k);float bonds=0.,sum=0.;
@@ -445,12 +485,14 @@ else if(colorMode==5){
   h=dot(weighted,weighted)>1e-12?atan(weighted.y,weighted.x):0.;c=sum>1e-8?clamp(length(weighted)/sum,0.,1.):0.;mean=sum/float(k);light=mean;
 }
 else{float companion=unpackV(texelFetch(other,p,0)),q=fract(t-companion);h=6.28318530718*companion;c=2.*min(q,1.-q);mean=(t+companion)*.5;peak=max(t,companion);}
-if(lightSource==1)light=t;else if(lightSource==2)light=mean;else if(lightSource==3&&colorMode!=3)light=peak;outColor=vec4(color(light,h,c),1.);}`);
-progs.graphPack=program(c+`
-uniform sampler2D src;uniform int halo;void main(){float f=unpackV(texelFetch(src,ivec2(gl_FragCoord.xy)+ivec2(halo),0));float n=min(16777215.,floor(clamp(f,0.,1.)*16777215.+.5));outColor=vec4(vec3(floor(n/65536.),floor(mod(n,65536.)/256.),mod(n,256.))/255.,1.);}`);
-progs.history=program(c+`
-uniform sampler2D current,stats;uniform int count,total;void main(){ivec2 p=ivec2(gl_FragCoord.xy);float x=unpackV(texelFetch(current,p,0));if(count==1){outColor=vec4(x,0.,x,0.);return;}vec4 a=texelFetch(stats,p,0);float d=x-a.x;float m=a.x+d/float(count);float variance=(a.y*float(count-1)+d*(x-m))/float(count);float pos=float(count-1)/float(max(total,1));outColor=vec4(m,max(variance,0.),max(a.z,x),x>a.z?pos:a.w);}`);
+if(lightSource==1)light=t;else if(lightSource==2)light=mean;else if(lightSource==3&&colorMode!=3)light=peak;outColor=vec4(color(light,h,c),1.);}`;
+sources.graphPack=c+`
+uniform sampler2D src;uniform int halo;void main(){float f=unpackV(texelFetch(src,ivec2(gl_FragCoord.xy)+ivec2(halo),0));float n=min(16777215.,floor(clamp(f,0.,1.)*16777215.+.5));outColor=vec4(vec3(floor(n/65536.),floor(mod(n,65536.)/256.),mod(n,256.))/255.,1.);}`;
+sources.history=c+`
+uniform sampler2D current,stats;uniform int count,total;void main(){ivec2 p=ivec2(gl_FragCoord.xy);float x=unpackV(texelFetch(current,p,0));if(count==1){outColor=vec4(x,0.,x,0.);return;}vec4 a=texelFetch(stats,p,0);float d=x-a.x;float m=a.x+d/float(count);float variance=(a.y*float(count-1)+d*(x-m))/float(count);float pos=float(count-1)/float(max(total,1));outColor=vec4(m,max(variance,0.),max(a.z,x),x>a.z?pos:a.w);}`;
+return sources;
 }
+function buildPrograms(){for(const p of Object.values(progs))gl.deleteProgram(p);progs={};for(const [name,src] of Object.entries(shaderSources(floatMode)))progs[name]=program(src);}
 // Viewport-local graph analysis. Read the scalar texture as RGBA8 and label the
 // finite graph by union by size and path compression, without materializing edges.
 function componentColors(bytes,n,threshold,neighbors){
@@ -586,10 +628,10 @@ function render(s=settings()){
       }
       lastTexture=tex[a];priorTexture=s.layer?tex[1-a]:null;lastPartner=s.coupling?partnerTex[a]:null;lastKey=key;
     }
-    hasImage=false;updateGraph(s,l);display(s);gl.finish();const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('WebGL error '+err+'; reduce the lattice resolution.');lastDisplay={...s};hasImage=true;
+    hasImage=false;updateGraph(s,l);display(s);gl.finish();const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('WebGL error '+err+'; reduce the lattice resolution.');lastDisplay={...s};hasImage=true;if(pendingExportChoice!==null){chosenExportMultiplier=pendingExportChoice;pendingExportChoice=null;}
     $('status').textContent=`${s.resolution} × ${s.resolution}${l.halo?' · '+N+'² working lattice':''} · iteration ${s.layer} · ${(performance.now()-start).toFixed(0)} ms · ${floatMode?'float32':'24-bit fixed'}${s.accurate?' · FP64 base':''}${s.coupling?' · two channels':''}${s.colorMode===2&&!floatMode?' · 8-bit history':''}${s.colorMode===9&&graphStats?' · '+graphStats.components.toLocaleString()+' components · largest '+(100*graphStats.largest/(s.resolution**2)).toFixed(1)+'%':''}${!s.accurate&&s.freqNum>100000?' · consider FP64 base':''}`;
-  }catch(e){if(!hasImage){lastKey='';lastTexture=null;lastPartner=null;graphKey='';}error(e);if(hasImage)$('status').textContent='Showing last successful render';}
-  finally{busy=false;$('render').disabled=false;}
+  }catch(e){pendingExportChoice=null;if(!hasImage){lastKey='';lastTexture=null;lastPartner=null;graphKey='';}error(e);if(hasImage)$('status').textContent='Showing last successful render';}
+  finally{busy=false;$('render').disabled=false;updateExportControls();}
 }
 function request(force=false,viewOnly=false){
   updateLabels();if(!gl)return;if(!force&&!$('live').checked)return;
@@ -671,7 +713,7 @@ const fieldNames=fields.map(f=>f[1]),stencilNames=['square','triangle','center',
 function nameFor(s){const vals=Object.fromEntries(ids.filter(id=>id!=='live').map(id=>[id,s[id]]));Object.assign(vals,{zoom:s.zoom,panX:s.panX,panY:s.panY});let h=2166136261;for(const c of JSON.stringify(vals)){h=Math.imul(h^c.charCodeAt(0),16777619);}const off=offsets(s).slice(0,s.layer).join('-');return `moire_${s.resolution}x${s.resolution}_${fieldNames[s.field]}_f${Number(s.freqNum.toPrecision(7))}_i${s.layer}of${s.depth}_${stencilNames[s.stencil]}-${combNames[s.combine]}_s${off.length>32?off.slice(0,29)+'etc':off||'none'}_${colorNames[s.colorMode]}${(s.colorMode===0||(s.colorMode===1&&s.layer===0))?'-'+paletteNames[s.palette]+(s.paletteReverse?'-reversed':''):''}_${(h>>>0).toString(16).padStart(8,'0')}`;}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
 function exportState(){const s=hasImage&&lastDisplay?{...lastDisplay}:settings();return s.zoomMode===1?{...s,zoom:1,panX:0,panY:0}:s;}
-function envelope(s){return {format:'recursive-moire-settings',version:7,settings:s};}
+function envelope(s,multiplier=1){return {format:'recursive-moire-settings',version:7,settings:s,...(multiplier===1?{}:{exportMultiplier:multiplier})};}
 // PNG iTXt embeds the exact, versioned JSON without changing the pixel data.
 const pngSignature=[137,80,78,71,13,10,26,10],pngKeyword='recursive-moire-settings';
 const pngEncoder=new TextEncoder(),pngDecoder=new TextDecoder('utf-8',{fatal:true});
@@ -690,8 +732,8 @@ function pngChunks(bytes){
   }
   throw Error('PNG is missing its end chunk.');
 }
-function pngSettingsChunk(s){
-  const key=pngEncoder.encode(pngKeyword),json=pngEncoder.encode(JSON.stringify(envelope(s))),length=key.length+5+json.length;
+function pngSettingsChunk(s,multiplier=1){
+  const key=pngEncoder.encode(pngKeyword),json=pngEncoder.encode(JSON.stringify(envelope(s,multiplier))),length=key.length+5+json.length;
   const chunk=new Uint8Array(length+12),dv=new DataView(chunk.buffer);
   dv.setUint32(0,length);chunk.set(pngEncoder.encode('iTXt'),4);chunk.set(key,8);chunk.set(json,8+key.length+5);
   dv.setUint32(length+8,crc32(chunk.subarray(4,length+8)));return chunk;
@@ -716,9 +758,224 @@ function parseSettings(raw){const obj=JSON.parse(raw);if(!obj||typeof obj!=='obj
 // but recomputed views ignored that setting and always extended the field.
 if(legacy&&s.zoomMode===0)s.boundary=3;
 if(!('layer' in v))s.layer=s.depth;if(s.layer<0||s.layer>s.depth)throw Error('Display iteration must be between 0 and depth.');return s;}
-$('export').onclick=()=>{if(!lastDisplay||!hasImage)return;const s=exportState();display(s,1,[0,0]);const name=nameFor(s)+'.png';canvas.toBlob(async blob=>{if(!blob){error('PNG encoding failed');return;}try{const bytes=embedSettings(new Uint8Array(await blob.arrayBuffer()),s);download(new Blob([bytes],{type:'image/png'}),name);}catch(e){error(e);}},'image/png');display(lastDisplay);};
-$('saveSettings').onclick=()=>{const s=exportState();download(new Blob([JSON.stringify(envelope(s),null,2)+'\n'],{type:'application/json'}),nameFor(s)+'.json');$('status').textContent='Settings exported.';};
-$('loadSettings').onclick=()=>$('settingsFile').click();$('settingsFile').onchange=async()=>{const file=$('settingsFile').files[0];if(!file)return;try{const bytes=new Uint8Array(await file.arrayBuffer()),raw=pngSignature.every((v,i)=>bytes[i]===v)?extractPngSettings(bytes):pngDecoder.decode(bytes);const s=parseSettings(raw);exploreLoad(s);$('error').style.display='none';}catch(e){$('error').style.display='block';$('error').textContent='Settings not loaded: '+e.message;}finally{$('settingsFile').value='';}};
-$('copy').onclick=async()=>{const value=JSON.stringify(envelope(exportState()),null,2);try{await navigator.clipboard.writeText(value);$('status').textContent='Settings copied.';}catch{window.prompt('Copy these settings:',value);}};
+// Export resolution is a sampling choice, not part of the reference experiment.
+const MAX_EXPORT_SIDE=32768,EXPORT_BAND_BYTES=32*1024*1024;
+let exporting=false,exportCancelled=false,pendingExportChoice=null,chosenExportMultiplier=1;
+function exportMaxMultiplier(s){return s.colorMode===9?1:Math.max(1,Math.floor(MAX_EXPORT_SIDE/s.resolution));}
+function checkedExportMultiplier(s,m){
+  if(!Number.isInteger(m)||m<1||m>exportMaxMultiplier(s))throw Error(s.colorMode===9?'Connected components can only be exported at the lattice resolution.':'Choose an integer export multiplier within the supported size.');
+  return m;
+}
+function updateExportControls(){
+  const s=exportState(),e=$('exportMultiplier'),graph=s.colorMode===9||Number($('colorMode').value)===9;
+  const max=graph?1:exportMaxMultiplier(s);
+  e.max=String(max);
+  chosenExportMultiplier=Math.min(max,chosenExportMultiplier);
+  e.value=String(chosenExportMultiplier);e.removeAttribute('aria-invalid');
+  e.disabled=exporting||graph;$('export').disabled=exporting||!hasImage;
+  const n=s.resolution*chosenExportMultiplier;$('exportDimensions').textContent=n.toLocaleString()+' × '+n.toLocaleString();
+  $('exportHint').textContent=graph?'Connected components export at the lattice resolution only.':'Render the last successful image at an integer multiple of its lattice resolution, preserving spatial offsets. Large exports may take time.';
+}
+$('exportMultiplier').addEventListener('input',()=>{
+  const e=$('exportMultiplier'),m=Number(e.value);
+  if(e.value===''||!Number.isInteger(m)||m<1||m>Number(e.max)){e.setAttribute('aria-invalid','true');return;}
+  chosenExportMultiplier=m;updateExportControls();
+});
+$('exportMultiplier').addEventListener('change',updateExportControls);
+$('exportMultiplier').addEventListener('blur',updateExportControls);
+$('cancelExport').onclick=()=>{exportCancelled=true;$('exportProgress').textContent='Canceling after the current tile…';};
+function exportMultiplier(s){return checkedExportMultiplier(s,chosenExportMultiplier);}
+function exportName(s,m){return m===1?nameFor(s):nameFor(s).replace('moire_'+s.resolution+'x'+s.resolution+'_','moire_'+(s.resolution*m)+'x'+(s.resolution*m)+'_')+'_ref'+s.resolution;}
+function exportEnvelope(s){return envelope(s,exportMultiplier(s));}
+function readExportMultiplier(raw,s){
+  const m=JSON.parse(raw).exportMultiplier;
+  return Number.isInteger(m)&&m>=1&&m<=exportMaxMultiplier(s)?m:1;
+}
+// An even multiplier puts the reference Clamp sample centers between output
+// samples. Use a half-output-cell computational grid so both are exact nodes.
+function exportPlan(s,m,limit=4096,tileCap=1024){
+  checkedExportMultiplier(s,m);
+  if(s.colorMode===9)throw Error('Connected components cannot use the tiled exporter.');
+  const l=layout(s),size=s.resolution*m,sampleStep=s.boundary===2&&m%2===0?2:1;
+  const grid=size*sampleStep,center=sampleStep===2?0:.5;
+  const low=s.boundary===2?(m*sampleStep/2-center):0,high=s.boundary===2?grid-m*sampleStep/2-center:grid-1;
+  const stride=l.stride*m*sampleStep,steps=passPlan(s).slice(0,s.layer);
+  const reach=stride*(steps.reduce((sum,p)=>sum+p.offset,0)+(s.colorMode===3?s.tensorRadius+1:0));
+  // Extra room for exact clamping of samples in the outer half reference cell.
+  const halo=reach+low;
+  const core=Math.min(size,tileCap,Math.floor((limit-2*halo)/sampleStep));
+  if(!Number.isSafeInteger(halo)||core<Math.min(32,size,tileCap))throw Error('The export stencil halo is too large for this GPU. Reduce the multiplier, zoom, or recursion reach.');
+  const bandHeight=Math.min(core,Math.max(1,Math.floor(EXPORT_BAND_BYTES/(size*3+1))));
+  return {size,grid,center,low,high,stride,steps,halo,sampleStep,core,bandHeight,zoom:l.zoom,position:l.position};
+}
+function exportTile(p,x,y,width,height){
+  return {width,height,workWidth:width*p.sampleStep+2*p.halo,workHeight:height*p.sampleStep+2*p.halo,origin:[x*p.sampleStep-p.halo,y*p.sampleStep-p.halo]};
+}
+function mapExportAxis(q,p,boundary){
+  if(boundary===3)return q;
+  if(boundary===2)return Math.max(p.low,Math.min(p.high,q));
+  const period=boundary===1?p.grid:2*p.grid,v=((q%period)+period)%period;
+  return boundary===1||v<p.grid?v:2*p.grid-1-v;
+}
+function exportBaseData(s,p,t,fm){
+  const field=fieldEvaluator(s),scale=2/p.zoom,ox=2*p.position[0]-s.centerX,oy=2*p.position[1]-s.centerY;
+  const data=fm?new Float32Array(t.workWidth*t.workHeight):new Uint8Array(t.workWidth*t.workHeight*4);
+  const xs=Float64Array.from({length:t.workWidth},(_,x)=>((mapExportAxis(t.origin[0]+x,p,s.boundary)+p.center)/p.grid-.5)*scale+ox);
+  for(let y=0,i=0;y<t.workHeight;y++){
+    const b=((mapExportAxis(t.origin[1]+y,p,s.boundary)+p.center)/p.grid-.5)*scale+oy;
+    for(let x=0;x<t.workWidth;x++,i++){
+      let v=s.freqNum*field(xs[x],b)+s.phase;v=Number.isFinite(v)?v-Math.floor(v):0;
+      if(fm)data[i]=v;else{const q=Math.round(v*16777215);data[4*i]=q>>>16;data[4*i+1]=(q>>>8)&255;data[4*i+2]=q&255;data[4*i+3]=255;}
+    }
+  }
+  return data;
+}
+// Independent context and small rectangular textures keep the preview intact.
+// Base/step/display/history reuse the live shader definitions and codec.
+function makeExportRenderer(s,m,fm,options={}){
+  const surface=document.createElement('canvas');surface.width=surface.height=1;
+  const g=surface.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false});
+  if(!g)throw Error('Could not allocate a WebGL 2 context for export.');
+  const programs={},targets=[];let vbo=null,closed=false;
+  const close=()=>{
+    if(closed)return;closed=true;
+    for(const t of targets){g.deleteTexture(t.texture);g.deleteFramebuffer(t.framebuffer);}targets.length=0;
+    for(const p of Object.values(programs))g.deleteProgram(p);
+    if(vbo)g.deleteVertexArray(vbo);
+    g.getExtension('WEBGL_lose_context')?.loseContext();
+  };
+  try{
+    if(fm&&!g.getExtension('EXT_color_buffer_float'))throw Error('The export context cannot use the preview’s floating-point texture format.');
+    g.disable(g.DITHER);vbo=g.createVertexArray();g.bindVertexArray(vbo);
+    const limit=Math.min(4096,g.getParameter(g.MAX_TEXTURE_SIZE),...g.getParameter(g.MAX_VIEWPORT_DIMS));
+    const p=exportPlan(s,m,limit,options.tileCap??1024);
+    const sources=shaderSources(fm,true);
+    for(const name of ['base','step','display','history'])programs[name]=program(sources[name],g);
+    const makeTarget=(width,height,format,channels,type)=>{
+      const texture=g.createTexture(),framebuffer=g.createFramebuffer();const t={texture,framebuffer,width,height,channels,type};targets.push(t);
+      g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,texture);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
+      g.texImage2D(g.TEXTURE_2D,0,format,width,height,0,channels,type,null);g.bindFramebuffer(g.FRAMEBUFFER,framebuffer);
+      g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,texture,0);
+      if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE||g.getError()!==g.NO_ERROR)throw Error('Export texture allocation failed. Try a smaller multiplier.');
+      return t;
+    };
+    const scalar=(w,h)=>makeTarget(w,h,fm?g.R32F:g.RGBA8,fm?g.RED:g.RGBA,fm?g.FLOAT:g.UNSIGNED_BYTE);
+    const history=(w,h)=>makeTarget(w,h,fm?g.RGBA16F:g.RGBA8,g.RGBA,fm?g.HALF_FLOAT:g.UNSIGNED_BYTE);
+    const renderTile=(x,y,w,h)=>{
+      if(closed||g.isContextLost())throw Error('Export GPU context lost.');
+      const t=exportTile(p,x,y,w,h),W=t.workWidth,H=t.workHeight;
+      // Reuse equal-sized tile allocations; right/bottom partial tiles resize.
+      let pair,partner,hist,output;
+      if(targets.length&&targets[0].width===W&&targets[0].height===H&&targets[targets.length-1].width===w&&targets[targets.length-1].height===h){
+        pair=targets.slice(0,2);let i=2;partner=s.coupling?targets.slice(i,i+2):[];i+=partner.length;hist=s.colorMode===2?targets.slice(i,i+2):[];output=targets[i+hist.length];
+      }else{
+        for(const t of targets){g.deleteTexture(t.texture);g.deleteFramebuffer(t.framebuffer);}targets.length=0;
+        pair=[scalar(W,H),scalar(W,H)];partner=s.coupling?[scalar(W,H),scalar(W,H)]:[];hist=s.colorMode===2?[history(W,H),history(W,H)]:[];
+        output=makeTarget(w,h,g.RGBA8,g.RGBA,g.UNSIGNED_BYTE);
+      }
+      const commonInts={boundary:s.boundary,exportGrid:p.grid,exportLow:p.low,exportHigh:p.high,stride:p.stride,exportSampleStep:p.sampleStep,halo:p.halo};
+      const commonVectors={exportOrigin:t.origin,exportTileSize:[W,H]};
+      function run(name,target,ints={},floats={},vectors={},textures={},floatVectors={}){
+        const shader=programs[name],u=k=>g.getUniformLocation(shader,k);
+        g.bindFramebuffer(g.FRAMEBUFFER,target.framebuffer);g.viewport(0,0,target.width,target.height);g.useProgram(shader);
+        for(const [k,v] of Object.entries({...commonInts,...ints}))g.uniform1i(u(k),v);
+        for(const [k,v] of Object.entries(floats))g.uniform1f(u(k),v);
+        for(const [k,v] of Object.entries({...commonVectors,...vectors}))g.uniform2i(u(k),...v);
+        for(const [k,v] of Object.entries(floatVectors))g.uniform2f(u(k),...v);
+        let i=0;for(const [k,v] of Object.entries(textures)){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,v.texture);g.uniform1i(u(k),i++);}
+        g.drawArrays(g.TRIANGLES,0,3);
+      }
+      const initialize=(state,target)=>{
+        if(state.accurate){
+          const data=exportBaseData(state,p,t,fm);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,target.texture);
+          g.texSubImage2D(g.TEXTURE_2D,0,0,0,W,H,target.channels,target.type,data);
+        }else{
+          const angle=(state.rotation%360)*Math.PI/180;
+          run('base',target,{kind:state.field,shape:state.shape,warpMode:state.warp},{freq:state.freqNum,softness:state.softness,phase:state.phase,viewScale:p.zoom,exportCenter:p.center},{},{},{rotationVec:[Math.cos(angle),Math.sin(angle)],origin:[2*p.position[0]-state.centerX,2*p.position[1]-state.centerY]});
+        }
+      };
+      initialize(s,pair[0]);if(s.coupling)initialize(companionSettings(s),partner[0]);
+      const step=(pass,prev,other,target,channel)=>run('step',target,{s:pass.offset,stencil:pass.stencil,comb:pass.combine,wr:s.wrap?1:0,metric:s.metric,response:s.response,couplingMode:s.coupling,channel},{gain:pass.gain,bondThreshold:s.bondThreshold,couplingAmount:s.couplingAmount,feedback:s.feedback},{},{prev,other:other||prev});
+      let a=0,histLast=pair[0];
+      const record=(current,count)=>{
+        const k=(count-1)%2;run('history',hist[k],{count,total:s.layer-1},{},{},{current,stats:hist[1-k]});histLast=hist[k];
+      };
+      if(hist.length&&!s.layer)record(pair[0],1);
+      for(let i=0;i<p.steps.length;i++){
+        step(p.steps[i],pair[a],partner[a],pair[1-a],1);
+        if(s.coupling)step(p.steps[i],partner[a],pair[a],partner[1-a],-1);
+        a=1-a;if(hist.length)record(pair[a],i+1);
+      }
+      const pass=p.steps.at(-1)||{offset:1,stencil:s.stencil};
+      run('display',output,{s:pass.offset,stencil:pass.stencil,palette:s.palette,colorMode:s.colorMode,layer:s.layer,metric:s.metric,tone:s.tone,toneInvert:+s.toneInvert,paletteReverse:+s.paletteReverse,bandCount:s.bandCount,couplingMode:s.coupling,graphStyle:s.graphStyle,lightSource:s.lightSource,tensorRadius:s.tensorRadius},{gamma:s.gamma,hueShift:(s.hueShift%360)*Math.PI/180,chroma:s.chroma,bondThreshold:s.bondThreshold},{},{src:pair[a],prev:s.layer?pair[1-a]:pair[a],hist:histLast,other:partner[a]||pair[a],graph:pair[a]});
+      const pixels=new Uint8Array(w*h*4);g.bindFramebuffer(g.FRAMEBUFFER,output.framebuffer);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,pixels);
+      if(g.getError()!==g.NO_ERROR||g.isContextLost())throw Error('WebGL error during tiled export. Try a smaller multiplier.');
+      return pixels;
+    };
+    return {plan:p,renderTile,close};
+  }catch(e){close();throw e;}
+}
+function pngChunk(type,data){
+  const chunk=new Uint8Array(data.length+12),dv=new DataView(chunk.buffer);
+  dv.setUint32(0,data.length);chunk.set(pngEncoder.encode(type),4);chunk.set(data,8);
+  dv.setUint32(data.length+8,crc32(chunk.subarray(4,data.length+8)));return chunk;
+}
+// Encode lossless RGB PNG rows in bounded bands. No giant canvas, raw image,
+// or uncompressed full-resolution image buffer is needed.
+async function encodeExportPng(s,m,renderer,onProgress=()=>{},isCancelled=()=>false){
+  const p=renderer.plan,n=p.size;
+  if(typeof CompressionStream==='undefined')throw Error('This browser does not support streaming PNG compression.');
+  const stream=new CompressionStream('deflate'),writer=stream.writable.getWriter(),reader=stream.readable.getReader();
+  const header=new Uint8Array(13),dv=new DataView(header.buffer);dv.setUint32(0,n);dv.setUint32(4,n);header[8]=8;header[9]=2;
+  const chunks=[Uint8Array.from(pngSignature),pngChunk('IHDR',header),pngChunk('sRGB',Uint8Array.of(0)),pngSettingsChunk(s,m)];
+  const drain=(async()=>{for(;;){const {done,value}=await reader.read();if(done)return;chunks.push(pngChunk('IDAT',value));}})();
+  // Attach a rejection handler immediately; propagate it when closing below.
+  drain.catch(()=>{});
+  try{
+    for(let top=0;top<n;top+=p.bandHeight){
+      const h=Math.min(p.bandHeight,n-top),rowBytes=1+3*n,band=new Uint8Array(h*rowBytes),y=n-top-h;
+      for(let x=0;x<n;x+=p.core){
+        if(isCancelled())throw Error('Export canceled.');
+        const w=Math.min(p.core,n-x),rgba=renderer.renderTile(x,y,w,h);
+        for(let row=0;row<h;row++){
+          let a=(h-1-row)*w*4,b=row*rowBytes+1+3*x;
+          for(let col=0;col<w;col++,a+=4,b+=3){band[b]=rgba[a];band[b+1]=rgba[a+1];band[b+2]=rgba[a+2];}
+        }
+        onProgress((top+h*(x+w)/n)/n);
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+      // PNG Sub filter, RGB stride 3. Walk backward to retain unfiltered left samples.
+      for(let row=0;row<h;row++){const at=row*rowBytes;band[at]=1;for(let i=at+rowBytes-1;i>=at+4;i--)band[i]-=band[i-3];}
+      if(isCancelled())throw Error('Export canceled.');
+      await writer.write(band);
+    }
+    await writer.close();await drain;
+    if(isCancelled())throw Error('Export canceled.');
+    chunks.push(pngChunk('IEND',new Uint8Array(0)));return new Blob(chunks,{type:'image/png'});
+  }catch(e){await writer.abort(e).catch(()=>{});await drain.catch(()=>{});throw e;}
+}
+$('export').onclick=async()=>{
+  if(!lastDisplay||!hasImage||exporting)return;
+  const s=exportState();let renderer;
+  try{
+    const multiplier=exportMultiplier(s);exporting=true;exportCancelled=false;updateExportControls();$('cancelExport').hidden=multiplier===1;
+    $('exportProgress').textContent='Preparing export…';
+    let blob;
+    if(multiplier===1){
+      display(s,1,[0,0]);const pendingBlob=new Promise(resolve=>canvas.toBlob(resolve,'image/png'));display(lastDisplay);
+      const png=await pendingBlob;if(!png)throw Error('PNG encoding failed.');
+      blob=new Blob([embedSettings(new Uint8Array(await png.arrayBuffer()),s)],{type:'image/png'});
+    }else{
+      if(typeof CompressionStream==='undefined')throw Error('This browser does not support streaming PNG compression.');
+      renderer=makeExportRenderer(s,multiplier,floatMode);
+      blob=await encodeExportPng(s,multiplier,renderer,v=>{$('exportProgress').textContent='Rendering export… '+Math.floor(100*v)+'%';},()=>exportCancelled);
+    }
+    download(blob,exportName(s,multiplier)+'.png');$('exportProgress').textContent='PNG exported.';
+  }catch(e){$('exportProgress').textContent=e.message;}
+  finally{renderer?.close();exporting=false;exportCancelled=false;$('cancelExport').hidden=true;updateExportControls();}
+};
+$('saveSettings').onclick=()=>{const s=exportState(),m=exportMultiplier(s);download(new Blob([JSON.stringify(envelope(s,m),null,2)+'\n'],{type:'application/json'}),exportName(s,m)+'.json');$('status').textContent='Settings exported.';};
+$('loadSettings').onclick=()=>$('settingsFile').click();$('settingsFile').onchange=async()=>{const file=$('settingsFile').files[0];if(!file)return;try{const bytes=new Uint8Array(await file.arrayBuffer()),raw=pngSignature.every((v,i)=>bytes[i]===v)?extractPngSettings(bytes):pngDecoder.decode(bytes);const s=parseSettings(raw);exploreLoad(s);pendingExportChoice=readExportMultiplier(raw,s);$('error').style.display='none';}catch(e){$('error').style.display='block';$('error').textContent='Settings not loaded: '+e.message;}finally{$('settingsFile').value='';}};
+$('copy').onclick=async()=>{const value=JSON.stringify(exportEnvelope(exportState()),null,2);try{await navigator.clipboard.writeText(value);$('status').textContent='Settings copied.';}catch{window.prompt('Copy these settings:',value);}};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();error('GPU context lost. Reduce the resolution and reload.');});canvas.addEventListener('webglcontextrestored',()=>{tex=[];fb=[];histTex=[];histFb=[];histN=0;histLast=null;partnerTex=[];partnerFb=[];partnerN=0;lastPartner=null;graphTex=graphFb=null;graphN=0;graphKey='';graphStats=null;priorTexture=null;N=0;progs={};hasImage=false;lastKey='';lastTexture=null;try{init();request(true);}catch(e){error(e);}});populateCatalogs();markRandomSettings();updatePresetHint();try{init();load({});}catch(e){error(e);}
 </script></body></html>
