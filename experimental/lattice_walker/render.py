@@ -175,6 +175,8 @@ def render_bandpass_rgb(
             bands = [(-np.inf, q1), (q1, q2), (q2, np.inf)]
         else:
             bands = [(-np.inf, 40.0), (40.0, 400.0), (400.0, np.inf)]
+    if len(bands) == 0:
+        raise ValueError("bands must not be empty")
 
     if colors is None:
         if len(bands) == 3:
@@ -238,7 +240,11 @@ def render_escape_basin(
         - ``"steps"``: minimum steps to exit the padded box
         - ``"bounces"``: mean prime hits along escaping orbits
     """
-    cyc_frac = np.sum(field.stats.is_cycle[field.orbit_id], axis=-1)[::-1] / float(field.n_dirs)
+    oid = field.orbit_id
+    cyc_count = np.sum(field.stats.is_cycle[oid], axis=-1)[::-1]
+    esc_count = np.sum((~field.stats.is_cycle[oid]) & (~field.stats.is_unresolved[oid]), axis=-1)[::-1]
+    resolved = cyc_count + esc_count
+    cyc_frac = np.where(resolved > 0, cyc_count / np.maximum(resolved, 1), 0.0)
     cyc_vals = vertex_field(field, metric=cycle_metric, reduce=cycle_reduce, cycles_only=True)
     cyc_rgb = colorize_scalar(cyc_vals, cmap=cycle_cmap, transform=cycle_transform, background=(0.04, 0.04, 0.06))
 
@@ -320,13 +326,18 @@ def render_vector_field(
 
     lx, ly, lz = light_dir
     l_len = math.sqrt(lx * lx + ly * ly + lz * lz)
+    if l_len <= 1e-12:
+        raise ValueError("light_dir must be a non-zero 3D vector")
     lx, ly, lz = lx / l_len, ly / l_len, lz / l_len
     diffuse = np.clip(nx * lx + ny * ly + nz * lz, 0.0, 1.0)
 
     # Blinn-Phong half-vector with viewer at (0, 0, 1).
     hx, hy, hz = lx, ly, lz + 1.0
     h_len = math.sqrt(hx * hx + hy * hy + hz * hz)
-    spec = np.power(np.clip(nx * (hx / h_len) + ny * (hy / h_len) + nz * (hz / h_len), 0.0, 1.0), shininess)
+    if h_len > 1e-12:
+        spec = np.power(np.clip(nx * (hx / h_len) + ny * (hy / h_len) + nz * (hz / h_len), 0.0, 1.0), shininess)
+    else:
+        spec = np.zeros_like(diffuse)
 
     shade = ambient + (1.0 - ambient) * diffuse
     if style == "emboss":

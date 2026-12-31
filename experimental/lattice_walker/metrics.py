@@ -111,8 +111,8 @@ def power_weight(metric: OrbitMetricSpec = "period", power: float = -1.0, offset
     """Return ``(metric + offset) ** power`` per orbit.
 
     Preserves negative bases for negative integer powers (mapping near-zero bases
-    with ``|base| < 1e-12`` to ``0.0``), and clamps to non-negative bases only for
-    fractional powers.
+    with ``|base| < 1e-12`` to ``0.0``). For fractional powers, non-positive bases
+    map to ``0.0`` (avoiding large spikes when ``power < 0``).
     """
     p = float(power)
     is_int_power = p.is_integer()
@@ -120,8 +120,11 @@ def power_weight(metric: OrbitMetricSpec = "period", power: float = -1.0, offset
     def _fn(stats: OrbitStats) -> np.ndarray:
         shifted = resolve_orbit_metric(metric, stats) + float(offset)
         if not is_int_power:
-            min_base = 1e-12 if p < 0.0 else 0.0
-            return np.power(np.maximum(shifted, min_base), p)
+            if p < 0.0:
+                pos = shifted >= 1e-12
+                safe = np.where(pos, shifted, 1.0)
+                return np.where(pos, np.power(safe, p), 0.0)
+            return np.power(np.maximum(shifted, 0.0), p)
         if p < 0.0:
             nonzero = np.abs(shifted) >= 1e-12
             safe = np.where(nonzero, shifted, 1.0)

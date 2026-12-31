@@ -62,7 +62,7 @@ def _signed_winding_kernel(
         if not active[oid]:
             continue
         w = weights[oid]
-        if w == 0.0:
+        if w == 0.0 or not np.isfinite(w):
             continue
         start = scan_offsets[oid]
         end = scan_offsets[oid + 1]
@@ -114,7 +114,7 @@ def _enclosure_kernel(
         if start >= end:
             continue
         w = weights[oid]
-        if w == 0.0 and mode_code != 1:
+        if mode_code != 1 and (w == 0.0 or not np.isfinite(w)):
             continue
         smin = scan_slot_min[oid]
         smax = scan_slot_max[oid]
@@ -492,6 +492,7 @@ def square_curl_field(
     """Discrete local circulation per unit square: ``sum(CCW edges) - sum(CW edges)``."""
     ccw, cw = _square_boundary_orbit_ids(field)
     w = resolve_orbit_metric(weight, field)
+    w = np.where(np.isfinite(w), w, 0.0)
     if cycles_only:
         w = np.where(field.stats.is_cycle, w, 0.0)
     curl = np.sum(w[ccw], axis=-1) - np.sum(w[cw], axis=-1)
