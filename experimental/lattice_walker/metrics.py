@@ -63,8 +63,10 @@ ORBIT_METRICS: dict[str, OrbitMetricFn] = {
     "area_sign": lambda s: np.sign(s.signed_area),
     "log_area": lambda s: np.log1p(s.abs_area),
     "sqrt_area": lambda s: np.sqrt(s.abs_area),
-    "inv_area": lambda s: 1.0 / np.maximum(s.abs_area, 1.0),
-    "inv_sqrt_area": lambda s: 1.0 / np.sqrt(np.maximum(s.abs_area, 1.0)),
+    "inv_area": lambda s: np.where(s.abs_area >= 1e-12, 1.0 / np.where(s.abs_area >= 1e-12, s.abs_area, 1.0), 0.0),
+    "inv_sqrt_area": lambda s: np.where(
+        s.abs_area >= 1e-12, 1.0 / np.sqrt(np.where(s.abs_area >= 1e-12, s.abs_area, 1.0)), 0.0
+    ),
     "compactness": lambda s: s.compactness.copy(),
     "centroid_radius": lambda s: np.hypot(s.centroid_x, s.centroid_y),
     "centroid_angle": lambda s: (np.arctan2(s.centroid_y, s.centroid_x) % tau) / tau,
