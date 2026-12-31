@@ -36,8 +36,10 @@ class OrbitStats:
     compactness: np.ndarray  # float64 (2 * tau * |A| / P^2 in [0, 1])
     prime_density: np.ndarray  # float64 (prime_hits / period)
     mean_free_path: np.ndarray  # float64 (period / max(prime_hits, 1))
-    centroid_a: np.ndarray  # float64
-    centroid_b: np.ndarray  # float64
+    centroid_a: np.ndarray  # float64 (lattice coordinate a)
+    centroid_b: np.ndarray  # float64 (lattice coordinate b)
+    centroid_x: np.ndarray  # float64 (Cartesian x)
+    centroid_y: np.ndarray  # float64 (Cartesian y)
     radius_mean: np.ndarray  # float64 (mean Euclidean distance from origin)
     radius_min: np.ndarray  # float64
     radius_max: np.ndarray  # float64
@@ -364,7 +366,7 @@ def _decompose_orbits_numba(
                     cy = sy0
                     cx = sx0
                     cd = sd0
-                    for _ in range(max_steps):
+                    for _ in range(max_steps + 1):
                         pk = prime_pad[cy, cx]
                         prev_d = (cd - _turn_delta(pk, turn0, turn1)) % n_dirs
                         px = cx - int(da_arr[prev_d])
@@ -374,6 +376,13 @@ def _decompose_orbits_numba(
                             bwd_exit_y = py
                             break
                         if orbit_pad[py, px, prev_d] != -1:
+                            if orbit_pad[py, px, prev_d] == oid:
+                                closed = True
+                            else:
+                                bwd_exit_x = px
+                                bwd_exit_y = py
+                            break
+                        if bwd_len >= max_steps:
                             bwd_exit_x = px
                             bwd_exit_y = py
                             break
@@ -440,7 +449,7 @@ def _decompose_orbits_numba(
                         if closed:
                             edge_step_view[yy - view_y0, xx - view_x0, dd] = idx
                         else:
-                            edge_step_view[yy - view_y0, xx - view_x0, dd] = total_len - 1 - idx
+                            edge_step_view[yy - view_y0, xx - view_x0, dd] = total_len - idx
 
                     aa = a_pad_min + xx
                     bb = b_pad_min + yy
@@ -750,6 +759,12 @@ def solve_lattice(
     prime_density = prime_hits.astype(np.float64) / period_f
     mean_free_path = period_f / np.maximum(prime_hits.astype(np.float64), 1.0)
     radial_span = radius_max - radius_min
+    if is_gaussian:
+        centroid_x = centroid_a.copy()
+        centroid_y = centroid_b.copy()
+    else:
+        centroid_x = centroid_a - 0.5 * centroid_b
+        centroid_y = SQRT3_2 * centroid_b
 
     stats = OrbitStats(
         is_cycle=is_cycle,
@@ -765,6 +780,8 @@ def solve_lattice(
         mean_free_path=mean_free_path,
         centroid_a=centroid_a,
         centroid_b=centroid_b,
+        centroid_x=centroid_x,
+        centroid_y=centroid_y,
         radius_mean=radius_mean,
         radius_min=radius_min,
         radius_max=radius_max,

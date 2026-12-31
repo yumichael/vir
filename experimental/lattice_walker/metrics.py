@@ -65,8 +65,8 @@ ORBIT_METRICS: dict[str, OrbitMetricFn] = {
     "inv_area": lambda s: 1.0 / np.maximum(s.abs_area, 1.0),
     "inv_sqrt_area": lambda s: 1.0 / np.sqrt(np.maximum(s.abs_area, 1.0)),
     "compactness": lambda s: s.compactness.copy(),
-    "centroid_radius": lambda s: np.hypot(s.centroid_a, s.centroid_b),
-    "centroid_angle": lambda s: (np.arctan2(s.centroid_b, s.centroid_a) % tau) / tau,
+    "centroid_radius": lambda s: np.hypot(s.centroid_x, s.centroid_y),
+    "centroid_angle": lambda s: (np.arctan2(s.centroid_y, s.centroid_x) % tau) / tau,
     "radius_mean": lambda s: s.radius_mean.copy(),
     "radius_min": lambda s: s.radius_min.copy(),
     "radius_max": lambda s: s.radius_max.copy(),
@@ -392,16 +392,21 @@ def normalize_signed_quantile(arr: np.ndarray | None = None, *, q: float = 0.99)
 
 
 def _normalize_rank_impl(arr: np.ndarray) -> np.ndarray:
-    """Histogram equalization: map finite values to their empirical rank in ``[0, 1]``."""
+    """Histogram equalization: map finite values to their tie-aware empirical rank in ``[0, 1]``."""
     out = np.full_like(arr, np.nan, dtype=np.float64)
     mask = np.isfinite(arr)
     vals = arr[mask]
     if vals.size == 0:
         return out
-    order = np.argsort(vals, kind="mergesort")
-    ranks = np.empty(vals.size, dtype=np.float64)
-    ranks[order] = np.linspace(0.0, 1.0, vals.size, dtype=np.float64)
-    out[mask] = ranks
+    _, inverse, counts = np.unique(vals, return_inverse=True, return_counts=True)
+    if counts.size == 1:
+        out[mask] = 0.0
+        return out
+    cum = np.cumsum(counts, dtype=np.float64)
+    mid = (cum - counts) + 0.5 * (counts - 1.0)
+    span = mid[-1] - mid[0]
+    group_ranks = (mid - mid[0]) / span
+    out[mask] = group_ranks[inverse]
     return out
 
 

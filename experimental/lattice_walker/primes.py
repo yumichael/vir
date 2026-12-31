@@ -217,12 +217,16 @@ def _classify_eisenstein_mr(a_min: int, b_min: int, width: int, height: int) -> 
 
 
 def _max_window_norm(a_min: int, a_max: int, b_min: int, b_max: int, lattice: str) -> int:
-    max_a = max(abs(a_min), abs(a_max))
-    max_b = max(abs(b_min), abs(b_max))
+    corners = (
+        (a_min, b_min),
+        (a_min, b_max),
+        (a_max, b_min),
+        (a_max, b_max),
+    )
     if lattice == "gaussian":
-        return max_a * max_a + max_b * max_b
-    # Eisenstein norm a^2 - a*b + b^2 attains max on opposite-sign corners.
-    return max_a * max_a + max_a * max_b + max_b * max_b
+        return max(a * a + b * b for a, b in corners)
+    # Eisenstein norm a^2 - a*b + b^2 is convex, so its maximum on a rectangle occurs at a corner.
+    return max(a * a - a * b + b * b for a, b in corners)
 
 
 def build_prime_grid(
