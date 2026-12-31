@@ -144,7 +144,7 @@ def log_weight(metric: OrbitMetricSpec = "period", *, scale: float = 1.0, offset
 
 def band_mask(
     metric: OrbitMetricSpec = "period",
-    lo: float = 0.0,
+    lo: float = -np.inf,
     hi: float = np.inf,
     *,
     weight: OrbitMetricSpec = "ones",
@@ -177,7 +177,7 @@ def smooth_band(
     return _fn
 
 
-def cycle_filter_band(metric: OrbitMetricSpec = "period", lo: float = 0.0, hi: float = np.inf) -> OrbitMetricFn:
+def cycle_filter_band(metric: OrbitMetricSpec = "period", lo: float = -np.inf, hi: float = np.inf) -> OrbitMetricFn:
     """Return a boolean mask of cycles whose ``metric`` lies in ``[lo, hi)``."""
 
     def _fn(stats: OrbitStats) -> np.ndarray:
@@ -275,7 +275,8 @@ def _reduce_masked(values: np.ndarray, mask: np.ndarray, reduce: ReducerSpec) ->
         has_zero = np.any(nonneg & (values == 0.0), axis=-1)
         pos_valid = nonneg & (values > 0.0)
         inv_s = np.sum(np.where(pos_valid, 1.0 / np.where(pos_valid, values, 1.0), 0.0), axis=-1)
-        hm = n_counts / np.maximum(inv_s, 1e-12)
+        safe_inv_s = np.where(inv_s > 0.0, inv_s, 1.0)
+        hm = n_counts / safe_inv_s
         return np.where(n_counts == 0, np.nan, np.where(has_zero, 0.0, hm))
 
     if reduce == "median":

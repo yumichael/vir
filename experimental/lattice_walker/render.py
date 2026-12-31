@@ -166,14 +166,15 @@ def render_bandpass_rgb(
     """
     if bands is None:
         cyc_vals = resolve_orbit_metric(band_metric, field)[field.stats.is_cycle]
+        cyc_vals = cyc_vals[np.isfinite(cyc_vals)]
         if cyc_vals.size >= 3:
             q1 = float(np.quantile(cyc_vals, 0.50))
             q2 = float(np.quantile(cyc_vals, 0.88))
             if q2 <= q1:
                 q2 = q1 + 1.0
-            bands = [(0.0, q1), (q1, q2), (q2, np.inf)]
+            bands = [(-np.inf, q1), (q1, q2), (q2, np.inf)]
         else:
-            bands = [(0.0, 40.0), (40.0, 400.0), (400.0, np.inf)]
+            bands = [(-np.inf, 40.0), (40.0, 400.0), (400.0, np.inf)]
 
     if colors is None:
         if len(bands) == 3:
