@@ -33,7 +33,11 @@ def _resolve_cycle_mask(field: LatticeField, cycle_filter: OrbitMetricSpec | np.
     if cycle_filter is None:
         return mask
     if isinstance(cycle_filter, np.ndarray):
-        return mask & cycle_filter.astype(np.bool_)
+        arr = np.asarray(cycle_filter, dtype=np.bool_)
+        expected = (field.n_orbits,)
+        if arr.shape != expected:
+            raise ValueError(f"cycle_filter must have shape {expected}, got {arr.shape}")
+        return mask & arr
     return mask & (resolve_orbit_metric(cycle_filter, field) != 0.0)
 
 

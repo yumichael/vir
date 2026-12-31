@@ -88,14 +88,19 @@ ORBIT_METRICS: dict[str, OrbitMetricFn] = {
 
 
 def resolve_orbit_metric(metric: OrbitMetricSpec, field_or_stats: LatticeField | OrbitStats) -> np.ndarray:
-    """Evaluate a named or callable orbit metric to a 1D ``float64`` array."""
+    """Evaluate a named or callable orbit metric to a 1D ``float64`` array of shape ``(n_orbits,)``."""
     stats = field_or_stats.stats if isinstance(field_or_stats, LatticeField) else field_or_stats
     if isinstance(metric, str):
         if metric not in ORBIT_METRICS:
             names = ", ".join(sorted(ORBIT_METRICS))
             raise ValueError(f"Unknown orbit metric {metric!r}. Available: {names}")
-        return np.asarray(ORBIT_METRICS[metric](stats), dtype=np.float64)
-    return np.asarray(metric(stats), dtype=np.float64)
+        out = np.asarray(ORBIT_METRICS[metric](stats), dtype=np.float64)
+    else:
+        out = np.asarray(metric(stats), dtype=np.float64)
+    expected = (len(stats),)
+    if out.shape != expected:
+        raise ValueError(f"Orbit metric must have shape {expected}, got {out.shape}")
+    return out
 
 
 def orbit_hash_metric(seed: int = 0) -> OrbitMetricFn:
