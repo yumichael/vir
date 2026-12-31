@@ -1,0 +1,32 @@
+{
+  "format": "recursive-moire-settings",
+  "version": 2,
+  "settings": {
+    "field": 3,
+    "freqNum": 216.272,
+    "softness": 0.1101,
+    "phase": 0,
+    "centerX": 0,
+    "centerY": 0,
+    "accurate": true,
+    "depth": 8,
+    "offset": 4,
+    "ratio": 0.8,
+    "schedule": "",
+    "stencil": 3,
+    "combine": 4,
+    "gain": 1,
+    "boundary": 2,
+    "wrap": true,
+    "resolution": 4096,
+    "palette": 1,
+    "layer": 8,
+    "gamma": 0.6,
+    "live": true,
+    "colorMode": 2,
+    "hueShift": 17,
+    "chroma": 1.45,
+    "lightSource": 1,
+    "tensorRadius": 2
+  }
+}
