@@ -1,4 +1,4 @@
-# AI prompts and notes
+# Iris AI prompts and notes
 
 For even code outside of Iris, I need to track color arrays' vector space and coordinate space tag. And I need the conversion between them, something like `convert_colors(color_array, ColorSpace.SRGB)`.
 

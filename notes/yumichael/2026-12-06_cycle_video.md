@@ -1,4 +1,4 @@
-# AI prompts and notes
+# Cycle video AI prompts and notes
 
 Copy over the video-making feature for cycling the pixels of an image through a specified space-filling cycle of the pixel-grid graph from `~/gdrive/mac/art/rainbow_smoke/backups/2025-03-18 grid_trees simple save.ipynb`. Prepare a new play notebook as the user-facing interface. Make a new folder under `src/vir/systems/grid_trees` for the implementation. The user should get to be able to do these things:
 

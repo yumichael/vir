@@ -1,4 +1,4 @@
-# AI instructions
+# Misc AI instructions
 
 ## mygenart refactoring
 
